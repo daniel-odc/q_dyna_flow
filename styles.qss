@@ -1,0 +1,26 @@
+/* ------------------------------------------------
+    Colors for UI design
+
+                              -------------------
+    Project     :   Template
+    Version     :   0.0
+    Date        :   2025-09-30
+    Author      :   OpenDC
+    Email       :   info@open-dc.com
+-------------------------------------------------- */
+
+QDialog {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/*QLabel {*/
+/*    background-color: lightblue;*/
+/*    font-weight: bold;*/
+/*    padding: 4px;*/
+/*}*/
+
+/*QPushButton#dangerButton {*/
+/*    background-color: red;*/
+/*    color: white;*/
+/*    border-radius: 6px;*/
+/*}*/
