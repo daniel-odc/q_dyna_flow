@@ -1,96 +1,117 @@
 """
-The network: sections (lines with capacity attributes) and nodes.
-
-:func:`read_sections` turns any line layer into a GeoDataFrame with standard column names;
-:func:`add_nodes` numbers the nodes (OD nodes first, then section ends merged within a tolerance).
+The network: sections (lines with capacity attributes), their nodes and shortest paths.
 """
 import numpy as np
 import pandas as pd
 import geopandas as gpd
 import shapely
-from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import connected_components
+from scipy.sparse import coo_matrix, csr_matrix
+from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
 
-from .settings import InputDataError
-
-# Standard column -> field name in SENSE layers (fields of the first SENSE version as aliases)
-FIELDS = {"id": "ID", "name": "NAME", "status": "STATUS", "type": "TYPE", "width": "WIDTH",
-          "max_density": "DENS_LIMIT", "fr_1w": "FR_LIM_1W", "fr_2w": "FR_LIM_2W", "speed": "FREE_SPEED",
-          "area": "AREA", "pop_init": "POP_INIT", "one_way": "ONE_WAY", "z_start": "ZBEG", "z_end": "ZEND"}
-ALIASES = {"max_density": ("MAX_DENS",), "fr_1w": ("FR_LIMIT", "FLOW_RATE"), "area": ("SURFACE",)}
-REQUIRED = ("type", "width", "max_density", "fr_1w", "speed")
+from . import config as cfg
+from .errors import InputDataError
 
 
-def _column(frame, name, aliases=()):
+def find_column(frame, name, aliases=()):
+    """Column of ``frame`` matching ``name`` or one of its aliases (case insensitive), else ``None``."""
     upper = {c.upper(): c for c in frame.columns}
     return next((upper[n.upper()] for n in (name, *aliases) if n and n.upper() in upper), None)
 
 
-def read_sections(layer, fields=None):
-    """Standardised sections from a line GeoDataFrame.
+class Network:
+    """Sections of the network (GeoDataFrame with the ``cfg.f_*`` columns) and their nodes.
 
-    :param fields: ``{standard column: field name}`` overriding :data:`FIELDS` (case insensitive).
-    Sections with a non-empty STATUS are ignored; FR_LIM_2W defaults to FR_LIM_1W; AREA to
-    length x width; the length is the 3D length for a constant slope between ZBEG and ZEND.
+    Node ``i`` is OD node ``i``; other nodes are section ends merged within ``tolerance``.
     """
-    fields = {**FIELDS, **(fields or {})}
-    status = _column(layer, fields["status"])
-    if status:
-        layer = layer[layer[status].isna() | (layer[status].astype(str).str.strip() == "")]
-    sections = gpd.GeoDataFrame(geometry=shapely.line_merge(layer.geometry.values), crs=layer.crs)
-    for key, name in fields.items():
-        column = _column(layer, name, ALIASES.get(key, ()))
-        if column is None and key in REQUIRED:
-            raise InputDataError(f"Field {name} not found in the network layer.")
-        sections[key] = layer[column].to_numpy() if column else np.nan
-    if (sections.geom_type != "LineString").any():
-        raise InputDataError("The network must contain single lines (a multi-part section was found).")
 
-    text = sections[["id", "name", "one_way"]].fillna("").astype(str).apply(lambda s: s.str.strip())
-    sections["id"] = pd.to_numeric(text["id"], errors="coerce").fillna(pd.Series(range(len(sections)))).astype(int)
-    sections["name"] = text["name"]
-    sections["one_way"] = text["one_way"] != ""
-    numeric = ["type", "width", "max_density", "fr_1w", "fr_2w", "speed", "area", "pop_init", "z_start", "z_end"]
-    sections[numeric] = sections[numeric].apply(pd.to_numeric, errors="coerce").fillna(0.0)
-    sections["type"] = sections["type"].astype(int)
-    s = sections   # (column access with brackets: length, area and type are also geometry properties)
-    s.loc[s["fr_2w"] <= 0, "fr_2w"] = s["fr_1w"]
-    s["length"] = np.hypot(s.geometry.length, s["z_end"] - s["z_start"])
-    s.loc[s["area"] < 0.1, "area"] = s["length"] * s["width"]
-    for key in REQUIRED:
-        if (s[key] <= 0).any():
-            raise InputDataError(f"{fields[key]} must be positive on every section "
-                                 f"(section {s['id'][s[key] <= 0].iloc[0]}).")
-    return sections.reset_index(drop=True)
+    def __init__(self, sections, od_nodes, tolerance=0.005):
+        self.sections = sections.reset_index(drop=True)
+        self.nodes = self._build_nodes(od_nodes, tolerance)
 
+    @classmethod
+    def from_layer(cls, layer, od_nodes, fields=None, tolerance=0.005):
+        """Network from a line layer.
 
-def read_od_nodes(layer, id_field="OD_ID"):
-    """OD nodes as a GeoDataFrame with an integer ``id`` column."""
-    column = _column(layer, id_field)
-    if column is None:
-        raise InputDataError(f"Field {id_field} not found in the OD-node layer.")
-    return gpd.GeoDataFrame({"id": pd.to_numeric(layer[column]).astype(int).to_numpy()},
-                            geometry=layer.geometry.centroid.values, crs=layer.crs)
+        :param fields: ``{cfg.f_*: field name}`` overriding :data:`cfg.FIELDS`.
+        Sections with a non-empty status are ignored; the 2-way flow rate defaults to the 1-way one,
+        the area to length x width; the length includes the slope between both ends.
+        """
+        fields = {**cfg.FIELDS, **(fields or {})}
+        status = find_column(layer, fields[cfg.f_status])
+        if status:
+            layer = layer[layer[status].isna() | (layer[status].astype(str).str.strip() == '')]
+        s = gpd.GeoDataFrame(geometry=shapely.line_merge(layer.geometry.values), crs=layer.crs)
+        for column, name in fields.items():
+            source = find_column(layer, name, cfg.FIELD_ALIASES.get(column, ()))
+            if source is None and column in cfg.REQUIRED_FIELDS:
+                raise InputDataError(f'Field {name} not found in the network layer.')
+            s[column] = layer[source].to_numpy() if source else np.nan
+        if (s.geom_type != 'LineString').any():
+            raise InputDataError('The network must contain single lines (a multi-part section was found).')
 
+        text = s[[cfg.f_id, cfg.f_name, cfg.f_one_way]].fillna('').astype(str).apply(lambda c: c.str.strip())
+        s[cfg.f_id] = pd.to_numeric(text[cfg.f_id], errors='coerce').fillna(pd.Series(range(len(s)))).astype(int)
+        s[cfg.f_name] = text[cfg.f_name]
+        s[cfg.f_one_way] = text[cfg.f_one_way] != ''
+        numeric = list(cfg.NUMERIC_FIELDS)
+        s[numeric] = s[numeric].apply(pd.to_numeric, errors='coerce').fillna(0.0)
+        s[cfg.f_type] = s[cfg.f_type].astype(int)
+        s.loc[s[cfg.f_fr_2w] <= 0, cfg.f_fr_2w] = s[cfg.f_fr_1w]
+        s[cfg.f_length] = np.hypot(s.geometry.length, s[cfg.f_z_end] - s[cfg.f_z_start])
+        s.loc[s[cfg.f_area] < cfg.MIN_AREA, cfg.f_area] = s[cfg.f_length] * s[cfg.f_width]
+        for column in cfg.REQUIRED_FIELDS:
+            if (s[column] <= 0).any():
+                raise InputDataError(f'{fields[column]} must be positive on every section '
+                                     f'(section {s[cfg.f_id][s[column] <= 0].iloc[0]}).')
+        return cls(s, od_nodes, tolerance)
 
-def add_nodes(sections, od_nodes, tolerance=0.005):
-    """Fill ``node_from`` / ``node_to`` in ``sections`` and return the node coordinates (n, 2).
+    def _build_nodes(self, od_nodes, tolerance):
+        """GeoDataFrame of nodes; fills the node columns of the sections."""
+        s = self.sections
+        xy = np.vstack([shapely.get_coordinates(od_nodes.geometry.values),
+                        shapely.get_coordinates(shapely.get_point(s.geometry.values, 0)),
+                        shapely.get_coordinates(shapely.get_point(s.geometry.values, -1))])
+        pairs = cKDTree(xy).query_pairs(tolerance, output_type='ndarray')
+        links = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(xy),) * 2)
+        _, first, inverse = np.unique(connected_components(links, directed=False)[1], return_index=True,
+                                      return_inverse=True)
+        node = np.argsort(np.argsort(first))[inverse]       # numbered in order of first appearance
+        n_od, n = len(od_nodes), len(s)
+        if len(np.unique(node[:n_od])) < n_od:
+            raise InputDataError('Two OD nodes are closer than the node tolerance.')
+        s[cfg.f_node_from], s[cfg.f_node_to] = node[n_od:n_od + n], node[n_od + n:]
+        return gpd.GeoDataFrame(geometry=gpd.points_from_xy(*xy[np.sort(first)].T), crs=s.crs)
 
-    Points closer than ``tolerance`` are merged. Node ``i`` is OD node ``i``.
-    """
-    ends = [shapely.get_coordinates(od_nodes.geometry.values),
-            shapely.get_coordinates(shapely.get_point(sections.geometry.values, 0)),
-            shapely.get_coordinates(shapely.get_point(sections.geometry.values, -1))]
-    xy = np.vstack(ends)
-    pairs = cKDTree(xy).query_pairs(tolerance, output_type="ndarray")
-    links = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(xy), len(xy)))
-    labels = connected_components(links, directed=False)[1]
-    _, first, inverse = np.unique(labels, return_index=True, return_inverse=True)
-    rank = np.argsort(np.argsort(first))            # number the nodes in order of first appearance
-    ids = rank[inverse]
-    n_od, n = len(od_nodes), len(sections)
-    if len(np.unique(ids[:n_od])) < n_od:
-        raise InputDataError("Two OD nodes are closer than the node tolerance.")
-    sections["node_from"], sections["node_to"] = ids[n_od:n_od + n], ids[n_od + n:]
-    return xy[np.sort(first)]
+    @property
+    def links(self):
+        """Directed links (start node, end node, section): both directions, except against one-way sections."""
+        s = self.sections
+        forward = pd.DataFrame({cfg.f_u: s[cfg.f_node_from], cfg.f_v: s[cfg.f_node_to], cfg.f_section: s.index})
+        backward = forward[~s[cfg.f_one_way].to_numpy()].rename(columns={cfg.f_u: cfg.f_v, cfg.f_v: cfg.f_u})
+        return pd.concat([forward, backward], ignore_index=True)
+
+    def shortest_path_trees(self, speed, origins):
+        """({origin: predecessor array}, {(u, v): section}) of the shortest paths in travel time."""
+        links = self.links
+        links[cfg.f_cost] = (self.sections[cfg.f_length] / speed).to_numpy()[links[cfg.f_section]]
+        links = links[np.isfinite(links[cfg.f_cost])]
+        links = links.sort_values(cfg.f_cost).drop_duplicates([cfg.f_u, cfg.f_v])     # cheapest parallel section
+        graph = csr_matrix((np.maximum(links[cfg.f_cost], 1e-9), (links[cfg.f_u], links[cfg.f_v])),
+                           shape=(len(self.nodes),) * 2)
+        _, predecessors = dijkstra(graph, indices=origins, return_predecessors=True)
+        return dict(zip(origins, predecessors)), dict(zip(zip(links[cfg.f_u], links[cfg.f_v]), links[cfg.f_section]))
+
+    @staticmethod
+    def path(predecessors, section_of, origin, destination):
+        """(nodes, sections) from origin to destination in a shortest path tree, ``None`` if unreachable."""
+        nodes = [destination]
+        while nodes[-1] != origin:
+            if predecessors[nodes[-1]] < 0:
+                return None
+            nodes.append(int(predecessors[nodes[-1]]))
+        nodes.reverse()
+        return nodes, [section_of[link] for link in zip(nodes, nodes[1:])]
+
+    def is_boundary(self):
+        return (self.sections[cfg.f_type] == cfg.BOUNDARY_TYPE).to_numpy()

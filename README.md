@@ -31,18 +31,17 @@ SENSE outputs exactly is kept on the `legacy_checks` branch.
 With the Python of QGIS, from the QGIS plugins folder:
 
 ```bash
-python -m q_dyna_flow.engine "path/to/project/sense_scenarios/sc_01" --search "path/to/project/_shapes"
+python -m q_dyna_flow.engine "path/to/sense/project"
 ```
 
 From Python (e.g. the QGIS Python console):
 
 ```python
-from q_dyna_flow.engine import read_sense_scenario
+from q_dyna_flow.engine import Project
 
-results = read_sense_scenario("path/to/sc_01").run()
-results.summary                       # clearance time, peak time, queues, levels of service
-results.cells                         # GeoDataFrame of cells with their indicators
-results.to_geopackage("results.gpkg")
+project = Project.from_sense_folder('path/to/sense/project')
+outcomes = project.run()              # {scenario: Results}, written to <project>/results/<scenario>.gpkg
+outcomes['sc_01'].summary             # clearance time, peak time, queues, levels of service
 ```
 
 ## Documentation

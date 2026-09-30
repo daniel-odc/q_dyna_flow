@@ -4,15 +4,16 @@
 
 ```
 engine/
-  settings.py     Settings and exceptions
-  network.py      sections (standard columns) and nodes
-  demand.py       demand profiles per time step
-  curves.py       speed/density and flow/density curves
-  routing.py      shortest paths, route choice, manual paths
-  cells.py        cells and (cell, path) entries
-  simulation.py   cell transmission model
-  analysis.py     indicators
-  scenario.py     Scenario (inputs) and Results
+  config.py       column names (f_*), input field names, constants, Settings
+  errors.py       exceptions
+  network.py      Network: sections, nodes, shortest paths
+  demand.py       Demand: OD nodes, matrix, profiles
+  curves.py       SpeedCurves, FlowDensityCurves
+  routes.py       Routes: route choice, manual paths, static assignment
+  cells.py        CellNetwork: cells and (cell, path) entries
+  simulation.py   Simulation (cell transmission model) and DynamicResult (indicators)
+  scenario.py     Scenario and Results
+  project.py      Project: scenarios of a study, batch runs
   sense.py        reading of SENSE scenario folders
 tests/            unit tests and SENSE validation scenarios
 ```
@@ -35,6 +36,6 @@ runs the SENSE validation scenarios (`tests/data/validation`) and checks their c
 * The engine never imports QGIS; plugin code (interface, layers, tasks) lives outside `engine/`.
 * Prefer pandas / geopandas / shapely / scipy operations to hand-written loops; the time loop of the
   simulation is vectorised with numpy.
+* Column names only through the `config.f_*` variables (``cfg.f_width``), never as literal strings.
 * Use the libraries shipped with QGIS (numpy 1.26 in QGIS 3.40: no numpy 2-only API).
-* DataFrame columns named `length`, `area` or `type` are accessed with brackets (they are also
-  geometry properties of GeoDataFrames).
+* Columns are accessed with brackets: `length`, `area` or `type` are also geometry properties of GeoDataFrames.

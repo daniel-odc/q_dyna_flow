@@ -2,76 +2,83 @@
 Discretisation of the network for the dynamic assignment.
 
 Each section used by a path is cut into cells of length ``free speed x time step`` (their number is
-rounded), so that people walking at free speed cross one cell per time step; cell storage and
-densities use this length, the cell geometries are the actual pieces of the section. Boundary
-sections and unused sections are a single cell; boundary cells have no storage limit (they stand for
-the outside of the network).
-
-The solver works on *entries*: the (cell, path) pairs, i.e. the people of a cell following a given
-path, sorted by cell then path, with the entries before and after them on their path.
+rounded), so that people walking at free speed cross one cell per time step; storage and densities use
+this length, the cell geometries are the actual pieces of the section. Boundary sections and unused
+sections are a single cell; boundary cells have no storage limit (they stand for the outside).
 """
-from dataclasses import dataclass
-
 import numpy as np
-import pandas as pd
-import shapely
 from shapely import ops
 
-from .settings import InputDataError
+from . import config as cfg
+from .errors import InputDataError
 
 
-def build_cells(sections, paths, time_step, boundary_type=1):
-    """GeoDataFrame of cells (index = cell id) with their capacities per time step."""
-    used = np.zeros(len(sections), dtype=bool)
-    used[np.concatenate(paths["sections"].to_numpy())] = True
-    boundary = (sections["type"] == boundary_type).to_numpy()
-    n_cells = np.where(used & ~boundary, np.round(sections["length"] / (sections["speed"] * time_step)), 1)
-    n_cells = np.maximum(n_cells, 1).astype(int)
+class CellNetwork:
+    """Cells (GeoDataFrame ``cells``) and the (cell, path) *entries* followed by the simulation.
 
-    cells = sections.loc[sections.index.repeat(n_cells)].rename_axis("section").reset_index()
-    sub = cells.groupby("section").cumcount().to_numpy()
-    n = n_cells[cells["section"]]
-    cells["sub"] = sub
-    cells["length"] = cells["speed"] * time_step
-    cells["geometry"] = [line if k == 1 else ops.substring(line, i / k, (i + 1) / k, normalized=True)
-                         for line, i, k in zip(cells.geometry, sub, n)]
-    cells["boundary"] = boundary[cells["section"]]
-    cells["surface"] = cells["width"] * cells["length"]
-    cells["max_population"] = np.where(cells["boundary"], np.inf, cells["max_density"] * cells["surface"])
-    cells["capacity_1w"] = cells["fr_1w"] * cells["width"] * time_step / 60     # people per time step
-    cells["capacity_2w"] = cells["fr_2w"] * cells["width"] * time_step / 60
-    cells["pop_init"] = cells["pop_init"] / n
-    return cells.set_geometry("geometry")
+    Entry arrays, sorted by cell then path: ``cell``, ``path``, ``direction`` (0 = drawing direction,
+    1 = opposite), ``first`` (first cell of the path), ``previous`` / ``next`` (entry before / after on
+    the same path, -1 if none).
+    """
 
+    def __init__(self, routes, time_step):
+        self.routes = routes
+        self.time_step = time_step
+        self.cells = self._build_cells()
+        self._build_entries()
 
-@dataclass
-class Entries:
-    """(cell, path) pairs sorted by cell then path (arrays of the same length)."""
-    cell: np.ndarray
-    path: np.ndarray
-    direction: np.ndarray       # 1: drawing direction of the section, 2: opposite
-    first: np.ndarray           # first cell of its path
-    previous: np.ndarray        # entry before on the same path (-1 if first)
-    next: np.ndarray            # entry after on the same path (-1 if last)
+    def _build_cells(self):
+        s, dt = self.routes.network.sections, self.time_step
+        used = np.zeros(len(s), dtype=bool)
+        used[self.routes.legs()[cfg.f_sections]] = True
+        boundary = (s[cfg.f_type] == cfg.BOUNDARY_TYPE).to_numpy()
+        n_cells = np.where(used & ~boundary, np.round(s[cfg.f_length] / (s[cfg.f_speed] * dt)), 1)
+        n_cells = np.maximum(n_cells, 1).astype(int)
 
-    @classmethod
-    def build(cls, cells, paths):
-        legs = paths[["sections", "directions"]].explode(["sections", "directions"]).astype(int)
-        legs = legs.rename_axis("path").reset_index()
-        legs["leg"] = legs.groupby("path").cumcount()
-        cell_ids = cells[["section", "sub"]].rename_axis("cell").reset_index()
-        rows = legs.merge(cell_ids, left_on="sections", right_on="section")
-        rows["order"] = np.where(rows["directions"] == 1, rows["sub"], -rows["sub"])
-        rows = rows.sort_values(["path", "leg", "order"], ignore_index=True)
-        same_path = lambda shift: (rows["path"].shift(shift) == rows["path"]).to_numpy()
+        cells = s.loc[s.index.repeat(n_cells)].rename_axis(cfg.f_section).reset_index()
+        sub, n = cells.groupby(cfg.f_section).cumcount().to_numpy(), n_cells[cells[cfg.f_section]]
+        cells[cfg.f_sub] = sub
+        cells[cfg.f_geometry] = [line if k == 1 else ops.substring(line, i / k, (i + 1) / k, normalized=True)
+                             for line, i, k in zip(cells.geometry, sub, n)]
+        cells[cfg.f_length] = cells[cfg.f_speed] * dt
+        cells[cfg.f_boundary] = boundary[cells[cfg.f_section]]
+        cells[cfg.f_surface] = cells[cfg.f_width] * cells[cfg.f_length]
+        cells[cfg.f_max_pop] = np.where(cells[cfg.f_boundary], np.inf, cells[cfg.f_max_density] * cells[cfg.f_surface])
+        cells[cfg.f_capacity_1w] = cells[cfg.f_fr_1w] * cells[cfg.f_width] * dt / 60
+        cells[cfg.f_capacity_2w] = cells[cfg.f_fr_2w] * cells[cfg.f_width] * dt / 60
+        cells[cfg.f_pop_init] = cells[cfg.f_pop_init] / n
+        return cells.set_geometry(cfg.f_geometry)
+
+    def _build_entries(self):
+        legs = self.routes.legs().rename_axis(cfg.f_path).reset_index()
+        legs[cfg.f_leg] = legs.groupby(cfg.f_path).cumcount()
+        cell_ids = self.cells[[cfg.f_section, cfg.f_sub]].rename_axis(cfg.f_cell).reset_index()
+        rows = legs.merge(cell_ids, left_on=cfg.f_sections, right_on=cfg.f_section)
+        rows[cfg.f_order] = np.where(rows[cfg.f_directions] == 1, rows[cfg.f_sub], -rows[cfg.f_sub])
+        rows = rows.sort_values([cfg.f_path, cfg.f_leg, cfg.f_order], ignore_index=True)
+        if rows.duplicated([cfg.f_cell, cfg.f_path]).any():
+            raise InputDataError('A path goes twice through the same cell (U-turn or loop).')
+        same_path = lambda shift: (rows[cfg.f_path].shift(shift) == rows[cfg.f_path]).to_numpy()
         previous = np.where(same_path(1), np.arange(len(rows)) - 1, -1)
         following = np.where(same_path(-1), np.arange(len(rows)) + 1, -1)
-        if rows.duplicated(["cell", "path"]).any():
-            raise InputDataError("A path goes twice through the same cell (U-turn or loop).")
 
-        order = np.lexsort((rows["path"], rows["cell"]))        # final order: by cell, then path
-        new_index = np.empty_like(order)
-        new_index[order] = np.arange(len(order))
-        relink = lambda links: np.where(links[order] >= 0, new_index[np.maximum(links[order], 0)], -1)
-        return cls(rows["cell"].to_numpy()[order], rows["path"].to_numpy()[order],
-                   rows["directions"].to_numpy()[order], previous[order] == -1, relink(previous), relink(following))
+        order = np.lexsort((rows[cfg.f_path], rows[cfg.f_cell]))     # final order: by cell, then path
+        rank = np.empty_like(order)
+        rank[order] = np.arange(len(order))
+        relink = lambda links: np.where(links[order] >= 0, rank[np.maximum(links[order], 0)], -1)
+        self.cell = rows[cfg.f_cell].to_numpy()[order]
+        self.path = rows[cfg.f_path].to_numpy()[order]
+        self.direction = rows[cfg.f_directions].to_numpy()[order] - 1
+        self.first = previous[order] == -1
+        self.previous, self.next = relink(previous), relink(following)
+
+    def __len__(self):
+        return len(self.cells)
+
+    def column(self, name):
+        return self.cells[name].to_numpy()
+
+    def per_direction(self, values):
+        """Sum of entry values per cell and direction: array (cells, 2)."""
+        return np.column_stack([np.bincount(self.cell[self.direction == k], values[self.direction == k], len(self))
+                                for k in (0, 1)])
