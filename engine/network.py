@@ -1,6 +1,8 @@
 """
 The network: sections (lines with capacity attributes), their nodes and shortest paths.
 """
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import geopandas as gpd
@@ -13,9 +15,25 @@ from . import config as cfg
 from .errors import InputDataError
 
 
-def find_column(frame, name, aliases=()):
-    """Column of ``frame`` matching ``name`` or one of its aliases (case insensitive), else ``None``."""
-    upper = {c.upper(): c for c in frame.columns}
+def read_layer(source):
+    """GIS layer from a file or a QGIS source (``file.gpkg|layername=name``), or legacy SENSE csv (WKT first column).
+
+    The shapefile of a legacy csv is read when there is one.
+    """
+    path, _, layer = str(source).partition('|layername=')
+    path = Path(path)
+    if path.suffix.lower() == '.csv' and path.with_suffix('.shp').is_file():
+        path = path.with_suffix('.shp')
+    if path.suffix.lower() != '.csv':
+        return gpd.read_file(path, layer=layer.split('|')[0] or None)
+    table = pd.read_csv(path, sep=';', dtype=str, encoding='latin-1')
+    table = table.loc[:, ~table.columns.str.startswith('Unnamed')]
+    return gpd.GeoDataFrame(table.iloc[:, 1:], geometry=gpd.GeoSeries.from_wkt(table.iloc[:, 0]))
+
+
+def find_column(columns, name, aliases=()):
+    """Column among ``columns`` matching ``name`` or one of its aliases (case insensitive), else ``None``."""
+    upper = {c.upper(): c for c in columns}
     return next((upper[n.upper()] for n in (name, *aliases) if n and n.upper() in upper), None)
 
 
@@ -38,12 +56,12 @@ class Network:
         the area to length x width; the length includes the slope between both ends.
         """
         fields = {**cfg.FIELDS, **(fields or {})}
-        status = find_column(layer, fields[cfg.f_status])
+        status = find_column(layer.columns, fields[cfg.f_status])
         if status:
             layer = layer[layer[status].isna() | (layer[status].astype(str).str.strip() == '')]
         s = gpd.GeoDataFrame(geometry=shapely.line_merge(layer.geometry.values), crs=layer.crs)
         for column, name in fields.items():
-            source = find_column(layer, name, cfg.FIELD_ALIASES.get(column, ()))
+            source = find_column(layer.columns, name, cfg.FIELD_ALIASES.get(column, ()))
             if source is None and column in cfg.REQUIRED_FIELDS:
                 raise InputDataError(f'Field {name} not found in the network layer.')
             s[column] = layer[source].to_numpy() if source else np.nan

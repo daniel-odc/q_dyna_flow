@@ -6,5 +6,11 @@
   model with flow/density curves and stop and go, indicators.
 - Reading of SENSE scenario folders; results as GeoPackage (with a time layer for the temporal
   controller); command line `python -m q_dyna_flow.engine`.
+- Project folders: `project.json`, one folder per scenario (`scenario.json` and csv tables), results
+  (`results/<scenario>.gpkg` and `.json` summary).
+- QGIS interface: dock widget with the scenario list and one tab per step (project, network, demand,
+  behaviour, routes, stop and go, run, results); runs in the background; results styled with the levels
+  of service, animated with the temporal controller, time series of the selected cells.
+- Static assignment only runs; static assignment layers (total and per direction, styles of SENSE).
 - Tests on in-memory networks and on the SENSE validation scenarios.
 - The version reproducing SENSE outputs exactly is on the `legacy_checks` branch.

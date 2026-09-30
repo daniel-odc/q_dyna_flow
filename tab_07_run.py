@@ -1,0 +1,147 @@
+# -*- coding: utf-8 -*-
+"""
+/***************************************************************************
+ Q Dyna Flow
+ UI Run tab: dynamic assignment settings, runs of one or several scenarios in the background
+                              -------------------
+    Project     :   QDynaFlow
+    Version     :   0.1
+    Date        :   2026-09-30
+    Author      :   OpenDC
+    Email       :   dmarin@open-dc.com
+ ***************************************************************************/
+"""
+from qgis.core import QgsApplication
+from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtWidgets import QListWidgetItem
+
+from .tab_00_base import TabBase
+from .tasks import RunTask
+from . import qgis_layers as ql
+from . import ui_utils as uiu
+from . import zDeclarations as zd
+
+
+class TabRun(TabBase):
+    """
+    Run tab
+    :param parent: main UI logic (`UiLogic`)
+    """
+    UI_FILE = 'tab_07_run.ui'
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        # # Attributes:
+        self.task = None
+
+        # # UI widgets:
+        for button in (self.pushRunCurrent, self.pushRunChecked):
+            button.setIcon(QIcon(zd.icons['run']))
+        self.pushCancel.setIcon(QIcon(zd.icons['cancel']))
+
+        # # Connect to actions:
+        for spin in (self.spinTimeStep, self.spinSimulationTime, self.spinStuck):
+            spin.editingFinished.connect(self._update_settings)
+        self.lineLos.editingFinished.connect(self._update_settings)
+        for check in (self.checkDensity, self.checkSmooth, self.checkOffset):
+            check.toggled.connect(self._update_settings)
+        self.pushRunCurrent.clicked.connect(lambda: self._run([self.scenario.name]))
+        self.pushRunChecked.clicked.connect(lambda: self._run(self._checked()))
+        self.pushCancel.clicked.connect(lambda: self.task.cancel())
+        self.checkStaticOnly.toggled.connect(lambda checked: self.checkDynamicLayer.setEnabled(not checked))
+
+    def _update_settings(self):
+        try:
+            los = tuple(float(v) for v in self.lineLos.text().replace(';', ',').split(',') if v.strip())
+        except ValueError:
+            los = ()
+        if len(los) != 6:
+            uiu.show_message(self, 'Levels of service: the 6 upper densities of A to F, separated by commas.',
+                             error=True)
+            los = self.scenario.settings.los_steps
+        settings = self.scenario.settings.replace(
+            time_step=self.spinTimeStep.value(), simulation_time=self.spinSimulationTime.value() * 60,
+            los_steps=los, stuck_steps=self.spinStuck.value(), density_dependent=self.checkDensity.isChecked(),
+            smooth_profiles=self.checkSmooth.isChecked(), offset_walk_time=self.checkOffset.isChecked())
+        if settings != self.scenario.settings:
+            self.scenario.settings = settings
+            self.save()
+
+    def _checked(self):
+        items = (self.listScenarios.item(i) for i in range(self.listScenarios.count()))
+        return [item.text() for item in items if item.checkState() == Qt.Checked]
+
+    # # Runs ----------------------------------------------------------------
+    def _run(self, names):
+        if not names:
+            uiu.show_message(self, 'Check the scenarios to run.', error=True)
+            return
+        for name in names:                  # the result files are rewritten
+            ql.remove_file_layers(self.project.result_path(name))
+        self.task = RunTask(self.project, names, self.checkDynamicLayer.isChecked(), not self.checkStaticOnly.isChecked())
+        self.task.progressChanged.connect(lambda value: self.progressBar.setValue(int(value)))
+        self.task.done.connect(self._finished)
+        self._set_running(True)
+        self.labelStatus.setStyleSheet('')
+        self.labelStatus.setText(f'Running {", ".join(names)}...')
+        QgsApplication.taskManager().addTask(self.task)
+
+    def _set_running(self, running):
+        for widget in (self.groupSettings, self.pushRunCurrent, self.pushRunChecked, self._parent.scenario_list):
+            widget.setEnabled(not running)
+        self.pushCancel.setEnabled(running)
+        self.progressBar.setValue(0)
+
+    def _finished(self, outcomes):
+        """Keeps the results in memory, reports the runs and shows the results tab"""
+        self.task = None
+        self._set_running(False)
+        lines, failed = [], False
+        for name, outcome in outcomes.items():
+            if isinstance(outcome, Exception):
+                failed = True
+                lines.append(f'{name}: failed ({outcome})')
+                continue
+            self._parent.results[name] = outcome
+            self._parent.routes[name] = outcome.routes
+            lines.append(f'{name}: clearance time {uiu.format_time(outcome.dynamic.clearance_time)}'
+                         if outcome.dynamic is not None else
+                         f'{name}: static assignment, max {outcome.summary["static_max"]:,.0f} people on a section')
+        self.labelStatus.setStyleSheet('color: red' if failed else 'color: green')
+        self.labelStatus.setText('\n'.join(lines) or 'Cancelled.')
+        self._parent.update_all_tabs(exclude=self)
+        if outcomes and not failed:
+            self._parent.show_results(list(outcomes)[-1])
+
+    def _reset_ui(self):
+        self.listScenarios.clear()
+
+    def refresh_ui(self):
+        """Shows the settings of the scenario and the list of the scenarios to run"""
+        super().refresh_ui()
+        if self.scenario is None:
+            return
+        checked = set(self._checked()) or {self.scenario.name}
+        self.listScenarios.clear()
+        for name in self.project.scenarios:
+            item = QListWidgetItem(name)
+            item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
+            item.setCheckState(Qt.Checked if name in checked else Qt.Unchecked)
+            self.listScenarios.addItem(item)
+        s = self.scenario.settings
+        widgets = (self.spinTimeStep, self.spinSimulationTime, self.spinStuck, self.lineLos, self.checkDensity,
+                   self.checkSmooth, self.checkOffset)
+        for widget in widgets:
+            widget.blockSignals(True)
+        self.spinTimeStep.setValue(s.time_step)
+        self.spinSimulationTime.setValue(s.simulation_time / 60)
+        self.spinStuck.setValue(s.stuck_steps)
+        self.lineLos.setText(', '.join(f'{v:g}' for v in s.los_steps))
+        self.checkDensity.setChecked(s.density_dependent)
+        self.checkSmooth.setChecked(s.smooth_profiles)
+        self.checkOffset.setChecked(s.offset_walk_time)
+        for widget in widgets:
+            widget.blockSignals(False)
+        self.checkDensity.setEnabled(self.scenario.flow_density is not None or s.density_dependent)

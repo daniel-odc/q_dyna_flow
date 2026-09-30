@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>TabRoutes</class>
+ <widget class="QWidget" name="TabRoutes">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>400</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <layout class="QFormLayout" name="layoutForm">
+     <item row="0" column="0">
+      <widget class="QLabel" name="label_1">
+       <property name="text">
+        <string>Split coefficients:</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QLineEdit" name="lineSplit">
+       <property name="toolTip">
+        <string>Shares of the demand assigned at each iteration, e.g. "0.5, 0.3, 0.2" for up to 3 paths per OD pair (speeds are reduced with the speed / density curves between iterations). "1" = shortest path only.</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupManual">
+     <property name="title">
+      <string>Manual paths</string>
+     </property>
+     <layout class="QVBoxLayout" name="layoutManual">
+      <item>
+       <layout class="QHBoxLayout" name="layoutPick">
+        <item>
+         <widget class="QPushButton" name="pushPick">
+          <property name="text">
+           <string>Pick via points on the map</string>
+          </property>
+          <property name="checkable">
+           <bool>true</bool>
+          </property>
+          <property name="toolTip">
+           <string>Click on the map to add points the selected manual path goes through</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="horizontalSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="layoutCompute">
+     <item>
+      <widget class="QPushButton" name="pushCompute">
+       <property name="text">
+        <string>Compute routes</string>
+       </property>
+       <property name="toolTip">
+        <string>Run the route choice and show the routes on the map</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="labelInfo">
+       <property name="text">
+        <string/>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QTableWidget" name="tablePaths">
+     <property name="toolTip">
+      <string>Paths of the route choice: select rows to select the routes on the map</string>
+     </property>
+     <property name="selectionBehavior">
+      <enum>QAbstractItemView::SelectRows</enum>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

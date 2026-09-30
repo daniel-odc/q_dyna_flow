@@ -95,6 +95,23 @@ f_flow = 'flow'                     # people leaving a cell during a step
 # # GeoPackage layers ---------------------------------------------------------------------------
 l_sections, l_routes, l_cells, l_dynamic = 'sections', 'routes', 'cells', 'dynamic'
 
+# # Project files --------------------------------------------------------------------------------
+PROJECT_FILE = 'project.json'
+SCENARIOS_DIR = 'scenarios'         # one folder per scenario
+RESULTS_DIR = 'results'             # one GeoPackage per scenario
+SCENARIO_FILE = 'scenario.json'
+MATRIX_FILE = 'od_matrix.csv'
+PROFILE_IDS_FILE = 'od_profiles.csv'
+PROFILES_FILE = 'profiles.csv'
+SPEED_CURVES_FILE = 'speed_curves.csv'
+FLOW_DENSITY_FILE = 'flow_density_type_{}.csv'
+MANUAL_PATHS_FILE = 'manual_paths.csv'
+STOP_AND_GO_FILE = 'stop_and_go.csv'
+# #     json keys
+k_name, k_client, k_description = 'name', 'client', 'description'
+k_network, k_od_nodes, k_fields, k_od_id_field = 'network', 'od_nodes', 'fields', 'od_id_field'
+k_settings = 'settings'
+
 # # Constants ------------------------------------------------------------------------------------
 BOUNDARY_TYPE = 1
 FRUIN_LOS = (0.31, 0.43, 0.72, 1.08, 2.17, 4.0)     # upper densities (ppl/m2) of levels of service A to F

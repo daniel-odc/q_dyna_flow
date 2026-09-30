@@ -1,182 +1,215 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow code logic
- Main logic implementation
+ Q Dyna Flow
+ Main logic: project and current scenario shared by the scenario list and the tabs
                               -------------------
-    Project     :   Template
-    Version     :   0.0
-    Date        :   2025-02-28
+    Project     :   QDynaFlow
+    Version     :   0.1
+    Date        :   2026-09-30
     Author      :   OpenDC
-    Email       :   info@open-dc.com
+    Email       :   dmarin@open-dc.com
  ***************************************************************************/
-
 """
-import os
-# import time
-# from os.path import join
-# from qgis.PyQt import QtWidgets, uic
-# from qgis.PyQt.QtCore import pyqtSignal
-# from qgis.PyQt.QtCore import Qt  #, QTimer
-from PyQt5.QtGui import QIcon, QPixmap #, QMovie, QColor
-from qgis.PyQt.QtWidgets import QMenuBar, QAction, QFileDialog, QVBoxLayout  #, QWidget, QDialog, QVBoxLayout, QLabel #,QSpinBox
-# from qgis.PyQt.QtCore import QCoreApplication # QSettings, QCoreApplication, QTranslator, QLocale
+import logging
+from os.path import join
+from pathlib import Path
 
-# # Import the main window UI dialogs:
+from qgis.core import Qgis, QgsApplication, QgsMessageLog
+from qgis.PyQt.QtCore import Qt, QUrl
+from qgis.PyQt.QtGui import QDesktopServices, QIcon
+from qgis.PyQt.QtWidgets import QAction, QApplication, QMenuBar
+
+from .engine import config as cfg, Project, QDynaFlowError
 from .q_dyna_flow_dialog import QDynaFlowDialog
-
-# # Import external dialogs if applicable:
-from .ui_external_widget import UiExternalWidget
-
+from .scenario_list import ScenarioList
+from .tab_01_project import TabProject
+from .tab_02_network import TabNetwork
+from .tab_03_demand import TabDemand
+from .tab_04_behaviour import TabBehaviour
+from .tab_05_routes import TabRoutes
+from .tab_06_stop_and_go import TabStopAndGo
+from .tab_07_run import TabRun
+from .tab_08_results import TabResults
+from . import ui_utils as uiu
 from . import zDeclarations as zd
 
-""" ------------------------------------------------------------
-    Plugin main logic
------------------------------------------------------------- """
+# # Tab classes and the layouts of the main dialog receiving them:
+TABS = {'project': (TabProject, 'layoutProject'), 'network': (TabNetwork, 'layoutNetwork'),
+        'demand': (TabDemand, 'layoutDemand'), 'behaviour': (TabBehaviour, 'layoutBehaviour'),
+        'routes': (TabRoutes, 'layoutRoutes'), 'stop_and_go': (TabStopAndGo, 'layoutStopGo'),
+        'run': (TabRun, 'layoutRun'), 'results': (TabResults, 'layoutResults')}
+SCENARIOS_WIDTH = 300         # width of the scenario list when shown (pixels)
+LEVELS = {logging.ERROR: Qgis.Critical, logging.WARNING: Qgis.Warning}
 
-class UiLogic():
+
+class MessageLogHandler(logging.Handler):
+    """Sends the engine logs to the QGIS message log (thread safe: runs log from the task threads)"""
+
+    def emit(self, record):
+        QgsMessageLog.logMessage(self.format(record), zd.log_tag, LEVELS.get(record.levelno, Qgis.Info))
+
+
+class UiLogic:
     """
-    Class having all the logic implemented from the UI
+    Main logic: holds the project and the current scenario, and refreshes the scenario list and the tabs
+    :param iface: QGIS interface
     """
 
     def __init__(self, iface=None):
-        """
-        Constructor
-        Signals and definitions in `build_ui`
-        """
         self.iface = iface
         self.dlg = QDynaFlowDialog()
-        self.menu_items = None  # defined in build_ui
-        self.ui_external_widget = None
+        self.dlg.logic = self           # keeps this object alive with the dock widget
+        self.project = None
+        self.current_name = None
+        self.routes = {}                # {scenario: Routes} computed in this session
+        self.results = {}               # {scenario: Results} run in this session
+        self.scenario_list = None
+        self.tabs = {}
 
-        self.plugin_path = os.path.abspath(__file__)
+        # # Engine logs -> QGIS message log -> log panel:
+        logger = logging.getLogger(__package__)
+        logger.handlers = [h for h in logger.handlers if type(h).__name__ != MessageLogHandler.__name__]
+        logger.addHandler(MessageLogHandler())
+        logger.setLevel(logging.INFO)
 
-        # # # Translation: TO MAKE WORK
-        # self.translator = None
-        #
-        # # # Determine user locale (QGIS stores it in settings; fallback to system)
-        # settings = QSettings()
-        # # # Examples of possible locale strings: "fr_FR", "fr", "en_US"
-        # locale = settings.value("locale/userLocale", QLocale.system().name())
-        # lang = locale[0:2]  # keep "fr" from "fr_FR"
-        #
-        # # # Load MyPlugin_<lang>.qm from i18n/
-        # i18n_dir = os.path.join(self.plugin_path, "i18n")
-        # qm_path = os.path.join(i18n_dir, f"QDynaFlow_{lang}.qm")
-        #
-        # if os.path.exists(qm_path):
-        #     self.translator = QTranslator()
-        #     self.translator.load(qm_path)
-        #     QCoreApplication.installTranslator(self.translator)
-
-    def _startup_tests(self):
-        """
-        Test function to be run straight after the dialog is open to avoid wasting time selecting files
-        :return:
-        """
-        # file_path = join(zd.path_plugin, '_notebooks/data_inputs/Mio_4jours_Part1.xlsx')
-
-        self.build_ui()
-
-        # # Do actions:
+    @property
+    def current_scenario(self):
+        return self.project.scenarios.get(self.current_name) if self.project is not None else None
 
     def build_ui(self):
-        # print('BUILDING UI...')
-
-        # # Set window icon: DOES NOT WORK
-        # self.dlg.setWindowIcon(QIcon(zd.icons['cdvia']))
-        # self.dlg.setWindowIcon(QIcon(join(path_zd.icons, 'cdvia-50.png')))
-
-        # # Update UI components:
-        layout = self.dlg.mainGrid  # Grid layout in
-
-        # # Add menu actions -------------------------------------------------:
+        """Adds the menu, the scenario list and the tabs to the dock widget"""
         menu_bar = QMenuBar(self.dlg)
-        self.menu_items = {
-            'File': [
-                {'label': 'Open', 'function': self.menu_open_file, 'icon': zd.icons['file']},
-                {'label': 'Quit', 'function': self.menu_quit, 'icon': zd.icons['quit']},
-            ],
-            'Help': [
-                {'label': 'Help', 'function': self.menu_help, 'icon': zd.icons['help']},
-                {'label': 'Plugin update', 'function': self.menu_update_plugin, 'icon': zd.icons['refresh']},
-            ]
+        menus = {
+            'Project': [('New project...', self.new_project, 'folder'), ('Open project...', self.open_project, 'file'),
+                        ('Import a SENSE project...', self.import_sense_project, 'import'),
+                        ('Close', self.dlg.close, 'quit')],
+            'Help': [('User guide', self.menu_help, 'help')],
         }
-
-        for label, values in self.menu_items.items():
-            menu = menu_bar.addMenu(label)
-            for actions in values:
-                action = QAction(actions['label'], self.dlg)
-                action.triggered.connect(actions['function'])
+        for title, actions in menus.items():
+            menu = menu_bar.addMenu(title)
+            for label, function, icon in actions:
+                action = QAction(QIcon(zd.icons[icon]), label, self.dlg)
+                action.triggered.connect(function)
                 menu.addAction(action)
-                action.setIcon(QIcon(actions['icon']))
+        view = menu_bar.addMenu('View')
+        self.action_scenarios = view.addAction('Scenario list')
+        self.action_scenarios.setCheckable(True)
+        self.action_scenarios.setChecked(True)
+        self.action_scenarios.toggled.connect(self._show_scenarios)
+        self.dlg.mainGrid.setMenuBar(menu_bar)
 
-        layout.setMenuBar(menu_bar)
-
-        # # Add footer details ------------------------------------------------:
+        # # Footer:
         self.dlg.footerVersion.setText(zd.footer['version'])
         self.dlg.footerAuthor.setText(zd.footer['author'])
         self.dlg.footerIcon.setPixmap(zd.footer['icon'])
 
-        # # Set frame layout to import other UI components  in frame ----------:
-        # self.tabX = None  # Initialised with correct widget depending on raw file: ex: UiMain_tabInfo_cl(iface=self.iface, survey=self.survey)
-        # self.tab_layout_xxx = QVBoxLayout(self.dlg.tabX)
+        # # Scenario list and tabs:
+        self.scenario_list = ScenarioList(self)
+        self.dlg.layoutScenarios.addWidget(self.scenario_list)
+        self.dlg.splitterSide.setStretchFactor(1, 1)            # extra width to the tabs
+        self._show_scenarios(True)
+        self.dlg.splitterSide.splitterMoved.connect(self._scenarios_moved)
+        for key, (tab_class, layout) in TABS.items():
+            self.tabs[key] = tab_class(self)
+            getattr(self.dlg, layout).addWidget(self.tabs[key])
+        QgsApplication.messageLog().messageReceived.connect(self._log)
 
-        # # Connections -------------------------------------------------------:
-        self.dlg.pushExternalWidget.clicked.connect(self.show_external_widget)
-
+        self.refresh_ui()
         return self.dlg
 
-    # def tr(self, text):
-    #     # # Qt plural handling: pass n when the string includes %n
-    #     return QCoreApplication.translate('QDynaFlow', text)
+    def _show_scenarios(self, visible):
+        """Shows the scenario list with its default width, or collapses it"""
+        total = sum(self.dlg.splitterSide.sizes())
+        width = min(SCENARIOS_WIDTH, total // 2) if visible else 0
+        self.dlg.splitterSide.setSizes([width, total - width])
 
-    def menu_open_file(self):
-        """
-        Opens raw file
-        :return:
-        """
-        file_path, _ = QFileDialog.getOpenFileName(self.dlg,
-                                                   caption='Select file',
-                                                   directory='',
-                                                   filter=zd.files_filters
-                                                   )
-        if file_path:
-            # # do something:
-            pass
-        else:
-            pass
-        pass
+    def _scenarios_moved(self):
+        """Keeps the View menu in line with the list collapsed / opened with the splitter"""
+        self.action_scenarios.blockSignals(True)
+        self.action_scenarios.setChecked(self.dlg.splitterSide.sizes()[0] > 0)
+        self.action_scenarios.blockSignals(False)
 
-    def menu_quit(self):
-        """
-        Quit UI
-        :return:
-        """
-        print('closing project TO DO...')
-        pass
+    def _log(self, message, tag, level):
+        if tag == zd.log_tag:
+            self.dlg.textLog.appendPlainText(message)
 
+    # # Project ---------------------------------------------------------------
+    def _set_project(self, load):
+        """Sets the project returned by `load()` (wait cursor, errors shown)"""
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            project = load()
+        except (QDynaFlowError, OSError, ValueError, KeyError) as error:
+            QApplication.restoreOverrideCursor()
+            uiu.show_message(self.dlg, f'Project not loaded: {error}', error=True)
+            return
+        QApplication.restoreOverrideCursor()
+        self.project, self.routes, self.results = project, {}, {}
+        logging.getLogger(__package__).info('Project %s: %d scenario(s)', project.folder, len(project.scenarios))
+        self.select_scenario(next(iter(project.scenarios), None))
+
+    def new_project(self):
+        folder = uiu.select_folder(self.dlg, 'Folder of the new project (empty folder)')
+        if not folder:
+            return
+        if (Path(folder) / cfg.PROJECT_FILE).is_file() and \
+                not uiu.ask_yes_no(self.dlg, 'This folder already holds a project: replace its project file?'):
+            return
+        self._set_project(lambda: Project.create(folder))
+
+    def open_project(self):
+        folder = uiu.select_folder(self.dlg, 'Folder of the project')
+        if folder:
+            self._set_project(lambda: Project.load(folder))
+
+    def import_sense_project(self):
+        source = uiu.select_folder(self.dlg, 'SENSE project folder (scenarios in sub folders)')
+        target = source and uiu.select_folder(self.dlg, 'Folder of the new Q Dyna Flow project')
+        if target:
+            self._set_project(lambda: Project.from_sense_folder(source, target))
+
+    def update_project(self, names=None, current=..., refresh=True):
+        """
+        Saves the project after a change
+        :param names: scenarios to save (None: all, []: project file only)
+        :param current: new current scenario (unchanged by default)
+        :param refresh: refresh the scenario list and all tabs
+        """
+        try:
+            self.project.save(names)
+        except OSError as error:
+            uiu.show_message(self.dlg, f'Project not saved: {error}', error=True)
+        for cache in (self.routes, self.results):
+            for name in set(cache) - set(self.project.scenarios):
+                del cache[name]
+        if current is not ...:
+            self.current_name = current if current is not None else next(iter(self.project.scenarios), None)
+        if refresh:
+            self.refresh_ui()
+
+    def select_scenario(self, name):
+        """Makes the scenario current and adds its network and OD-node layers to the map"""
+        self.current_name = name
+        self.tabs['network'].load_layers()
+        self.refresh_ui()
+
+    def show_results(self, name):
+        self.tabs['results'].select(name)
+        self.dlg.tabAll.setCurrentWidget(self.dlg.tabResults)
+
+    # # Refresh -----------------------------------------------------------------
+    def refresh_ui(self):
+        p = self.project
+        self.dlg.labelProject.setText(f'{p.name} ({p.folder})' if p is not None else 'No project: create or open one.')
+        self.scenario_list.refresh_ui()
+        self.update_all_tabs()
+
+    def update_all_tabs(self, exclude=None):
+        for tab in self.tabs.values():
+            if tab is not exclude:
+                tab.refresh_ui()
+
+    # # Menu ----------------------------------------------------------------------
     def menu_help(self):
-        """
-        Opens help file
-        :return:
-        """
-        print('opening help TO DO...')
-        pass
-
-    def menu_update_plugin(self):
-        """
-        Downloads the latest plugin version
-        """
-        print('download plugin version TO DO...')
-        pass
-
-    def show_external_widget(self):
-        """
-        Opens an external widget and pass eventually arg to it
-        """
-        self.ui_external_widget = UiExternalWidget()
-        self.ui_external_widget.show()
-
-
-
+        QDesktopServices.openUrl(QUrl.fromLocalFile(join(zd.path_plugin, 'docs', 'user_guide.md')))

@@ -10,13 +10,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import geopandas as gpd
 
 from . import config as cfg
 from .curves import FlowDensityCurves, SpeedCurves
 from .demand import Demand
 from .errors import InputDataError
-from .network import Network
+from .network import Network, read_layer
 from .scenario import Scenario
 
 log = logging.getLogger(__name__)
@@ -50,16 +49,6 @@ def read_grid(path, index_type=float, column_type=float):
     return grid
 
 
-def read_layer(path):
-    """GIS layer, or legacy csv with a WKT first column."""
-    if path.with_suffix('.shp').is_file():
-        return gpd.read_file(path.with_suffix('.shp'))
-    if path.suffix.lower() != '.csv':
-        return gpd.read_file(path)
-    table = read_table(path, dtype=str)
-    return gpd.GeoDataFrame(table.iloc[:, 1:], geometry=gpd.GeoSeries.from_wkt(table.iloc[:, 0]))
-
-
 def read_flow_density(path):
     """Blocks ``TYPE;<type>`` / ``label;shares...`` / ``density;factors...``."""
     rows = pd.read_csv(path, sep=';', header=None, dtype=str, encoding=ENCODING).fillna('')
@@ -87,7 +76,7 @@ def read_stop_and_go(path):
     """``name;start;end;stop;go`` in minutes (end 0 = until the end)."""
     table = read_table(path)
     table.columns = [cfg.f_name, cfg.f_start, cfg.f_end, cfg.f_stop, cfg.f_go]
-    table[[cfg.f_start, cfg.f_end, cfg.f_stop, cfg.f_go]] *= 60
+    table[[cfg.f_start, cfg.f_end, cfg.f_stop, cfg.f_go]] = table.iloc[:, 1:].astype(float) * 60
     table.loc[table[cfg.f_end] <= 0, cfg.f_end] = np.inf
     return table
 
@@ -134,6 +123,9 @@ def read_sense_scenario(folder, search_dirs=()):
     optional = {key: find(key) for key in ('speedDensityCurves_file', 'flowDensityCurves_file', 'manual_paths_file',
                                            'stopAndGo_file')}
     read_if = lambda key, reader: reader(optional[key]) if optional[key] is not None else None
+    gis_path = lambda path: path.with_suffix('.shp') if path.with_suffix('.shp').is_file() else path
+    sources = {cfg.k_network: str(gis_path(files['network_file'])), cfg.k_od_nodes: str(gis_path(files['ODnodes_file'])),
+               cfg.k_fields: fields, cfg.k_od_id_field: arg.get('od_id', cfg.OD_ID_FIELD)}
     return Scenario(
         name=folder.name,
         network=Network.from_layer(read_layer(files['network_file']), od_nodes, fields),
@@ -142,4 +134,4 @@ def read_sense_scenario(folder, search_dirs=()):
         flow_density=read_if('flowDensityCurves_file', read_flow_density),
         manual_paths=read_if('manual_paths_file', read_manual_paths),
         stop_and_go=read_if('stopAndGo_file', read_stop_and_go),
-        settings=settings)
+        settings=settings, sources=sources)

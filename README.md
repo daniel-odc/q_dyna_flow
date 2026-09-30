@@ -24,11 +24,15 @@ SENSE outputs exactly is kept on the `legacy_checks` branch.
 | Reading SENSE scenario folders | ✅ |
 | GeoPackage outputs (with a time layer for the QGIS temporal controller) | ✅ |
 | Command line | ✅ |
-| QGIS user interface | 🚧 to do |
+| Project folders (scenarios, inputs as csv, results) | ✅ |
+| QGIS user interface (dock widget, one tab per step) | ✅ |
 
 ## Quick start
 
-With the Python of QGIS, from the QGIS plugins folder:
+In QGIS: *Plugins > Q Dyna Flow*, then *Project > New project* (or *Import a SENSE project*), see the
+[user guide](docs/user_guide.md).
+
+Without the interface, with the Python of QGIS, from the QGIS plugins folder:
 
 ```bash
 python -m q_dyna_flow.engine "path/to/sense/project"
@@ -46,13 +50,15 @@ outcomes['sc_01'].summary             # clearance time, peak time, queues, level
 
 ## Documentation
 
+* [User guide](docs/user_guide.md): the QGIS interface, tab by tab
 * [Engine guide](docs/engine_guide.md): inputs, API, command line, outputs
 * [Model](docs/model.md): route choice and cell transmission model
 * [Developer guide](docs/dev_guide.md): layout, tests, conventions
 
 ## Requirements
 
-Only the libraries shipped with QGIS 3.34+ (numpy, pandas, scipy, shapely 2, geopandas).
+Only the libraries shipped with QGIS 3.34+ (numpy, pandas, scipy, shapely 2, geopandas, pyogrio;
+matplotlib for the time series plots).
 
 ## Licence
 

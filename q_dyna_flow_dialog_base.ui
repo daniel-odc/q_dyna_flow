@@ -6,150 +6,177 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>505</width>
-    <height>321</height>
+    <width>700</width>
+    <height>800</height>
    </rect>
-  </property>
-  <property name="styleSheet">
-   <string notr="true">background-color: white;</string>
   </property>
   <property name="windowTitle">
    <string>Q Dyna Flow</string>
   </property>
   <widget class="QWidget" name="dockWidgetContents">
-   <layout class="QGridLayout" name="gridLayout">
-    <item row="2" column="0">
-     <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0">
-      <property name="sizeConstraint">
-       <enum>QLayout::SetMinimumSize</enum>
-      </property>
-      <item>
-       <layout class="QHBoxLayout" name="horizontalLayout" stretch="0,0,0,0,0">
-        <property name="sizeConstraint">
-         <enum>QLayout::SetMinimumSize</enum>
-        </property>
-        <item>
-         <widget class="QLabel" name="footerVersion">
-          <property name="maximumSize">
-           <size>
-            <width>16777215</width>
-            <height>30</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>footerVersion</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <spacer name="horizontalSpacer_2">
-          <property name="orientation">
-           <enum>Qt::Horizontal</enum>
-          </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>40</width>
-            <height>20</height>
-           </size>
-          </property>
-         </spacer>
-        </item>
-        <item>
-         <widget class="QLabel" name="footerAuthor">
-          <property name="minimumSize">
-           <size>
-            <width>0</width>
-            <height>0</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>16777215</width>
-            <height>30</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>footerAuthor</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <spacer name="horizontalSpacer">
-          <property name="orientation">
-           <enum>Qt::Horizontal</enum>
-          </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>40</width>
-            <height>20</height>
-           </size>
-          </property>
-         </spacer>
-        </item>
-        <item>
-         <widget class="QLabel" name="footerIcon">
-          <property name="maximumSize">
-           <size>
-            <width>16777215</width>
-            <height>30</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>footerIcon</string>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </item>
-     </layout>
-    </item>
-    <item row="0" column="0">
+   <layout class="QVBoxLayout" name="mainLayout">
+    <item>
      <layout class="QGridLayout" name="mainGrid">
-      <property name="sizeConstraint">
-       <enum>QLayout::SetMaximumSize</enum>
-      </property>
-      <property name="topMargin">
-       <number>10</number>
-      </property>
       <item row="0" column="0">
-       <widget class="QFrame" name="frame">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>150</height>
-         </size>
+       <widget class="QLabel" name="labelProject">
+        <property name="styleSheet">
+         <string notr="true">font-weight: bold; font-size: 11pt</string>
         </property>
-        <property name="frameShape">
-         <enum>QFrame::NoFrame</enum>
+        <property name="text">
+         <string>No project: create or open one (menu Project)</string>
         </property>
-        <property name="frameShadow">
-         <enum>QFrame::Raised</enum>
+        <property name="wordWrap">
+         <bool>true</bool>
         </property>
-        <layout class="QGridLayout" name="gridLayout_2">
-         <item row="0" column="0">
-          <widget class="QPushButton" name="pushExternalWidget">
-           <property name="text">
-            <string>Show external widget</string>
-           </property>
-          </widget>
-         </item>
-        </layout>
        </widget>
       </item>
      </layout>
     </item>
-    <item row="1" column="0">
-     <spacer name="verticalSpacer">
+    <item>
+     <widget class="QSplitter" name="splitterMain">
       <property name="orientation">
        <enum>Qt::Vertical</enum>
       </property>
-      <property name="sizeHint" stdset="0">
-       <size>
-        <width>20</width>
-        <height>40</height>
-       </size>
-      </property>
-     </spacer>
+      <widget class="QSplitter" name="splitterSide">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="childrenCollapsible">
+        <bool>true</bool>
+       </property>
+       <widget class="QFrame" name="frameScenarios">
+        <layout class="QVBoxLayout" name="layoutScenarios">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+        </layout>
+       </widget>
+       <widget class="QTabWidget" name="tabAll">
+        <property name="currentIndex">
+         <number>0</number>
+        </property>
+        <widget class="QWidget" name="tabProject">
+         <attribute name="title">
+          <string>Project</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="layoutProject"/>
+        </widget>
+        <widget class="QWidget" name="tabNetwork">
+         <attribute name="title">
+          <string>Network</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="layoutNetwork"/>
+        </widget>
+        <widget class="QWidget" name="tabDemand">
+         <attribute name="title">
+          <string>Demand</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="layoutDemand"/>
+        </widget>
+        <widget class="QWidget" name="tabBehaviour">
+         <attribute name="title">
+          <string>Behaviour</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="layoutBehaviour"/>
+        </widget>
+        <widget class="QWidget" name="tabRoutes">
+         <attribute name="title">
+          <string>Routes</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="layoutRoutes"/>
+        </widget>
+        <widget class="QWidget" name="tabStopGo">
+         <attribute name="title">
+          <string>Stop and go</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="layoutStopGo"/>
+        </widget>
+        <widget class="QWidget" name="tabRun">
+         <attribute name="title">
+          <string>Run</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="layoutRun"/>
+        </widget>
+        <widget class="QWidget" name="tabResults">
+         <attribute name="title">
+          <string>Results</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="layoutResults"/>
+        </widget>
+       </widget>
+      </widget>
+      <widget class="QPlainTextEdit" name="textLog">
+       <property name="readOnly">
+        <bool>true</bool>
+       </property>
+       <property name="placeholderText">
+        <string>Messages</string>
+       </property>
+      </widget>
+     </widget>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="layoutFooter">
+      <item>
+       <widget class="QLabel" name="footerVersion">
+        <property name="text">
+         <string>footerVersion</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="spacerFooter1">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="footerAuthor">
+        <property name="text">
+         <string>footerAuthor</string>
+        </property>
+        <property name="openExternalLinks">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="spacerFooter2">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="footerIcon">
+        <property name="text">
+         <string/>
+        </property>
+       </widget>
+      </item>
+     </layout>
     </item>
    </layout>
   </widget>

@@ -129,5 +129,5 @@ class Routes:
         lines = [shapely.line_merge(shapely.MultiLineString(
             [geometry[s] if d == 1 else geometry[s].reverse() for s, d in zip(route, directions)]))
             for route, directions in zip(self.paths[cfg.f_sections], self.paths[cfg.f_directions])]
-        return gpd.GeoDataFrame(self.paths.drop(columns=[cfg.f_nodes, cfg.f_sections, cfg.f_directions]),
-                                geometry=lines, crs=self.network.sections.crs)
+        paths = self.paths.drop(columns=[cfg.f_nodes, cfg.f_sections, cfg.f_directions])
+        return gpd.GeoDataFrame(paths.rename_axis(cfg.f_path).reset_index(), geometry=lines, crs=self.network.sections.crs)

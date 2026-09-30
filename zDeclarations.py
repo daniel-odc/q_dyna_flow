@@ -4,11 +4,11 @@
 """
 /***************************************************************************
  Q Dyna Flow
- Global variables declarations
+ Global variables declarations (user interface)
                               -------------------
     Project     :   QDynaFlow
-    Version     :   0.0
-    Date        :   2024-11-14
+    Version     :   0.1
+    Date        :   2026-09-30
     Author      :   OpenDC
     Email       :   dmarin@open-dc.com
  ***************************************************************************/
@@ -20,31 +20,47 @@ import os
 from os.path import join
 
 # # Libs:
-# import pandas as pd
 try:
-    from PyQt5.QtGui import QPixmap  # , QIcon,
+    from qgis.PyQt.QtGui import QPixmap, QColor
     pyqt_import = True
-except:
-    print('could not import "PyQt5.QtGui" from zDeclarations')
+except ImportError:
+    print('could not import "qgis.PyQt.QtGui" from zDeclarations')
     pyqt_import = False
 
 path_plugin = os.path.dirname(os.path.realpath(__file__))
+path_ui = join(path_plugin, 'ui')
 
-version = 0.0
+version = 0.1
 author = "OpenDC"
+app_name = 'Q Dyna Flow'
+log_tag = 'Q Dyna Flow'     # tab of the QGIS log messages panel
+
+# # Default styles of the scenario layers (used when the layer has no .qml of its own) ----:
+dir_styles = join(path_plugin, 'styles')
+styles = {'network': join(dir_styles, 'network.qml'), 'od_nodes': join(dir_styles, 'od_nodes.qml'),
+          'static': join(dir_styles, 'static.qml'), 'static_per_direction': join(dir_styles, 'static_per_direction.qml')}
 
 # # Plugin icons ----------------------------------------------------:
-path_icons = join(path_plugin, 'icons')
-width_icon = 2000
+dir_icons = join(path_plugin, 'icons')
 
 path_icons = {
-    'apply': join(path_icons, 'apply-67.png'),
-    'cancel': join(path_icons, 'cancel-50.png'),
-    'file': join(path_icons, 'file-50.png'),
-    'help': join(path_icons, 'help-50.png'),
-    'quit': join(path_icons, 'quit-50.png'),
-    'refresh': join(path_icons, 'refresh-50.png'),
-    'odc': join(path_icons, 'odc_green-16.png'),
+    'add': join(dir_icons, 'add-40.png'),
+    'apply': join(dir_icons, 'apply-67.png'),
+    'cancel': join(dir_icons, 'cancel-50.png'),
+    'copy': join(dir_icons, 'file-50.png'),
+    'export': join(dir_icons, 'export-50.png'),
+    'file': join(dir_icons, 'file-50.png'),
+    'folder': join(dir_icons, 'folder-50.png'),
+    'help': join(dir_icons, 'help-50.png'),
+    'import': join(dir_icons, 'upload-50.png'),
+    'map': join(dir_icons, 'map-64.png'),
+    'pick': join(dir_icons, 'gps-50.png'),
+    'quit': join(dir_icons, 'quit-50.png'),
+    'refresh': join(dir_icons, 'refresh-50.png'),
+    'remove': join(dir_icons, 'remove-48.png'),
+    'rename': join(dir_icons, 'fix-50.png'),
+    'run': join(dir_icons, 'next-50.png'),
+    'odc': join(dir_icons, 'odc_green-16.png'),
 }
 icons = {}
 if pyqt_import is True:
@@ -55,8 +71,36 @@ if pyqt_import is True:
 footer = {'version': f'Version {version}',
           'disclaimer': '<a target="_blank" href="https://icons8.com">All</a> icons by <a target="_blank" href="https://icons8.com">Icons8</a>',
           'author': 'Author: <a target="_blank" href="https://www.open-dc.com"> OpenDC </a>(info@open-dc.com)',
-          'icon': icons['odc'].scaledToWidth(50),
+          'icon': icons['odc'].scaledToWidth(50) if pyqt_import else None,
           }
 
-files_filters = ("All files (*)")  # Excel (*.xls *.xlsx *.xlsm);;
+# # File dialogs ------------------------------------------------------:
+files_filters = {
+    'csv': 'CSV files (*.csv)',
+    'layer': 'GIS layers (*.gpkg *.shp *.geojson);;All files (*)',
+}
 
+# # Results styling ---------------------------------------------------:
+# #     Fruin levels of service A to F then beyond (Q):
+los_colors = ['#1a9641', '#a6d96a', '#ffffbf', '#fdae61', '#f46d43', '#d7191c', '#7b0000']
+# #     Indicators of the cells layer proposed for the map (field: label):
+cell_indicators = {
+    'density_max': 'Max density (ppl/m²)',
+    'density_peak': 'Density at peak time (ppl/m²)',
+    'pop_max': 'Max population (ppl)',
+    'flow_rate_max': 'Max flow rate (ppl/m/min)',
+    'queue_max': 'Max queue (ppl)',
+    'clearance_time': 'Clearance time (s)',
+}
+# #     Summary labels:
+summary_labels = {
+    'paths': ('Paths', 'int'),
+    'people': ('People assigned', 'int'),
+    'static_max': ('Max static assignment on a section (ppl)', 'int'),
+    'clearance_time': ('Clearance time', 'time'),
+    'stuck': ('Opposite flows blocked', 'bool'),
+    'peak_time': ('Peak time', 'time'),
+    'peak_population': ('People in the network at peak time', 'int'),
+    'max_queue': ('Max people queuing', 'int'),
+    'time_with_queue': ('Time with queues', 'time'),
+}

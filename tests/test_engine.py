@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 import pandas as pd
 import geopandas as gpd
+import pyogrio
 from shapely.geometry import LineString, Point
 
 from q_dyna_flow.engine import (Demand, Network, NoRouteError, Project, Scenario, Settings,
@@ -141,6 +142,43 @@ class ProjectTest(unittest.TestCase):
             layers = ('sections', 'routes', 'cells', 'dynamic')
             for layer in layers:
                 self.assertGreater(len(gpd.read_file(project.result_path('corridor'), layer=layer)), 0)
+            self.assertAlmostEqual(project.summary('corridor')['clearance_time'], 159.0, delta=1)
+
+    def test_static_assignment_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Project(folder)
+            project.add(corridor())
+            project.run()
+            results = project.run_scenario('corridor', dynamic=False)      # replaces the dynamic results
+            self.assertIsNone(results.dynamic)
+            self.assertEqual(project.summary('corridor'), {'paths': 1.0, 'people': 60.0, 'static_max': 60.0})
+            layers = [name for name, _ in pyogrio.list_layers(project.result_path('corridor'))]
+            self.assertEqual(layers, [cfg.l_sections, cfg.l_routes])
+
+    def test_save_load_rename_remove(self):
+        with tempfile.TemporaryDirectory() as folder:
+            scenario, gpkg = corridor(), f'{folder}/inputs.gpkg'
+            gpd.GeoDataFrame({'ID': range(3), 'TYPE': [1, 2, 1], 'WIDTH': 1.0, 'DENS_LIMIT': 4.0, 'FR_LIM_1W': 60.0,
+                              'FR_LIM_2W': 40.0, 'FREE_SPEED': 1.0},
+                             geometry=scenario.network.sections.geometry.to_list()).to_file(gpkg, layer='network')
+            gpd.GeoDataFrame({'OD_ID': [1, 2]}, geometry=[Point(0, 0), Point(102, 0)]).to_file(gpkg, layer='od')
+            scenario.sources = {cfg.k_network: f'{gpkg}|layername=network', cfg.k_od_nodes: f'{gpkg}|layername=od'}
+            project = Project(folder)
+            project.add(scenario)
+            project.save()
+
+            loaded = Project.load(folder)
+            self.assertEqual(loaded.scenarios['corridor'].sources[cfg.k_network], 'inputs.gpkg|layername=network')
+            self.assertAlmostEqual(loaded.run_scenario('corridor').dynamic.clearance_time, 159.0, delta=1)
+            loaded.copy('corridor', 'copy')
+            loaded.save(names=[])                                   # project file only: copy not saved
+            self.assertFalse(loaded.scenario_folder('copy').exists())
+            loaded.rename('corridor', 'renamed')
+            self.assertIsNotNone(loaded.summary('renamed'))
+            loaded.save()
+            loaded.remove('renamed')
+            self.assertEqual(list(Project.load(folder, build_networks=False).scenarios), ['copy'])
+            self.assertFalse(loaded.result_path('renamed').exists())
 
 
 if __name__ == '__main__':

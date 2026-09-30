@@ -25,7 +25,7 @@ class Demand:
     """
 
     def __init__(self, od_nodes, matrix, profiles, profile_ids=None):
-        self.od_nodes = od_nodes.reset_index(drop=True)
+        self.od_nodes = od_nodes.reset_index(drop=True) if od_nodes is not None else None
         self.matrix = matrix
         self.profiles = profiles
         self.profile_ids = profile_ids
@@ -33,7 +33,7 @@ class Demand:
     @staticmethod
     def od_nodes_from_layer(layer, id_field=cfg.OD_ID_FIELD):
         """OD nodes from a point layer."""
-        column = find_column(layer, id_field)
+        column = find_column(layer.columns, id_field)
         if column is None:
             raise InputDataError(f'Field {id_field} not found in the OD-node layer.')
         return gpd.GeoDataFrame({cfg.f_od_id: pd.to_numeric(layer[column]).astype(int).to_numpy()},
