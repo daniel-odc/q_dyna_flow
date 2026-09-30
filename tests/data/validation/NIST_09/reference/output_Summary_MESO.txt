@@ -1,0 +1,25 @@
+Assignment Method:	Speed function of density	
+max speed:	1.00m/s	
+dt:	10.00 seconds (00:00:10)	
+dx: 	10.0 metres	
+Profiles smoothed: 	no	
+Walk time taken into account to offset departure profiles: 	NO	
+Stop and go file: 	A	
+Flow density relationship file: 	flowDensityCurves.csv	
+Last entry time:	00:00:00	
+***************************		
+PEAK TIME:	00:00:10	
+***************************		
+***************************		
+CLERANCE TIME:	00:03:10	
+***************************		
+TIME SPENT AT LoS A:	00:00:40	
+TIME SPENT AT LoS B:	00:00:03	
+TIME SPENT AT LoS C:	00:00:29	
+TIME SPENT AT LoS D:	00:00:06	
+TIME SPENT AT LoS E:	00:00:02	
+TIME SPENT AT LoS F:	00:01:47	
+TIME SPENT AT LoS Q:	00:00:00	
+***************************		
+TIME IN QUEUE: 	00:02:50	
+MAX NUMBER OF PEOPLE QUEUING AT THE SAME TIME:	522	

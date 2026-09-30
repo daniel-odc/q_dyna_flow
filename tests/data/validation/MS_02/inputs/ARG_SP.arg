@@ -1,0 +1,27 @@
+PARAM_NAME;PARAM_VALUE;COMMENTS
+ODnodes_file;ms_02_od_nodes.csv;Path to load the OD nodes
+network_file;ms_02_network.csv;Path to load the pure GIS network (without nodes computed)
+speedDensityCurves_file;staticSpeedDensityCurves.csv;Path to load the list of curves speed density for static assignment
+OD_matrix_file;OD_matrix.csv;Path to load the OD matrix containing the demand
+OD_profileID_file;OD_profiles.csv;Path to load the OD matrix containing the profiles ID for each OD
+pathsSplit_coeff;1.0;List of coeff to split the matrix, delimiter comma ,
+network_ShortestPathOutput;networkAfterSP.csv;Name of the GIS Network once nodes and paths have been computed
+PathsFileOutput;pathsListFile.csv;Name of paths list file to be used as input for mesoscopic assignment
+file_routeVisualisation;routes_visualisation.csv;Name of the file to visually check the routes for each OD
+file_outputSummary_SP;output_Summary_SP.txt;Name of the file that summarizes the SP calculation outcomes
+sect_name;NAME;Fields names to be sought in the network
+od_id;OD_ID;Fields names to be sought in the OD nodes file
+sect_id;ID;Fields names to be sought in the network
+link_status;STATUS;Fields names to be sought in the network
+min_width;WIDTH;Fields names to be sought in the network
+max_density;DENS_LIMIT;Fields names to be sought in the network
+max_flowRate_1w;FR_LIM_1W;Fields names to be sought in the network
+max_flowRate_2w;FR_LIM_2W;Fields names to be sought in the network
+freeSpeed;FREE_SPEED;Fields names to be sought in the network
+area;AREA;Fields names to be sought in the network
+length;LENGTH;Fields names to be sought in the network (optional)
+typeSection;TYPE;Fields names to be sought in the network
+initialPop;POP_INIT;Non mandatory field. Only if the network has an initial population
+oneWay;ONE_WAY;Non mandatory field. Only if the section can be travelled in a unidirectional way. Fill with Y in this case
+coord_z_start;Zbeg;Fields names to be sought in the network
+coord_z_end;Zend;Fields names to be sought in the network

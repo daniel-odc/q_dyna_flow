@@ -1,0 +1,34 @@
+PARAM_NAME;PARAM_VALUE;COMMENTS
+sect_id;ID;Fields names to be sought in the network
+sect_name;NAME;Fields names to be sought in the network
+min_width;WIDTH;Fields names to be sought in the network
+max_density;DENS_LIMIT;Fields names to be sought in the network
+max_flowRate_1w;FR_LIM_1W;Fields names to be sought in the network
+max_flowRate_2w;FR_LIM_2W;Fields names to be sought in the network
+freeSpeed;FREE_SPEED;Fields names to be sought in the network
+area;AREA;Fields names to be sought in the network
+length;LENGTH;Fields names to be sought in the network
+typeSection;TYPE;Fields names to be sought in the network (optional)
+initialPop;POP_INIT;Fields names to be sought in the network
+nodeFrom;NodeFrom;Fields names to be sought in the network
+nodeTo;NodeTo;Fields names to be sought in the network
+sect_name;NAME;Fields names to be sought in the network
+network_file;networkAfterSP.csv;Path to load the network
+simulation_time;29400.0;Total simulation time (in SECONDS)
+timeStep;10.0;Simulation time step in seconds
+assignmentMethod;Constant speed;Method for dynamic assignment (Constant speed: "Constant Speed", Fundamental diagram: "Speed function of density")
+flowDensityCurves_file;;Path to load the flow density curve (only for FDM)
+OD_paths_file;pathsListFile.csv;Path to load the list of OD and paths that have been computed in shortest path algorithm
+demand_profile;profiles_list.csv;Path to load the list of profiles for each OD
+OD_matrix_file;OD_matrix.csv;Path to load the OD matrix containing the demand
+OD_profileID_file;OD_profiles.csv;Path to load the OD matrix containing the profiles ID for each OD
+nameNetworkMesoOutput_peakHour;network_final_peakHour.csv;Name of the GIS Network with subsections and peak hour results from mesoscopic simulation results (if no output, then "")
+nameNetworkMesoOutput_dynamic;network_final_dynamic_AGREGATED.csv;Name of the GIS Network with main sections and mesoscopic simulation results at each time step  (if no output, then "")
+nameNetworkMesoOutput_dynamic_complete;network_final_dynamic.csv;Name of the GIS Network with subsections and mesoscopic simulation results at each time step  (if no output, then "")
+LoS_densitySteps;0.310,0.430,0.720,1.080,2.170,4.000;Steps (people/m^2) to define Level of Services A,B,C,D,E,F and more
+exportTimeStep;1;Final results to be shown every exportTimeStep (in SECONDS)
+clearTimeStep;300;Number of second clearance time is to be rounded for categorizing
+file_outputSummary_MESO;output_Summary_MESO.txt;Name of the file that summarizes the mesoscopic calculation outcomes
+date_simulation;2016;Date to be set for dynamic simulations
+smoothProfile;no;Whether or not input profile should be smoothed
+offsetWalkTime;no;Whether or not offset input profiles with walk times

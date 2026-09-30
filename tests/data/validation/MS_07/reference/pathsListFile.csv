@@ -1,0 +1,2 @@
+from;to;demand;perc path;profileID;Nodes;Sections;Path length;Path travel time;Path rounded length;Path length rounding error;
+1;2;240.0000;1.000;0;0-2-3-4-5-1;0-1-2-3-4;179.602049;179.602049;180.000000;0%;

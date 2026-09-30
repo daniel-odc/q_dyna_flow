@@ -1,0 +1,25 @@
+Assignment Method:	Constant speed	
+max speed:	1.00m/s	
+dt:	10.00 seconds (00:00:10)	
+dx: 	10.0 metres	
+Profiles smoothed: 	no	
+Walk time taken into account to offset departure profiles: 	NO	
+Stop and go file: 	A	
+Flow density relationship file: 		
+Last entry time:	00:00:00	
+***************************		
+PEAK TIME:	00:00:10	
+***************************		
+***************************		
+CLERANCE TIME:	00:45:30	
+***************************		
+TIME SPENT AT LoS A:	00:45:30	
+TIME SPENT AT LoS B:	00:00:00	
+TIME SPENT AT LoS C:	00:00:00	
+TIME SPENT AT LoS D:	00:00:00	
+TIME SPENT AT LoS E:	00:00:00	
+TIME SPENT AT LoS F:	00:00:00	
+TIME SPENT AT LoS Q:	00:00:00	
+***************************		
+TIME IN QUEUE: 	00:00:00	
+MAX NUMBER OF PEOPLE QUEUING AT THE SAME TIME:	0	
