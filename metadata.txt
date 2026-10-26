@@ -12,8 +12,8 @@ email=info@open-dc.com
 
 about=Traffic and pedestrian dynamic assigment software
 
-tracker=http://bugs
-repository=http://repo
+tracker=https://github.com/daniel-odc/q_dyna_flow/issues
+repository=https://github.com/daniel-odc/q_dyna_flow
 # End of mandatory metadata
 
 # Recommended items:
@@ -25,7 +25,7 @@ hasProcessingProvider=no
 # Tags are comma separated with spaces allowed
 tags=python
 
-homepage=http://homepage
+homepage=https://github.com/daniel-odc/q_dyna_flow
 category=Plugins
 icon=icon.png
 # experimental flag

@@ -18,14 +18,14 @@ SENSE outputs exactly is kept on the `legacy_checks` branch.
 
 ## Status
 
-| Part | Status |
-|---|---|
-| Engine (`engine/`) | ✅ |
-| Reading SENSE scenario folders | ✅ |
-| GeoPackage outputs (with a time layer for the QGIS temporal controller) | ✅ |
-| Command line | ✅ |
-| Project folders (scenarios, inputs as csv, results) | ✅ |
-| QGIS user interface (dock widget, one tab per step) | ✅ |
+| Part                                                                    | Status |
+|-------------------------------------------------------------------------|--------|
+| Engine (`engine/`)                                                      | ✅      |
+| Reading SENSE scenario folders                                          | ✅      |
+| GeoPackage outputs (with a time layer for the QGIS temporal controller) | ✅      |
+| Command line                                                            | ✅      |
+| Project folders (scenarios, inputs as csv, results)                     | ✅      |
+| QGIS user interface (dock widget, one tab per step)                     | ✅      |
 
 ## Quick start
 
@@ -44,8 +44,8 @@ From Python (e.g. the QGIS Python console):
 from q_dyna_flow.engine import Project
 
 project = Project.from_sense_folder('path/to/sense/project')
-outcomes = project.run()              # {scenario: Results}, written to <project>/results/<scenario>.gpkg
-outcomes['sc_01'].summary             # clearance time, peak time, queues, levels of service
+outcomes = project.run()  # {scenario: Results}, written to <project>/results/<scenario>.gpkg
+outcomes['sc_01'].summary  # clearance time, peak time, queues, levels of service
 ```
 
 ## Documentation
