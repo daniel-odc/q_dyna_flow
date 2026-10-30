@@ -6,7 +6,7 @@ Python of QGIS and the QGIS plugins folder on the Python path (automatic inside 
 ## Classes
 
 ```
-Project                    folder + scenarios, batch runs, results/<scenario>.gpkg
+Project                    folder, type, layers, scenarios, batch runs, result files
 └── Scenario               name, network, demand, curves, manual paths, stop and go, Settings
     ├── Network            sections (GeoDataFrame) and nodes, shortest paths
     ├── Demand             OD nodes, OD matrix, profiles
@@ -28,7 +28,7 @@ python -m q_dyna_flow.engine <SENSE project folder or scenario folder>... [--no-
 ```
 
 Every scenario (`<project>/<any folder>/<scenario>/inputs/ARG_SP.arg`) is run and its results are
-written to `<project>/results/<scenario>.gpkg`. Files referenced in the ARG files are searched by name
+written to `<project>/scenarios/<scenario>/results/`. Files referenced in the ARG files are searched by name
 in the project folder when their stored path is outdated; a layer is read from its shapefile when
 there is one.
 
@@ -43,11 +43,26 @@ results = outcomes['sc_01']
 results.summary  # clearance time, peak time, queues, levels of service
 ```
 
+A project folder (layout in the [user guide](user_guide.md#project-folder)):
+
+```python
+project = Project.create('path/to/folder', 'Stadium egress', 'pedestrians', 'EPSG:2154')  # type, CRS
+project.import_layer('network.shp')  # copied to layers/network.gpkg (project CRS if it has none)
+project = Project.load('path/to/folder')
+project.run_scenario('base')  # results in scenarios/base/results/
+```
+
+Every attribute of `Project` is written in `project.json`, except those declared with
+`field(metadata=NOT_SAVED)` (`folder`, `scenarios`): a new attribute is saved by default. In
+`scenario.json`, the network and OD-node layers are given by their file name in `layers/`; when they are
+read (`Scenario.load_sources`), `network.check_crs` checks that they have the project CRS.
+
 A scenario built from GIS layers:
 
 ```python
 import geopandas as gpd
 import pandas as pd
+import pyogrio
 from q_dyna_flow.engine import Demand, Network, Scenario, Settings
 
 od_nodes = Demand.od_nodes_from_layer(gpd.read_file('od_nodes.gpkg'))  # field OD_ID
@@ -57,7 +72,8 @@ demand = Demand(od_nodes,
                 profiles=pd.DataFrame([[0.5, 0.5, 0.0]], columns=[0, 15, 30]))  # one row per profile
 scenario = Scenario('base', network, demand, settings=Settings(time_step=2, simulation_time=7200))
 results = scenario.run()
-results.to_geopackage('base.gpkg')
+for kind, table in results.tables().items():
+    pyogrio.write_dataframe(table, f'base_{kind}.parquet', driver='Parquet')
 ```
 
 | `Scenario` attribute | Content                                                                                                     |
@@ -98,10 +114,13 @@ Other field names can be given with `Network.from_layer(layer, od_nodes, fields=
 | `dynamic`                 | `DynamicResult`: arrays (steps, cells, direction) `population`, `flow`, `speed`; `queue`, `density`, `flow_rate` |
 | `summary`                 | network indicators                                                                                               |
 | `cells_layer()`           | cells with their indicators (`f_clearance_time`, `f_pop_max`, `f_density_max`, time at each level of service...) |
-| `to_geopackage(path)`     | layers `sections`, `routes`, `cells`, `dynamic`                                                                  |
+| `tables()`                | `{kind: table}` of the result files: `sections`, `routes`, `cells` (GeoDataFrames), `dynamic` (DataFrame)        |
 
-The `dynamic` layer can be animated with the QGIS temporal controller (layer properties → Temporal →
-single field `time`).
+`Project` writes these tables as Parquet files (GeoParquet with geometry, plain table for `dynamic`: cell
+id, time in s and indicators; join it to the cells by `cell`). They are written with GDAL (`pyogrio`,
+driver `Parquet`), not with `pyarrow`: in the QGIS builds, `pyarrow` and GDAL load conflicting DLLs, so
+`pyarrow` cannot be imported in QGIS. For the same reason `engine/__init__.py` imports `pyogrio` first,
+so scripts behave as in QGIS; read the files with `gpd.read_file` or `pyogrio.read_dataframe`.
 
 Errors derive from `QDynaFlowError`: `InputDataError`, `NoRouteError` (with the OD pairs),
 `SimulationTimeTooShortError` (with the partial result in `error.result`).

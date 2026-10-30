@@ -12,6 +12,7 @@
  ***************************************************************************/
 """
 import logging
+from pathlib import Path
 
 from qgis.core import QgsMapLayerProxyModel
 from qgis.gui import QgsFieldComboBox
@@ -88,11 +89,15 @@ class TabNetwork(TabBase):
         if network is None or od_nodes is None:
             uiu.show_message(self, 'Select the network and OD-node layers.', error=True)
             return
-        if not ql.is_file_layer(network) or not ql.is_file_layer(od_nodes):
-            uiu.show_message(self, 'The layers must be saved on disk (shapefile, GeoPackage...).', error=True)
+        files = [Path(ql.layer_source(layer).partition('|')[0]) if ql.is_file_layer(layer) else None
+                 for layer in (network, od_nodes)]
+        if any(f is None or f.suffix.lower() != '.gpkg' or f.parent.resolve() != self.project.layers_folder.resolve()
+               for f in files):
+            uiu.show_message(self, f'The layers must be GeoPackages of the project layers folder '
+                                   f'({self.project.layers_folder}).', error=True)
             return
         s = self.scenario
-        s.sources = {cfg.k_network: ql.layer_source(network), cfg.k_od_nodes: ql.layer_source(od_nodes),
+        s.sources = {cfg.k_network: files[0].name, cfg.k_od_nodes: files[1].name,
                      cfg.k_fields: {c: combo.currentField() for c, combo in self.field_combos.items()
                                     if combo.currentField()},
                      cfg.k_od_id_field: self.comboOdId.currentField()}
@@ -103,7 +108,7 @@ class TabNetwork(TabBase):
     def _check(self):
         """Builds the network of the scenario and shows its description (or the error)"""
         try:
-            network = self.scenario.load_sources(self.project.folder)
+            network = self.scenario.load_sources(self.project.layers_folder, self.project.crs)
         except (QDynaFlowError, OSError, KeyError, ValueError) as error:
             self.labelInfo.setStyleSheet('color: red')
             self.labelInfo.setText(f'Network not valid: {error}')
@@ -123,7 +128,7 @@ class TabNetwork(TabBase):
             return
         for key, style in ((cfg.k_network, zd.styles['network']), (cfg.k_od_nodes, zd.styles['od_nodes'])):
             source = self.scenario.sources.get(key)
-            if source and ql.load_layer(ql.absolute_source(source, self.project.folder), style) is None:
+            if source and ql.load_layer(ql.absolute_source(source, self.project.layers_folder), style) is None:
                 log.warning('Scenario %s: layer %s not found.', self.scenario.name, source)
         self.refresh_ui()
 
@@ -141,7 +146,7 @@ class TabNetwork(TabBase):
         super().refresh_ui()
         if self.scenario is None:
             return
-        sources, root = self.scenario.sources, self.project.folder
+        sources, root = self.scenario.sources, self.project.layers_folder
         self.spinTolerance.setValue(self.scenario.settings.node_tolerance)
         for key, combo in ((cfg.k_network, self.comboNetwork), (cfg.k_od_nodes, self.comboOdNodes)):
             layer = ql.find_layer(ql.absolute_source(sources[key], root)) if sources.get(key) else None

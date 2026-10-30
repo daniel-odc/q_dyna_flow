@@ -1,6 +1,8 @@
 """Unit tests on small in-memory networks."""
+import json
 import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -8,8 +10,9 @@ import geopandas as gpd
 import pyogrio
 from shapely.geometry import LineString, Point
 
-from q_dyna_flow.engine import (Demand, Network, NoRouteError, Project, Scenario, Settings,
+from q_dyna_flow.engine import (Demand, InputDataError, Network, NoRouteError, Project, Scenario, Settings,
                                 SimulationTimeTooShortError, config as cfg)
+from q_dyna_flow.engine.network import check_crs, crs_name
 
 
 def od_nodes(points):
@@ -133,15 +136,19 @@ class DynamicTest(unittest.TestCase):
 
 class ProjectTest(unittest.TestCase):
 
-    def test_run_and_geopackage(self):
+    def test_run_and_result_files(self):
         with tempfile.TemporaryDirectory() as folder:
             project = Project(folder)
             project.add(corridor())
             outcomes = project.run()
             self.assertAlmostEqual(outcomes['corridor'].dynamic.clearance_time, 159.0, delta=1)
-            layers = ('sections', 'routes', 'cells', 'dynamic')
-            for layer in layers:
-                self.assertGreater(len(gpd.read_file(project.result_path('corridor'), layer=layer)), 0)
+            self.assertEqual(project.result_path('corridor', cfg.l_cells).parent,
+                             Path(folder) / cfg.SCENARIOS_DIR / 'corridor' / cfg.RESULTS_DIR)
+            for kind in (cfg.l_sections, cfg.l_routes, cfg.l_cells):            # GeoParquet
+                self.assertGreater(len(gpd.read_file(project.result_path('corridor', kind)).geometry), 0)
+            dynamic = pyogrio.read_dataframe(project.result_path('corridor', cfg.l_dynamic), read_geometry=False)
+            self.assertNotIn(cfg.f_geometry, dynamic.columns)
+            self.assertEqual(list(dynamic.columns[:2]), [cfg.f_cell, cfg.f_time])
             self.assertAlmostEqual(project.summary('corridor')['clearance_time'], 159.0, delta=1)
 
     def test_static_assignment_only(self):
@@ -152,34 +159,79 @@ class ProjectTest(unittest.TestCase):
             results = project.run_scenario('corridor', dynamic=False)      # replaces the dynamic results
             self.assertIsNone(results.dynamic)
             self.assertEqual(project.summary('corridor'), {'paths': 1.0, 'people': 60.0, 'static_max': 60.0})
-            layers = [name for name, _ in pyogrio.list_layers(project.result_path('corridor'))]
-            self.assertEqual(layers, [cfg.l_sections, cfg.l_routes])
+            written = [kind for kind in cfg.RESULT_KINDS if project.result_path('corridor', kind).is_file()]
+            self.assertEqual(written, [cfg.l_sections, cfg.l_routes])
+
+    def test_project_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Project.create(folder, 'study', 'cars')
+            data = json.loads((Path(folder) / cfg.PROJECT_FILE).read_text(encoding='utf-8'))
+            self.assertEqual(data, {'name': 'study', 'type': 'cars', 'crs': cfg.DEFAULT_CRS, 'client': '',
+                                    'description': ''})
+            self.assertTrue((Path(folder) / cfg.LAYERS_DIR).is_dir())
+            project = Project.load(folder)
+            project.client = 'client'
+            project.save()
+            self.assertEqual(Project.load(folder).client, 'client')
+            with self.assertRaises(InputDataError):
+                Project(folder, type='boats')
+
+    def test_crs(self):
+        line = lambda crs: gpd.GeoDataFrame(geometry=[LineString([(0, 0), (1, 0)])], crs=crs)
+        check_crs({'a': line(2154), 'b': line('EPSG:2154')}, 'EPSG:2154')
+        check_crs({'a': line(None), 'b': line(None)})                          # no project CRS: no CRS accepted
+        for layers, crs in (({'a': line(2154), 'b': line(27700)}, ''), ({'a': line(2154), 'b': line(None)}, ''),
+                            ({'a': line(None), 'b': line(None)}, 'EPSG:2154'),
+                            ({'a': line(27700), 'b': line(27700)}, 'EPSG:2154')):
+            with self.subTest(crs=crs, layers=[l.crs for l in layers.values()]), self.assertRaises(InputDataError):
+                check_crs(layers, crs)
+        with tempfile.TemporaryDirectory() as folder:                           # imported in the project CRS
+            line(None).to_file(f'{folder}/net.gpkg')
+            project = Project(f'{folder}/project', crs='EPSG:2154')
+            imported = project.layers_folder / project.import_layer(f'{folder}/net.gpkg')
+            self.assertEqual(crs_name(gpd.read_file(imported).crs), 'EPSG:2154')
+        with tempfile.TemporaryDirectory() as folder:                           # no project CRS: CRS of the layers
+            Project(folder).save()
+            line(2154).to_file(Path(folder) / cfg.LAYERS_DIR / 'net.gpkg')
+            self.assertEqual(Project.load(folder).crs, 'EPSG:2154')
+            self.assertEqual(json.loads((Path(folder) / cfg.PROJECT_FILE).read_text(encoding='utf-8'))['crs'],
+                             'EPSG:2154')
+
+    def test_scenario_names(self):
+        project = Project('.')
+        project.add(corridor())
+        for name in ('corridor', 'results', 'Results', 'a/b', 'a:b', 'a?', 'a.', 'a ', ' ', ''):
+            with self.subTest(name), self.assertRaises(InputDataError):
+                project.check_name(name)
+        project.check_name('sc 01 - variant (2)')
 
     def test_save_load_rename_remove(self):
         with tempfile.TemporaryDirectory() as folder:
-            scenario, gpkg = corridor(), f'{folder}/inputs.gpkg'
+            scenario, layers = corridor(), Path(folder) / cfg.LAYERS_DIR
+            layers.mkdir()
             gpd.GeoDataFrame({'ID': range(3), 'TYPE': [1, 2, 1], 'WIDTH': 1.0, 'DENS_LIMIT': 4.0, 'FR_LIM_1W': 60.0,
                               'FR_LIM_2W': 40.0, 'FREE_SPEED': 1.0},
-                             geometry=scenario.network.sections.geometry.to_list()).to_file(gpkg, layer='network')
-            gpd.GeoDataFrame({'OD_ID': [1, 2]}, geometry=[Point(0, 0), Point(102, 0)]).to_file(gpkg, layer='od')
-            scenario.sources = {cfg.k_network: f'{gpkg}|layername=network', cfg.k_od_nodes: f'{gpkg}|layername=od'}
+                             geometry=scenario.network.sections.geometry.to_list()).to_file(layers / 'network.gpkg')
+            gpd.GeoDataFrame({'OD_ID': [1, 2]}, geometry=[Point(0, 0), Point(102, 0)]).to_file(layers / 'od.gpkg')
+            scenario.sources = {cfg.k_network: 'network.gpkg', cfg.k_od_nodes: 'od.gpkg'}
             project = Project(folder)
             project.add(scenario)
             project.save()
 
             loaded = Project.load(folder)
-            self.assertEqual(loaded.scenarios['corridor'].sources[cfg.k_network], 'inputs.gpkg|layername=network')
+            self.assertEqual(loaded.scenarios['corridor'].sources[cfg.k_network], 'network.gpkg')
             self.assertAlmostEqual(loaded.run_scenario('corridor').dynamic.clearance_time, 159.0, delta=1)
             loaded.copy('corridor', 'copy')
             loaded.save(names=[])                                   # project file only: copy not saved
             self.assertFalse(loaded.scenario_folder('copy').exists())
             loaded.rename('corridor', 'renamed')
             self.assertIsNotNone(loaded.summary('renamed'))
+            self.assertTrue(loaded.result_path('renamed', cfg.l_dynamic).is_file())
+            self.assertFalse(loaded.scenario_folder('corridor').exists())
             loaded.save()
             loaded.remove('renamed')
             self.assertEqual(list(Project.load(folder, build_networks=False).scenarios), ['copy'])
-            self.assertFalse(loaded.result_path('renamed').exists())
-
+            self.assertFalse(loaded.scenario_folder('renamed').exists())
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,6 +1,7 @@
 # Q Dyna Flow only uses libraries shipped with QGIS 3.34+ (OSGeo4W / standalone installers):
 #   numpy, pandas, scipy, shapely (2.x), geopandas, pyogrio
-# Nothing needs to be installed to use the plugin.
+# Nothing needs to be installed to use the plugin. Parquet files are written with GDAL (pyogrio), not pyarrow
+# (pyarrow cannot be imported in QGIS: DLL conflict with GDAL).
 #
 # Optional, for development only:
 pytest>=7        # nicer test runner (the tests also run with the standard unittest module)

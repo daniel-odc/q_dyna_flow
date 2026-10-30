@@ -39,7 +39,6 @@ TABS = {'project': (TabProject, 'layoutProject'), 'network': (TabNetwork, 'layou
         'demand': (TabDemand, 'layoutDemand'), 'behaviour': (TabBehaviour, 'layoutBehaviour'),
         'routes': (TabRoutes, 'layoutRoutes'), 'stop_and_go': (TabStopAndGo, 'layoutStopGo'),
         'run': (TabRun, 'layoutRun'), 'results': (TabResults, 'layoutResults')}
-SCENARIOS_WIDTH = 300         # width of the scenario list when shown (pixels)
 LEVELS = {logging.ERROR: Qgis.Critical, logging.WARNING: Qgis.Warning}
 
 
@@ -96,8 +95,8 @@ class UiLogic:
         self.action_scenarios = view.addAction('Scenario list')
         self.action_scenarios.setCheckable(True)
         self.action_scenarios.setChecked(True)
-        self.action_scenarios.toggled.connect(self._show_scenarios)
-        self.dlg.mainGrid.setMenuBar(menu_bar)
+        self.action_scenarios.toggled.connect(self.show_scenarios)
+        self.dlg.mainLayout.setMenuBar(menu_bar)
 
         # # Footer:
         self.dlg.footerVersion.setText(zd.footer['version'])
@@ -108,7 +107,7 @@ class UiLogic:
         self.scenario_list = ScenarioList(self)
         self.dlg.layoutScenarios.addWidget(self.scenario_list)
         self.dlg.splitterSide.setStretchFactor(1, 1)            # extra width to the tabs
-        self._show_scenarios(True)
+        self.dlg.splitterSide.setCollapsible(1, False)          # the list can be collapsed, the tabs never
         self.dlg.splitterSide.splitterMoved.connect(self._scenarios_moved)
         for key, (tab_class, layout) in TABS.items():
             self.tabs[key] = tab_class(self)
@@ -118,11 +117,11 @@ class UiLogic:
         self.refresh_ui()
         return self.dlg
 
-    def _show_scenarios(self, visible):
-        """Shows the scenario list with its default width, or collapses it"""
+    def show_scenarios(self, visible):
+        """Shows the scenario list with its maximum width (longest name), or collapses it"""
         total = sum(self.dlg.splitterSide.sizes())
-        width = min(SCENARIOS_WIDTH, total // 2) if visible else 0
-        self.dlg.splitterSide.setSizes([width, total - width])
+        width = self.scenario_list.maximumWidth() if visible else 0
+        self.dlg.splitterSide.setSizes([width, max(total - width, 1)])
 
     def _scenarios_moved(self):
         """Keeps the View menu in line with the list collapsed / opened with the splitter"""
@@ -136,27 +135,33 @@ class UiLogic:
 
     # # Project ---------------------------------------------------------------
     def _set_project(self, load):
-        """Sets the project returned by `load()` (wait cursor, errors shown)"""
+        """Sets the project returned by `load()` (wait cursor, errors shown); returns True if set"""
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             project = load()
         except (QDynaFlowError, OSError, ValueError, KeyError) as error:
             QApplication.restoreOverrideCursor()
             uiu.show_message(self.dlg, f'Project not loaded: {error}', error=True)
-            return
+            return False
         QApplication.restoreOverrideCursor()
         self.project, self.routes, self.results = project, {}, {}
         logging.getLogger(__package__).info('Project %s: %d scenario(s)', project.folder, len(project.scenarios))
         self.select_scenario(next(iter(project.scenarios), None))
+        return True
 
     def new_project(self):
-        folder = uiu.select_folder(self.dlg, 'Folder of the new project (empty folder)')
-        if not folder:
-            return
-        if (Path(folder) / cfg.PROJECT_FILE).is_file() and \
-                not uiu.ask_yes_no(self.dlg, 'This folder already holds a project: replace its project file?'):
-            return
-        self._set_project(lambda: Project.create(folder))
+        """Closes the current project (cleared from the tabs) and opens the "New project" frame of the Project tab"""
+        self.project, self.current_name, self.routes, self.results = None, None, {}, {}
+        self.refresh_ui()
+        self.dlg.tabAll.setCurrentWidget(self.dlg.tabProject)
+        self.tabs['project'].show_new_project()
+
+    def create_project(self, folder, name, project_type, crs):
+        """Creates and opens a project; returns True if created"""
+        replace = 'This folder already holds a project: replace its project file?'
+        if (Path(folder) / cfg.PROJECT_FILE).is_file() and not uiu.ask_yes_no(self.dlg, replace):
+            return False
+        return self._set_project(lambda: Project.create(folder, name, project_type, crs))
 
     def open_project(self):
         folder = uiu.select_folder(self.dlg, 'Folder of the project')

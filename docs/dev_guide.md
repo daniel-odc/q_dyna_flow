@@ -56,7 +56,7 @@ run_tests.bat
 ```
 
 or `python -m unittest discover -s q_dyna_flow/tests -t .` from the plugins folder, with the Python of
-QGIS. `tests/test_engine.py` checks the model on small in-memory networks; `tests/test_validation.py`
+QGIS and its GDAL environment (`bin\python-qgis-ltr.bat` of the QGIS installation). `tests/test_engine.py` checks the model on small in-memory networks; `tests/test_validation.py`
 runs the SENSE validation scenarios (`tests/data/validation`) and checks their clearance times.
 The interface has no automated tests: check it in QGIS (or headless with `QT_QPA_PLATFORM=offscreen`
 and a `QgsApplication`).
@@ -68,4 +68,6 @@ and a `QgsApplication`).
   simulation is vectorised with numpy.
 * Column names only through the `config.f_*` variables (``cfg.f_width``), never as literal strings.
 * Use the libraries shipped with QGIS (numpy 1.26 in QGIS 3.40: no numpy 2-only API).
+* Never use `pyarrow` (e.g. `DataFrame.to_parquet`): it cannot be imported in QGIS (DLL conflict with
+  GDAL). Read and write Parquet files with `pyogrio` (driver `Parquet`).
 * Columns are accessed with brackets: `length`, `area` or `type` are also geometry properties of GeoDataFrames.

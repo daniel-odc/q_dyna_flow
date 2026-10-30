@@ -15,7 +15,6 @@ At each time step:
 """
 import numpy as np
 import pandas as pd
-import geopandas as gpd
 
 from . import config as cfg
 from .errors import SimulationTimeTooShortError
@@ -198,13 +197,13 @@ class DynamicResult:
                         for label, value in zip(cfg.LOS_LABELS, person_time)})
         return summary
 
-    def to_layer(self, start=cfg.GPKG_START):
-        """Cells at every step with people or flows, with a ``cfg.f_time`` field (QGIS temporal controller)."""
+    def to_table(self):
+        """Cells (``cfg.f_cell`` ids of the cells layer) at every step with people or flows, ``cfg.f_time`` in s,
+        without geometry."""
         steps, cells = np.nonzero((self.population.sum(axis=2) > cfg.EMPTY) | (self.flow.sum(axis=2) > cfg.EMPTY))
         population, rate, speed = self.population[steps, cells], self.flow_rate[steps, cells], self.speed[steps, cells]
-        return gpd.GeoDataFrame({
-            cfg.f_cell: cells, cfg.f_time: pd.Timestamp(start) + pd.to_timedelta(steps * self.time_step, unit='s'),
+        return pd.DataFrame({
+            cfg.f_cell: cells, cfg.f_time: steps * self.time_step,
             cfg.f_pop: population.sum(axis=1), cfg.f_pop_d1: population[:, 0], cfg.f_pop_d2: population[:, 1],
             cfg.f_density: self.density[steps, cells], cfg.f_flow_rate_d1: rate[:, 0], cfg.f_flow_rate_d2: rate[:, 1],
-            cfg.f_speed_d1: speed[:, 0], cfg.f_speed_d2: speed[:, 1], cfg.f_queue: self.queue[steps, cells]},
-            geometry=self.cells.cells.geometry.to_numpy()[cells], crs=self.cells.cells.crs)
+            cfg.f_speed_d1: speed[:, 0], cfg.f_speed_d2: speed[:, 1], cfg.f_queue: self.queue[steps, cells]})

@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import geopandas as gpd
 import shapely
+from pyproj import CRS
 from scipy.sparse import coo_matrix, csr_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
@@ -29,6 +30,26 @@ def read_layer(source):
     table = pd.read_csv(path, sep=';', dtype=str, encoding='latin-1')
     table = table.loc[:, ~table.columns.str.startswith('Unnamed')]
     return gpd.GeoDataFrame(table.iloc[:, 1:], geometry=gpd.GeoSeries.from_wkt(table.iloc[:, 0]))
+
+
+def crs_name(crs):
+    """``EPSG:<code>`` of a CRS (pyproj CRS or text), its WKT when it has no EPSG code, '' if ``None``."""
+    if crs is None or crs == '':
+        return ''
+    crs = CRS(crs)
+    return f'EPSG:{crs.to_epsg()}' if crs.to_epsg() else crs.to_wkt()
+
+
+def check_crs(layers, crs=''):
+    """Raise :class:`InputDataError` if the layers ``{name: GeoDataFrame}`` have different CRSs or, when the project
+    CRS ``crs`` is given, another CRS or none."""
+    found = {name: crs_name(layer.crs) for name, layer in layers.items()}
+    if len(set(found.values())) > 1:
+        raise InputDataError('The layers have different CRSs: '
+                             f'{", ".join(f"{name} ({c or "no CRS"})" for name, c in found.items())}.')
+    layers_crs = next(iter(found.values()), '')
+    if crs and layers_crs != crs_name(crs):
+        raise InputDataError(f'The layers are in {layers_crs or "no CRS"}, the project CRS is {crs}.')
 
 
 def find_column(columns, name, aliases=()):

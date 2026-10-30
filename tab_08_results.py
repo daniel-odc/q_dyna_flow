@@ -24,10 +24,10 @@ from . import qgis_layers as ql
 from . import ui_utils as uiu
 from . import zDeclarations as zd
 
-# # Result layers: {name suffix: (GeoPackage layer, .qml style)} (cells and dynamic layers styled in code)
+# # Result layers: {name suffix: (result kind, .qml style)} (cells layer styled in code)
 LAYERS = {'static assignment': (cfg.l_sections, zd.styles['static']),
           'static assignment per direction': (cfg.l_sections, zd.styles['static_per_direction']),
-          cfg.l_cells: (cfg.l_cells, None), cfg.l_dynamic: (cfg.l_dynamic, None)}
+          cfg.l_cells: (cfg.l_cells, None)}
 SERIES = {cfg.f_pop: 'Population (ppl)', cfg.f_density: 'Density (ppl/m²)', cfg.f_queue: 'Queue (ppl)'}
 
 
@@ -77,20 +77,15 @@ class TabResults(TabBase):
         uiu.fill_table(self.tableSummary, pd.DataFrame({'Indicator': list(rows), 'Value': list(rows.values())}))
 
     def _load_layers(self):
-        """Loads the static assignment layers and, after a dynamic assignment, the cells and dynamic layers"""
-        path, settings = self.project.result_path(self.name), self.project.scenarios[self.name].settings
-        for kind, (gpkg_layer, style) in LAYERS.items():
+        """Loads the static assignment layers and, after a dynamic assignment, the cells layer"""
+        for kind, (result, style) in LAYERS.items():
             ql.remove_layers(f'{self.name} - {kind}')
-            layer = QgsVectorLayer(f'{path}|layername={gpkg_layer}', f'{self.name} - {kind}', 'ogr')
-            if not layer.isValid():         # no cells / dynamic layer after a static assignment
+            layer = QgsVectorLayer(str(self.project.result_path(self.name, result)), f'{self.name} - {kind}', 'ogr')
+            if not layer.isValid():         # no cells after a static assignment
                 continue
             if style:
                 layer.loadNamedStyle(style)
             QgsProject.instance().addMapLayer(layer)
-            if kind == cfg.l_dynamic:
-                ql.style_los(layer, cfg.f_density, settings.los_steps)
-                duration = (self.project.summary(self.name) or {}).get('clearance_time') or settings.simulation_time
-                ql.set_temporal(layer, self.iface.mapCanvas(), settings.time_step, duration + settings.time_step)
         self._style_cells()
 
     def _style_cells(self):
@@ -110,11 +105,9 @@ class TabResults(TabBase):
             d = results.dynamic
             values = {cfg.f_pop: d.population.sum(axis=2), cfg.f_density: d.density, cfg.f_queue: d.queue}[variable]
             return pd.DataFrame(values[:, cells], index=np.arange(len(values)) * dt, columns=cells)
-        frame = pyogrio.read_dataframe(self.project.result_path(self.name), layer=cfg.l_dynamic, read_geometry=False,
+        frame = pyogrio.read_dataframe(self.project.result_path(self.name, cfg.l_dynamic), read_geometry=False,
                                        columns=[cfg.f_cell, cfg.f_time, variable],
                                        where=f'{cfg.f_cell} IN ({", ".join(map(str, cells))})')
-        frame[cfg.f_time] = (pd.to_datetime(frame[cfg.f_time], utc=True)
-                             - pd.Timestamp(cfg.GPKG_START, tz='UTC')).dt.total_seconds()
         table = frame.pivot_table(index=cfg.f_time, columns=cfg.f_cell, values=variable)
         return table.reindex(index=np.arange(0, table.index.max() + dt, dt), columns=cells).fillna(0.0)
 
@@ -127,8 +120,8 @@ class TabResults(TabBase):
         variable = self.comboSeries.currentData()
         try:
             series = self._series(cells, variable)
-        except (pyogrio.errors.DataLayerError, ValueError) as error:
-            uiu.show_message(self, f'No time series (dynamic layer not written?): {error}', error=True)
+        except (pyogrio.errors.DataSourceError, pyogrio.errors.DataLayerError, ValueError) as error:
+            uiu.show_message(self, f'No time series (dynamic results not written?): {error}', error=True)
             return
         self.figure.clear()
         ax = self.figure.add_subplot()
@@ -155,7 +148,7 @@ class TabResults(TabBase):
         super().refresh_ui()
         if self.project is None:
             return
-        names = [n for n in self.project.scenarios if self.project.result_path(n).is_file()]
+        names = [n for n in self.project.scenarios if self.project.summary_path(n).is_file()]
         current = self._parent.current_name if self._parent.current_name in names else self.name
         self.comboScenario.blockSignals(True)
         self.comboScenario.clear()

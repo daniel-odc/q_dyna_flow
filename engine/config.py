@@ -92,13 +92,27 @@ f_cost = 'cost'                     # link travel time
 f_volume = 'volume'                 # people of a path
 f_flow = 'flow'                     # people leaving a cell during a step
 
-# # GeoPackage layers ---------------------------------------------------------------------------
+# # Result files (``<scenario>_<kind>.parquet``) ------------------------------------------------
 l_sections, l_routes, l_cells, l_dynamic = 'sections', 'routes', 'cells', 'dynamic'
+RESULT_KINDS = (l_sections, l_routes, l_cells, l_dynamic)
 
-# # Project files --------------------------------------------------------------------------------
+# # Projects -------------------------------------------------------------------------------------
+PROJECT_TYPES = ('pedestrians', 'cars', 'abstracts')     # defines the standard flow rates, curves...
+INVALID_NAME_CHARACTERS = '<>:"/\\|?*'
+# #     official projected CRS by country (ISO code of the regional settings), default CRS of new projects
+OFFICIAL_CRS = {'AT': 'EPSG:31287', 'BE': 'EPSG:31370', 'CH': 'EPSG:2056', 'DE': 'EPSG:25832', 'DK': 'EPSG:25832',
+                'ES': 'EPSG:25830', 'FI': 'EPSG:3067', 'FR': 'EPSG:2154', 'GB': 'EPSG:27700', 'IE': 'EPSG:2157',
+                'LU': 'EPSG:2169', 'NL': 'EPSG:28992', 'NO': 'EPSG:25833', 'PL': 'EPSG:2180', 'PT': 'EPSG:3763',
+                'SE': 'EPSG:3006'}
+DEFAULT_CRS = 'EPSG:3857'           # countries not listed above (projected, but distorted far from the equator)
+
+# # Project files (see :mod:`~q_dyna_flow.engine.project` for the layout) ----------------------------
 PROJECT_FILE = 'project.json'
+LAYERS_DIR = 'layers'               # GIS layers of the project (one GeoPackage per layer)
 SCENARIOS_DIR = 'scenarios'         # one folder per scenario
-RESULTS_DIR = 'results'             # one GeoPackage per scenario
+RESULTS_DIR = 'results'             # in the scenario folder
+RESULT_FILE = '{}_{}.parquet'       # scenario, result kind
+SUMMARY_FILE = '{}_summary.json'    # scenario
 SCENARIO_FILE = 'scenario.json'
 MATRIX_FILE = 'od_matrix.csv'
 PROFILE_IDS_FILE = 'od_profiles.csv'
@@ -108,7 +122,7 @@ FLOW_DENSITY_FILE = 'flow_density_type_{}.csv'
 MANUAL_PATHS_FILE = 'manual_paths.csv'
 STOP_AND_GO_FILE = 'stop_and_go.csv'
 # #     json keys
-k_name, k_client, k_description = 'name', 'client', 'description'
+k_name = 'name'
 k_network, k_od_nodes, k_fields, k_od_id_field = 'network', 'od_nodes', 'fields', 'od_id_field'
 k_settings = 'settings'
 
@@ -121,7 +135,7 @@ EMPTY = 1e-3                # people under which a cell or the network is empty
 OCCUPIED = 0.1              # people above which a cell counts as occupied / queuing in indicators
 TWO_WAY_SHARE = 0.02        # share of the minor direction above which the bi-directional capacity applies
 MIN_AREA = 0.1              # areas below this value are computed as length x width
-GPKG_START = '2000-01-01'   # date of time 0 in the dynamic layer
+GPKG_START = '2000-01-01'   # date of time 0 in the QGIS temporal controller
 
 
 @dataclass(frozen=True)

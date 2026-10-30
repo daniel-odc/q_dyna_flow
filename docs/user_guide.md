@@ -9,33 +9,65 @@ the [model](model.md) and the [engine guide](engine_guide.md).
 
 ## Project folder
 
+Names in [brackets] are free, the others are fixed:
+
 ```
-<project>/project.json                      name, client, description
-<project>/scenarios/<scenario>/scenario.json  layers, fields and settings of the scenario
-<project>/scenarios/<scenario>/*.csv        OD matrix, profiles, curves, manual paths, stop and go
-<project>/results/<scenario>.gpkg           result layers (sections, routes, cells, dynamic)
-<project>/results/<scenario>.json           network indicators
+[project]/
+    project.json                    name, type, crs, client, description
+    layers/
+        [network].gpkg              GIS layers of the project, one layer per GeoPackage
+        [od_nodes].gpkg
+    scenarios/
+        [scenario]/
+            scenario.json           settings, layer file names (in layers/) and fields of the scenario
+            od_matrix.csv           OD matrix, profiles, curves, manual paths, stop and go...
+            results/
+                [scenario]_sections.parquet   sections with the static assignment (GeoParquet)
+                [scenario]_routes.parquet     paths (GeoParquet)
+                [scenario]_cells.parquet      cells with their indicators (GeoParquet)
+                [scenario]_dynamic.parquet    cell id, time (s) and indicators at each step (no geometry)
+                [scenario]_summary.json       network indicators
 ```
 
-The GIS layers stay where they are; their paths are stored relative to the project folder when they are
-inside it (keep them in the project folder to move or share a project).
+A project folder is self-contained (it can be moved or shared), and a scenario folder holds its inputs
+and its results (it can be copied at once). The project **type** (`pedestrians`, `cars`, `abstracts`,
+listed in `PROJECT_TYPES` of `engine/config.py`) is chosen at creation and cannot be changed: it will set
+the standard flow rates, curves...
+
+The project **CRS** is also chosen at creation and cannot be changed. The network and OD-node layers of a
+scenario must have this CRS: a layer without CRS, in another CRS, or a network and OD nodes in different
+CRSs, are refused when the network is built. By default, the CRS of a new project is the CRS of the QGIS
+project if it is projected, else the official CRS of the country of the Windows regional settings
+(`OFFICIAL_CRS` of `engine/config.py`), else EPSG:3857.
+
+Scenario names are folder names: they cannot be `results`, contain `< > : " / \ | ? *` or end with a
+space or a dot.
 
 ## Scenario list
 
 *Add*, *Copy*, *Rename*, *Remove* scenarios; the selected scenario is the one edited by the tabs.
-Drag the splitter to resize or collapse the list, or hide / show it with *View > Scenario list*.
+Drag the splitter to resize or collapse the list, or hide / show it with *View > Scenario list*; the
+list is never wider than its longest scenario name.
 Selecting a scenario adds its network and OD-node layers to the map (if not loaded yet), with their
 own style (`.qml` next to the file, or style saved in the GeoPackage) or else the plugin styles
 (`styles/network.qml`, `styles/od_nodes.qml`).
-Removing a scenario deletes its folder and its results.
+Removing a scenario deletes its folder, with its results. Copying a scenario copies its inputs, not its
+results.
 
 ## Tabs
 
-1. **Project**: *New* (empty folder), *Open* (folder with a `project.json`) or *Import SENSE project*
-   (a SENSE project folder: every scenario with an `inputs/ARG_SP.arg` file is imported, then saved in
-   the new project folder). Name, client and description of the study.
-2. **Network**: the line layer of the sections and the point layer of the OD nodes (both saved on
-   disk), the OD id field, the node tolerance and the field of each attribute (found automatically when
+1. **Project**: name, client and description of the study; folder, type and CRS are shown but cannot be
+   changed. Projects are created, opened and imported from the *Project* menu:
+   * *New project* closes the current project and opens a frame in this tab to choose the type
+     (pedestrians by default), the CRS, the name (the folder name by default) and the (empty) folder of
+     the project;
+   * *Open project* opens a folder with a `project.json` (a project without CRS takes the CRS of its
+     layers);
+   * *Import a SENSE project* imports every scenario with an `inputs/ARG_SP.arg` file of a SENSE project
+     folder, copies its layers to `layers/` as GeoPackages and saves them in the new project folder (CRS
+     of the first network having one, else EPSG:3857; layers without CRS are imported in it).
+2. **Network**: the line layer of the sections and the point layer of the OD nodes (GeoPackages of the
+   project `layers` folder), the OD id field, the node tolerance and the field of each attribute (found automatically when
    named as in SENSE). *Apply and check* builds the network and reports sections, boundaries and nodes;
    *Load layers* adds the scenario layers to the map; *Show nodes* adds the network nodes (temporary
    layer) to check the connections.
@@ -55,18 +87,18 @@ Removing a scenario deletes its folder and its results.
 7. **Run**: dynamic assignment settings of the current scenario (time step, maximum simulated time,
    levels of service, density-dependent speeds, smoothed profiles, arrival profiles). *Run current
    scenario* or *Run checked scenarios* runs in the background (QGIS task manager, *Cancel* stops
-   after the running scenario) and writes the results to the `results` folder (previous results of the
-   scenario are replaced). *Static assignment only* runs the route choice alone (quick: to check the
-   routes and volumes before the dynamic assignment). The *dynamic layer* holds every cell at every time
-   step: uncheck it for large networks if the animation is not needed.
+   after the running scenario) and writes the results to the `results` folder of the scenario (previous
+   results of the scenario are replaced). *Static assignment only* runs the route choice alone (quick: to
+   check the routes and volumes before the dynamic assignment). The *dynamic layer* (the `_dynamic` table)
+   holds every cell at every time step: uncheck it for large networks if the time series are not needed.
 8. **Results**: the scenarios with results and their network indicators (paths, people, max static
    assignment; after a dynamic assignment: clearance time, peak time, queues, share of the people × time
    at each level of service). *Load layers* adds:
    * the **static assignment** (people on each section, line width by class) and the **static assignment
      per direction** (one line on each side of the section, labelled with its volume);
-   * after a dynamic assignment, the **cells** layer, styled with the chosen indicator (densities with the level of service colours);
-   * the **dynamic** layer, animated with the QGIS *Temporal Controller* (*View > Panels > Temporal
-     Controller*, then play).
+   * after a dynamic assignment, the **cells** layer, styled with the chosen indicator (densities with the level of service colours).
+
+   The loading of the results (one by one, animation of the dynamic table) is being redesigned.
 
    Select cells on the map (cells layer), then *Plot selected cells* for their population, density or
    queue over time.

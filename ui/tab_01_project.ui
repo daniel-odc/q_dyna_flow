@@ -12,38 +12,104 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <layout class="QHBoxLayout" name="layoutButtons">
-     <item>
-      <widget class="QPushButton" name="pushNew">
-       <property name="text">
-        <string>New</string>
-       </property>
-       <property name="toolTip">
-        <string>Create a new project in an empty folder</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushOpen">
-       <property name="text">
-        <string>Open</string>
-       </property>
-       <property name="toolTip">
-        <string>Open a Q Dyna Flow project folder</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushImport">
-       <property name="text">
-        <string>Import SENSE project</string>
-       </property>
-       <property name="toolTip">
-        <string>Create a project from a SENSE project folder (scenarios with ARG files)</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
+    <widget class="QGroupBox" name="groupNew">
+     <property name="title">
+      <string>New project</string>
+     </property>
+     <layout class="QFormLayout" name="layoutNew">
+      <item row="0" column="0">
+       <widget class="QLabel" name="labelNewType">
+        <property name="text">
+         <string>Type:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <layout class="QHBoxLayout" name="layoutTypes"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="labelNewCrs">
+        <property name="text">
+         <string>CRS:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QgsProjectionSelectionWidget" name="widgetNewCrs">
+        <property name="toolTip">
+         <string>CRS of the project layers. Default: the CRS of the QGIS project if projected, else the official CRS of the country of the regional settings, else EPSG:3857</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="labelNewName">
+        <property name="text">
+         <string>Name:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QLineEdit" name="lineNewName">
+        <property name="placeholderText">
+         <string>Folder name by default</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="labelNewFolder">
+        <property name="text">
+         <string>Folder:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <layout class="QHBoxLayout" name="layoutNewFolder">
+        <item>
+         <widget class="QLineEdit" name="lineNewFolder">
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+          <property name="placeholderText">
+           <string>Empty folder</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pushNewFolder">
+          <property name="text">
+           <string>Browse...</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item row="4" column="1">
+       <layout class="QHBoxLayout" name="layoutNewButtons">
+        <item>
+         <spacer name="spacerNew">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pushCreate">
+          <property name="text">
+           <string>Create</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pushCancel">
+          <property name="text">
+           <string>Cancel</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
    </item>
    <item>
     <layout class="QFormLayout" name="layoutForm">
@@ -71,6 +137,46 @@
       </widget>
      </item>
      <item row="1" column="0">
+      <widget class="QLabel" name="label_5">
+       <property name="styleSheet">
+        <string notr="true">color: grey</string>
+       </property>
+       <property name="text">
+        <string>Type:</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QLabel" name="labelType">
+       <property name="text">
+        <string>...</string>
+       </property>
+       <property name="toolTip">
+        <string>Chosen at creation: defines the standard flow rates, curves...</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="label_6">
+       <property name="styleSheet">
+        <string notr="true">color: grey</string>
+       </property>
+       <property name="text">
+        <string>CRS:</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QLabel" name="labelCrs">
+       <property name="text">
+        <string>...</string>
+       </property>
+       <property name="toolTip">
+        <string>Chosen at creation: every layer of the project must have this CRS</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="0">
       <widget class="QLabel" name="label_2">
        <property name="styleSheet">
         <string notr="true">color: grey</string>
@@ -80,10 +186,10 @@
        </property>
       </widget>
      </item>
-     <item row="1" column="1">
+     <item row="3" column="1">
       <widget class="QLineEdit" name="lineName"/>
      </item>
-     <item row="2" column="0">
+     <item row="4" column="0">
       <widget class="QLabel" name="label_3">
        <property name="styleSheet">
         <string notr="true">color: grey</string>
@@ -93,10 +199,10 @@
        </property>
       </widget>
      </item>
-     <item row="2" column="1">
+     <item row="4" column="1">
       <widget class="QLineEdit" name="lineClient"/>
      </item>
-     <item row="3" column="0">
+     <item row="5" column="0">
       <widget class="QLabel" name="label_4">
        <property name="styleSheet">
         <string notr="true">color: grey</string>
@@ -106,7 +212,7 @@
        </property>
       </widget>
      </item>
-     <item row="3" column="1">
+     <item row="5" column="1">
       <widget class="QPlainTextEdit" name="textDescription"/>
      </item>
     </layout>
@@ -123,6 +229,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>QgsProjectionSelectionWidget</class>
+   <extends>QWidget</extends>
+   <header>qgsprojectionselectionwidget.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

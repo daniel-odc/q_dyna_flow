@@ -79,7 +79,8 @@ class TabRun(TabBase):
             uiu.show_message(self, 'Check the scenarios to run.', error=True)
             return
         for name in names:                  # the result files are rewritten
-            ql.remove_file_layers(self.project.result_path(name))
+            for path in self.project.result_files(name):
+                ql.remove_file_layers(path)
         self.task = RunTask(self.project, names, self.checkDynamicLayer.isChecked(), not self.checkStaticOnly.isChecked())
         self.task.progressChanged.connect(lambda value: self.progressBar.setValue(int(value)))
         self.task.done.connect(self._finished)

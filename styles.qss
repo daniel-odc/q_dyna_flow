@@ -9,10 +9,6 @@
     Email       :   info@open-dc.com
 -------------------------------------------------- */
 
-QDialog {
-    background-color: rgba(0, 0, 0, 0);
-}
-
 /*QLabel {*/
 /*    background-color: lightblue;*/
 /*    font-weight: bold;*/

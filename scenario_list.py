@@ -19,9 +19,10 @@ from qgis.PyQt.QtGui import QIcon
 
 from . import zDeclarations as zd
 from . import ui_utils as uiu
-from .engine import Scenario
+from .engine import InputDataError, Scenario
 
 UI_PATH = join(zd.path_ui, 'scenario_list.ui')
+NAME_PADDING = 24       # pixels around a scenario name in the list
 
 
 class ScenarioList(QtWidgets.QWidget):
@@ -55,8 +56,12 @@ class ScenarioList(QtWidgets.QWidget):
 
     def _ask_name(self, title, text=''):
         name = uiu.ask_text(self, title, 'Scenario name:', text)
-        if name and name in self.project.scenarios:
-            uiu.show_message(self, f'A scenario named "{name}" already exists.', error=True)
+        if not name:
+            return None
+        try:
+            self.project.check_name(name)
+        except InputDataError as error:
+            uiu.show_message(self, str(error), error=True)
             return None
         return name
 
@@ -103,3 +108,17 @@ class ScenarioList(QtWidgets.QWidget):
             if items:
                 self.listScenarios.setCurrentItem(items[0])
         self.listScenarios.blockSignals(False)
+        self._fit_width()
+
+    def _fit_width(self):
+        """Maximum width: the longest scenario name, or the header if wider (the list is widened to it if shown)"""
+        names = (self.listScenarios.item(i).text() for i in range(self.listScenarios.count()))
+        text = max((self.listScenarios.fontMetrics().horizontalAdvance(name) for name in names), default=0)
+        margins = self.layout().contentsMargins()
+        width = max(self.layoutHeader.minimumSize().width(),
+                    text + NAME_PADDING + 2 * self.listScenarios.frameWidth()
+                    + self.listScenarios.verticalScrollBar().sizeHint().width()) + margins.left() + margins.right()
+        if width != self.maximumWidth():
+            self.setMaximumWidth(width)
+            if self._parent.action_scenarios.isChecked():
+                self._parent.show_scenarios(True)

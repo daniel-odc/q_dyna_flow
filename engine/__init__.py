@@ -5,6 +5,8 @@ Pure Python (numpy, pandas, geopandas, shapely, scipy): usable from QGIS, script
 """
 import logging
 
+import pyogrio     # noqa: F401  GDAL first, as in QGIS: in the QGIS builds, pyarrow (loaded by pandas) and GDAL conflict
+
 from . import config
 from .cells import CellNetwork
 from .config import Settings

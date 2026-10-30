@@ -1,7 +1,7 @@
 """
 A scenario (network, demand, behaviour and settings) and its results.
 
-A scenario is saved in a folder: ``cfg.SCENARIO_FILE`` (name, layer sources, settings) and one csv
+A scenario is saved in a folder: ``cfg.SCENARIO_FILE`` (name, settings, layer file names) and one csv
 file per table (OD matrix, profiles, curves, manual paths, stop and go).
 """
 import json
@@ -16,7 +16,7 @@ from .cells import CellNetwork
 from .curves import FlowDensityCurves, SpeedCurves
 from .demand import Demand
 from .errors import InputDataError
-from .network import Network, read_layer
+from .network import Network, check_crs, read_layer
 from .routes import Routes
 from .simulation import Simulation
 
@@ -33,8 +33,8 @@ class Scenario:
     :param flow_density: optional :class:`~q_dyna_flow.engine.curves.FlowDensityCurves` (dynamic assignment).
     :param manual_paths: optional DataFrame ``cfg.f_origin, f_destination, f_share, f_profile, f_via``.
     :param stop_and_go: optional DataFrame ``cfg.f_name, f_start, f_end, f_stop, f_go`` (seconds).
-    :param sources: ``{cfg.k_network: path, cfg.k_od_nodes: path, cfg.k_fields: {cfg.f_*: field},
-        cfg.k_od_id_field: field}`` of the GIS layers.
+    :param sources: ``{cfg.k_network: file, cfg.k_od_nodes: file, cfg.k_fields: {cfg.f_*: field},
+        cfg.k_od_id_field: field}`` of the GIS layers; files named in the project layers folder.
     """
     name: str
     network: Network = None
@@ -50,15 +50,18 @@ class Scenario:
         if self.demand is None:
             self.demand = Demand(None, pd.DataFrame(), pd.DataFrame([[1.0]], columns=[0.0]))
 
-    def load_sources(self, root='.'):
-        """(Re)build the network and the OD nodes from the layers in ``sources`` (paths relative to ``root``)."""
-        path = lambda key: str(Path(root) / self.sources[key])
+    def load_sources(self, layers_folder='.', crs=''):
+        """(Re)build the network and the OD nodes from the layers in ``sources`` (files in ``layers_folder``),
+        checking that they share the project CRS ``crs`` (see :func:`~q_dyna_flow.engine.network.check_crs`)."""
         if not self.sources.get(cfg.k_network) or not self.sources.get(cfg.k_od_nodes):
             raise InputDataError(f'Scenario {self.name}: the network and OD-node layers are not defined.')
-        od_nodes = Demand.od_nodes_from_layer(read_layer(path(cfg.k_od_nodes)),
+        layers = {self.sources[key]: read_layer(Path(layers_folder) / self.sources[key])
+                  for key in (cfg.k_network, cfg.k_od_nodes)}
+        check_crs(layers, crs)
+        od_nodes = Demand.od_nodes_from_layer(layers[self.sources[cfg.k_od_nodes]],
                                               self.sources.get(cfg.k_od_id_field, cfg.OD_ID_FIELD))
-        self.network = Network.from_layer(read_layer(path(cfg.k_network)), od_nodes, self.sources.get(cfg.k_fields),
-                                          self.settings.node_tolerance)
+        self.network = Network.from_layer(layers[self.sources[cfg.k_network]], od_nodes,
+                                          self.sources.get(cfg.k_fields), self.settings.node_tolerance)
         self.demand.od_nodes = od_nodes
         return self.network
 
@@ -77,22 +80,13 @@ class Scenario:
         return results
 
     # # Storage --------------------------------------------------------------------------------------
-    def save(self, folder, root=None):
-        """Write the scenario in ``folder``; layer paths are stored relative to ``root`` when possible."""
+    def save(self, folder):
+        """Write the scenario in ``folder``."""
         folder = Path(folder)
         folder.mkdir(parents=True, exist_ok=True)
-        sources = dict(self.sources)
-        for key in (cfg.k_network, cfg.k_od_nodes):
-            if sources.get(key) and root is not None:
-                path, bar, layer = sources[key].partition('|')
-                try:
-                    path = Path(path).resolve().relative_to(Path(root).resolve())
-                except ValueError:
-                    path = Path(path).resolve()
-                sources[key] = f'{path.as_posix()}{bar}{layer}'
         settings = {k: list(v) if isinstance(v, tuple) else v for k, v in asdict(self.settings).items()}
         (folder / cfg.SCENARIO_FILE).write_text(json.dumps(
-            {cfg.k_name: self.name, cfg.k_settings: settings, **sources}, indent=2), encoding='utf-8')
+            {cfg.k_name: self.name, cfg.k_settings: settings, **self.sources}, indent=2), encoding='utf-8')
         tables = {cfg.SPEED_CURVES_FILE: self.speed_curves.table if self.speed_curves is not None else None,
                   cfg.STOP_AND_GO_FILE: self.stop_and_go}
         if self.demand is not None:
@@ -112,8 +106,9 @@ class Scenario:
                 (folder / name).unlink()
 
     @classmethod
-    def load(cls, folder, root=None, build_network=True):
-        """Scenario saved with :meth:`save` (layers read now if ``build_network``)."""
+    def load(cls, folder, layers_folder='.', build_network=True, crs=''):
+        """Scenario saved with :meth:`save` (layers read from ``layers_folder`` now if ``build_network``, in the
+        project CRS ``crs``)."""
         folder = Path(folder)
         data = json.loads((folder / cfg.SCENARIO_FILE).read_text(encoding='utf-8'))
         read = lambda name, **options: pd.read_csv(folder / name, **options) if (folder / name).is_file() else None
@@ -137,7 +132,7 @@ class Scenario:
                        sources={k: data[k] for k in (cfg.k_network, cfg.k_od_nodes, cfg.k_fields, cfg.k_od_id_field)
                                 if k in data})
         if build_network and scenario.sources.get(cfg.k_network):
-            scenario.load_sources(root or folder)
+            scenario.load_sources(layers_folder, crs)
         return scenario
 
 
@@ -183,14 +178,12 @@ class Results:
         """Cells with their indicators."""
         return self.cells.cells.join(self.dynamic.cell_indicators()).rename_axis(cfg.f_cell).reset_index()
 
-    def to_geopackage(self, path, dynamic_layer=True):
-        """Layers ``sections``, ``routes`` and, after the dynamic assignment, ``cells`` and ``dynamic``."""
-        layers = {cfg.l_sections: self.routes.network.sections, cfg.l_routes: self.routes.to_layer()}
+    def tables(self, dynamic_table=True):
+        """``{kind: table}`` written as result files: ``cfg.l_sections``, ``l_routes`` and, after the dynamic
+        assignment, ``l_cells`` (GeoDataFrames) and ``l_dynamic`` (cells at each step, without geometry)."""
+        tables = {cfg.l_sections: self.routes.network.sections, cfg.l_routes: self.routes.to_layer()}
         if self.dynamic is not None:
-            layers[cfg.l_cells] = self.cells_layer()
-            if dynamic_layer:
-                layers[cfg.l_dynamic] = self.dynamic.to_layer()
-        Path(path).unlink(missing_ok=True)          # no layer left from a previous run
-        for name, layer in layers.items():
-            layer.to_file(path, layer=name, driver='GPKG', mode='w')
-        return path
+            tables[cfg.l_cells] = self.cells_layer()
+            if dynamic_table:
+                tables[cfg.l_dynamic] = self.dynamic.to_table()
+        return tables
