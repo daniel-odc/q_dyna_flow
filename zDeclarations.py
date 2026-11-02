@@ -121,6 +121,9 @@ cell_indicators = {             # followed by the unit of the scenario type
 summary_labels = {
     'paths': (tr('Paths'), 'int'),
     'people': (tr('People assigned'), 'int'),
+    'no_route_pairs': (tr('OD pairs without route'), 'int'),
+    'same_od_pairs': (tr('OD pairs with the same origin and destination'), 'int'),
+    'people_not_assigned': (tr('People not assigned'), 'int'),
     'static_max': (tr('Max static assignment on a section (ppl)'), 'int'),
     'clearance_time': (tr('Clearance time'), 'time'),
     'stuck': (tr('Opposite flows blocked'), 'bool'),

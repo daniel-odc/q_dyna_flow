@@ -46,12 +46,21 @@ class Demand:
         return self.od_nodes[cfg.f_od_id].tolist()
 
     def od_pairs(self):
-        """DataFrame (index = (origin, destination) ids) of the pairs with a demand and their profile."""
+        """DataFrame (index = (origin, destination) ids) of the pairs with a demand and their profile; the demand
+        from an OD node to itself is left out (see :meth:`same_od`)."""
         demand = self.matrix.stack()
-        demand = demand[demand > cfg.MIN_DEMAND]
+        demand = demand[(demand > cfg.MIN_DEMAND) & (demand.index.get_level_values(0) !=
+                                                     demand.index.get_level_values(1))]
         profiles = (self.profile_ids.stack().reindex(demand.index).fillna(0).astype(int)
                     if self.profile_ids is not None else 0)
         return pd.DataFrame({cfg.f_demand: demand, cfg.f_profile: profiles})
+
+    def same_od(self):
+        """``{(od, od): demand}`` of the demand from an OD node to itself (no route: not assigned)"""
+        demand = self.matrix.stack()
+        demand = demand[(demand > cfg.MIN_DEMAND) & (demand.index.get_level_values(0) ==
+                                                     demand.index.get_level_values(1))]
+        return {pair: float(value) for pair, value in demand.items()}
 
     def per_step(self, time_step, n_steps, smooth=False):
         """Share of the demand of each profile entering at each time step: array (profiles, steps)."""

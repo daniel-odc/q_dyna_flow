@@ -134,7 +134,7 @@ class TabRun(TabBase):
             self.progress.close()
             self.progress = None
         self._set_running(False)
-        lines, failed = [], False
+        lines, failed, warned = [], False, False
         for name, outcome in outcomes.items():
             if isinstance(outcome, Exception):
                 failed = True
@@ -146,7 +146,15 @@ class TabRun(TabBase):
                 name=name, time=uiu.format_time(outcome.dynamic.clearance_time)) if outcome.dynamic is not None else
                 tr('{name}: static assignment, max {people:,.0f} people on a section').format(
                     name=name, people=outcome.summary['static_max']))
-        uiu.set_status(self.labelStatus, '\n'.join(lines) or tr('Cancelled.'), 'error' if failed else 'ok')
+            routes = outcome.routes
+            if routes.not_assigned:
+                warned = True
+                lines.append(tr('{name}: {people:,.0f} people not assigned: {no_route} OD pairs without route, '
+                                '{same_od} with the same origin and destination (see the log)').format(
+                    name=name, people=routes.not_assigned, no_route=len(routes.no_route),
+                    same_od=len(routes.same_od)))
+        uiu.set_status(self.labelStatus, '\n'.join(lines) or tr('Cancelled.'),
+                       'error' if failed else 'warning' if warned else 'ok')
         self._parent.update_all_tabs(exclude=self)
         if outcomes and not failed:
             self._parent.show_results(list(outcomes)[-1])

@@ -5,7 +5,8 @@ Each OD pair follows the shortest path in travel time. With several split coeffi
 0.2) the assignment is repeated: after each iteration the speed of the loaded sections is reduced with
 the speed/density curves, so that the next iterations may find other routes; each iteration carries
 its share of the demand. Manual paths, forced through given points, then replace the paths of their
-OD pair.
+OD pair. OD pairs without route, and the demand from an OD node to itself, are reported (warning,
+``Routes.no_route``, ``Routes.same_od``) and not assigned; an error is raised only when no OD pair has a route.
 """
 import logging
 
@@ -29,12 +30,16 @@ class Routes:
     ``paths`` is a DataFrame with the columns ``cfg.f_origin``, ``f_destination``, ``f_demand``,
     ``f_share``, ``f_profile``, ``f_nodes``, ``f_sections``, ``f_directions``, ``f_length`` and
     ``f_travel_time`` (lengths and times exclude boundary sections). The static assignment is added to
-    the network sections (``cfg.f_static``, ``f_static_d1``, ``f_static_d2``).
+    the network sections (``cfg.f_static``, ``f_static_d1``, ``f_static_d2``). ``no_route`` and ``same_od``:
+    ``{(origin, destination): demand}`` of the OD pairs without route and of the OD pairs from an OD node to
+    itself (not assigned).
     """
+    MAX_PAIRS = 10          # OD pairs listed in a message
 
-    def __init__(self, network, paths):
+    def __init__(self, network, paths, no_route=None, same_od=None):
         self.network = network
         self.paths = paths.reset_index(drop=True)
+        self.no_route, self.same_od = dict(no_route or {}), dict(same_od or {})
         self._complete()
 
     @classmethod
@@ -62,15 +67,36 @@ class Routes:
                 density = units.from_internal(load[loaded] / s[cfg.f_area].to_numpy()[loaded], cfg.f_density,
                                               network.type)         # unit of the curves
                 speed[loaded] = free_speed[loaded] * speed_curves(density, s[cfg.f_type].to_numpy()[loaded])
-        if no_route:
-            raise NoRouteError(no_route)
-        paths = pd.DataFrame([{cfg.f_origin: o, cfg.f_destination: d, cfg.f_demand: pairs.at[(o, d), cfg.f_demand],
-                               cfg.f_share: min(share, 1.0), cfg.f_profile: pairs.at[(o, d), cfg.f_profile],
-                               cfg.f_nodes: nodes, cfg.f_sections: list(route)}
-                              for (o, d, route), (nodes, share) in found.items()])
+        columns = [cfg.f_origin, cfg.f_destination, cfg.f_demand, cfg.f_share, cfg.f_profile, cfg.f_nodes,
+                   cfg.f_sections]
+        paths = pd.DataFrame([[o, d, pairs.at[(o, d), cfg.f_demand], min(share, 1.0), pairs.at[(o, d), cfg.f_profile],
+                               nodes, list(route)] for (o, d, route), (nodes, share) in found.items()], columns=columns)
         if manual_paths is not None and len(manual_paths):
             paths = cls._manual(paths, manual_paths, network, node_of, free_speed, pairs)
-        return cls(network, paths)
+        routed = set(zip(paths[cfg.f_origin], paths[cfg.f_destination]))
+        no_route = {pair: float(pairs.at[pair, cfg.f_demand]) for pair in dict.fromkeys(no_route) if pair not in routed}
+        if not routed:
+            raise NoRouteError(list(no_route))
+        same_od = demand.same_od()
+        if no_route:
+            log.warning(tr('{count} OD pairs without route, {people:,.0f} people not assigned: {pairs}').format(
+                count=len(no_route), people=sum(no_route.values()), pairs=cls._listed(no_route)))
+        if same_od:
+            log.warning(tr('{count} OD pairs with the same origin and destination, {people:,.0f} people not '
+                           'assigned: {pairs}').format(count=len(same_od), people=sum(same_od.values()),
+                                                       pairs=cls._listed(same_od)))
+        return cls(network, paths, no_route, same_od)
+
+    @classmethod
+    def _listed(cls, pairs):
+        """'1 -> 2, 1 -> 3 (+5)': the first OD pairs"""
+        more = f' (+{len(pairs) - cls.MAX_PAIRS})' if len(pairs) > cls.MAX_PAIRS else ''
+        return ', '.join(f'{o} -> {d}' for o, d in list(pairs)[:cls.MAX_PAIRS]) + more
+
+    @property
+    def not_assigned(self):
+        """People of the OD pairs not assigned (without route, or from an OD node to itself)"""
+        return sum(self.no_route.values()) + sum(self.same_od.values())
 
     @staticmethod
     def _manual(paths, manual_paths, network, node_of, free_speed, pairs):

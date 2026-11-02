@@ -146,10 +146,20 @@ class RoutesTest(unittest.TestCase):
         self.assertEqual(s.route_choice().paths[cfg.f_sections][0], [0, 1])
 
     def test_no_route(self):
-        lines, points = [[(0, 0), (10, 0)], [(20, 0), (30, 0)]], [(0, 0), (30, 0)]
-        s = Scenario('gap', network=network(lines, points), demand=Demand(od_nodes(points), pd.DataFrame(
-            [[0, 1.0], [0, 0]], index=[1, 2], columns=[1, 2]), pd.DataFrame([[1.0]], columns=[0.0])))
-        with self.assertRaises(NoRouteError):
+        lines, points = [[(0, 0), (10, 0)], [(20, 0), (30, 0)]], [(0, 0), (10, 0), (30, 0)]
+        matrix = pd.DataFrame([[0.5, 1.0, 2.0], [0, 0, 0], [0, 0, 0]], index=[1, 2, 3], columns=[1, 2, 3])
+        s = Scenario('gap', network=network(lines, points), demand=Demand(od_nodes(points), matrix,
+                                                                         pd.DataFrame([[1.0]], columns=[0.0])))
+        with self.assertLogs('q_dyna_flow.engine.routes', 'WARNING') as logs:
+            results = s.run(dynamic=False)                       # OD 1 -> 3 not connected, 1 -> 1: warnings
+        self.assertIn('1 OD pairs without route, 2 people not assigned: 1 -> 3', logs.output[0])
+        self.assertIn('1 OD pairs with the same origin and destination, 0 people not assigned: 1 -> 1', logs.output[1])
+        self.assertEqual(list(zip(results.routes.paths[cfg.f_origin], results.routes.paths[cfg.f_destination])),
+                         [(1, 2)])
+        self.assertEqual([results.summary[key] for key in ('no_route_pairs', 'same_od_pairs', 'people_not_assigned')],
+                         [1, 1, 2.5])
+        s.demand.matrix.loc[1, 2] = 0.0
+        with self.assertRaises(NoRouteError):                    # no OD pair connected: error
             s.route_choice()
 
 

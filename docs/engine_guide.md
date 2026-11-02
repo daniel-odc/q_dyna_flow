@@ -178,5 +178,9 @@ driver `Parquet`), not with `pyarrow`: in the QGIS builds, `pyarrow` and GDAL lo
 `pyarrow` cannot be imported in QGIS. For the same reason `engine/__init__.py` imports `pyogrio` first,
 so scripts behave as in QGIS; read the files with `gpd.read_file` or `pyogrio.read_dataframe`.
 
-Errors derive from `QDynaFlowError`: `InputDataError`, `NoRouteError` (with the OD pairs),
+OD pairs without route, and the demand from an OD node to itself, are not assigned: a warning is logged,
+`routes.no_route` and `routes.same_od` give `{(origin, destination): demand}`, and the summary
+`no_route_pairs`, `same_od_pairs`, `people_not_assigned`.
+
+Errors derive from `QDynaFlowError`: `InputDataError`, `NoRouteError` (no OD pair has a route, with the pairs),
 `SimulationTimeTooShortError` (with the partial result in `error.result`).

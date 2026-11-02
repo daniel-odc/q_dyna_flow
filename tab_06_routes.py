@@ -108,6 +108,11 @@ class TabRoutes(TabBase):
         self.routes_layer = ql.frame_to_memory_layer(routes.to_layer(), tr('{name} - routes').format(
             name=self.scenario.name), replace=True)
         self.refresh_ui()
+        if routes.not_assigned:
+            uiu.show_message(self, tr('{people:,.0f} people are not assigned: {no_route} OD pairs without route, '
+                                      '{same_od} with the same origin and destination (OD pairs listed in the '
+                                      'log).').format(people=routes.not_assigned, no_route=len(routes.no_route),
+                                                      same_od=len(routes.same_od)))
 
     def _select_routes(self):
         rows = sorted({index.row() for index in self.tablePaths.selectedIndexes()})

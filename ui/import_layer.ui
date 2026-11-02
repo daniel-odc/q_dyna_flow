@@ -59,6 +59,9 @@
    </item>
    <item>
     <widget class="QLabel" name="labelInfo">
+     <property name="textInteractionFlags">
+      <set>Qt::TextSelectableByMouse</set>
+     </property>
      <property name="wordWrap">
       <bool>true</bool>
      </property>
@@ -89,6 +92,9 @@
    </item>
    <item>
     <widget class="QLabel" name="labelCheck">
+     <property name="textInteractionFlags">
+      <set>Qt::TextSelectableByMouse</set>
+     </property>
      <property name="wordWrap">
       <bool>true</bool>
      </property>

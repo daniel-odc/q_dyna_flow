@@ -193,6 +193,12 @@ class Results:
         paths, sections = self.routes.paths, self.routes.network.sections
         summary = {'paths': len(paths), 'people': (paths[cfg.f_demand] * paths[cfg.f_share]).sum(),
                    'static_max': sections.loc[~self.routes.network.is_boundary(), cfg.f_static].max()}
+        if self.routes.no_route:                    # demand not assigned
+            summary['no_route_pairs'] = len(self.routes.no_route)
+        if self.routes.same_od:
+            summary['same_od_pairs'] = len(self.routes.same_od)
+        if self.routes.not_assigned:
+            summary['people_not_assigned'] = self.routes.not_assigned
         return {**summary, **(self.dynamic.summary() if self.dynamic is not None else {})}
 
     def cells_layer(self):

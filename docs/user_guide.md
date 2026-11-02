@@ -132,7 +132,11 @@ results.
 6. **Routes**: split coefficients (e.g. `0.5, 0.3, 0.2` for up to 3 paths per OD pair), manual paths
    (via points typed as `x y; x y` or picked on the map with *Pick via points*). *Compute routes* runs
    the route choice: the paths are listed and drawn in a temporary layer; selecting rows selects the
-   routes on the map.
+   routes on the map. OD pairs without route (OD nodes not connected), and the demand from an OD node to
+   itself (diagonal of the OD matrix), are not assigned: a warning gives their number and people (pairs
+   listed in the log), the run goes on with the other pairs, and the results show *OD pairs without
+   route*, *OD pairs with the same origin and destination* and *People not assigned*. It fails only when
+   no pair has a route. The status messages can be selected and copied.
 7. **Stop and go**: sections periodically closed (traffic lights, gates). Each rule applies to the
    sections with the given name, from *start* to *end* (minutes, `inf` = until the end): closed during
    *stop* minutes then open during *go* minutes.

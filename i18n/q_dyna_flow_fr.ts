@@ -14,7 +14,7 @@
         <translation>Champ {field} introuvable dans la couche des nœuds OD.</translation>
     </message>
     <message>
-        <location filename="../engine/demand.py" line="61"/>
+        <location filename="../engine/demand.py" line="70"/>
         <source>The profile interval ({interval:.0f} s) is shorter than the time step.</source>
         <translation>L'intervalle des profils ({interval:.0f} s) est plus court que le pas de temps.</translation>
     </message>
@@ -79,7 +79,7 @@
         <translation>« {name} » n'est pas un nom de scénario valide : il ne peut pas être « {reserved} », contenir {characters} ni se terminer par une espace ou un point.</translation>
     </message>
     <message>
-        <location filename="../engine/routes.py" line="118"/>
+        <location filename="../engine/routes.py" line="144"/>
         <source>Paths {paths} go back on the same section (check the manual paths).</source>
         <translation>Les chemins {paths} reviennent sur le même tronçon (vérifier les chemins manuels).</translation>
     </message>
@@ -424,7 +424,7 @@
         <translation>{name} - itinéraires</translation>
     </message>
     <message>
-        <location filename="../tab_06_routes.py" line="141"/>
+        <location filename="../tab_06_routes.py" line="146"/>
         <source>{paths} paths, {people:,.0f} people</source>
         <translation>{paths} chemins, {people:,.0f} personnes</translation>
     </message>
@@ -464,7 +464,7 @@
         <translation>{name} : affectation statique, max {people:,.0f} personnes sur un tronçon</translation>
     </message>
     <message>
-        <location filename="../tab_08_run.py" line="149"/>
+        <location filename="../tab_08_run.py" line="156"/>
         <source>Cancelled.</source>
         <translation>Annulé.</translation>
     </message>
@@ -564,37 +564,37 @@
         <translation>Personnes affectées</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="124"/>
+        <location filename="../zDeclarations.py" line="127"/>
         <source>Max static assignment on a section (ppl)</source>
         <translation>Affectation statique max sur un tronçon (pers.)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="125"/>
+        <location filename="../zDeclarations.py" line="128"/>
         <source>Clearance time</source>
         <translation>Temps d'évacuation</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="126"/>
+        <location filename="../zDeclarations.py" line="129"/>
         <source>Opposite flows blocked</source>
         <translation>Flux opposés bloqués</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="127"/>
+        <location filename="../zDeclarations.py" line="130"/>
         <source>Peak time</source>
         <translation>Heure du pic</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="128"/>
+        <location filename="../zDeclarations.py" line="131"/>
         <source>People in the network at peak time</source>
         <translation>Personnes dans le réseau au pic</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="129"/>
+        <location filename="../zDeclarations.py" line="132"/>
         <source>Max people queuing</source>
         <translation>Personnes en file d'attente max</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="130"/>
+        <location filename="../zDeclarations.py" line="133"/>
         <source>Time with queues</source>
         <translation>Durée avec files d'attente</translation>
     </message>
@@ -704,7 +704,7 @@
         <translation>Facteur appliqué au débit et à la vitesse en fonction de la densité (lignes, {unit}) et de la part des personnes marchant dans le sens (colonnes, 0 à 1). Utilisé avec « Vitesse fonction de la densité » (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../tab_08_run.py" line="184"/>
+        <location filename="../tab_08_run.py" line="192"/>
         <source>Levels of service A to F ({unit}):</source>
         <translation>Niveaux de service A à F ({unit}) :</translation>
     </message>
@@ -1180,6 +1180,41 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <source>Reading the time series...</source>
         <translation>Lecture des séries temporelles...</translation>
     </message>
+    <message>
+        <location filename="../engine/routes.py" line="82"/>
+        <source>{count} OD pairs without route, {people:,.0f} people not assigned: {pairs}</source>
+        <translation>{count} couples OD sans itinéraire, {people:,.0f} personnes non affectées : {pairs}</translation>
+    </message>
+    <message>
+        <location filename="../zDeclarations.py" line="124"/>
+        <source>OD pairs without route</source>
+        <translation>Couples OD sans itinéraire</translation>
+    </message>
+    <message>
+        <location filename="../engine/routes.py" line="85"/>
+        <source>{count} OD pairs with the same origin and destination, {people:,.0f} people not assigned: {pairs}</source>
+        <translation>{count} couples OD avec la même origine et destination, {people:,.0f} personnes non affectées : {pairs}</translation>
+    </message>
+    <message>
+        <location filename="../tab_06_routes.py" line="112"/>
+        <source>{people:,.0f} people are not assigned: {no_route} OD pairs without route, {same_od} with the same origin and destination (OD pairs listed in the log).</source>
+        <translation>{people:,.0f} personnes ne sont pas affectées : {no_route} couples OD sans itinéraire, {same_od} avec la même origine et destination (couples OD listés dans le journal).</translation>
+    </message>
+    <message>
+        <location filename="../tab_08_run.py" line="152"/>
+        <source>{name}: {people:,.0f} people not assigned: {no_route} OD pairs without route, {same_od} with the same origin and destination (see the log)</source>
+        <translation>{name} : {people:,.0f} personnes non affectées : {no_route} couples OD sans itinéraire, {same_od} avec la même origine et destination (voir le journal)</translation>
+    </message>
+    <message>
+        <location filename="../zDeclarations.py" line="125"/>
+        <source>OD pairs with the same origin and destination</source>
+        <translation>Couples OD avec la même origine et destination</translation>
+    </message>
+    <message>
+        <location filename="../zDeclarations.py" line="126"/>
+        <source>People not assigned</source>
+        <translation>Personnes non affectées</translation>
+    </message>
 </context>
 <context>
     <name>ImportLayer</name>
@@ -1209,7 +1244,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couche du fichier à importer (fichiers contenant plusieurs couches)</translation>
     </message>
     <message>
-        <location filename="../ui/import_layer.ui" line="70"/>
+        <location filename="../ui/import_layer.ui" line="73"/>
         <source>Field of the file giving each standard field, else its default value (required fields in bold); the other fields of the file are kept.</source>
         <translation>Champ du fichier donnant chaque champ standard, sinon sa valeur par défaut (champs obligatoires en gras) ; les autres champs du fichier sont conservés.</translation>
     </message>
@@ -1704,7 +1739,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Lancer le choix d'itinéraire et afficher les itinéraires sur la carte</translation>
     </message>
     <message>
-        <location filename="../ui/tab_06_routes.ui" line="95"/>
+        <location filename="../ui/tab_06_routes.ui" line="98"/>
         <source>Paths of the route choice: select rows to select the routes on the map</source>
         <translation>Chemins du choix d'itinéraire : sélectionner des lignes pour sélectionner les itinéraires sur la carte</translation>
     </message>
@@ -1820,12 +1855,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Nouveau scénario</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="148"/>
+        <location filename="../ui/tab_02_scenario.ui" line="151"/>
         <source>Name:</source>
         <translation>Nom :</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="203"/>
+        <location filename="../ui/tab_02_scenario.ui" line="206"/>
         <source>Type:</source>
         <translation>Type :</translation>
     </message>
@@ -1860,47 +1895,47 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Nœuds OD (points)</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="120"/>
+        <location filename="../ui/tab_02_scenario.ui" line="123"/>
         <source>Create</source>
         <translation>Créer</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="190"/>
+        <location filename="../ui/tab_02_scenario.ui" line="193"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="139"/>
+        <location filename="../ui/tab_02_scenario.ui" line="142"/>
         <source>Scenario</source>
         <translation>Scénario</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="210"/>
+        <location filename="../ui/tab_02_scenario.ui" line="213"/>
         <source>Chosen at creation: the input layers depend on it</source>
         <translation>Choisi à la création : les couches en dépendent</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="220"/>
+        <location filename="../ui/tab_02_scenario.ui" line="223"/>
         <source>Network:</source>
         <translation>Réseau :</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="246"/>
+        <location filename="../ui/tab_02_scenario.ui" line="249"/>
         <source>OD nodes:</source>
         <translation>Nœuds OD :</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="183"/>
+        <location filename="../ui/tab_02_scenario.ui" line="186"/>
         <source>Apply</source>
         <translation>Appliquer</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="158"/>
+        <location filename="../ui/tab_02_scenario.ui" line="161"/>
         <source>Change scenario name</source>
         <translation>Changer le nom du scénario</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="256"/>
+        <location filename="../ui/tab_02_scenario.ui" line="259"/>
         <source>Change source</source>
         <translation>Changer la source</translation>
     </message>
