@@ -16,6 +16,7 @@ from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QListWidgetItem
 
+from .engine import config as cfg, units, QDynaFlowError
 from .tab_00_base import TabBase
 from .tasks import RunTask
 from .translation import tr
@@ -43,7 +44,7 @@ class TabRun(TabBase):
         self.pushCancel.setIcon(QIcon(zd.icons['cancel']))
 
         # # Connect to actions:
-        for spin in (self.spinTimeStep, self.spinSimulationTime, self.spinStuck):
+        for spin in (self.spinTimeStep, self.spinSimulationTime, self.spinStuck, self.spinVehicleLength):
             spin.editingFinished.connect(self._update_settings)
         self.lineLos.editingFinished.connect(self._update_settings)
         for check in (self.checkDensity, self.checkSmooth, self.checkOffset):
@@ -65,10 +66,18 @@ class TabRun(TabBase):
         settings = self.scenario.settings.replace(
             time_step=self.spinTimeStep.value(), simulation_time=self.spinSimulationTime.value() * 60,
             los_steps=los, stuck_steps=self.spinStuck.value(), density_dependent=self.checkDensity.isChecked(),
-            smooth_profiles=self.checkSmooth.isChecked(), offset_walk_time=self.checkOffset.isChecked())
+            smooth_profiles=self.checkSmooth.isChecked(), offset_walk_time=self.checkOffset.isChecked(),
+            vehicle_length=self.spinVehicleLength.value())
         if settings != self.scenario.settings:
+            rebuild = settings.vehicle_length != self.scenario.settings.vehicle_length and \
+                self.scenario.network is not None
             self.scenario.settings = settings
             self.save()
+            if rebuild:                     # the max density of cars sections depends on the vehicle length
+                try:
+                    self.scenario.load_sources(self.project.layers_folder, self.project.crs)
+                except (QDynaFlowError, OSError, KeyError, ValueError) as error:
+                    uiu.show_message(self, tr('Network not valid: {error}').format(error=error), error=True)
 
     def _checked(self):
         items = (self.listScenarios.item(i) for i in range(self.listScenarios.count()))
@@ -133,7 +142,7 @@ class TabRun(TabBase):
             self.listScenarios.addItem(item)
         s = self.scenario.settings
         widgets = (self.spinTimeStep, self.spinSimulationTime, self.spinStuck, self.lineLos, self.checkDensity,
-                   self.checkSmooth, self.checkOffset)
+                   self.checkSmooth, self.checkOffset, self.spinVehicleLength)
         for widget in widgets:
             widget.blockSignals(True)
         self.spinTimeStep.setValue(s.time_step)
@@ -143,6 +152,11 @@ class TabRun(TabBase):
         self.checkDensity.setChecked(s.density_dependent)
         self.checkSmooth.setChecked(s.smooth_profiles)
         self.checkOffset.setChecked(s.offset_walk_time)
+        self.spinVehicleLength.setValue(s.vehicle_length)
         for widget in widgets:
             widget.blockSignals(False)
+        self.labelLos.setText(tr('Levels of service A to F ({unit}):').format(
+            unit=units.unit_text(cfg.f_density, self.scenario.type)))
+        for widget in (self.labelVehicleLength, self.spinVehicleLength):
+            widget.setVisible(units.base_type(self.scenario.type) == cfg.k_cars)
         self.checkDensity.setEnabled(self.scenario.flow_density is not None or s.density_dependent)

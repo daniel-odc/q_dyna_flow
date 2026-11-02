@@ -15,6 +15,7 @@ from scipy.spatial import cKDTree
 from . import config as cfg
 from .errors import InputDataError
 from .translation import tr
+from . import units
 
 
 def read_layer(source):
@@ -61,51 +62,62 @@ def find_column(columns, name, aliases=()):
 
 
 class Network:
-    """Sections of the network (GeoDataFrame with the ``cfg.f_*`` columns) and their nodes.
+    """Sections of the network (GeoDataFrame with the ``cfg.f_*`` columns, in the internal units of
+    :mod:`~q_dyna_flow.engine.units`) and their nodes.
 
     Node ``i`` is OD node ``i``; other nodes are section ends merged within ``tolerance``.
     """
 
-    def __init__(self, sections, od_nodes, tolerance=0.005):
+    def __init__(self, sections, od_nodes, tolerance=0.005, scenario_type=cfg.k_ped):
         self.sections = sections.reset_index(drop=True)
+        self.type = scenario_type
         self.nodes = self._build_nodes(od_nodes, tolerance)
 
     @classmethod
-    def from_layer(cls, layer, od_nodes, fields=None, tolerance=0.005):
-        """Network from a line layer.
+    def from_layer(cls, layer, od_nodes, fields=None, tolerance=0.005, scenario_type=cfg.k_ped,
+                   vehicle_length=cfg.VEHICLE_LENGTH):
+        """Network from a line layer, with the section fields of the scenario type (:data:`cfg.SECTION_FIELDS`,
+        in the units of :data:`cfg.UNITS`), converted into internal units (see :mod:`~q_dyna_flow.engine.units`).
 
         :param fields: ``{cfg.f_*: field name}`` overriding :data:`cfg.FIELDS`.
+        :param vehicle_length: cars: average length (m) of a vehicle in a queue.
         Sections with a non-empty status are ignored; the 2-way flow rate defaults to the 1-way one,
-        the area to length x width; the length includes the slope between both ends.
+        the area to length x size; the length includes the slope between both ends.
         """
+        section_type = units.base_type(scenario_type)
         fields = {**cfg.FIELDS, **(fields or {})}
+        fields = {column: fields[column] for column in cfg.SECTION_FIELDS[section_type]}
+        required = cfg.REQUIRED_FIELDS[section_type]
         status = find_column(layer.columns, fields[cfg.f_status])
         if status:
             layer = layer[layer[status].isna() | (layer[status].astype(str).str.strip() == '')]
         s = gpd.GeoDataFrame(geometry=shapely.line_merge(layer.geometry.values), crs=layer.crs)
         for column, name in fields.items():
             source = find_column(layer.columns, name, cfg.FIELD_ALIASES.get(column, ()))
-            if source is None and column in cfg.REQUIRED_FIELDS:
+            if source is None and column in required:
                 raise InputDataError(tr('Field {field} not found in the network layer.').format(field=name))
             s[column] = layer[source].to_numpy() if source else np.nan
         if (s.geom_type != 'LineString').any():
             raise InputDataError(tr('The network must contain single lines (a multi-part section was found).'))
 
-        text = s[[cfg.f_id, cfg.f_name, cfg.f_one_way]].fillna('').astype(str).apply(lambda c: c.str.strip())
+        texts = [c for c in (cfg.f_id, cfg.f_name, cfg.f_one_way) if c in fields]
+        text = s[texts].fillna('').astype(str).apply(lambda c: c.str.strip())
         s[cfg.f_id] = pd.to_numeric(text[cfg.f_id], errors='coerce').fillna(pd.Series(range(len(s)))).astype(int)
         s[cfg.f_name] = text[cfg.f_name]
-        s[cfg.f_one_way] = text[cfg.f_one_way] != ''
-        numeric = list(cfg.NUMERIC_FIELDS)
+        if cfg.f_one_way in fields:
+            s[cfg.f_one_way] = text[cfg.f_one_way] != ''
+        numeric = [c for c in cfg.NUMERIC_FIELDS if c in fields]
         s[numeric] = s[numeric].apply(pd.to_numeric, errors='coerce').fillna(0.0)
         s[cfg.f_type] = s[cfg.f_type].astype(int)
-        s.loc[s[cfg.f_fr_2w] <= 0, cfg.f_fr_2w] = s[cfg.f_fr_1w]
-        s[cfg.f_length] = np.hypot(s.geometry.length, s[cfg.f_z_end] - s[cfg.f_z_start])
-        s.loc[s[cfg.f_area] < cfg.MIN_AREA, cfg.f_area] = s[cfg.f_length] * s[cfg.f_width]
-        for column in cfg.REQUIRED_FIELDS:
+        for column in required:
             if (s[column] <= 0).any():
                 raise InputDataError(tr('{field} must be positive on every section (section {section}).').format(
                     field=fields[column], section=s[cfg.f_id][s[column] <= 0].iloc[0]))
-        return cls(s, od_nodes, tolerance)
+        s = units.sections_to_internal(s, section_type, vehicle_length)
+        s.loc[s[cfg.f_fr_2w] <= 0, cfg.f_fr_2w] = s[cfg.f_fr_1w]
+        s[cfg.f_length] = np.hypot(s.geometry.length, s[cfg.f_z_end] - s[cfg.f_z_start])
+        s.loc[s[cfg.f_area] < cfg.MIN_AREA, cfg.f_area] = s[cfg.f_length] * s[cfg.f_size]
+        return cls(s, od_nodes, tolerance, scenario_type)
 
     def _build_nodes(self, od_nodes, tolerance):
         """GeoDataFrame of nodes; fills the node columns of the sections."""

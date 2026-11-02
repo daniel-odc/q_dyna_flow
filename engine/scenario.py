@@ -20,6 +20,7 @@ from .network import Network, check_crs, read_layer
 from .routes import Routes
 from .simulation import Simulation
 from .translation import tr
+from . import units
 
 log = logging.getLogger(__name__)
 
@@ -46,13 +47,15 @@ class Scenario:
     flow_density: FlowDensityCurves = None
     manual_paths: pd.DataFrame = None
     stop_and_go: pd.DataFrame = None
-    settings: cfg.Settings = field(default_factory=cfg.Settings)
+    settings: cfg.Settings = None
     sources: dict = field(default_factory=dict)
 
     def __post_init__(self):
         if self.type not in cfg.SCENARIO_TYPES:
             raise InputDataError(tr('Unknown scenario type "{type}" (types: {types}).').format(
                 type=self.type, types=', '.join(cfg.SCENARIO_TYPES)))
+        if self.settings is None:
+            self.settings = cfg.Settings.for_type(self.type)
         if self.demand is None:
             self.demand = Demand(None, pd.DataFrame(), pd.DataFrame([[1.0]], columns=[0.0]))
 
@@ -68,7 +71,8 @@ class Scenario:
         od_nodes = Demand.od_nodes_from_layer(layers[self.sources[cfg.k_od_nodes]],
                                               self.sources.get(cfg.k_od_id_field, cfg.OD_ID_FIELD))
         self.network = Network.from_layer(layers[self.sources[cfg.k_network]], od_nodes,
-                                          self.sources.get(cfg.k_fields), self.settings.node_tolerance)
+                                          self.sources.get(cfg.k_fields), self.settings.node_tolerance,
+                                          self.type, self.settings.vehicle_length)
         self.demand.od_nodes = od_nodes
         return self.network
 
@@ -127,7 +131,8 @@ class Scenario:
                         for p in folder.glob(cfg.FLOW_DENSITY_FILE.format('*'))}
         speed_curves = grid(cfg.SPEED_CURVES_FILE, float, int)
         settings = {k: tuple(v) if isinstance(v, list) else v for k, v in data.get(cfg.k_settings, {}).items()}
-        scenario = cls(name=data[cfg.k_name], type=data.get(cfg.k_type, cfg.SCENARIO_TYPES[0]),
+        scenario_type = data.get(cfg.k_type, cfg.SCENARIO_TYPES[0])
+        scenario = cls(name=data[cfg.k_name], type=scenario_type,
                        demand=Demand(None, grid(cfg.MATRIX_FILE, int, int) if (folder / cfg.MATRIX_FILE).is_file()
                                      else pd.DataFrame(), grid(cfg.PROFILES_FILE, int, float)
                                      if (folder / cfg.PROFILES_FILE).is_file() else pd.DataFrame([[1.0]], columns=[0.0]),
@@ -135,7 +140,7 @@ class Scenario:
                        speed_curves=SpeedCurves(speed_curves) if speed_curves is not None else None,
                        flow_density=FlowDensityCurves(flow_density) if flow_density else None,
                        manual_paths=manual, stop_and_go=read(cfg.STOP_AND_GO_FILE),
-                       settings=cfg.Settings(**settings),
+                       settings=cfg.Settings.for_type(scenario_type, **settings),
                        sources={k: data[k] for k in (cfg.k_network, cfg.k_od_nodes, cfg.k_fields, cfg.k_od_id_field)
                                 if k in data})
         if build_network and scenario.sources.get(cfg.k_network):
@@ -188,11 +193,12 @@ class Results:
         return self.cells.cells.join(self.dynamic.cell_indicators()).rename_axis(cfg.f_cell).reset_index()
 
     def tables(self, dynamic_table=True):
-        """``{kind: table}`` written as result files: ``cfg.l_sections``, ``l_routes`` and, after the dynamic
-        assignment, ``l_cells`` (GeoDataFrames) and ``l_dynamic`` (cells at each step, without geometry)."""
+        """``{kind: table}`` written as result files, with the fields and units of the scenario type:
+        ``cfg.l_sections``, ``l_routes`` and, after the dynamic assignment, ``l_cells`` (GeoDataFrames) and
+        ``l_dynamic`` (cells at each step, without geometry)."""
         tables = {cfg.l_sections: self.routes.network.sections, cfg.l_routes: self.routes.to_layer()}
         if self.dynamic is not None:
             tables[cfg.l_cells] = self.cells_layer()
             if dynamic_table:
                 tables[cfg.l_dynamic] = self.dynamic.to_table()
-        return tables
+        return {kind: units.to_type(table, self.routes.network.type) for kind, table in tables.items()}

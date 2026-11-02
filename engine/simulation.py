@@ -19,6 +19,7 @@ import pandas as pd
 from . import config as cfg
 from .errors import SimulationTimeTooShortError
 from .translation import tr
+from . import units
 
 
 class Simulation:
@@ -37,6 +38,7 @@ class Simulation:
         self.profiles = profiles
         self.settings = settings
         self.flow_density = flow_density
+        self.type = cells.routes.network.type
         self.open = self._stop_and_go_factors(stop_and_go)
 
     def _stop_and_go_factors(self, rules):
@@ -114,7 +116,8 @@ class Simulation:
         if self.flow_density is None:
             factor = np.ones_like(share)
         else:
-            density, types = total / c.column(cfg.f_surface), c.column(cfg.f_type)
+            density = units.from_internal(total / c.column(cfg.f_surface), cfg.f_density, self.type)    # curves unit
+            types = c.column(cfg.f_type)
             factor = np.column_stack([self.flow_density(density, share[:, k], types) for k in (0, 1)])
         factor *= open_cells[:, None]
         two_way = (share > cfg.TWO_WAY_SHARE).all(axis=1)
@@ -126,7 +129,8 @@ class Simulation:
 
 
 class DynamicResult:
-    """Time series from time 0 to the end of the simulation.
+    """Time series from time 0 to the end of the simulation, in internal units (see
+    :mod:`~q_dyna_flow.engine.units`).
 
     ``population``, ``flow`` (people leaving the cell during the step) and ``speed``: arrays
     (steps, cells, 2 directions); ``queue``: people unable to leave their cell (steps, cells).
@@ -139,16 +143,18 @@ class DynamicResult:
         self.population, self.flow = np.stack(series[cfg.f_pop]), np.stack(series[cfg.f_flow])
         self.speed, self.queue = np.stack(series[cfg.f_speed]), np.stack(series[cfg.f_queue])
         self.stuck = stuck
+        self.type = cells.routes.network.type
         self.inner = ~cells.column(cfg.f_boundary)
 
     @property
     def density(self):
+        """People per m per size unit (steps, cells)."""
         return self.population.sum(axis=2) / self.cells.column(cfg.f_surface)
 
     @property
     def flow_rate(self):
-        """Flow rate per direction (ppl/m/min)."""
-        return self.flow / self.cells.column(cfg.f_width)[:, None] * 60 / self.time_step
+        """Flow rate per direction: people per s per size unit (steps, cells, 2)."""
+        return self.flow / self.cells.column(cfg.f_size)[:, None] / self.time_step
 
     @property
     def clearance_time(self):
@@ -163,8 +169,8 @@ class DynamicResult:
 
     def level_of_service(self):
         """Level of service index (0 = A ... 6 = Q) of every step and cell, -1 when empty."""
-        density = self.density
-        return np.where(density > cfg.EMPTY, np.digitize(density, self.settings.los_steps), -1)
+        density, steps = self.density, units.to_internal(self.settings.los_steps, cfg.f_density, self.type)
+        return np.where(density > cfg.EMPTY, np.digitize(density, steps), -1)
 
     def cell_indicators(self):
         """DataFrame of indicators per cell."""

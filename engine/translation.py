@@ -17,3 +17,8 @@ def set_translator(translator):
 def tr(text):
     """``text`` in the user language (unchanged without translator)."""
     return _translator(text) if _translator else text
+
+
+def QT_TR_NOOP(text):     # noqa: N802  name read by pylupdate5
+    """Marks a text to translate later with :func:`tr` (texts defined before the translator is installed)"""
+    return text

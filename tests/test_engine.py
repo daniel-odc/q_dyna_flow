@@ -12,7 +12,7 @@ from shapely.geometry import LineString, Point
 
 from q_dyna_flow.engine import (Demand, InputDataError, Network, NoRouteError, Project, Scenario, Settings,
                                 SimulationTimeTooShortError, config as cfg)
-from q_dyna_flow.engine import translation
+from q_dyna_flow.engine import translation, units
 from q_dyna_flow.engine.network import check_crs, crs_name
 
 
@@ -56,7 +56,30 @@ class NetworkTest(unittest.TestCase):
         s = network([[(0, 0), (3, 4)]], [(0, 0)]).sections
         self.assertAlmostEqual(s[cfg.f_length][0], 5.0)
         self.assertAlmostEqual(s[cfg.f_area][0], 5.0)          # length x width when missing
-        self.assertEqual(s[cfg.f_fr_2w][0], 40.0)
+        self.assertAlmostEqual(s[cfg.f_fr_2w][0], 40.0 / 60)   # internal units: ppl/m/s
+        written = units.to_type(s, cfg.k_ped)
+        self.assertAlmostEqual(written[cfg.f_fr_2w][0], 40.0)
+        self.assertEqual(written[cfg.f_width][0], 1.0)
+
+    def test_cars_units(self):
+        layer = gpd.GeoDataFrame({'TYPE': [2], 'NB_LANES': [2], 'THROUGHPUT': [1800.0], 'FREE_SPEED': [36.0]},
+                                 geometry=[LineString([(0, 0), (100, 0)])])
+        net = Network.from_layer(layer, od_nodes([(0, 0)]), scenario_type=cfg.k_cars, vehicle_length=8.0)
+        s = net.sections
+        self.assertEqual(s[cfg.f_size][0], 2)                   # lanes
+        self.assertAlmostEqual(s[cfg.f_fr_1w][0], 0.5)          # 1800 veh/h/lane = 0.5 veh/s/lane
+        self.assertAlmostEqual(s[cfg.f_speed][0], 10.0)         # 36 km/h = 10 m/s
+        self.assertAlmostEqual(s[cfg.f_max_density][0], 1 / 8)  # one vehicle every 8 m per lane
+        self.assertTrue(s[cfg.f_one_way][0])
+        self.assertAlmostEqual(s[cfg.f_area][0], 200.0)         # length x lanes
+        written = units.to_type(s, cfg.k_cars)
+        self.assertEqual((written[cfg.f_nb_lanes][0], written[cfg.f_throughput][0], written[cfg.f_speed][0]),
+                         (2, 1800.0, 36.0))
+        self.assertAlmostEqual(written[cfg.f_max_density][0], 125.0)       # veh/km/lane
+        self.assertFalse({cfg.f_fr_2w, cfg.f_area, cfg.f_size} & set(written.columns))
+        np.testing.assert_allclose(units.to_internal(cfg.CARS_LOS[:1], cfg.f_density, cfg.k_cars), [0.007])
+        with self.assertRaises(InputDataError):                             # cars fields required
+            Network.from_layer(layer.drop(columns='NB_LANES'), od_nodes([(0, 0)]), scenario_type=cfg.k_cars)
 
     def test_nodes_are_merged_within_tolerance_and_od_nodes_come_first(self):
         net = network([[(0, 0), (10, 0)], [(10.001, 0), (20, 0)], [(10.1, 0), (10.1, 5)]], [(20, 0)])

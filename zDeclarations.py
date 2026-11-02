@@ -86,13 +86,13 @@ files_filters = {
 # #     Fruin levels of service A to F then beyond (Q):
 los_colors = ['#1a9641', '#a6d96a', '#ffffbf', '#fdae61', '#f46d43', '#d7191c', '#7b0000']
 # #     Indicators of the cells layer proposed for the map (field: label):
-cell_indicators = {
-    'density_max': tr('Max density (ppl/m²)'),
-    'density_peak': tr('Density at peak time (ppl/m²)'),
-    'pop_max': tr('Max population (ppl)'),
-    'flow_rate_max': tr('Max flow rate (ppl/m/min)'),
-    'queue_max': tr('Max queue (ppl)'),
-    'clearance_time': tr('Clearance time (s)'),
+cell_indicators = {             # followed by the unit of the scenario type
+    'density_max': tr('Max density'),
+    'density_peak': tr('Density at peak time'),
+    'pop_max': tr('Max population'),
+    'flow_rate_max': tr('Max flow rate'),
+    'queue_max': tr('Max queue'),
+    'clearance_time': tr('Clearance time'),
 }
 # #     Summary labels:
 summary_labels = {

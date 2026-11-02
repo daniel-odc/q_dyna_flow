@@ -18,7 +18,7 @@ from qgis.core import QgsMapLayerProxyModel
 from qgis.gui import QgsFieldComboBox
 from qgis.PyQt.QtWidgets import QTableWidgetItem
 
-from .engine import config as cfg, QDynaFlowError
+from .engine import config as cfg, units, QDynaFlowError
 from .engine.network import find_column
 from . import qgis_layers as ql
 from . import ui_utils as uiu
@@ -28,14 +28,15 @@ from . import zDeclarations as zd
 
 log = logging.getLogger(__name__)
 
-# # Labels of the network attributes in the fields table:
+# # Labels of the network attributes in the fields table (followed by the unit of the scenario type):
 FIELD_LABELS = {cfg.f_id: tr('Id'), cfg.f_name: tr('Name'), cfg.f_status: tr('Status (disabled if set)'),
-                cfg.f_type: tr('Type (1 = boundary)'), cfg.f_width: tr('Width (m)'),
-                cfg.f_max_density: tr('Max density (ppl/m²)'), cfg.f_fr_1w: tr('Flow rate 1 way (ppl/m/min)'),
-                cfg.f_fr_2w: tr('Flow rate 2 ways (ppl/m/min)'), cfg.f_speed: tr('Free speed (m/s)'),
-                cfg.f_area: tr('Area (m²)'), cfg.f_pop_init: tr('Initial population'),
-                cfg.f_one_way: tr('One way (drawing direction)'), cfg.f_z_start: tr('Z start (m)'),
-                cfg.f_z_end: tr('Z end (m)')}
+                cfg.f_type: tr('Type (1 = boundary)'), cfg.f_width: tr('Width'), cfg.f_nb_lanes: tr('Number of lanes'),
+                cfg.f_max_density: tr('Max density'), cfg.f_fr_1w: tr('Flow rate 1 way'),
+                cfg.f_fr_2w: tr('Flow rate 2 ways'), cfg.f_throughput: tr('Throughput per lane'),
+                cfg.f_speed: tr('Free speed'), cfg.f_area: tr('Area'), cfg.f_pop_init: tr('Initial population'),
+                cfg.f_one_way: tr('One way (drawing direction)'), cfg.f_z_start: tr('Z start'),
+                cfg.f_z_end: tr('Z end')}
+NO_UNIT_LABEL = (cfg.f_nb_lanes,)       # the unit is in the label
 
 
 class TabNetwork(TabBase):
@@ -54,15 +55,8 @@ class TabNetwork(TabBase):
         self.comboOdId.setLayer(self.comboOdNodes.currentLayer())
         self.tableFields.setColumnCount(2)
         self.tableFields.setHorizontalHeaderLabels([tr('Attribute'), tr('Field')])
-        self.tableFields.setRowCount(len(FIELD_LABELS))
-        self.field_combos = {}
-        for row, (column, label) in enumerate(FIELD_LABELS.items()):
-            self.tableFields.setItem(row, 0, uiu.read_only(QTableWidgetItem(label)))
-            combo = QgsFieldComboBox()
-            combo.setAllowEmptyFieldName(True)
-            self.tableFields.setCellWidget(row, 1, combo)
-            self.field_combos[column] = combo
-        self.tableFields.resizeColumnsToContents()
+        self.field_combos, self.fields_type = {}, None
+        self._fill_fields(cfg.SCENARIO_TYPES[0])
 
         # # Connect to actions:
         self.comboNetwork.layerChanged.connect(self._network_layer_changed)
@@ -70,6 +64,22 @@ class TabNetwork(TabBase):
         self.pushApply.clicked.connect(self._apply)
         self.pushLoadLayers.clicked.connect(self.load_layers)
         self.pushShowNodes.clicked.connect(self._show_nodes)
+
+    def _fill_fields(self, scenario_type):
+        """One row per section field of the scenario type, labelled with its unit"""
+        self.fields_type = scenario_type
+        fields = cfg.SECTION_FIELDS[units.base_type(scenario_type)]
+        self.tableFields.setRowCount(len(fields))
+        self.field_combos = {}
+        for row, column in enumerate(fields):
+            label = FIELD_LABELS[column] if column in NO_UNIT_LABEL else \
+                units.label(FIELD_LABELS[column], column, scenario_type)
+            self.tableFields.setItem(row, 0, uiu.read_only(QTableWidgetItem(label)))
+            combo = QgsFieldComboBox()
+            combo.setAllowEmptyFieldName(True)
+            self.tableFields.setCellWidget(row, 1, combo)
+            self.field_combos[column] = combo
+        self.tableFields.resizeColumnsToContents()
 
     def _network_layer_changed(self, layer, fields=None):
         """Binds the field combos to the layer and selects the default (or given) fields"""
@@ -150,6 +160,8 @@ class TabNetwork(TabBase):
         if self.scenario is None:
             return
         sources, root = self.scenario.sources, self.project.layers_folder
+        if self.scenario.type != self.fields_type:
+            self._fill_fields(self.scenario.type)
         self.spinTolerance.setValue(self.scenario.settings.node_tolerance)
         for key, combo in ((cfg.k_network, self.comboNetwork), (cfg.k_od_nodes, self.comboOdNodes)):
             layer = ql.find_layer(ql.absolute_source(sources[key], root)) if sources.get(key) else None

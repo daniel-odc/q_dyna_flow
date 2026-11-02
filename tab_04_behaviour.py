@@ -14,7 +14,7 @@
 import pandas as pd
 from qgis.PyQt.QtGui import QIcon
 
-from .engine import FlowDensityCurves, SpeedCurves
+from .engine import config as cfg, FlowDensityCurves, SpeedCurves, units
 from .table_editor import TableEditor
 from .tab_00_base import TabBase
 from .translation import tr
@@ -23,6 +23,12 @@ from . import ui_utils as uiu
 
 # # New flow / density curve: no reduction up to 0.4 ppl/m2, stopped at 5 ppl/m2
 DEFAULT_FLOW_DENSITY = pd.DataFrame([[1.0, 1.0], [1.0, 1.0], [0.0, 0.0]], index=[0.0, 0.4, 5.0], columns=[0.0, 1.0])
+# # Titles of the tables, with the density unit of the scenario type
+SPEED_TITLE = tr('Share of the free speed kept as a function of the static density (rows, {unit}), one column per '
+                 'section type. Types without curve keep their speed.')
+FLOW_TITLE = tr('Factor applied to the flow and the speed as a function of the density (rows, {unit}) and of the '
+                'share of people walking in the direction (columns, 0 to 1). Used with "Speed function of density" '
+                '(Run tab).')
 
 
 class TabBehaviour(TabBase):
@@ -36,10 +42,8 @@ class TabBehaviour(TabBase):
         super().__init__(parent)
 
         # # UI widgets:
-        self.speed = TableEditor(title=tr('Share of the free speed kept as a function of the static density (rows, '
-                                          'ppl/m²), one column per section type. Types without curve keep their '
-                                          'speed.'))
-        self.flow = TabBehaviour._flow_editor()
+        self.speed = TableEditor(title=SPEED_TITLE)
+        self.flow = TableEditor(title=FLOW_TITLE)
         self.layoutSpeed.addWidget(self.speed)
         self.layoutFlow.addWidget(self.flow)
         self.pushAddType.setIcon(QIcon(zd.icons['add']))
@@ -51,12 +55,6 @@ class TabBehaviour(TabBase):
         self.comboType.currentTextChanged.connect(self._show_flow_type)
         self.pushAddType.clicked.connect(self._add_type)
         self.pushRemoveType.clicked.connect(self._remove_type)
-
-    @staticmethod
-    def _flow_editor():
-        return TableEditor(title=tr('Factor applied to the flow and the speed as a function of the density (rows, '
-                                    'ppl/m²) and of the share of people walking in the direction (columns, 0 to 1). '
-                                    'Used with "Speed function of density" (Run tab).'))
 
     @property
     def _tables(self):
@@ -110,6 +108,9 @@ class TabBehaviour(TabBase):
         super().refresh_ui()
         if self.scenario is None:
             return
+        unit = units.unit_text(cfg.f_density, self.scenario.type)
+        self.speed.labelTitle.setText(SPEED_TITLE.format(unit=unit))
+        self.flow.labelTitle.setText(FLOW_TITLE.format(unit=unit))
         curves = self.scenario.speed_curves
         self.speed.set_frame(curves.table.rename_axis(tr('density \\ type')) if curves is not None else None)
         current = select or self.comboType.currentText()

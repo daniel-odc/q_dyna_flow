@@ -18,6 +18,7 @@ from scipy.spatial import cKDTree
 from . import config as cfg
 from .errors import NoRouteError
 from .translation import tr
+from . import units
 
 log = logging.getLogger(__name__)
 
@@ -58,7 +59,8 @@ class Routes:
                 np.add.at(load, route[1], coefficient * volume)
             loaded = load > 0
             if speed_curves is not None:
-                density = load[loaded] / s[cfg.f_area].to_numpy()[loaded]
+                density = units.from_internal(load[loaded] / s[cfg.f_area].to_numpy()[loaded], cfg.f_density,
+                                              network.type)         # unit of the curves
                 speed[loaded] = free_speed[loaded] * speed_curves(density, s[cfg.f_type].to_numpy()[loaded])
         if no_route:
             raise NoRouteError(no_route)

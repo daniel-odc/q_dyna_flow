@@ -81,7 +81,10 @@ results.
      of the first network having one, else EPSG:3857; layers without CRS are imported in it).
 2. **Network**: the line layer of the sections and the point layer of the OD nodes (GeoPackages of the
    project `layers` folder), the OD id field, the node tolerance and the field of each attribute (found automatically when
-   named as in SENSE). *Apply and check* builds the network and reports sections, boundaries and nodes;
+   named as in SENSE). The attributes and their units depend on the scenario type: width (m), max density
+   (ppl/m²), flow rates (ppl/m/min) and speed (m/s) for pedestrians; number of lanes, throughput per lane
+   (veh/h/lane) and speed (km/h) for cars, whose sections are all one way. Results are written in the same
+   units (densities in ppl/m² or veh/km/lane, flow rates in ppl/m/min or veh/h/lane). *Apply and check* builds the network and reports sections, boundaries and nodes;
    *Load layers* adds the scenario layers to the map; *Show nodes* adds the network nodes (temporary
    layer) to check the connections.
 3. **Demand**: the OD matrix (people from each origin, in rows, to each destination, in columns), the

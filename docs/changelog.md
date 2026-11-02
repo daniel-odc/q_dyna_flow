@@ -26,5 +26,9 @@
   (pedestrians by default); the project has no type any more.
 - Translatable interface and engine messages (`tr()`, Qt Linguist files in `i18n/`, compiled by
   `i18n/update_translations.bat`), in the language of QGIS: English and French.
+- Scenario types with their fields and units (`config.UNITS`, `engine/units.py`): the engine computes in
+  internal units, the same model for pedestrians and cars (`nb_lanes`, `throughput` in veh/h/lane, speed in
+  km/h, one way, max density from the vehicle length of the scenario settings); results in the units of the
+  type. Cars are not validated yet. `capa` removed.
 - *Settings > Plugin settings*: light / dark mode and language of the plugin, saved in
   `<QGIS profile>/q_dyna_flow/user_settings.json` (with the last folder of the file dialogs).

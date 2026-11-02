@@ -7,6 +7,7 @@ engine/
   config.py       column names (f_*), input field names, constants, Settings
   errors.py       exceptions
   translation.py  tr(): translation hook of the messages (English without translator)
+  units.py        units of the scenario types: layer fields -> internal units, results -> units of the type
   network.py      Network: sections, nodes, shortest paths
   demand.py       Demand: OD nodes, matrix, profiles
   curves.py       SpeedCurves, FlowDensityCurves
@@ -83,7 +84,9 @@ it exists and makes `tr()` translate through Qt.
   ```
 
   Keep the text in one `tr()` call (adjacent literals are fine); do not translate column names, file
-  names or json keys.
+  names or json keys. In `engine/`, texts defined at import (e.g. `config.TRANSLATED_UNITS`) are imported
+  before the translator is installed: mark them with `QT_TR_NOOP('...')` and translate them with `tr()` when
+  they are shown.
 
 Each language has two files in `i18n/`:
 

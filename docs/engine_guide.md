@@ -19,7 +19,27 @@ Project                    folder, CRS, layers, scenarios, batch runs, result fi
 ```
 
 Column names are the `f_*` variables of `engine/config.py`; input field names are mapped in
-`config.FIELDS`. Always refer to columns through these variables (`sections[cfg.f_width]`).
+`config.FIELDS`. Always refer to columns through these variables (`sections[cfg.f_size]`).
+
+## Scenario types and units
+
+The type of a scenario (`pedestrians`, `cars`; `abstracts` as pedestrians for now) sets the fields read from
+the network layer (`config.SECTION_FIELDS`, `REQUIRED_FIELDS`) and their units (`config.UNITS`). Only
+`engine/units.py` depends on the type:
+
+* `Network.from_layer` reads the fields of the type and converts them once (`units.sections_to_internal`) into
+  the engine columns, in internal units: m, s, m/s and a cross-section **size** per section (`f_size`): the
+  width (m) for pedestrians, the number of lanes for cars. Densities are then units per m per size unit
+  (ppl/m², veh/m/lane) and flow rates units per s per size unit: the cell transmission model is the same for
+  people and vehicles;
+* cars: `nb_lanes` gives the size, `throughput` (veh/h/lane) the flow rate, the max density is one vehicle per
+  `Settings.vehicle_length` per lane (7 m by default, `config.VEHICLE_LENGTH`), every section is one way;
+* `Results.tables()` converts the results back to the fields and units of the type (`units.to_type`): the
+  result files are in ppl/m², ppl/m/min, m/s, or veh/km/lane, veh/h/lane, km/h;
+* curves and levels of service are given in the density unit of the type (`units.to_internal`,
+  `from_internal`); the default levels of service of cars are `config.CARS_LOS` (`Settings.for_type`).
+
+A new unit needs its factor to internal units in `config.UNIT_FACTORS`.
 
 Messages are in English unless a translator is set with `engine.translation.set_translator(function)`
 (the plugin sets Qt's): see the [developer guide](dev_guide.md#translations).
@@ -92,21 +112,24 @@ for kind, table in results.tables().items():
 
 ### Network fields (`config.FIELDS`)
 
-| Column                 | Field                |                                              |
-|------------------------|----------------------|----------------------------------------------|
-| `f_type`               | TYPE                 | 1 = boundary (OD connector)                  |
-| `f_width`              | WIDTH                | m                                            |
-| `f_max_density`        | DENS_LIMIT           | ppl/m²                                       |
-| `f_fr_1w`, `f_fr_2w`   | FR_LIM_1W, FR_LIM_2W | ppl/m/min (2W defaults to 1W)                |
-| `f_speed`              | FREE_SPEED           | m/s                                          |
-| `f_area`               | AREA                 | optional, m²                                 |
-| `f_pop_init`           | POP_INIT             | optional, people at time 0                   |
-| `f_one_way`            | ONE_WAY              | optional, non-empty = drawing direction only |
-| `f_status`             | STATUS               | optional, non-empty = section ignored        |
-| `f_name`               | NAME                 | optional, used by stop and go                |
-| `f_z_start`, `f_z_end` | ZBEG, ZEND           | optional, m                                  |
+| Column                 | Field                | Pedestrians                                  | Cars                      |
+|------------------------|----------------------|----------------------------------------------|---------------------------|
+| `f_type`               | TYPE                 | 1 = boundary (OD connector)                  | same                      |
+| `f_width`              | WIDTH                | m                                            | —                         |
+| `f_nb_lanes`           | NB_LANES             | —                                            | lanes                     |
+| `f_max_density`        | DENS_LIMIT           | ppl/m²                                       | — (vehicle length)        |
+| `f_fr_1w`, `f_fr_2w`   | FR_LIM_1W, FR_LIM_2W | ppl/m/min (2W defaults to 1W)                | —                         |
+| `f_throughput`         | THROUGHPUT           | —                                            | veh/h/lane                |
+| `f_speed`              | FREE_SPEED           | m/s                                          | km/h                      |
+| `f_area`               | AREA                 | optional, m²                                 | —                         |
+| `f_pop_init`           | POP_INIT             | optional, people at time 0                   | optional, vehicles        |
+| `f_one_way`            | ONE_WAY              | optional, non-empty = drawing direction only | — (always one way)        |
+| `f_status`             | STATUS               | optional, non-empty = section ignored        | same                      |
+| `f_name`               | NAME                 | optional, used by stop and go                | same                      |
+| `f_z_start`, `f_z_end` | ZBEG, ZEND           | optional, m                                  | same                      |
 
-Other field names can be given with `Network.from_layer(layer, od_nodes, fields={cfg.f_width: 'NB_LANES'})`.
+Other field names can be given with `Network.from_layer(layer, od_nodes, fields={cfg.f_width: 'LARGEUR'})`; the
+type with `scenario_type=cfg.k_cars` (and `vehicle_length`).
 
 ## Results
 
@@ -118,7 +141,7 @@ Other field names can be given with `Network.from_layer(layer, od_nodes, fields=
 | `dynamic`                 | `DynamicResult`: arrays (steps, cells, direction) `population`, `flow`, `speed`; `queue`, `density`, `flow_rate` |
 | `summary`                 | network indicators                                                                                               |
 | `cells_layer()`           | cells with their indicators (`f_clearance_time`, `f_pop_max`, `f_density_max`, time at each level of service...) |
-| `tables()`                | `{kind: table}` of the result files: `sections`, `routes`, `cells` (GeoDataFrames), `dynamic` (DataFrame)        |
+| `tables()`                | `{kind: table}` of the result files, in the units of the type: `sections`, `routes`, `cells`, `dynamic`          |
 
 `Project` writes these tables as Parquet files (GeoParquet with geometry, plain table for `dynamic`: cell
 id, time in s and indicators; join it to the cells by `cell`). They are written with GDAL (`pyogrio`,

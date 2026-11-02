@@ -61,9 +61,9 @@
        </widget>
       </item>
       <item row="2" column="0">
-       <widget class="QLabel" name="label_3">
+       <widget class="QLabel" name="labelLos">
         <property name="text">
-         <string>Levels of service A to F (ppl/m²):</string>
+         <string>Levels of service A to F:</string>
         </property>
        </widget>
       </item>
@@ -112,6 +112,29 @@
        <widget class="QCheckBox" name="checkOffset">
         <property name="text">
          <string>Profiles given as arrivals (departures offset by the walk time)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="7" column="0">
+       <widget class="QLabel" name="labelVehicleLength">
+        <property name="text">
+         <string>Vehicle length (m):</string>
+        </property>
+       </widget>
+      </item>
+      <item row="7" column="1">
+       <widget class="QDoubleSpinBox" name="spinVehicleLength">
+        <property name="toolTip">
+         <string>Average length of a vehicle in a queue, gap included: one vehicle per lane every this length at the max density</string>
+        </property>
+        <property name="decimals">
+         <number>1</number>
+        </property>
+        <property name="minimum">
+         <double>2.0</double>
+        </property>
+        <property name="maximum">
+         <double>50.0</double>
         </property>
        </widget>
       </item>

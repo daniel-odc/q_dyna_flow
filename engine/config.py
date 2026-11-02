@@ -6,11 +6,14 @@ through these variables rather than with literal strings.
 """
 from dataclasses import dataclass, replace
 
+from .translation import QT_TR_NOOP
+
 # #     json keys
 k_name, k_type = 'name', 'type'
 k_cars, k_ped, k_abstract = 'cars', 'pedestrians', 'abstracts'
 k_network, k_od_nodes, k_fields, k_od_id_field = 'network', 'od_nodes', 'fields', 'od_id_field'
 k_settings = 'settings'
+k_veh_length = 'vehicle_length'
 
 # # Projects and scenarios -----------------------------------------------------------------------
 SCENARIO_TYPES = (k_ped, k_cars, k_abstract)    # defines the standard flow rates, curves...
@@ -43,14 +46,16 @@ f_id = 'id'
 f_name = 'name'
 f_status = 'status'                 # non-empty: section ignored
 f_type = 'type'                     # BOUNDARY_TYPE: connector between an OD node and the network
-f_width = 'width'                   # link width in metres (for pedestrians)
-f_capa = 'capacity'                 # link capacity in vehicle per hour (for cars)
-f_max_density = 'max_density'       # ppl/m2
-f_fr_1w = 'fr_1w'                   # max flow rate, uni-directional flows (ppl/m/min)
-f_fr_2w = 'fr_2w'                   # max flow rate, bi-directional flows (ppl/m/min)
-f_speed = 'speed'                   # free walking speed (m/s)
-f_area = 'area'                     # m2
-f_pop_init = 'pop_init'             # people at time 0
+f_width = 'width'                   # pedestrians: section width
+f_nb_lanes = 'nb_lanes'             # cars: number of lanes (the width of pedestrians)
+f_max_density = 'max_density'       # pedestrians: max density (cars: from the vehicle length)
+f_fr_1w = 'fr_1w'                   # pedestrians: max flow rate, uni-directional flows
+f_fr_2w = 'fr_2w'                   # pedestrians: max flow rate, bi-directional flows
+f_throughput = 'throughput'         # cars: max flow rate per lane (the fr_1w of pedestrians; one way only)
+f_speed = 'speed'                   # free speed
+f_area = 'area'                     # pedestrians: area (default: length x width)
+f_pop_init = 'pop_init'             # people / vehicles at time 0
+f_size = 'size'                     # engine: cross-section size, width (m) or lanes (see engine.units)
 f_one_way = 'one_way'               # non-empty: drawing direction only
 f_z_start = 'z_start'               # m
 f_z_end = 'z_end'                   # m
@@ -64,10 +69,19 @@ f_static_d2 = 'static_d2'           # ... in the opposite direction
 # # Section fields in input layers (SENSE names, case insensitive) and older SENSE names
 FIELDS = {f_id: 'ID', f_name: 'NAME', f_status: 'STATUS', f_type: 'TYPE', f_width: 'WIDTH',
           f_max_density: 'DENS_LIMIT', f_fr_1w: 'FR_LIM_1W', f_fr_2w: 'FR_LIM_2W', f_speed: 'FREE_SPEED',
-          f_area: 'AREA', f_pop_init: 'POP_INIT', f_one_way: 'ONE_WAY', f_z_start: 'ZBEG', f_z_end: 'ZEND'}
+          f_area: 'AREA', f_pop_init: 'POP_INIT', f_one_way: 'ONE_WAY', f_z_start: 'ZBEG', f_z_end: 'ZEND',
+          f_nb_lanes: 'NB_LANES', f_throughput: 'THROUGHPUT'}
 FIELD_ALIASES = {f_max_density: ('MAX_DENS',), f_fr_1w: ('FR_LIMIT', 'FLOW_RATE'), f_area: ('SURFACE',)}
-REQUIRED_FIELDS = (f_type, f_width, f_max_density, f_fr_1w, f_speed)
-NUMERIC_FIELDS = (f_type, f_width, f_max_density, f_fr_1w, f_fr_2w, f_speed, f_area, f_pop_init, f_z_start, f_z_end)
+# #     fields read by scenario type (abstracts: as pedestrians for now); cars sections are all one way
+SECTION_FIELDS = {
+    k_ped: (f_id, f_name, f_status, f_type, f_width, f_max_density, f_fr_1w, f_fr_2w, f_speed, f_area, f_pop_init,
+            f_one_way, f_z_start, f_z_end),
+    k_cars: (f_id, f_name, f_status, f_type, f_nb_lanes, f_throughput, f_speed, f_pop_init, f_z_start, f_z_end),
+}
+REQUIRED_FIELDS = {k_ped: (f_type, f_width, f_max_density, f_fr_1w, f_speed),
+                   k_cars: (f_type, f_nb_lanes, f_throughput, f_speed)}
+NUMERIC_FIELDS = (f_type, f_width, f_nb_lanes, f_max_density, f_fr_1w, f_fr_2w, f_throughput, f_speed, f_area,
+                  f_pop_init, f_z_start, f_z_end)
 
 DEFAULT_VALUES = {
     k_ped: {
@@ -80,11 +94,12 @@ DEFAULT_VALUES = {
     },
     k_cars: {
         f_type: 2,
-        f_capa: 1800,
+        f_nb_lanes: 1,
+        f_throughput: 1800,
         f_speed: 50,
-        f_one_way: True,
     }
 }
+VEHICLE_LENGTH = 7.0                # m, average length of a vehicle in a queue (gap included): cars max density
 # # OD nodes -------------------------------------------------------------------------------------
 f_od_id = 'id'
 OD_ID_FIELD = 'OD_ID'
@@ -120,6 +135,7 @@ f_clearance_time = 'clearance_time'
 f_pop = 'population'
 f_pop_d1, f_pop_d2 = 'population_d1', 'population_d2'
 f_density = 'density'
+f_flow_rate = 'flow_rate'           # (quantity of UNITS)
 f_flow_rate_d1, f_flow_rate_d2 = 'flow_rate_d1', 'flow_rate_d2'
 f_speed_d1, f_speed_d2 = 'speed_d1', 'speed_d2'
 f_queue = 'queue'
@@ -145,9 +161,57 @@ f_flow = 'flow'                     # people leaving a cell during a step
 l_sections, l_routes, l_cells, l_dynamic = 'sections', 'routes', 'cells', 'dynamic'
 RESULT_KINDS = (l_sections, l_routes, l_cells, l_dynamic)
 
+# # Units ------------------------------------------------------------------------------------------
+# #     of the inputs and results, by field (a dictionary when they depend on the scenario type; abstracts: as
+# #     pedestrians). The engine computes in internal units (see engine.units): m, s, m/s, and the cross-section
+# #     size of a section (width in m, or lanes): densities per m per size unit, flow rates per s per size unit.
+UNITS = {
+    f_width:        'm',
+    f_nb_lanes:     'lane',
+    f_length:       'm',
+    f_area:         'sqm',
+    f_z_start:      'm',
+    f_z_end:        'm',
+    k_veh_length:   'm',
+    f_fr_1w:        'ppl/m/min',
+    f_fr_2w:        'ppl/m/min',
+    f_throughput:   'veh/h/lane',
+    f_time:         's',
+    f_speed: {
+        k_ped:  'm/s',
+        k_cars: 'km/h',
+    },
+    f_max_density: {
+        k_ped:  'ppl/sqm',
+        k_cars: 'veh/km/lane',
+    },
+    f_pop_init: {
+        k_ped:  'ppl',
+        k_cars: 'veh',
+    },
+    f_density: {                    # also: density indicators, curves, levels of service
+        k_ped:  'ppl/sqm',
+        k_cars: 'veh/km/lane',
+    },
+    f_flow_rate: {                  # also: flow rate indicators
+        k_ped:  'ppl/m/min',
+        k_cars: 'veh/h/lane',
+    },
+    f_pop: {                        # also: static assignment, populations, queues
+        k_ped:  'ppl',
+        k_cars: 'veh',
+    },
+}
+# #     factor converting a value in each unit into internal units; units translated when shown (engine.units)
+UNIT_FACTORS = {'m': 1.0, 'lane': 1.0, 'sqm': 1.0, 's': 1.0, 'ppl': 1.0, 'veh': 1.0, 'm/s': 1.0, 'km/h': 1 / 3.6,
+                'ppl/sqm': 1.0, 'veh/km/lane': 1e-3, 'ppl/m/min': 1 / 60, 'veh/h/lane': 1 / 3600}
+TRANSLATED_UNITS = (QT_TR_NOOP('ppl'), QT_TR_NOOP('veh'), QT_TR_NOOP('lane'), QT_TR_NOOP('ppl/sqm'),
+                    QT_TR_NOOP('ppl/m/min'), QT_TR_NOOP('veh/km/lane'), QT_TR_NOOP('veh/h/lane'))
+
 # # Constants ------------------------------------------------------------------------------------
 BOUNDARY_TYPE = 1
 FRUIN_LOS = (0.31, 0.43, 0.72, 1.08, 2.17, 4.0)     # upper densities (ppl/m2) of levels of service A to F
+CARS_LOS = (7.0, 11.0, 16.0, 22.0, 28.0, 143.0)      # veh/km/lane, A to E as in the HCM (motorways), F up to jam
 LOS_LABELS = 'ABCDEFQ'                              # Q = beyond F
 MIN_DEMAND = 1e-5           # OD demand below this is ignored
 EMPTY = 1e-3                # people under which a cell or the network is empty
@@ -168,8 +232,9 @@ class Settings:
     :param density_dependent: apply the flow/density curves (otherwise constant speed).
     :param smooth_profiles: interpolate the demand profiles linearly within their intervals.
     :param offset_walk_time: delay each path by its walk time (profiles given as arrivals).
-    :param los_steps: upper densities of the levels of service A to F.
+    :param los_steps: upper densities of the levels of service A to F (density unit of the scenario type).
     :param stuck_steps: steps without any movement after which the network is considered stuck.
+    :param vehicle_length: cars: average length (m) of a vehicle in a queue, giving the max density.
     """
     split_coefficients: tuple = (1.0,)
     node_tolerance: float = 0.005
@@ -180,6 +245,12 @@ class Settings:
     offset_walk_time: bool = False
     los_steps: tuple = FRUIN_LOS
     stuck_steps: int = 10
+    vehicle_length: float = VEHICLE_LENGTH
+
+    @classmethod
+    def for_type(cls, scenario_type, **values):
+        """Settings with the defaults of a scenario type (levels of service), then ``values``"""
+        return cls(**{**({'los_steps': CARS_LOS} if scenario_type == k_cars else {}), **values})
 
     @property
     def n_steps(self):

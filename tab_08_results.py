@@ -19,7 +19,7 @@ from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 from qgis.core import QgsProject, QgsVectorLayer
 
-from .engine import config as cfg
+from .engine import config as cfg, units
 from . import plugin_settings
 from .tab_00_base import TabBase
 from .translation import tr
@@ -31,7 +31,7 @@ from . import zDeclarations as zd
 LAYERS = {tr('static assignment'): (cfg.l_sections, zd.styles['static']),
           tr('static assignment per direction'): (cfg.l_sections, zd.styles['static_per_direction']),
           cfg.l_cells: (cfg.l_cells, None)}
-SERIES = {cfg.f_pop: tr('Population (ppl)'), cfg.f_density: tr('Density (ppl/m²)'), cfg.f_queue: tr('Queue (ppl)')}
+SERIES = {cfg.f_pop: tr('Population'), cfg.f_density: tr('Density'), cfg.f_queue: tr('Queue')}    # + unit
 
 
 class TabResults(TabBase):
@@ -45,10 +45,7 @@ class TabResults(TabBase):
         super().__init__(parent)
 
         # # UI widgets:
-        for field, label in zd.cell_indicators.items():
-            self.comboIndicator.addItem(label, field)
-        for field, label in SERIES.items():
-            self.comboSeries.addItem(label, field)
+        self._fill_labels(cfg.SCENARIO_TYPES[0])
         self.figure = Figure(figsize=(4, 3), tight_layout=True)
         self.layoutPlot.addWidget(FigureCanvasQTAgg(self.figure))
 
@@ -62,12 +59,30 @@ class TabResults(TabBase):
     def name(self):
         return self.comboScenario.currentText()
 
+    @property
+    def type(self):
+        """Type of the selected scenario"""
+        scenario = self.project.scenarios.get(self.name) if self.project is not None else None
+        return scenario.type if scenario is not None else cfg.SCENARIO_TYPES[0]
+
+    def _fill_labels(self, scenario_type):
+        """Indicators and time series proposed, with the units of the scenario type"""
+        for combo, labels in ((self.comboIndicator, zd.cell_indicators), (self.comboSeries, SERIES)):
+            current = combo.currentIndex()
+            combo.blockSignals(True)
+            combo.clear()
+            for field, label in labels.items():
+                combo.addItem(units.label(label, field, scenario_type), field)
+            combo.setCurrentIndex(max(current, 0))
+            combo.blockSignals(False)
+
     def _layer(self, kind):
         """Result layer of the selected scenario loaded in QGIS (None if not loaded)"""
         layers = QgsProject.instance().mapLayersByName(f'{self.name} - {kind}')
         return layers[0] if layers else None
 
     def _show_summary(self):
+        self._fill_labels(self.type)
         summary = self.project.summary(self.name) if self.name else None
         if summary is None:
             self.tableSummary.setRowCount(0)
@@ -96,7 +111,8 @@ class TabResults(TabBase):
         if layer is None:
             return
         if field.startswith(cfg.f_density):
-            ql.style_los(layer, field, self.project.scenarios[self.name].settings.los_steps)
+            ql.style_los(layer, field, self.project.scenarios[self.name].settings.los_steps,
+                         units.unit_text(cfg.f_density, self.type))
         else:
             ql.style_graduated(layer, field)
 
@@ -107,6 +123,7 @@ class TabResults(TabBase):
         if results is not None and results.dynamic is not None:
             d = results.dynamic
             values = {cfg.f_pop: d.population.sum(axis=2), cfg.f_density: d.density, cfg.f_queue: d.queue}[variable]
+            values = units.from_internal(values, variable, self.type)          # as in the result files
             return pd.DataFrame(values[:, cells], index=np.arange(len(values)) * dt, columns=cells)
         frame = pyogrio.read_dataframe(self.project.result_path(self.name, cfg.l_dynamic), read_geometry=False,
                                        columns=[cfg.f_cell, cfg.f_time, variable],
@@ -134,7 +151,7 @@ class TabResults(TabBase):
             for cell in cells[:20]:
                 ax.plot(series.index / 60, series[cell], label=tr('cell {cell}').format(cell=cell))
             ax.set_xlabel(tr('Time (min)'))
-            ax.set_ylabel(SERIES[variable])
+            ax.set_ylabel(units.label(SERIES[variable], variable, self.type))
             ax.grid(alpha=0.3)
             ax.legend(fontsize='small')
         self.figure.canvas.draw()

@@ -143,14 +143,14 @@ def _line_symbol(layer):
     return symbol
 
 
-def style_los(layer, field, los_steps):
-    """Colours of the levels of service (Fruin) of a density field"""
+def style_los(layer, field, los_steps, unit):
+    """Colours of the levels of service of a density field (``unit``: density unit shown in the legend)"""
     bounds = [0.0, *los_steps, max(100.0, los_steps[-1] * 2)]
     ranges = []
     for label, color, low, high in zip(cfg.LOS_LABELS, zd.los_colors, bounds[:-1], bounds[1:]):
         symbol = _line_symbol(layer)
         symbol.setColor(QColor(color))
-        ranges.append(QgsRendererRange(low, high, symbol, f'{label} ({low:g} - {high:g} ppl/m²)'))
+        ranges.append(QgsRendererRange(low, high, symbol, f'{label} ({low:g} - {high:g} {unit})'))
     layer.setRenderer(QgsGraduatedSymbolRenderer(field, ranges))
     layer.triggerRepaint()
 

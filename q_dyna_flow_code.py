@@ -73,6 +73,7 @@ class UiLogic:
         logger.handlers = [h for h in logger.handlers if type(h).__name__ != MessageLogHandler.__name__]
         logger.addHandler(MessageLogHandler())
         logger.setLevel(logging.INFO)
+        logger.propagate = False        # QGIS log only, not the root handlers other plugins add (stderr is None in QGIS)
 
     @property
     def current_scenario(self):
