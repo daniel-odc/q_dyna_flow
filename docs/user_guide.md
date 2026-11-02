@@ -7,19 +7,33 @@ project folder at once: there is no *Save* button.
 The modelling concepts (sections, boundary sections, OD matrix and profiles, curves) are described in
 the [model](model.md) and the [engine guide](engine_guide.md).
 
+## Settings
+
+*Settings > Plugin settings* sets, for every project:
+
+* **Mode**: *Same as QGIS* (default), *Light* or *Dark*: colours of the Q Dyna Flow panel only (QGIS keeps
+  its own theme), applied at once;
+* **Language**: *Same as QGIS* (default: the language of *QGIS Settings > Options > General > Locale* if the
+  plugin is translated in it, else English), *English* or *Français*. Applied at the next start of the
+  plugin (QGIS restart, or *Plugin Reloader*).
+
+The settings are kept in `q_dyna_flow/user_settings.json` of the QGIS profile folder (e.g.
+`%APPDATA%\QGIS\QGIS3\profiles\default\q_dyna_flow\user_settings.json`), with the last folder of the file
+dialogs: they are kept when the plugin is updated.
+
 ## Project folder
 
 Names in [brackets] are free, the others are fixed:
 
 ```
 [project]/
-    project.json                    name, type, crs, client, description
+    project.json                    name, crs, client, description
     layers/
         [network].gpkg              GIS layers of the project, one layer per GeoPackage
         [od_nodes].gpkg
     scenarios/
         [scenario]/
-            scenario.json           settings, layer file names (in layers/) and fields of the scenario
+            scenario.json           type, settings, layer file names (in layers/) and fields of the scenario
             od_matrix.csv           OD matrix, profiles, curves, manual paths, stop and go...
             results/
                 [scenario]_sections.parquet   sections with the static assignment (GeoParquet)
@@ -30,9 +44,9 @@ Names in [brackets] are free, the others are fixed:
 ```
 
 A project folder is self-contained (it can be moved or shared), and a scenario folder holds its inputs
-and its results (it can be copied at once). The project **type** (`pedestrians`, `cars`, `abstracts`,
-listed in `PROJECT_TYPES` of `engine/config.py`) is chosen at creation and cannot be changed: it will set
-the standard flow rates, curves...
+and its results (it can be copied at once). Each scenario has a **type** (`pedestrians`, `cars`,
+`abstracts`, listed in `SCENARIO_TYPES` of `engine/config.py`; `pedestrians` for now, the choice will be
+added to the scenario creation): it will set the standard flow rates, curves...
 
 The project **CRS** is also chosen at creation and cannot be changed. The network and OD-node layers of a
 scenario must have this CRS: a layer without CRS, in another CRS, or a network and OD nodes in different
@@ -56,11 +70,10 @@ results.
 
 ## Tabs
 
-1. **Project**: name, client and description of the study; folder, type and CRS are shown but cannot be
+1. **Project**: name, client and description of the study; folder and CRS are shown but cannot be
    changed. Projects are created, opened and imported from the *Project* menu:
-   * *New project* closes the current project and opens a frame in this tab to choose the type
-     (pedestrians by default), the CRS, the name (the folder name by default) and the (empty) folder of
-     the project;
+   * *New project* closes the current project and opens a frame in this tab to choose the CRS, the name
+     (the folder name by default) and the (empty) folder of the project;
    * *Open project* opens a folder with a `project.json` (a project without CRS takes the CRS of its
      layers);
    * *Import a SENSE project* imports every scenario with an `inputs/ARG_SP.arg` file of a SENSE project

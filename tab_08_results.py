@@ -14,21 +14,24 @@
 import numpy as np
 import pandas as pd
 import pyogrio
+from matplotlib import rcParams, style as mpl_style
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 from qgis.core import QgsProject, QgsVectorLayer
 
 from .engine import config as cfg
+from . import plugin_settings
 from .tab_00_base import TabBase
+from .translation import tr
 from . import qgis_layers as ql
 from . import ui_utils as uiu
 from . import zDeclarations as zd
 
 # # Result layers: {name suffix: (result kind, .qml style)} (cells layer styled in code)
-LAYERS = {'static assignment': (cfg.l_sections, zd.styles['static']),
-          'static assignment per direction': (cfg.l_sections, zd.styles['static_per_direction']),
+LAYERS = {tr('static assignment'): (cfg.l_sections, zd.styles['static']),
+          tr('static assignment per direction'): (cfg.l_sections, zd.styles['static_per_direction']),
           cfg.l_cells: (cfg.l_cells, None)}
-SERIES = {cfg.f_pop: 'Population (ppl)', cfg.f_density: 'Density (ppl/m²)', cfg.f_queue: 'Queue (ppl)'}
+SERIES = {cfg.f_pop: tr('Population (ppl)'), cfg.f_density: tr('Density (ppl/m²)'), cfg.f_queue: tr('Queue (ppl)')}
 
 
 class TabResults(TabBase):
@@ -70,11 +73,11 @@ class TabResults(TabBase):
             self.tableSummary.setRowCount(0)
             return
         rows = {label: uiu.format_time(summary[key]) if kind == 'time' else
-                ('yes' if summary[key] else 'no') if kind == 'bool' else f'{summary[key]:,.0f}'
+                (tr('yes') if summary[key] else tr('no')) if kind == 'bool' else f'{summary[key]:,.0f}'
                 for key, (label, kind) in zd.summary_labels.items() if key in summary}
-        rows.update({f'People x time at level of service {label}': f'{summary[f"share_los_{label}"]:.1%}'
-                     for label in cfg.LOS_LABELS if f'share_los_{label}' in summary})
-        uiu.fill_table(self.tableSummary, pd.DataFrame({'Indicator': list(rows), 'Value': list(rows.values())}))
+        rows.update({tr('People x time at level of service {los}').format(los=label):
+                     f'{summary[f"share_los_{label}"]:.1%}' for label in cfg.LOS_LABELS if f'share_los_{label}' in summary})
+        uiu.fill_table(self.tableSummary, pd.DataFrame({tr('Indicator'): list(rows), tr('Value'): list(rows.values())}))
 
     def _load_layers(self):
         """Loads the static assignment layers and, after a dynamic assignment, the cells layer"""
@@ -115,22 +118,25 @@ class TabResults(TabBase):
         layer = self._layer(cfg.l_cells)
         cells = sorted(f[cfg.f_cell] for f in layer.selectedFeatures()) if layer is not None else []
         if not cells:
-            uiu.show_message(self, 'Load the layers and select cells on the map.', error=True)
+            uiu.show_message(self, tr('Load the layers and select cells on the map.'), error=True)
             return
         variable = self.comboSeries.currentData()
         try:
             series = self._series(cells, variable)
         except (pyogrio.errors.DataSourceError, pyogrio.errors.DataLayerError, ValueError) as error:
-            uiu.show_message(self, f'No time series (dynamic results not written?): {error}', error=True)
+            uiu.show_message(self, tr('No time series (dynamic results not written?): {error}').format(error=error),
+                             error=True)
             return
         self.figure.clear()
-        ax = self.figure.add_subplot()
-        for cell in cells[:20]:
-            ax.plot(series.index / 60, series[cell], label=f'cell {cell}')
-        ax.set_xlabel('Time (min)')
-        ax.set_ylabel(SERIES[variable])
-        ax.grid(alpha=0.3)
-        ax.legend(fontsize='small')
+        with mpl_style.context('dark_background' if plugin_settings.is_dark() else 'default'):
+            self.figure.set_facecolor(rcParams['figure.facecolor'])
+            ax = self.figure.add_subplot()
+            for cell in cells[:20]:
+                ax.plot(series.index / 60, series[cell], label=tr('cell {cell}').format(cell=cell))
+            ax.set_xlabel(tr('Time (min)'))
+            ax.set_ylabel(SERIES[variable])
+            ax.grid(alpha=0.3)
+            ax.legend(fontsize='small')
         self.figure.canvas.draw()
 
     def select(self, name):

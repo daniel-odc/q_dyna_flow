@@ -26,6 +26,7 @@ from . import config as cfg
 from .errors import InputDataError, QDynaFlowError
 from .network import crs_name, read_layer
 from .scenario import Scenario
+from .translation import tr
 
 log = logging.getLogger(__name__)
 
@@ -40,13 +41,11 @@ class Project:
 
     :param folder: project folder.
     :param name: defaults to the folder name.
-    :param type: one of ``cfg.PROJECT_TYPES``, chosen at creation.
     :param crs: CRS of the project layers (``EPSG:<code>``), chosen at creation.
     :param scenarios: ``{name: Scenario}``, saved in their own folders.
     """
     folder: Path = field(metadata=NOT_SAVED)
     name: str = ''
-    type: str = cfg.PROJECT_TYPES[0]
     crs: str = ''
     client: str = ''
     description: str = ''
@@ -55,8 +54,6 @@ class Project:
     def __post_init__(self):
         self.folder = Path(self.folder)
         self.name = self.name or self.folder.name
-        if self.type not in cfg.PROJECT_TYPES:
-            raise InputDataError(f'Unknown project type "{self.type}" (types: {", ".join(cfg.PROJECT_TYPES)}).')
         self.crs = crs_name(self.crs)
 
     @classmethod
@@ -69,30 +66,32 @@ class Project:
 
     # # Storage --------------------------------------------------------------------------------------
     @classmethod
-    def create(cls, folder, name='', type=cfg.PROJECT_TYPES[0], crs=cfg.DEFAULT_CRS):
+    def create(cls, folder, name='', crs=cfg.DEFAULT_CRS):
         """New empty project saved in ``folder``."""
-        project = cls(folder, name=name, type=type, crs=crs)
+        project = cls(folder, name=name, crs=crs)
         project.save()
         return project
 
     @classmethod
     def load(cls, folder, build_networks=True):
-        """Project saved with :meth:`save`; without CRS, it takes the CRS of its layers (saved in the project file)."""
+        """Project saved with :meth:`save` (keys of the project file that are not attributes are ignored); without
+        CRS, it takes the CRS of its layers (saved in the project file)."""
         folder = Path(folder)
         if not (folder / cfg.PROJECT_FILE).is_file():
-            raise InputDataError(f'{folder} is not a Q Dyna Flow project ({cfg.PROJECT_FILE} not found).')
+            raise InputDataError(tr('{folder} is not a Q Dyna Flow project ({file} not found).').format(
+                folder=folder, file=cfg.PROJECT_FILE))
         data = json.loads((folder / cfg.PROJECT_FILE).read_text(encoding='utf-8'))
         project = cls(folder, **{k: v for k, v in data.items() if k in cls.saved_attributes()})
         if not project.crs:
             project.crs = project.layers_crs()
             if project.crs:
-                log.info('Project %s: CRS %s, from its layers.', project.name, project.crs)
+                log.info(tr('Project {name}: CRS {crs}, from its layers.').format(name=project.name, crs=project.crs))
                 project.save(names=[])
         for scenario_file in sorted((folder / cfg.SCENARIOS_DIR).glob(f'*/{cfg.SCENARIO_FILE}')):
             try:
                 scenario = Scenario.load(scenario_file.parent, project.layers_folder, build_networks, project.crs)
             except (QDynaFlowError, OSError) as error:       # keep the scenario, its layers can be fixed later
-                log.warning('Scenario %s: %s', scenario_file.parent.name, error)
+                log.warning(tr('Scenario {name}: {error}').format(name=scenario_file.parent.name, error=error))
                 scenario = Scenario.load(scenario_file.parent, build_network=False)
             project.scenarios[scenario.name] = scenario
         return project
@@ -178,11 +177,12 @@ class Project:
     def check_name(self, name):
         """Raise :class:`InputDataError` if ``name`` cannot be the name of a new scenario (it names its folder)."""
         if name in self.scenarios:
-            raise InputDataError(f'A scenario named "{name}" already exists.')
+            raise InputDataError(tr('A scenario named "{name}" already exists.').format(name=name))
         if not name.strip() or name.lower() == cfg.RESULTS_DIR or name[-1] in ' .' or not name.isprintable() or \
                 set(name) & set(cfg.INVALID_NAME_CHARACTERS):
-            raise InputDataError(f'"{name}" is not a valid scenario name: it cannot be "{cfg.RESULTS_DIR}", contain '
-                                 f'{" ".join(cfg.INVALID_NAME_CHARACTERS)} or end with a space or a dot.')
+            raise InputDataError(tr('"{name}" is not a valid scenario name: it cannot be "{reserved}", contain '
+                                    '{characters} or end with a space or a dot.').format(
+                name=name, reserved=cfg.RESULTS_DIR, characters=' '.join(cfg.INVALID_NAME_CHARACTERS)))
 
     def add(self, scenario):
         self.check_name(scenario.name)
@@ -224,7 +224,7 @@ class Project:
         try:
             results = self.scenarios[name].run(dynamic)
         except QDynaFlowError as error:
-            log.error('Scenario %s: %s', name, error)
+            log.error(tr('Scenario {name}: {error}').format(name=name, error=error))
             return error
         if write:
             if self.results_folder(name).exists():

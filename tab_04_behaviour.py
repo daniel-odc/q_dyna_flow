@@ -17,6 +17,7 @@ from qgis.PyQt.QtGui import QIcon
 from .engine import FlowDensityCurves, SpeedCurves
 from .table_editor import TableEditor
 from .tab_00_base import TabBase
+from .translation import tr
 from . import zDeclarations as zd
 from . import ui_utils as uiu
 
@@ -35,8 +36,9 @@ class TabBehaviour(TabBase):
         super().__init__(parent)
 
         # # UI widgets:
-        self.speed = TableEditor(title='Share of the free speed kept as a function of the static density (rows, '
-                                       'ppl/m²), one column per section type. Types without curve keep their speed.')
+        self.speed = TableEditor(title=tr('Share of the free speed kept as a function of the static density (rows, '
+                                          'ppl/m²), one column per section type. Types without curve keep their '
+                                          'speed.'))
         self.flow = TabBehaviour._flow_editor()
         self.layoutSpeed.addWidget(self.speed)
         self.layoutFlow.addWidget(self.flow)
@@ -52,9 +54,9 @@ class TabBehaviour(TabBase):
 
     @staticmethod
     def _flow_editor():
-        return TableEditor(title='Factor applied to the flow and the speed as a function of the density (rows, '
-                                 'ppl/m²) and of the share of people walking in the direction (columns, 0 to 1). '
-                                 'Used with "Speed function of density" (Run tab).')
+        return TableEditor(title=tr('Factor applied to the flow and the speed as a function of the density (rows, '
+                                    'ppl/m²) and of the share of people walking in the direction (columns, 0 to 1). '
+                                    'Used with "Speed function of density" (Run tab).'))
 
     @property
     def _tables(self):
@@ -76,11 +78,11 @@ class TabBehaviour(TabBase):
         self.save()
 
     def _show_flow_type(self, section_type):
-        self.flow.set_frame(self._tables[int(section_type)].rename_axis('density \\ share')
+        self.flow.set_frame(self._tables[int(section_type)].rename_axis(tr('density \\ share'))
                             if section_type else None)
 
     def _add_type(self):
-        text = uiu.ask_text(self, 'Flow / density curve', 'Section type (TYPE field):')
+        text = uiu.ask_text(self, tr('Flow / density curve'), tr('Section type (TYPE field):'))
         if not text or not text.isdigit():
             return
         tables = dict(self._tables)
@@ -91,7 +93,8 @@ class TabBehaviour(TabBase):
 
     def _remove_type(self):
         section_type = self.comboType.currentText()
-        if section_type and uiu.ask_yes_no(self, f'Remove the flow / density curve of the type {section_type}?'):
+        if section_type and uiu.ask_yes_no(self, tr('Remove the flow / density curve of the type {type}?').format(
+                type=section_type)):
             tables = {t: table for t, table in self._tables.items() if t != int(section_type)}
             self.scenario.flow_density = FlowDensityCurves(tables) if tables else None
             self.save()
@@ -108,7 +111,7 @@ class TabBehaviour(TabBase):
         if self.scenario is None:
             return
         curves = self.scenario.speed_curves
-        self.speed.set_frame(curves.table.rename_axis('density \\ type') if curves is not None else None)
+        self.speed.set_frame(curves.table.rename_axis(tr('density \\ type')) if curves is not None else None)
         current = select or self.comboType.currentText()
         self.comboType.blockSignals(True)
         self.comboType.clear()

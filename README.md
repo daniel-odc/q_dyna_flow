@@ -24,7 +24,8 @@ SENSE outputs exactly is kept on the `legacy_checks` branch.
 | Reading SENSE scenario folders                                          | ✅      |
 | Parquet outputs (GeoParquet layers, dynamic table)                      | ✅      |
 | Command line                                                            | ✅      |
-| Project folders (type, layers, scenarios with their inputs and results) | ✅      |
+| Project folders (CRS, layers, scenarios with their inputs and results)  | ✅      |
+| Interface in English and French (others to come)                        | ✅      |
 | QGIS user interface (dock widget, one tab per step)                     | ✅      |
 
 ## Quick start

@@ -14,6 +14,7 @@ from scipy.spatial import cKDTree
 
 from . import config as cfg
 from .errors import InputDataError
+from .translation import tr
 
 
 def read_layer(source):
@@ -45,11 +46,12 @@ def check_crs(layers, crs=''):
     CRS ``crs`` is given, another CRS or none."""
     found = {name: crs_name(layer.crs) for name, layer in layers.items()}
     if len(set(found.values())) > 1:
-        raise InputDataError('The layers have different CRSs: '
-                             f'{", ".join(f"{name} ({c or "no CRS"})" for name, c in found.items())}.')
+        raise InputDataError(tr('The layers have different CRSs: {layers}.').format(
+            layers=', '.join('{} ({})'.format(name, c or tr('no CRS')) for name, c in found.items())))
     layers_crs = next(iter(found.values()), '')
     if crs and layers_crs != crs_name(crs):
-        raise InputDataError(f'The layers are in {layers_crs or "no CRS"}, the project CRS is {crs}.')
+        raise InputDataError(tr('The layers are in {layers_crs}, the project CRS is {crs}.').format(
+            layers_crs=layers_crs or tr('no CRS'), crs=crs))
 
 
 def find_column(columns, name, aliases=()):
@@ -84,10 +86,10 @@ class Network:
         for column, name in fields.items():
             source = find_column(layer.columns, name, cfg.FIELD_ALIASES.get(column, ()))
             if source is None and column in cfg.REQUIRED_FIELDS:
-                raise InputDataError(f'Field {name} not found in the network layer.')
+                raise InputDataError(tr('Field {field} not found in the network layer.').format(field=name))
             s[column] = layer[source].to_numpy() if source else np.nan
         if (s.geom_type != 'LineString').any():
-            raise InputDataError('The network must contain single lines (a multi-part section was found).')
+            raise InputDataError(tr('The network must contain single lines (a multi-part section was found).'))
 
         text = s[[cfg.f_id, cfg.f_name, cfg.f_one_way]].fillna('').astype(str).apply(lambda c: c.str.strip())
         s[cfg.f_id] = pd.to_numeric(text[cfg.f_id], errors='coerce').fillna(pd.Series(range(len(s)))).astype(int)
@@ -101,8 +103,8 @@ class Network:
         s.loc[s[cfg.f_area] < cfg.MIN_AREA, cfg.f_area] = s[cfg.f_length] * s[cfg.f_width]
         for column in cfg.REQUIRED_FIELDS:
             if (s[column] <= 0).any():
-                raise InputDataError(f'{fields[column]} must be positive on every section '
-                                     f'(section {s[cfg.f_id][s[column] <= 0].iloc[0]}).')
+                raise InputDataError(tr('{field} must be positive on every section (section {section}).').format(
+                    field=fields[column], section=s[cfg.f_id][s[column] <= 0].iloc[0]))
         return cls(s, od_nodes, tolerance)
 
     def _build_nodes(self, od_nodes, tolerance):
@@ -118,7 +120,7 @@ class Network:
         node = np.argsort(np.argsort(first))[inverse]       # numbered in order of first appearance
         n_od, n = len(od_nodes), len(s)
         if len(np.unique(node[:n_od])) < n_od:
-            raise InputDataError('Two OD nodes are closer than the node tolerance.')
+            raise InputDataError(tr('Two OD nodes are closer than the node tolerance.'))
         s[cfg.f_node_from], s[cfg.f_node_to] = node[n_od:n_od + n], node[n_od + n:]
         return gpd.GeoDataFrame(geometry=gpd.points_from_xy(*xy[np.sort(first)].T), crs=s.crs)
 

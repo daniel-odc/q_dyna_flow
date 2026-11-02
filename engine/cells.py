@@ -11,6 +11,7 @@ from shapely import ops
 
 from . import config as cfg
 from .errors import InputDataError
+from .translation import tr
 
 
 class CellNetwork:
@@ -57,7 +58,7 @@ class CellNetwork:
         rows[cfg.f_order] = np.where(rows[cfg.f_directions] == 1, rows[cfg.f_sub], -rows[cfg.f_sub])
         rows = rows.sort_values([cfg.f_path, cfg.f_leg, cfg.f_order], ignore_index=True)
         if rows.duplicated([cfg.f_cell, cfg.f_path]).any():
-            raise InputDataError('A path goes twice through the same cell (U-turn or loop).')
+            raise InputDataError(tr('A path goes twice through the same cell (U-turn or loop).'))
         same_path = lambda shift: (rows[cfg.f_path].shift(shift) == rows[cfg.f_path]).to_numpy()
         previous = np.where(same_path(1), np.arange(len(rows)) - 1, -1)
         following = np.where(same_path(-1), np.arange(len(rows)) + 1, -1)

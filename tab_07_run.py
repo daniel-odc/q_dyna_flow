@@ -18,6 +18,7 @@ from qgis.PyQt.QtWidgets import QListWidgetItem
 
 from .tab_00_base import TabBase
 from .tasks import RunTask
+from .translation import tr
 from . import qgis_layers as ql
 from . import ui_utils as uiu
 from . import zDeclarations as zd
@@ -58,7 +59,7 @@ class TabRun(TabBase):
         except ValueError:
             los = ()
         if len(los) != 6:
-            uiu.show_message(self, 'Levels of service: the 6 upper densities of A to F, separated by commas.',
+            uiu.show_message(self, tr('Levels of service: the 6 upper densities of A to F, separated by commas.'),
                              error=True)
             los = self.scenario.settings.los_steps
         settings = self.scenario.settings.replace(
@@ -76,7 +77,7 @@ class TabRun(TabBase):
     # # Runs ----------------------------------------------------------------
     def _run(self, names):
         if not names:
-            uiu.show_message(self, 'Check the scenarios to run.', error=True)
+            uiu.show_message(self, tr('Check the scenarios to run.'), error=True)
             return
         for name in names:                  # the result files are rewritten
             for path in self.project.result_files(name):
@@ -85,8 +86,7 @@ class TabRun(TabBase):
         self.task.progressChanged.connect(lambda value: self.progressBar.setValue(int(value)))
         self.task.done.connect(self._finished)
         self._set_running(True)
-        self.labelStatus.setStyleSheet('')
-        self.labelStatus.setText(f'Running {", ".join(names)}...')
+        uiu.set_status(self.labelStatus, tr('Running {names}...').format(names=', '.join(names)))
         QgsApplication.taskManager().addTask(self.task)
 
     def _set_running(self, running):
@@ -103,15 +103,15 @@ class TabRun(TabBase):
         for name, outcome in outcomes.items():
             if isinstance(outcome, Exception):
                 failed = True
-                lines.append(f'{name}: failed ({outcome})')
+                lines.append(tr('{name}: failed ({error})').format(name=name, error=outcome))
                 continue
             self._parent.results[name] = outcome
             self._parent.routes[name] = outcome.routes
-            lines.append(f'{name}: clearance time {uiu.format_time(outcome.dynamic.clearance_time)}'
-                         if outcome.dynamic is not None else
-                         f'{name}: static assignment, max {outcome.summary["static_max"]:,.0f} people on a section')
-        self.labelStatus.setStyleSheet('color: red' if failed else 'color: green')
-        self.labelStatus.setText('\n'.join(lines) or 'Cancelled.')
+            lines.append(tr('{name}: clearance time {time}').format(
+                name=name, time=uiu.format_time(outcome.dynamic.clearance_time)) if outcome.dynamic is not None else
+                tr('{name}: static assignment, max {people:,.0f} people on a section').format(
+                    name=name, people=outcome.summary['static_max']))
+        uiu.set_status(self.labelStatus, '\n'.join(lines) or tr('Cancelled.'), 'error' if failed else 'ok')
         self._parent.update_all_tabs(exclude=self)
         if outcomes and not failed:
             self._parent.show_results(list(outcomes)[-1])

@@ -27,6 +27,8 @@ except ImportError:
     print('could not import "qgis.PyQt.QtGui" from zDeclarations')
     pyqt_import = False
 
+from .engine.translation import tr
+
 path_plugin = os.path.dirname(os.path.realpath(__file__))
 path_ui = join(path_plugin, 'ui')
 
@@ -68,16 +70,16 @@ if pyqt_import is True:
         icons[k] = QPixmap(v)
 
 # # Plugin footers ---------------------------------------------------:
-footer = {'version': f'Version {version}',
-          'disclaimer': '<a target="_blank" href="https://icons8.com">All</a> icons by <a target="_blank" href="https://icons8.com">Icons8</a>',
-          'author': 'Author: <a target="_blank" href="https://www.open-dc.com"> OpenDC </a>(info@open-dc.com)',
+footer = {'version': tr('Version {version}').format(version=version),
+          'disclaimer': tr('<a target="_blank" href="https://icons8.com">All</a> icons by <a target="_blank" href="https://icons8.com">Icons8</a>'),
+          'author': tr('Author: <a target="_blank" href="https://www.open-dc.com"> OpenDC </a>(info@open-dc.com)'),
           'icon': icons['odc'].scaledToWidth(50) if pyqt_import else None,
           }
 
 # # File dialogs ------------------------------------------------------:
 files_filters = {
-    'csv': 'CSV files (*.csv)',
-    'layer': 'GIS layers (*.gpkg *.shp *.geojson);;All files (*)',
+    'csv': tr('CSV files (*.csv)'),
+    'layer': tr('GIS layers (*.gpkg *.shp *.geojson);;All files (*)'),
 }
 
 # # Results styling ---------------------------------------------------:
@@ -85,22 +87,22 @@ files_filters = {
 los_colors = ['#1a9641', '#a6d96a', '#ffffbf', '#fdae61', '#f46d43', '#d7191c', '#7b0000']
 # #     Indicators of the cells layer proposed for the map (field: label):
 cell_indicators = {
-    'density_max': 'Max density (ppl/m²)',
-    'density_peak': 'Density at peak time (ppl/m²)',
-    'pop_max': 'Max population (ppl)',
-    'flow_rate_max': 'Max flow rate (ppl/m/min)',
-    'queue_max': 'Max queue (ppl)',
-    'clearance_time': 'Clearance time (s)',
+    'density_max': tr('Max density (ppl/m²)'),
+    'density_peak': tr('Density at peak time (ppl/m²)'),
+    'pop_max': tr('Max population (ppl)'),
+    'flow_rate_max': tr('Max flow rate (ppl/m/min)'),
+    'queue_max': tr('Max queue (ppl)'),
+    'clearance_time': tr('Clearance time (s)'),
 }
 # #     Summary labels:
 summary_labels = {
-    'paths': ('Paths', 'int'),
-    'people': ('People assigned', 'int'),
-    'static_max': ('Max static assignment on a section (ppl)', 'int'),
-    'clearance_time': ('Clearance time', 'time'),
-    'stuck': ('Opposite flows blocked', 'bool'),
-    'peak_time': ('Peak time', 'time'),
-    'peak_population': ('People in the network at peak time', 'int'),
-    'max_queue': ('Max people queuing', 'int'),
-    'time_with_queue': ('Time with queues', 'time'),
+    'paths': (tr('Paths'), 'int'),
+    'people': (tr('People assigned'), 'int'),
+    'static_max': (tr('Max static assignment on a section (ppl)'), 'int'),
+    'clearance_time': (tr('Clearance time'), 'time'),
+    'stuck': (tr('Opposite flows blocked'), 'bool'),
+    'peak_time': (tr('Peak time'), 'time'),
+    'peak_population': (tr('People in the network at peak time'), 'int'),
+    'max_queue': (tr('Max people queuing'), 'int'),
+    'time_with_queue': (tr('Time with queues'), 'time'),
 }

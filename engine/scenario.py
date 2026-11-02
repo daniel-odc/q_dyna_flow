@@ -1,7 +1,7 @@
 """
 A scenario (network, demand, behaviour and settings) and its results.
 
-A scenario is saved in a folder: ``cfg.SCENARIO_FILE`` (name, settings, layer file names) and one csv
+A scenario is saved in a folder: ``cfg.SCENARIO_FILE`` (name, type, settings, layer file names) and one csv
 file per table (OD matrix, profiles, curves, manual paths, stop and go).
 """
 import json
@@ -19,6 +19,7 @@ from .errors import InputDataError
 from .network import Network, check_crs, read_layer
 from .routes import Routes
 from .simulation import Simulation
+from .translation import tr
 
 log = logging.getLogger(__name__)
 
@@ -35,8 +36,10 @@ class Scenario:
     :param stop_and_go: optional DataFrame ``cfg.f_name, f_start, f_end, f_stop, f_go`` (seconds).
     :param sources: ``{cfg.k_network: file, cfg.k_od_nodes: file, cfg.k_fields: {cfg.f_*: field},
         cfg.k_od_id_field: field}`` of the GIS layers; files named in the project layers folder.
+    :param type: one of ``cfg.SCENARIO_TYPES`` (sets the standard flow rates, curves...).
     """
     name: str
+    type: str = cfg.SCENARIO_TYPES[0]
     network: Network = None
     demand: Demand = None
     speed_curves: SpeedCurves = None
@@ -47,6 +50,9 @@ class Scenario:
     sources: dict = field(default_factory=dict)
 
     def __post_init__(self):
+        if self.type not in cfg.SCENARIO_TYPES:
+            raise InputDataError(tr('Unknown scenario type "{type}" (types: {types}).').format(
+                type=self.type, types=', '.join(cfg.SCENARIO_TYPES)))
         if self.demand is None:
             self.demand = Demand(None, pd.DataFrame(), pd.DataFrame([[1.0]], columns=[0.0]))
 
@@ -54,7 +60,8 @@ class Scenario:
         """(Re)build the network and the OD nodes from the layers in ``sources`` (files in ``layers_folder``),
         checking that they share the project CRS ``crs`` (see :func:`~q_dyna_flow.engine.network.check_crs`)."""
         if not self.sources.get(cfg.k_network) or not self.sources.get(cfg.k_od_nodes):
-            raise InputDataError(f'Scenario {self.name}: the network and OD-node layers are not defined.')
+            raise InputDataError(tr('Scenario {name}: the network and OD-node layers are not defined.').format(
+                name=self.name))
         layers = {self.sources[key]: read_layer(Path(layers_folder) / self.sources[key])
                   for key in (cfg.k_network, cfg.k_od_nodes)}
         check_crs(layers, crs)
@@ -86,7 +93,7 @@ class Scenario:
         folder.mkdir(parents=True, exist_ok=True)
         settings = {k: list(v) if isinstance(v, tuple) else v for k, v in asdict(self.settings).items()}
         (folder / cfg.SCENARIO_FILE).write_text(json.dumps(
-            {cfg.k_name: self.name, cfg.k_settings: settings, **self.sources}, indent=2), encoding='utf-8')
+            {cfg.k_name: self.name, cfg.k_type: self.type, cfg.k_settings: settings, **self.sources}, indent=2), encoding='utf-8')
         tables = {cfg.SPEED_CURVES_FILE: self.speed_curves.table if self.speed_curves is not None else None,
                   cfg.STOP_AND_GO_FILE: self.stop_and_go}
         if self.demand is not None:
@@ -120,7 +127,7 @@ class Scenario:
                         for p in folder.glob(cfg.FLOW_DENSITY_FILE.format('*'))}
         speed_curves = grid(cfg.SPEED_CURVES_FILE, float, int)
         settings = {k: tuple(v) if isinstance(v, list) else v for k, v in data.get(cfg.k_settings, {}).items()}
-        scenario = cls(name=data[cfg.k_name],
+        scenario = cls(name=data[cfg.k_name], type=data.get(cfg.k_type, cfg.SCENARIO_TYPES[0]),
                        demand=Demand(None, grid(cfg.MATRIX_FILE, int, int) if (folder / cfg.MATRIX_FILE).is_file()
                                      else pd.DataFrame(), grid(cfg.PROFILES_FILE, int, float)
                                      if (folder / cfg.PROFILES_FILE).is_file() else pd.DataFrame([[1.0]], columns=[0.0]),
@@ -155,14 +162,16 @@ class Results:
     def run_dynamic(self):
         s, paths = self.scenario.settings, self.routes.paths
         if paths[cfg.f_profile].max() >= len(self.scenario.demand.profiles):
-            raise InputDataError(f'Profile {paths[cfg.f_profile].max()} is not in the profile list.')
+            raise InputDataError(tr('Profile {profile} is not in the profile list.').format(
+                profile=paths[cfg.f_profile].max()))
         profiles = self.scenario.demand.per_step(s.time_step, s.n_steps, s.smooth_profiles)[paths[cfg.f_profile]]
         if s.offset_walk_time:
             profiles = self.scenario.demand.offset_by_walk_time(profiles, paths[cfg.f_travel_time], s.time_step)
         self.cells = CellNetwork(self.routes, s.time_step)
         flow_density = self.scenario.flow_density if s.density_dependent else None
         self.dynamic = Simulation(self.cells, profiles, s, flow_density, self.scenario.stop_and_go).run()
-        log.info('%s: clearance time %.0f s', self.scenario.name, self.dynamic.clearance_time)
+        log.info(tr('{name}: clearance time {time:.0f} s').format(name=self.scenario.name,
+                                                                 time=self.dynamic.clearance_time))
         return self.dynamic
 
     @property

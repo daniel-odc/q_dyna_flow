@@ -17,6 +17,7 @@ import pandas as pd
 from .engine import config as cfg
 from .table_editor import TableEditor
 from .tab_00_base import TabBase
+from .translation import tr
 
 COLUMNS = [cfg.f_name, cfg.f_start, cfg.f_end, cfg.f_stop, cfg.f_go]
 TIMES = COLUMNS[1:]
@@ -33,8 +34,9 @@ class TabStopAndGo(TabBase):
         super().__init__(parent)
 
         # # UI widgets:
-        self.rules = TableEditor(title='From start to end (minutes, end "inf" = until the end), the sections with '
-                                       'this name are closed during "stop" minutes then open during "go" minutes.',
+        self.rules = TableEditor(title=tr('From start to end (minutes, end "inf" = until the end), the sections with '
+                                          'this name are closed during "stop" minutes then open during "go" '
+                                          'minutes.'),
                                  grid=False, converters={cfg.f_name: str, **{c: float for c in TIMES}})
         self.rules.columns = COLUMNS
         self.layoutRules.addWidget(self.rules)
@@ -47,7 +49,7 @@ class TabStopAndGo(TabBase):
         try:
             rules = self.rules.frame()
         except ValueError as error:
-            self.rules.labelInfo.setText(f'Invalid value: {error}')
+            self.rules.labelInfo.setText(tr('Invalid value: {error}').format(error=error))
             return
         self.rules.labelInfo.setText('')
         rules[TIMES] *= 60

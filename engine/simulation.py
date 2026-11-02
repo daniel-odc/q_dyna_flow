@@ -18,6 +18,7 @@ import pandas as pd
 
 from . import config as cfg
 from .errors import SimulationTimeTooShortError
+from .translation import tr
 
 
 class Simulation:
@@ -100,8 +101,8 @@ class Simulation:
                 break
         else:
             raise SimulationTimeTooShortError(
-                f'{after.sum():.0f} people are still in the network at the end of the simulation: increase the '
-                'simulation time.', DynamicResult(c, self.settings, series, False))
+                tr('{people:.0f} people are still in the network at the end of the simulation: increase the '
+                   'simulation time.').format(people=after.sum()), DynamicResult(c, self.settings, series, False))
         return DynamicResult(c, self.settings, series, stuck)
 
     def _capacities(self, population, open_cells):

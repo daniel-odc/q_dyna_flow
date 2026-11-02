@@ -17,6 +17,7 @@ from scipy.spatial import cKDTree
 
 from . import config as cfg
 from .errors import NoRouteError
+from .translation import tr
 
 log = logging.getLogger(__name__)
 
@@ -112,7 +113,8 @@ class Routes:
         s[cfg.f_static] = s[cfg.f_static_d1] + s[cfg.f_static_d2]
         u_turns = [i for i, route in enumerate(paths[cfg.f_sections]) if any(a == b for a, b in zip(route, route[1:]))]
         if u_turns:
-            log.warning('Paths %s go back on the same section (check the manual paths).', u_turns)
+            log.warning(tr('Paths {paths} go back on the same section (check the manual paths).').format(
+                paths=u_turns))
 
     def legs(self):
         """One row per (path, section) with its direction; index = path."""

@@ -26,6 +26,9 @@ import os
 
 from qgis.PyQt import QtGui, QtWidgets, uic
 from qgis.PyQt.QtCore import pyqtSignal
+from qgis.PyQt.QtGui import QColor, QPalette
+
+from . import plugin_settings
 
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'q_dyna_flow_dialog_base.ui'))
@@ -45,12 +48,15 @@ class QDynaFlowDialog(QtWidgets.QDockWidget, FORM_CLASS):
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
 
-        # # Apply style.qss just to this dialog
-        plugin_dir = os.path.dirname(__file__)
-        qss_file = os.path.join(plugin_dir, "styles.qss")
-        if os.path.exists(qss_file):
-            with open(qss_file, "r") as f:
-                self.setStyleSheet(f.read())  # only affects this dialog
+        # # styles.qss and the theme of the plugin settings, just for this dock widget
+        self.apply_theme()
+
+    def apply_theme(self):
+        self.setStyleSheet(plugin_settings.stylesheet())
+        palette = QtWidgets.QApplication.palette()          # links (footer): readable on a dark background
+        if plugin_settings.get('theme') == 'dark':
+            palette.setColor(QPalette.Link, QColor('#6cb6ff'))
+        self.setPalette(palette)
 
     def closeEvent(self, event):
         self.closingPlugin.emit()

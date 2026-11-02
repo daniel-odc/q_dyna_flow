@@ -19,6 +19,7 @@ from qgis.PyQt.QtCore import pyqtSignal
 from qgis.PyQt.QtGui import QIcon
 
 from . import zDeclarations as zd
+from .translation import tr
 from . import ui_utils as uiu
 
 UI_PATH = join(zd.path_ui, 'table_editor.ui')
@@ -128,7 +129,7 @@ class TableEditor(QtWidgets.QWidget):
         if not editable:
             uiu.read_only(item)
         if header:
-            item.setBackground(uiu.HEADER_COLOR)
+            item.setBackground(uiu.header_color())
         self.table.setItem(i, j, item)
 
     def _text(self, i, j):
@@ -160,7 +161,7 @@ class TableEditor(QtWidgets.QWidget):
         self.changed.emit()
 
     def _import_csv(self):
-        path = uiu.select_file(self, 'Import a csv file', zd.files_filters['csv'])
+        path = uiu.select_file(self, tr('Import a csv file'), zd.files_filters['csv'])
         if not path:
             return
         frame = pd.read_csv(path, sep=None, engine='python', index_col=0 if self.grid else None)
@@ -168,6 +169,6 @@ class TableEditor(QtWidgets.QWidget):
         self.changed.emit()
 
     def _export_csv(self):
-        path = uiu.select_file(self, 'Export as a csv file', zd.files_filters['csv'], save=True)
+        path = uiu.select_file(self, tr('Export as a csv file'), zd.files_filters['csv'], save=True)
         if path:
             self.frame().to_csv(path, index=self.grid)

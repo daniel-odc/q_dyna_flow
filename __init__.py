@@ -31,5 +31,7 @@ def classFactory(iface):  # pylint: disable=invalid-name
     :type iface: QgsInterface
     """
     #
+    from . import translation
+    translation.install()           # before the UI modules: some of their texts are translated at import
     from .q_dyna_flow import QDynaFlow
     return QDynaFlow(iface)

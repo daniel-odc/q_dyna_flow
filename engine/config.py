@@ -7,13 +7,13 @@ through these variables rather than with literal strings.
 from dataclasses import dataclass, replace
 
 # #     json keys
-k_name = 'name'
+k_name, k_type = 'name', 'type'
 k_cars, k_ped, k_abstract = 'cars', 'pedestrians', 'abstracts'
 k_network, k_od_nodes, k_fields, k_od_id_field = 'network', 'od_nodes', 'fields', 'od_id_field'
 k_settings = 'settings'
 
-# # Projects -------------------------------------------------------------------------------------
-PROJECT_TYPES = (k_ped, k_cars, k_abstract)     # defines the standard flow rates, curves...
+# # Projects and scenarios -----------------------------------------------------------------------
+SCENARIO_TYPES = (k_ped, k_cars, k_abstract)    # defines the standard flow rates, curves...
 INVALID_NAME_CHARACTERS = '<>:"/\\|?*'
 # #     official projected CRS by country (ISO code of the regional settings), default CRS of new projects
 OFFICIAL_CRS = {'AT': 'EPSG:31287', 'BE': 'EPSG:31370', 'CH': 'EPSG:2056', 'DE': 'EPSG:25832', 'DK': 'EPSG:25832',

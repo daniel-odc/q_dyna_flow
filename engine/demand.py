@@ -13,6 +13,7 @@ import geopandas as gpd
 from . import config as cfg
 from .errors import InputDataError
 from .network import find_column
+from .translation import tr
 
 
 class Demand:
@@ -35,7 +36,7 @@ class Demand:
         """OD nodes from a point layer."""
         column = find_column(layer.columns, id_field)
         if column is None:
-            raise InputDataError(f'Field {id_field} not found in the OD-node layer.')
+            raise InputDataError(tr('Field {field} not found in the OD-node layer.').format(field=id_field))
         return gpd.GeoDataFrame({cfg.f_od_id: pd.to_numeric(layer[column]).astype(int).to_numpy()},
                                 geometry=layer.geometry.centroid.values, crs=layer.crs)
 
@@ -57,7 +58,8 @@ class Demand:
         interval = (self.profiles.columns[1] - self.profiles.columns[0]) * 60
         n_sub = int(round(interval / time_step))
         if n_sub < 1:
-            raise InputDataError(f'The profile interval ({interval:.0f} s) is shorter than the time step.')
+            raise InputDataError(tr('The profile interval ({interval:.0f} s) is shorter than the time step.').format(
+                interval=interval))
         shares = self.profiles.to_numpy(dtype=float)
         if smooth:
             following = np.concatenate([shares[:, 1:], np.zeros((len(shares), 1))], axis=1)

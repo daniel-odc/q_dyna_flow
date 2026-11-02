@@ -13,14 +13,17 @@
 """
 import math
 
-from qgis.PyQt.QtCore import Qt, QSettings
+from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtWidgets import QFileDialog, QInputDialog, QMessageBox, QTableWidgetItem
 
+from . import plugin_settings
 from . import zDeclarations as zd
 
 HEADER_COLOR = QColor('#eeeeee')
-SETTINGS_LAST_DIR = f'{zd.app_name}/last_dir'
+HEADER_COLOR_DARK = QColor('#3a3c41')
+# # Colours of the status messages, light and dark themes:
+STATUS_COLORS = {'error': ('red', '#ff7b72'), 'ok': ('green', '#56d364'), 'warning': ('orange', '#e3b341')}
 
 
 def format_number(value):
@@ -49,6 +52,16 @@ def format_time(seconds):
     return f'{seconds // 3600:02d}:{seconds // 60 % 60:02d}:{seconds % 60:02d}'
 
 
+def header_color():
+    return HEADER_COLOR_DARK if plugin_settings.is_dark() else HEADER_COLOR
+
+
+def set_status(label, text, level=None):
+    """Shows a status message in a label, coloured by level ('error', 'ok', 'warning'; None: default colour)"""
+    label.setStyleSheet(f'color: {STATUS_COLORS[level][plugin_settings.is_dark()]}' if level else '')
+    label.setText(text)
+
+
 def read_only(item):
     item.setFlags(item.flags() & ~Qt.ItemIsEditable)
     return item
@@ -71,14 +84,14 @@ def fill_table(table, frame, index=False):
 
 # # Dialogs -----------------------------------------------------------------
 def _last_dir():
-    return QSettings().value(SETTINGS_LAST_DIR, '')
+    return plugin_settings.get('last_dir')
 
 
 def _remember(path):
     if path:
         from pathlib import Path
         folder = Path(path) if Path(path).is_dir() else Path(path).parent
-        QSettings().setValue(SETTINGS_LAST_DIR, str(folder))
+        plugin_settings.set('last_dir', str(folder))
     return path
 
 

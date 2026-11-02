@@ -6,6 +6,7 @@
 engine/
   config.py       column names (f_*), input field names, constants, Settings
   errors.py       exceptions
+  translation.py  tr(): translation hook of the messages (English without translator)
   network.py      Network: sections, nodes, shortest paths
   demand.py       Demand: OD nodes, matrix, profiles
   curves.py       SpeedCurves, FlowDensityCurves
@@ -28,8 +29,12 @@ qgis_layers.py          layer sources, memory layers from GeoDataFrames, styles,
 tasks.py                RunTask: runs of scenarios in the QGIS task manager
 ui_utils.py             dialogs, table filling, formatting
 zDeclarations.py        interface constants (icons, footer, file filters, colours, labels)
+translation.py          language of the interface: loads i18n/q_dyna_flow_<language>.qm, tr()
+plugin_settings.py      user settings (<QGIS profile>/q_dyna_flow/user_settings.json), Plugin settings dialog
+i18n/                   translation files and update_translations.py
 ui/                     Qt Designer files of the tabs and widgets
-styles/                 .qml styles (network, OD nodes, static assignment), converted from the SENSE ones
+styles/                 .qml styles (network, OD nodes, static assignment), converted from the SENSE ones;
+                        light.qss and dark.qss (modes of the plugin settings), arrows/ (their images)
 ```
 
 ## Interface
@@ -48,6 +53,71 @@ sent to the QGIS message log (tab *Q Dyna Flow*) and to the log panel of the doc
 
 The repository is the plugin folder (`...\QGIS3\profiles\default\python\plugins\q_dyna_flow`), so
 QGIS loads the working copy (use the *Plugin Reloader* plugin after a change).
+
+## Settings and modes
+
+`plugin_settings.get(key)` / `set(key, value)` read and write `user_settings.json` in the `q_dyna_flow` folder
+of the QGIS profile (not in the plugin folder, replaced by updates; not in the QGIS user settings). A new
+setting is added to `DEFAULTS`, and to the dialog (`ui/plugin_settings.ui`) if the user can change it.
+
+The mode is a style sheet of the dock widget: `styles.qss`, then `styles/light.qss` or `styles/dark.qss`
+(`@STYLES@` stands for the styles folder in `url()`). Colours set in code follow `plugin_settings.is_dark()`:
+status messages with `ui_utils.set_status(label, text, 'error' | 'ok' | 'warning')`, table headers with
+`ui_utils.header_color()`, plots with the matplotlib `dark_background` style.
+
+## Translations
+
+The texts are written in English. The language is that of QGIS (`QgsApplication.locale()`): `translation.install()`,
+called by `classFactory` before the interface modules are imported, loads `i18n/q_dyna_flow_<language>.qm` if
+it exists and makes `tr()` translate through Qt.
+
+* `.ui` files: every text is translated by Qt (uncheck *translatable* in Qt Designer for texts that must
+  not be).
+* Python code (plugin and engine): wrap the texts shown to the user with `tr()` (`from .translation import tr`,
+  in the plugin as in `engine/`, which never imports Qt). Texts with values
+  are patterns with named fields, formatted after translation, never f-strings (the translation would
+  be looked up with the values):
+
+  ```python
+  tr('Scenario "{name}" already exists.').format(name=name)
+  ```
+
+  Keep the text in one `tr()` call (adjacent literals are fine); do not translate column names, file
+  names or json keys.
+
+Each language has two files in `i18n/`:
+
+* `q_dyna_flow_<language>.ts`, the translations, kept in git: an XML file listing every text by context
+  (`.ui` form, or `QDynaFlow` for the Python texts) with its translation:
+
+  ```xml
+  <message>
+      <location filename="../engine/project.py" line="180"/>
+      <source>A scenario named &quot;{name}&quot; already exists.</source>
+      <translation>Un scénario nommé « {name} » existe déjà.</translation>
+  </message>
+  ```
+
+  A text still to translate has `<translation type="unfinished"></translation>`: it is shown in English.
+* `q_dyna_flow_<language>.qm`, compiled from the `.ts`: the file loaded by the plugin.
+
+`i18n\update_translations.bat` (Python of QGIS) does both steps: it updates the `.ts` files from the code
+(pylupdate5: new texts added as unfinished, removed texts dropped, translations of unchanged texts kept;
+a text changed in the code is a new text), then compiles the `.qm` files (written by the script: QGIS does
+not ship `lrelease`).
+
+To change a translation, or translate new texts:
+
+1. run `i18n\update_translations.bat` if the code changed;
+2. edit `q_dyna_flow_<language>.ts`, with Qt Linguist (`apps\qt5\bin\linguist.exe` in the QGIS folder: mark
+   each text done with Ctrl+Enter, then save) or a text editor (fill `<translation>` and remove
+   `type="unfinished"`; escape `&`, `<`, `>` and `"` as `&amp;`, `&lt;`, `&gt;`, `&quot;`). Keep the
+   `{fields}`: their order can change, their names cannot;
+3. run `i18n\update_translations.bat` to compile the `.qm`, then reload the plugin with QGIS in that
+   language.
+
+To add a language, add its code (`de`, `es`...) to `LANGUAGES` in `i18n/update_translations.py` and run the
+batch file: it creates `q_dyna_flow_<language>.ts` with every text to translate.
 
 ## Tests
 

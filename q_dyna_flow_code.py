@@ -21,6 +21,7 @@ from qgis.PyQt.QtGui import QDesktopServices, QIcon
 from qgis.PyQt.QtWidgets import QAction, QApplication, QMenuBar
 
 from .engine import config as cfg, Project, QDynaFlowError
+from .plugin_settings import PluginSettings
 from .q_dyna_flow_dialog import QDynaFlowDialog
 from .scenario_list import ScenarioList
 from .tab_01_project import TabProject
@@ -31,6 +32,7 @@ from .tab_05_routes import TabRoutes
 from .tab_06_stop_and_go import TabStopAndGo
 from .tab_07_run import TabRun
 from .tab_08_results import TabResults
+from .translation import tr
 from . import ui_utils as uiu
 from . import zDeclarations as zd
 
@@ -80,19 +82,23 @@ class UiLogic:
         """Adds the menu, the scenario list and the tabs to the dock widget"""
         menu_bar = QMenuBar(self.dlg)
         menus = {
-            'Project': [('New project...', self.new_project, 'folder'), ('Open project...', self.open_project, 'file'),
-                        ('Import a SENSE project...', self.import_sense_project, 'import'),
-                        ('Close', self.dlg.close, 'quit')],
-            'Help': [('User guide', self.menu_help, 'help')],
+            tr('Project'): [(tr('New project...'), self.new_project, 'folder'),
+                            (tr('Open project...'), self.open_project, 'file'),
+                            (tr('Import a SENSE project...'), self.import_sense_project, 'import'),
+                            (tr('Close'), self.dlg.close, 'quit')],
+            tr('View'): [],
+            tr('Settings'): [(tr('Plugin settings...'), self.menu_settings,
+                              QgsApplication.getThemeIcon('/mActionOptions.svg'))],
+            tr('Help'): [(tr('User guide'), self.menu_help, 'help')],
         }
         for title, actions in menus.items():
             menu = menu_bar.addMenu(title)
             for label, function, icon in actions:
-                action = QAction(QIcon(zd.icons[icon]), label, self.dlg)
+                action = QAction(QIcon(zd.icons[icon]) if isinstance(icon, str) else icon, label, self.dlg)
                 action.triggered.connect(function)
                 menu.addAction(action)
-        view = menu_bar.addMenu('View')
-        self.action_scenarios = view.addAction('Scenario list')
+            if title == tr('View'):
+                self.action_scenarios = menu.addAction(tr('Scenario list'))
         self.action_scenarios.setCheckable(True)
         self.action_scenarios.setChecked(True)
         self.action_scenarios.toggled.connect(self.show_scenarios)
@@ -141,11 +147,12 @@ class UiLogic:
             project = load()
         except (QDynaFlowError, OSError, ValueError, KeyError) as error:
             QApplication.restoreOverrideCursor()
-            uiu.show_message(self.dlg, f'Project not loaded: {error}', error=True)
+            uiu.show_message(self.dlg, tr('Project not loaded: {error}').format(error=error), error=True)
             return False
         QApplication.restoreOverrideCursor()
         self.project, self.routes, self.results = project, {}, {}
-        logging.getLogger(__package__).info('Project %s: %d scenario(s)', project.folder, len(project.scenarios))
+        logging.getLogger(__package__).info(tr('Project {folder}: {count} scenario(s)').format(
+            folder=project.folder, count=len(project.scenarios)))
         self.select_scenario(next(iter(project.scenarios), None))
         return True
 
@@ -156,21 +163,21 @@ class UiLogic:
         self.dlg.tabAll.setCurrentWidget(self.dlg.tabProject)
         self.tabs['project'].show_new_project()
 
-    def create_project(self, folder, name, project_type, crs):
+    def create_project(self, folder, name, crs):
         """Creates and opens a project; returns True if created"""
-        replace = 'This folder already holds a project: replace its project file?'
+        replace = tr('This folder already holds a project: replace its project file?')
         if (Path(folder) / cfg.PROJECT_FILE).is_file() and not uiu.ask_yes_no(self.dlg, replace):
             return False
-        return self._set_project(lambda: Project.create(folder, name, project_type, crs))
+        return self._set_project(lambda: Project.create(folder, name, crs))
 
     def open_project(self):
-        folder = uiu.select_folder(self.dlg, 'Folder of the project')
+        folder = uiu.select_folder(self.dlg, tr('Folder of the project'))
         if folder:
             self._set_project(lambda: Project.load(folder))
 
     def import_sense_project(self):
-        source = uiu.select_folder(self.dlg, 'SENSE project folder (scenarios in sub folders)')
-        target = source and uiu.select_folder(self.dlg, 'Folder of the new Q Dyna Flow project')
+        source = uiu.select_folder(self.dlg, tr('SENSE project folder (scenarios in sub folders)'))
+        target = source and uiu.select_folder(self.dlg, tr('Folder of the new Q Dyna Flow project'))
         if target:
             self._set_project(lambda: Project.from_sense_folder(source, target))
 
@@ -184,7 +191,7 @@ class UiLogic:
         try:
             self.project.save(names)
         except OSError as error:
-            uiu.show_message(self.dlg, f'Project not saved: {error}', error=True)
+            uiu.show_message(self.dlg, tr('Project not saved: {error}').format(error=error), error=True)
         for cache in (self.routes, self.results):
             for name in set(cache) - set(self.project.scenarios):
                 del cache[name]
@@ -206,7 +213,8 @@ class UiLogic:
     # # Refresh -----------------------------------------------------------------
     def refresh_ui(self):
         p = self.project
-        self.dlg.labelProject.setText(f'{p.name} ({p.folder})' if p is not None else 'No project: create or open one.')
+        self.dlg.labelProject.setText(f'{p.name} ({p.folder})' if p is not None
+                                      else tr('No project: create or open one.'))
         self.scenario_list.refresh_ui()
         self.update_all_tabs()
 
@@ -215,6 +223,14 @@ class UiLogic:
             if tab is not exclude:
                 tab.refresh_ui()
 
+    def apply_theme(self):
+        """Applies the theme of the plugin settings (dock widget style, status colours, plots)"""
+        self.dlg.apply_theme()
+        self.refresh_ui()
+
     # # Menu ----------------------------------------------------------------------
+    def menu_settings(self):
+        PluginSettings(self).exec_()
+
     def menu_help(self):
         QDesktopServices.openUrl(QUrl.fromLocalFile(join(zd.path_plugin, 'docs', 'user_guide.md')))

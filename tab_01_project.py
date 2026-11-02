@@ -13,10 +13,10 @@
 """
 from qgis.core import QgsCoordinateReferenceSystem, QgsProject
 from qgis.PyQt.QtCore import QLocale
-from qgis.PyQt.QtWidgets import QButtonGroup, QRadioButton
 
 from .engine import config as cfg
 from .tab_00_base import TabBase
+from .translation import tr
 from . import ui_utils as uiu
 
 
@@ -40,14 +40,7 @@ class TabProject(TabBase):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        # # UI widgets: one radio button per project type in the "New project" frame (hidden until opened)
-        self.type_buttons = {}
-        self.group_types = QButtonGroup(self)
-        for project_type in cfg.PROJECT_TYPES:
-            self.type_buttons[project_type] = QRadioButton(project_type.capitalize())
-            self.group_types.addButton(self.type_buttons[project_type])
-            self.layoutTypes.addWidget(self.type_buttons[project_type])
-        self.layoutTypes.addStretch()
+        # # UI widgets: "New project" frame hidden until opened
         self.groupNew.hide()
 
         # # Connect to actions:
@@ -60,31 +53,28 @@ class TabProject(TabBase):
 
     # # New project frame -------------------------------------------------------
     def show_new_project(self):
-        """Opens the "New project" frame: pedestrians, default CRS"""
-        self.type_buttons[cfg.PROJECT_TYPES[0]].setChecked(True)
+        """Opens the "New project" frame with the default CRS"""
         self.widgetNewCrs.setCrs(default_crs())
         self.lineNewName.clear()
         self.lineNewFolder.clear()
         self.groupNew.show()
 
     def _select_new_folder(self):
-        folder = uiu.select_folder(self, 'Folder of the new project (empty folder)')
+        folder = uiu.select_folder(self, tr('Folder of the new project (empty folder)'))
         if folder:
             self.lineNewFolder.setText(folder)
 
     def _create_project(self):
-        project_type = next(t for t, button in self.type_buttons.items() if button.isChecked())
         crs = self.widgetNewCrs.crs()
         if not crs.isValid() or not self.lineNewFolder.text():
-            uiu.show_message(self, 'Select the CRS and the folder of the project.', error=True)
+            uiu.show_message(self, tr('Select the CRS and the folder of the project.'), error=True)
             return
-        if self._parent.create_project(self.lineNewFolder.text(), self.lineNewName.text().strip(), project_type,
-                                       crs.authid()):
+        if self._parent.create_project(self.lineNewFolder.text(), self.lineNewName.text().strip(), crs.authid()):
             self.groupNew.hide()
 
     # # Project information -----------------------------------------------------
     def _reset_ui(self):
-        for label in (self.labelFolder, self.labelType, self.labelCrs):
+        for label in (self.labelFolder, self.labelCrs):
             label.setText('')
         for widget in (self.lineName, self.lineClient, self.textDescription):
             widget.blockSignals(True)
@@ -108,7 +98,6 @@ class TabProject(TabBase):
             return
         p = self.project
         self.labelFolder.setText(str(p.folder))
-        self.labelType.setText(p.type.capitalize())
         self.labelCrs.setText(QgsCoordinateReferenceSystem(p.crs).userFriendlyIdentifier() if p.crs else '')
         for widget, value in ((self.lineName, p.name), (self.lineClient, p.client)):
             if widget.text() != value:
@@ -117,4 +106,5 @@ class TabProject(TabBase):
             self.textDescription.blockSignals(True)
             self.textDescription.setPlainText(p.description)
             self.textDescription.blockSignals(False)
-        self.labelInfo.setText(f'{len(p.scenarios)} scenario(s). Select a scenario in the list to edit it.')
+        self.labelInfo.setText(tr('{count} scenario(s). Select a scenario in the list to edit it.').format(
+            count=len(p.scenarios)))

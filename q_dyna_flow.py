@@ -21,7 +21,7 @@
  *                                                                         *
  ***************************************************************************/
 """
-from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
+from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction #, QApplication
 import os.path
@@ -31,6 +31,8 @@ from .resources import *
 
 # # Import the code for the plugin:
 from .q_dyna_flow_code import UiLogic
+from . import translation
+from .translation import tr
 
 
 class QDynaFlow:
@@ -51,43 +53,17 @@ class QDynaFlow:
         # initialize plugin directory
         self.plugin_dir = os.path.dirname(__file__)
 
-        # initialize locale
-        locale = QSettings().value('locale/userLocale')[0:2]
-        locale_path = os.path.join(
-            self.plugin_dir,
-            'i18n',
-            'QDynaFlow_{}.qm'.format(locale))
-
-        if os.path.exists(locale_path):
-            self.translator = QTranslator()
-            self.translator.load(locale_path)
-            QCoreApplication.installTranslator(self.translator)
+        # # translation installed by classFactory (see translation.py)
 
         # Declare instance attributes
         self.actions = []
-        self.menu = self.tr(u'&Q Dyna Flow')
+        self.menu = tr(u'&Q Dyna Flow')
         # TODO: We are going to let the user set this up in a future iteration
         self.toolbar = self.iface.addToolBar(u'QDynaFlow')
         self.toolbar.setObjectName(u'QDynaFlow')
 
         self.pluginIsActive = False
         self.dlg = None
-
-
-    # noinspection PyMethodMayBeStatic
-    def tr(self, message):
-        """Get the translation for a string using Qt translation API.
-
-        We implement this ourselves since we do not inherit QObject.
-
-        :param message: String for translation.
-        :type message: str, QString
-
-        :returns: Translated version of message.
-        :rtype: QString
-        """
-        # noinspection PyTypeChecker,PyArgumentList,PyCallByClass
-        return QCoreApplication.translate('QDynaFlow', message)
 
 
     def add_action(
@@ -170,7 +146,7 @@ class QDynaFlow:
         icon_path = os.path.join(self.plugin_dir, 'icons', 'q_dyna_flow.svg')     # sharp at any toolbar size
         self.add_action(
             icon_path,
-            text=self.tr(u'Q Dyna Flow'),
+            text=tr(u'Q Dyna Flow'),
             callback=self.run,
             parent=self.iface.mainWindow())
 
@@ -203,11 +179,12 @@ class QDynaFlow:
 
         for action in self.actions:
             self.iface.removePluginMenu(
-                self.tr(u'&Q Dyna Flow'),
+                tr(u'&Q Dyna Flow'),
                 action)
             self.iface.removeToolBarIcon(action)
         # remove the toolbar
         del self.toolbar
+        translation.uninstall()
 
     #--------------------------------------------------------------------------
 

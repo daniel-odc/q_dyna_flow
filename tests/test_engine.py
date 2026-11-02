@@ -12,6 +12,7 @@ from shapely.geometry import LineString, Point
 
 from q_dyna_flow.engine import (Demand, InputDataError, Network, NoRouteError, Project, Scenario, Settings,
                                 SimulationTimeTooShortError, config as cfg)
+from q_dyna_flow.engine import translation
 from q_dyna_flow.engine.network import check_crs, crs_name
 
 
@@ -36,7 +37,7 @@ def corridor(people=60.0, length=100.0, fr_1w=60.0, names=None, **settings):
     net = network(lines, points, types=[1, 2, 1], fr_1w=fr_1w, names=names)
     demand = Demand(od_nodes(points), pd.DataFrame([[0.0, people], [0.0, 0.0]], index=[1, 2], columns=[1, 2]),
                     pd.DataFrame([[1.0, 0.0]], columns=[0.0, 15.0]))
-    return Scenario('corridor', net, demand, settings=Settings(**settings))
+    return Scenario('corridor', network=net, demand=demand, settings=Settings(**settings))
 
 
 def two_routes(demand=(5.0, 0.0), **options):
@@ -45,7 +46,8 @@ def two_routes(demand=(5.0, 0.0), **options):
     points = [(0, 0), (10, 0)]
     net = network(lines, points, **options)
     matrix = pd.DataFrame([[0.0, demand[0]], [demand[1], 0.0]], index=[1, 2], columns=[1, 2])
-    return Scenario('two routes', net, Demand(od_nodes(points), matrix, pd.DataFrame([[1.0, 0.0]], columns=[0.0, 1.0])))
+    return Scenario('two routes', network=net,
+                    demand=Demand(od_nodes(points), matrix, pd.DataFrame([[1.0, 0.0]], columns=[0.0, 1.0])))
 
 
 class NetworkTest(unittest.TestCase):
@@ -85,7 +87,7 @@ class RoutesTest(unittest.TestCase):
 
     def test_no_route(self):
         lines, points = [[(0, 0), (10, 0)], [(20, 0), (30, 0)]], [(0, 0), (30, 0)]
-        s = Scenario('gap', network(lines, points), Demand(od_nodes(points), pd.DataFrame(
+        s = Scenario('gap', network=network(lines, points), demand=Demand(od_nodes(points), pd.DataFrame(
             [[0, 1.0], [0, 0]], index=[1, 2], columns=[1, 2]), pd.DataFrame([[1.0]], columns=[0.0])))
         with self.assertRaises(NoRouteError):
             s.route_choice()
@@ -164,17 +166,35 @@ class ProjectTest(unittest.TestCase):
 
     def test_project_file(self):
         with tempfile.TemporaryDirectory() as folder:
-            Project.create(folder, 'study', 'cars')
-            data = json.loads((Path(folder) / cfg.PROJECT_FILE).read_text(encoding='utf-8'))
-            self.assertEqual(data, {'name': 'study', 'type': 'cars', 'crs': cfg.DEFAULT_CRS, 'client': '',
-                                    'description': ''})
+            Project.create(folder, 'study')
+            path = Path(folder) / cfg.PROJECT_FILE
+            data = json.loads(path.read_text(encoding='utf-8'))
+            self.assertEqual(data, {'name': 'study', 'crs': cfg.DEFAULT_CRS, 'client': '', 'description': ''})
             self.assertTrue((Path(folder) / cfg.LAYERS_DIR).is_dir())
+            path.write_text(json.dumps({**data, 'type': 'cars'}), encoding='utf-8')   # older file: key ignored
             project = Project.load(folder)
             project.client = 'client'
             project.save()
             self.assertEqual(Project.load(folder).client, 'client')
-            with self.assertRaises(InputDataError):
-                Project(folder, type='boats')
+            self.assertNotIn('type', json.loads(path.read_text(encoding='utf-8')))
+
+    def test_scenario_type(self):
+        self.assertEqual(Scenario('a').type, cfg.SCENARIO_TYPES[0])
+        with self.assertRaises(InputDataError):
+            Scenario('a', type='boats')
+        with tempfile.TemporaryDirectory() as folder:
+            project = Project(folder)
+            project.add(Scenario('cars', type=cfg.k_cars))
+            project.copy('cars', 'copy')
+            project.add(Scenario('old'))
+            project.save()
+            path = project.scenario_folder('old') / cfg.SCENARIO_FILE           # older file: pedestrians
+            data = json.loads(path.read_text(encoding='utf-8'))
+            del data[cfg.k_type]
+            path.write_text(json.dumps(data), encoding='utf-8')
+            loaded = Project.load(folder)
+            self.assertEqual({n: s.type for n, s in loaded.scenarios.items()},
+                             {'cars': cfg.k_cars, 'copy': cfg.k_cars, 'old': cfg.k_ped})
 
     def test_crs(self):
         line = lambda crs: gpd.GeoDataFrame(geometry=[LineString([(0, 0), (1, 0)])], crs=crs)
@@ -232,6 +252,24 @@ class ProjectTest(unittest.TestCase):
             loaded.remove('renamed')
             self.assertEqual(list(Project.load(folder, build_networks=False).scenarios), ['copy'])
             self.assertFalse(loaded.scenario_folder('renamed').exists())
+
+
+class TranslationTest(unittest.TestCase):
+
+    def tearDown(self):
+        translation.set_translator(None)
+
+    def test_messages_are_translated_then_formatted(self):
+        project = Project('.')
+        project.add(corridor())
+        french = {'A scenario named "{name}" already exists.': 'Un scénario nommé « {name} » existe déjà.'}
+        translation.set_translator(lambda text: french.get(text, text))
+        with self.assertRaisesRegex(InputDataError, 'Un scénario nommé « corridor » existe déjà.'):
+            project.check_name('corridor')
+        translation.set_translator(None)
+        with self.assertRaisesRegex(InputDataError, 'A scenario named "corridor" already exists.'):
+            project.check_name('corridor')
+
 
 if __name__ == '__main__':
     unittest.main()

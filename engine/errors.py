@@ -1,4 +1,5 @@
 """Exceptions of the engine."""
+from .translation import tr
 
 
 class QDynaFlowError(Exception):
@@ -14,7 +15,8 @@ class NoRouteError(QDynaFlowError):
 
     def __init__(self, od_pairs):
         self.od_pairs = sorted(set(od_pairs))
-        super().__init__('No route for OD pair(s): ' + ', '.join(f'{o} -> {d}' for o, d in self.od_pairs))
+        super().__init__(tr('No route for OD pair(s): {pairs}').format(
+            pairs=', '.join(f'{o} -> {d}' for o, d in self.od_pairs)))
 
 
 class SimulationTimeTooShortError(QDynaFlowError):

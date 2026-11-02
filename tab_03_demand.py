@@ -17,6 +17,7 @@ import pandas as pd
 from .engine import config as cfg
 from .table_editor import TableEditor
 from .tab_00_base import TabBase
+from .translation import tr
 from . import ui_utils as uiu
 
 
@@ -31,13 +32,14 @@ class TabDemand(TabBase):
         super().__init__(parent)
 
         # # UI widgets:
-        self.matrix = TableEditor(title='People from each origin (rows) to each destination (columns), '
-                                        'identified by their OD id.', resizable_columns=True)
-        self.profile_ids = TableEditor(title='Demand profile (row number of the Profiles table, from 0) '
-                                             'used by each OD pair.')
-        self.profiles = TableEditor(title='One row per profile (numbered from 0), one column per interval labelled '
-                                          'by its start time (minutes). Values: share of the OD demand entering '
-                                          'during the interval (100 % enters at the start of the interval).')
+        self.matrix = TableEditor(title=tr('People from each origin (rows) to each destination (columns), '
+                                           'identified by their OD id.'), resizable_columns=True)
+        self.profile_ids = TableEditor(title=tr('Demand profile (row number of the Profiles table, from 0) '
+                                                'used by each OD pair.'))
+        self.profiles = TableEditor(title=tr('One row per profile (numbered from 0), one column per interval '
+                                             'labelled by its start time (minutes). Values: share of the OD demand '
+                                             'entering during the interval (100 % enters at the start of the '
+                                             'interval).'))
         self.layoutMatrix.addWidget(self.matrix)
         self.layoutProfileIds.addWidget(self.profile_ids)
         self.layoutProfiles.addWidget(self.profiles)
@@ -59,7 +61,7 @@ class TabDemand(TabBase):
     def _tables_from_od_nodes(self):
         demand = self.scenario.demand
         if demand.od_nodes is None:
-            uiu.show_message(self, 'Define the OD-node layer first (Network tab).', error=True)
+            uiu.show_message(self, tr('Define the OD-node layer first (Network tab).'), error=True)
             return
         ids = demand.ids
         empty = pd.DataFrame(0.0, index=ids, columns=ids)
@@ -75,16 +77,15 @@ class TabDemand(TabBase):
     def _show_checks(self):
         demand = self.scenario.demand
         total = demand.matrix.to_numpy().sum() if not demand.matrix.empty else 0
-        self.labelTotal.setText(f'Total demand: {total:,.0f} people')
+        self.labelTotal.setText(tr('Total demand: {total:,.0f} people').format(total=total))
         sums = demand.profiles.sum(axis=1)
         wrong = [str(i) for i, value in sums.items() if not np.isclose(value, 1.0)]
-        self.profiles.labelInfo.setStyleSheet('color: red' if wrong else 'color: green')
-        self.profiles.labelInfo.setText(f'Profiles not summing to 100 %: {", ".join(wrong)}' if wrong
-                                        else 'Every profile sums to 100 %.')
+        uiu.set_status(self.profiles.labelInfo, tr('Profiles not summing to 100 %: {profiles}').format(
+            profiles=', '.join(wrong)) if wrong else tr('Every profile sums to 100 %.'), 'error' if wrong else 'ok')
         used = set(np.unique(demand.profile_ids)) if demand.profile_ids is not None else {0}
         missing = sorted(p for p in used if p >= len(demand.profiles))
-        self.profile_ids.labelInfo.setStyleSheet('color: red' if missing else '')
-        self.profile_ids.labelInfo.setText(f'Profiles not defined: {missing}' if missing else '')
+        uiu.set_status(self.profile_ids.labelInfo, tr('Profiles not defined: {profiles}').format(profiles=missing)
+                       if missing else '', 'error' if missing else None)
 
     def _reset_ui(self):
         for editor in (self.matrix, self.profile_ids, self.profiles):
@@ -97,9 +98,9 @@ class TabDemand(TabBase):
         if self.scenario is None:
             return
         demand = self.scenario.demand
-        self.matrix.set_frame(demand.matrix.rename_axis('from \\ to'))
-        self.profile_ids.set_frame(demand.profile_ids.rename_axis('from \\ to') if demand.profile_ids is not None
+        self.matrix.set_frame(demand.matrix.rename_axis(tr('from \\ to')))
+        self.profile_ids.set_frame(demand.profile_ids.rename_axis(tr('from \\ to')) if demand.profile_ids is not None
                                    else None)
-        self.profiles.set_frame(demand.profiles.rename_axis('profile \\ min'))
+        self.profiles.set_frame(demand.profiles.rename_axis(tr('profile \\ min')))
         self.pushFromOdNodes.setEnabled(demand.od_nodes is not None)
         self._show_checks()

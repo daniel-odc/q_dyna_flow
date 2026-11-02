@@ -19,6 +19,7 @@ from qgis.PyQt.QtWidgets import QApplication
 from .engine import config as cfg, QDynaFlowError
 from .table_editor import TableEditor
 from .tab_00_base import TabBase
+from .translation import tr
 from . import qgis_layers as ql
 from . import ui_utils as uiu
 from . import zDeclarations as zd
@@ -39,8 +40,8 @@ class TabRoutes(TabBase):
         super().__init__(parent)
 
         # # UI widgets:
-        self.manual = TableEditor(title='Paths forced through points (x y; x y...) for an OD pair: they replace the '
-                                        'computed paths of the pair.', grid=False,
+        self.manual = TableEditor(title=tr('Paths forced through points (x y; x y...) for an OD pair: they replace '
+                                           'the computed paths of the pair.'), grid=False,
                                   converters={cfg.f_origin: int, cfg.f_destination: int, cfg.f_share: float,
                                               cfg.f_profile: int, cfg.f_via: uiu.parse_points})
         self.manual.columns = MANUAL_COLUMNS
@@ -60,7 +61,7 @@ class TabRoutes(TabBase):
         try:
             coefficients = tuple(float(v) for v in self.lineSplit.text().replace(';', ',').split(',') if v.strip())
         except ValueError:
-            uiu.show_message(self, 'Split coefficients: numbers separated by commas.', error=True)
+            uiu.show_message(self, tr('Split coefficients: numbers separated by commas.'), error=True)
             return
         self.scenario.settings = self.scenario.settings.replace(split_coefficients=coefficients or (1.0,))
         self.save()
@@ -69,7 +70,7 @@ class TabRoutes(TabBase):
         try:
             frame = self.manual.frame()
         except ValueError as error:
-            self.manual.labelInfo.setText(f'Invalid value: {error}')
+            self.manual.labelInfo.setText(tr('Invalid value: {error}').format(error=error))
             return
         self.manual.labelInfo.setText('')
         self.scenario.manual_paths = frame if not frame.empty else None
@@ -104,11 +105,12 @@ class TabRoutes(TabBase):
             routes = self.scenario.route_choice()
         except (QDynaFlowError, KeyError, ValueError) as error:
             QApplication.restoreOverrideCursor()
-            uiu.show_message(self, f'Route choice failed: {error}', error=True)
+            uiu.show_message(self, tr('Route choice failed: {error}').format(error=error), error=True)
             return
         QApplication.restoreOverrideCursor()
         self._parent.routes[self.scenario.name] = routes
-        self.routes_layer = ql.frame_to_memory_layer(routes.to_layer(), f'{self.scenario.name} - routes', replace=True)
+        self.routes_layer = ql.frame_to_memory_layer(routes.to_layer(), tr('{name} - routes').format(
+            name=self.scenario.name), replace=True)
         self.refresh_ui()
 
     def _select_routes(self):
@@ -140,4 +142,5 @@ class TabRoutes(TabBase):
             return
         paths = routes.paths[PATH_COLUMNS].round(2)
         uiu.fill_table(self.tablePaths, paths)
-        self.labelInfo.setText(f'{len(paths)} paths, {paths[cfg.f_demand].mul(paths[cfg.f_share]).sum():,.0f} people')
+        self.labelInfo.setText(tr('{paths} paths, {people:,.0f} people').format(
+            paths=len(paths), people=paths[cfg.f_demand].mul(paths[cfg.f_share]).sum()))

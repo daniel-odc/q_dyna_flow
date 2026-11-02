@@ -20,6 +20,7 @@ from qgis.PyQt.QtGui import QIcon
 from . import zDeclarations as zd
 from . import ui_utils as uiu
 from .engine import InputDataError, Scenario
+from .translation import tr
 
 UI_PATH = join(zd.path_ui, 'scenario_list.ui')
 NAME_PADDING = 24       # pixels around a scenario name in the list
@@ -55,7 +56,7 @@ class ScenarioList(QtWidgets.QWidget):
         return self._parent.project
 
     def _ask_name(self, title, text=''):
-        name = uiu.ask_text(self, title, 'Scenario name:', text)
+        name = uiu.ask_text(self, title, tr('Scenario name:'), text)
         if not name:
             return None
         try:
@@ -66,28 +67,28 @@ class ScenarioList(QtWidgets.QWidget):
         return name
 
     def _add(self):
-        name = self._ask_name('New scenario')
+        name = self._ask_name(tr('New scenario'))
         if name:
             self.project.add(Scenario(name))
             self._parent.update_project(names=[name], current=name)
 
     def _copy(self):
         current = self._parent.current_name
-        name = current and self._ask_name('Copy scenario', f'{current} - copy')
+        name = current and self._ask_name(tr('Copy scenario'), tr('{name} - copy').format(name=current))
         if name:
             self.project.copy(current, name)
             self._parent.update_project(names=[name], current=name)
 
     def _rename(self):
         current = self._parent.current_name
-        name = current and self._ask_name('Rename scenario', current)
+        name = current and self._ask_name(tr('Rename scenario'), current)
         if name:
             self.project.rename(current, name)
             self._parent.update_project(names=[name], current=name)
 
     def _remove(self):
         current = self._parent.current_name
-        if current and uiu.ask_yes_no(self, f'Delete the scenario "{current}" and its results?'):
+        if current and uiu.ask_yes_no(self, tr('Delete the scenario "{name}" and its results?').format(name=current)):
             self.project.remove(current)
             self._parent.update_project(names=[], current=None)
 

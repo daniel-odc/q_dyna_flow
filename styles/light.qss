@@ -1,0 +1,141 @@
+/* ------------------------------------------------
+    Q Dyna Flow: light mode (plugin settings), applied to the dock widget only
+-------------------------------------------------- */
+
+QWidget {
+    background-color: #f5f6f7;
+    color: #1f2328;
+    selection-background-color: #3d6fb4;
+    selection-color: #ffffff;
+}
+QWidget:disabled {
+    color: #9aa0a6;
+}
+
+/* Inputs, lists and tables */
+QLineEdit, QPlainTextEdit, QTextEdit, QAbstractSpinBox, QComboBox, QAbstractItemView {
+    background-color: #ffffff;
+    border: 1px solid #c3c7cc;
+    border-radius: 2px;
+    padding: 2px;
+}
+QComboBox::drop-down {
+    border: none;
+    width: 16px;
+}
+QComboBox::down-arrow {
+    image: url(@STYLES@/arrows/down_light.svg);
+}
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {
+    background-color: #e6e8eb;
+    border: none;
+    width: 14px;
+}
+QAbstractSpinBox::up-arrow {
+    image: url(@STYLES@/arrows/up_light.svg);
+}
+QAbstractSpinBox::down-arrow {
+    image: url(@STYLES@/arrows/down_light.svg);
+}
+QHeaderView::section, QTableCornerButton::section {
+    background-color: #e6e8eb;
+    color: #1f2328;
+    border: none;
+    border-right: 1px solid #c3c7cc;
+    border-bottom: 1px solid #c3c7cc;
+    padding: 2px 4px;
+}
+QTableView {
+    gridline-color: #c3c7cc;
+}
+
+/* Buttons */
+QPushButton, QToolButton {
+    background-color: #e6e8eb;
+    border: 1px solid #b5bac0;
+    border-radius: 3px;
+    padding: 2px 6px;
+}
+QToolButton {
+    padding: 2px;
+}
+QPushButton:hover, QToolButton:hover {
+    background-color: #dadde1;
+}
+QPushButton:pressed, QToolButton:pressed, QPushButton:checked, QToolButton:checked {
+    background-color: #bcd3f2;
+}
+
+/* Tabs, frames, menus */
+QTabWidget::pane {
+    border: 1px solid #c3c7cc;
+}
+QTabBar::tab {
+    background-color: #e9ebee;
+    border: 1px solid #c3c7cc;
+    padding: 3px 6px;
+}
+QTabBar::tab:selected {
+    background-color: #f5f6f7;
+    border-bottom-color: #f5f6f7;
+}
+QTabBar::tab:hover {
+    background-color: #dfe2e6;
+}
+QGroupBox {
+    border: 1px solid #c3c7cc;
+    border-radius: 3px;
+    margin-top: 1.2em;
+    padding-top: 4px;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 6px;
+    padding: 0 3px;
+}
+QMenuBar::item:selected, QMenu::item:selected {
+    background-color: #3d6fb4;
+}
+QMenu {
+    border: 1px solid #c3c7cc;
+}
+QProgressBar {
+    border: 1px solid #c3c7cc;
+    border-radius: 2px;
+    text-align: center;
+}
+QProgressBar::chunk {
+    background-color: #3d6fb4;
+}
+QSplitter::handle {
+    background-color: #e6e8eb;
+}
+QScrollBar:vertical {
+    background-color: #f5f6f7;
+    width: 12px;
+}
+QScrollBar:horizontal {
+    background-color: #f5f6f7;
+    height: 12px;
+}
+QScrollBar::handle {
+    background-color: #b5bac0;
+    border-radius: 4px;
+    margin: 2px;
+}
+QScrollBar::handle:vertical {
+    min-height: 20px;
+}
+QScrollBar::handle:horizontal {
+    min-width: 20px;
+}
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {
+    width: 0;
+    height: 0;
+    background: none;
+}
+QToolTip {
+    background-color: #ffffff;
+    color: #1f2328;
+    border: 1px solid #c3c7cc;
+}

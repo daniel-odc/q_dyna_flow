@@ -6,8 +6,8 @@ Python of QGIS and the QGIS plugins folder on the Python path (automatic inside 
 ## Classes
 
 ```
-Project                    folder, type, layers, scenarios, batch runs, result files
-└── Scenario               name, network, demand, curves, manual paths, stop and go, Settings
+Project                    folder, CRS, layers, scenarios, batch runs, result files
+└── Scenario               name, type, network, demand, curves, manual paths, stop and go, Settings
     ├── Network            sections (GeoDataFrame) and nodes, shortest paths
     ├── Demand             OD nodes, OD matrix, profiles
     ├── SpeedCurves        route choice speed factors
@@ -20,6 +20,9 @@ Project                    folder, type, layers, scenarios, batch runs, result f
 
 Column names are the `f_*` variables of `engine/config.py`; input field names are mapped in
 `config.FIELDS`. Always refer to columns through these variables (`sections[cfg.f_width]`).
+
+Messages are in English unless a translator is set with `engine.translation.set_translator(function)`
+(the plugin sets Qt's): see the [developer guide](dev_guide.md#translations).
 
 ## Command line
 
@@ -46,14 +49,15 @@ results.summary  # clearance time, peak time, queues, levels of service
 A project folder (layout in the [user guide](user_guide.md#project-folder)):
 
 ```python
-project = Project.create('path/to/folder', 'Stadium egress', 'pedestrians', 'EPSG:2154')  # type, CRS
+project = Project.create('path/to/folder', 'Stadium egress', 'EPSG:2154')  # name, CRS
 project.import_layer('network.shp')  # copied to layers/network.gpkg (project CRS if it has none)
 project = Project.load('path/to/folder')
 project.run_scenario('base')  # results in scenarios/base/results/
 ```
 
 Every attribute of `Project` is written in `project.json`, except those declared with
-`field(metadata=NOT_SAVED)` (`folder`, `scenarios`): a new attribute is saved by default. In
+`field(metadata=NOT_SAVED)` (`folder`, `scenarios`): a new attribute is saved by default. A `Scenario`
+has a `type` (`config.SCENARIO_TYPES`, `pedestrians` by default) saved in `scenario.json`. In
 `scenario.json`, the network and OD-node layers are given by their file name in `layers/`; when they are
 read (`Scenario.load_sources`), `network.check_crs` checks that they have the project CRS.
 
