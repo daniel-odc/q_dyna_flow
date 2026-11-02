@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- Q Dyna Flow: two flows (low density, green; medium, amber) merge into a high density section (red),
+       leaving through the tail of a Q -->
+  <circle cx="11" cy="11" r="8.5" fill="none" stroke="#8FA89A" stroke-width="2.1"/>
+  <path d="M17.43 3.2L17.43 5.41L15.22 5.41" fill="none" stroke="#8FA89A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M2.5 11C6 11 9 9 11 11" fill="none" stroke="#3BAA5C" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M11 2.5C11 6 9 9 11 11" fill="none" stroke="#F2A33A" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M14.5 14.5L20.6 20.6" fill="none" stroke="#8FA89A" stroke-width="3"/>
+  <path d="M23.2 23.2L22 18.9L18.9 22Z" fill="#8FA89A"/>
+  <path d="M11 11L14.5 14.5" fill="none" stroke="#E0533D" stroke-width="3" stroke-linecap="round"/>
+</svg>

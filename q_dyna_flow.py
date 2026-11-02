@@ -167,7 +167,7 @@ class QDynaFlow:
     def initGui(self):
         """Create the menu entries and toolbar icons inside the QGIS GUI."""
 
-        icon_path = ':/plugins/q_dyna_flow/icon.png'
+        icon_path = os.path.join(self.plugin_dir, 'icons', 'q_dyna_flow.svg')     # sharp at any toolbar size
         self.add_action(
             icon_path,
             text=self.tr(u'Q Dyna Flow'),

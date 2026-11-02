@@ -6,12 +6,45 @@ through these variables rather than with literal strings.
 """
 from dataclasses import dataclass, replace
 
+# #     json keys
+k_name = 'name'
+k_cars, k_ped, k_abstract = 'cars', 'pedestrians', 'abstracts'
+k_network, k_od_nodes, k_fields, k_od_id_field = 'network', 'od_nodes', 'fields', 'od_id_field'
+k_settings = 'settings'
+
+# # Projects -------------------------------------------------------------------------------------
+PROJECT_TYPES = (k_ped, k_cars, k_abstract)     # defines the standard flow rates, curves...
+INVALID_NAME_CHARACTERS = '<>:"/\\|?*'
+# #     official projected CRS by country (ISO code of the regional settings), default CRS of new projects
+OFFICIAL_CRS = {'AT': 'EPSG:31287', 'BE': 'EPSG:31370', 'CH': 'EPSG:2056', 'DE': 'EPSG:25832', 'DK': 'EPSG:25832',
+                'ES': 'EPSG:25830', 'FI': 'EPSG:3067', 'FR': 'EPSG:2154', 'GB': 'EPSG:27700', 'IE': 'EPSG:2157',
+                'LU': 'EPSG:2169', 'NL': 'EPSG:28992', 'NO': 'EPSG:25833', 'PL': 'EPSG:2180', 'PT': 'EPSG:3763',
+                'SE': 'EPSG:3006'}
+DEFAULT_CRS = 'EPSG:3857'           # countries not listed above (projected, but distorted far from the equator)
+
+# # Project files (see :mod:`~q_dyna_flow.engine.project` for the layout) ----------------------------
+PROJECT_FILE = 'project.json'
+LAYERS_DIR = 'layers'               # GIS layers of the project (one GeoPackage per layer)
+SCENARIOS_DIR = 'scenarios'         # one folder per scenario
+RESULTS_DIR = 'results'             # in the scenario folder
+RESULT_FILE = '{}_{}.parquet'       # scenario, result kind
+SUMMARY_FILE = '{}_summary.json'    # scenario
+SCENARIO_FILE = 'scenario.json'
+MATRIX_FILE = 'od_matrix.csv'
+PROFILE_IDS_FILE = 'od_profiles.csv'
+PROFILES_FILE = 'profiles.csv'
+SPEED_CURVES_FILE = 'speed_curves.csv'
+FLOW_DENSITY_FILE = 'flow_density_type_{}.csv'
+MANUAL_PATHS_FILE = 'manual_paths.csv'
+STOP_AND_GO_FILE = 'stop_and_go.csv'
+
 # # Sections (network) ---------------------------------------------------------------------------
 f_id = 'id'
 f_name = 'name'
 f_status = 'status'                 # non-empty: section ignored
 f_type = 'type'                     # BOUNDARY_TYPE: connector between an OD node and the network
-f_width = 'width'                   # m
+f_width = 'width'                   # link width in metres (for pedestrians)
+f_capa = 'capacity'                 # link capacity in vehicle per hour (for cars)
 f_max_density = 'max_density'       # ppl/m2
 f_fr_1w = 'fr_1w'                   # max flow rate, uni-directional flows (ppl/m/min)
 f_fr_2w = 'fr_2w'                   # max flow rate, bi-directional flows (ppl/m/min)
@@ -36,6 +69,22 @@ FIELD_ALIASES = {f_max_density: ('MAX_DENS',), f_fr_1w: ('FR_LIMIT', 'FLOW_RATE'
 REQUIRED_FIELDS = (f_type, f_width, f_max_density, f_fr_1w, f_speed)
 NUMERIC_FIELDS = (f_type, f_width, f_max_density, f_fr_1w, f_fr_2w, f_speed, f_area, f_pop_init, f_z_start, f_z_end)
 
+DEFAULT_VALUES = {
+    k_ped: {
+        f_type: 2,
+        f_width: 1,
+        f_max_density: 4,
+        f_fr_1w: 82,
+        f_fr_2w: 66,
+        f_speed: 1,
+    },
+    k_cars: {
+        f_type: 2,
+        f_capa: 1800,
+        f_speed: 50,
+        f_one_way: True,
+    }
+}
 # # OD nodes -------------------------------------------------------------------------------------
 f_od_id = 'id'
 OD_ID_FIELD = 'OD_ID'
@@ -95,36 +144,6 @@ f_flow = 'flow'                     # people leaving a cell during a step
 # # Result files (``<scenario>_<kind>.parquet``) ------------------------------------------------
 l_sections, l_routes, l_cells, l_dynamic = 'sections', 'routes', 'cells', 'dynamic'
 RESULT_KINDS = (l_sections, l_routes, l_cells, l_dynamic)
-
-# # Projects -------------------------------------------------------------------------------------
-PROJECT_TYPES = ('pedestrians', 'cars', 'abstracts')     # defines the standard flow rates, curves...
-INVALID_NAME_CHARACTERS = '<>:"/\\|?*'
-# #     official projected CRS by country (ISO code of the regional settings), default CRS of new projects
-OFFICIAL_CRS = {'AT': 'EPSG:31287', 'BE': 'EPSG:31370', 'CH': 'EPSG:2056', 'DE': 'EPSG:25832', 'DK': 'EPSG:25832',
-                'ES': 'EPSG:25830', 'FI': 'EPSG:3067', 'FR': 'EPSG:2154', 'GB': 'EPSG:27700', 'IE': 'EPSG:2157',
-                'LU': 'EPSG:2169', 'NL': 'EPSG:28992', 'NO': 'EPSG:25833', 'PL': 'EPSG:2180', 'PT': 'EPSG:3763',
-                'SE': 'EPSG:3006'}
-DEFAULT_CRS = 'EPSG:3857'           # countries not listed above (projected, but distorted far from the equator)
-
-# # Project files (see :mod:`~q_dyna_flow.engine.project` for the layout) ----------------------------
-PROJECT_FILE = 'project.json'
-LAYERS_DIR = 'layers'               # GIS layers of the project (one GeoPackage per layer)
-SCENARIOS_DIR = 'scenarios'         # one folder per scenario
-RESULTS_DIR = 'results'             # in the scenario folder
-RESULT_FILE = '{}_{}.parquet'       # scenario, result kind
-SUMMARY_FILE = '{}_summary.json'    # scenario
-SCENARIO_FILE = 'scenario.json'
-MATRIX_FILE = 'od_matrix.csv'
-PROFILE_IDS_FILE = 'od_profiles.csv'
-PROFILES_FILE = 'profiles.csv'
-SPEED_CURVES_FILE = 'speed_curves.csv'
-FLOW_DENSITY_FILE = 'flow_density_type_{}.csv'
-MANUAL_PATHS_FILE = 'manual_paths.csv'
-STOP_AND_GO_FILE = 'stop_and_go.csv'
-# #     json keys
-k_name = 'name'
-k_network, k_od_nodes, k_fields, k_od_id_field = 'network', 'od_nodes', 'fields', 'od_id_field'
-k_settings = 'settings'
 
 # # Constants ------------------------------------------------------------------------------------
 BOUNDARY_TYPE = 1
