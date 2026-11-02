@@ -32,7 +32,7 @@ class Demand:
         self.profile_ids = profile_ids
 
     @staticmethod
-    def od_nodes_from_layer(layer, id_field=cfg.OD_ID_FIELD):
+    def od_nodes_from_layer(layer, id_field=cfg.f_od_id):
         """OD nodes from a point layer."""
         column = find_column(layer.columns, id_field)
         if column is None:

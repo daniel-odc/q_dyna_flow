@@ -14,7 +14,7 @@
 from qgis.core import QgsApplication
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QListWidgetItem
+from qgis.PyQt.QtWidgets import QListWidgetItem, QProgressDialog
 
 from .engine import config as cfg, units, QDynaFlowError
 from .tab_00_base import TabBase
@@ -30,13 +30,14 @@ class TabRun(TabBase):
     Run tab
     :param parent: main UI logic (`UiLogic`)
     """
-    UI_FILE = 'tab_07_run.ui'
+    UI_FILE = 'tab_08_run.ui'
 
     def __init__(self, parent=None):
         super().__init__(parent)
 
         # # Attributes:
         self.task = None
+        self.progress = None                # progress box of the runs
 
         # # UI widgets:
         for button in (self.pushRunCurrent, self.pushRunChecked):
@@ -51,7 +52,7 @@ class TabRun(TabBase):
             check.toggled.connect(self._update_settings)
         self.pushRunCurrent.clicked.connect(lambda: self._run([self.scenario.name]))
         self.pushRunChecked.clicked.connect(lambda: self._run(self._checked()))
-        self.pushCancel.clicked.connect(lambda: self.task.cancel())
+        self.pushCancel.clicked.connect(self._cancel)
         self.checkStaticOnly.toggled.connect(lambda checked: self.checkDynamicLayer.setEnabled(not checked))
 
     def _update_settings(self):
@@ -93,10 +94,31 @@ class TabRun(TabBase):
                 ql.remove_file_layers(path)
         self.task = RunTask(self.project, names, self.checkDynamicLayer.isChecked(), not self.checkStaticOnly.isChecked())
         self.task.progressChanged.connect(lambda value: self.progressBar.setValue(int(value)))
+        self.task.progressChanged.connect(lambda value: self._show_progress(names, value))
         self.task.done.connect(self._finished)
         self._set_running(True)
         uiu.set_status(self.labelStatus, tr('Running {names}...').format(names=', '.join(names)))
+        self.progress = QProgressDialog('', tr('Cancel'), 0, 0, self)         # busy bar: one scenario takes long
+        self.progress.setWindowTitle(zd.app_name)
+        self.progress.setWindowModality(Qt.WindowModal)
+        self.progress.setMinimumDuration(0)
+        self.progress.canceled.connect(self._cancel)
+        self._show_progress(names, 0)
+        self.progress.show()
         QgsApplication.taskManager().addTask(self.task)
+
+    def _show_progress(self, names, value):
+        """Scenario running, from the progress of the task (one step per scenario)"""
+        if self.progress is not None:
+            index = min(int(round(value * len(names) / 100)), len(names) - 1)
+            self.progress.setLabelText(tr('Running {name} ({index}/{count})...').format(
+                name=names[index], index=index + 1, count=len(names)))
+
+    def _cancel(self):
+        """The runs stop after the scenario running"""
+        if self.task is not None:
+            self.task.cancel()
+            uiu.set_status(self.labelStatus, tr('Stopping after the scenario running...'), 'warning')
 
     def _set_running(self, running):
         for widget in (self.groupSettings, self.pushRunCurrent, self.pushRunChecked, self._parent.scenario_list):
@@ -107,6 +129,10 @@ class TabRun(TabBase):
     def _finished(self, outcomes):
         """Keeps the results in memory, reports the runs and shows the results tab"""
         self.task = None
+        if self.progress is not None:
+            self.progress.canceled.disconnect(self._cancel)
+            self.progress.close()
+            self.progress = None
         self._set_running(False)
         lines, failed = [], False
         for name, outcome in outcomes.items():
@@ -135,7 +161,7 @@ class TabRun(TabBase):
             return
         checked = set(self._checked()) or {self.scenario.name}
         self.listScenarios.clear()
-        for name in self.project.scenarios:
+        for name in uiu.sorted_names(self.project.scenarios):
             item = QListWidgetItem(name)
             item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
             item.setCheckState(Qt.Checked if name in checked else Qt.Unchecked)

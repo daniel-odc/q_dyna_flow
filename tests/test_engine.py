@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+import shapely
 import pandas as pd
 import geopandas as gpd
 import pyogrio
@@ -12,20 +13,20 @@ from shapely.geometry import LineString, Point
 
 from q_dyna_flow.engine import (Demand, InputDataError, Network, NoRouteError, Project, Scenario, Settings,
                                 SimulationTimeTooShortError, config as cfg)
-from q_dyna_flow.engine import translation, units
+from q_dyna_flow.engine import checks, translation, units
 from q_dyna_flow.engine.network import check_crs, crs_name
 
 
 def od_nodes(points):
-    return Demand.od_nodes_from_layer(gpd.GeoDataFrame({'OD_ID': range(1, len(points) + 1)},
+    return Demand.od_nodes_from_layer(gpd.GeoDataFrame({'od_id': range(1, len(points) + 1)},
                                                        geometry=[Point(p) for p in points]))
 
 
 def network(lines, points, types=None, fr_1w=60.0, one_way=None, names=None):
     n = len(lines)
-    layer = gpd.GeoDataFrame({'ID': range(n), 'TYPE': types or [2] * n, 'WIDTH': 1.0, 'DENS_LIMIT': 4.0,
-                              'FR_LIM_1W': fr_1w, 'FR_LIM_2W': 40.0, 'FREE_SPEED': 1.0,
-                              'ONE_WAY': one_way or [''] * n, 'NAME': names or [''] * n},
+    layer = gpd.GeoDataFrame({'id': range(n), 'type': types or [2] * n, 'width': 1.0, 'max_density': 4.0,
+                              'fr_1w': fr_1w, 'fr_2w': 40.0, 'speed': 1.0,
+                              'one_way': one_way or [''] * n, 'name': names or [''] * n},
                              geometry=[LineString(line) for line in lines])
     return Network.from_layer(layer, od_nodes(points))
 
@@ -62,7 +63,7 @@ class NetworkTest(unittest.TestCase):
         self.assertEqual(written[cfg.f_width][0], 1.0)
 
     def test_cars_units(self):
-        layer = gpd.GeoDataFrame({'TYPE': [2], 'NB_LANES': [2], 'THROUGHPUT': [1800.0], 'FREE_SPEED': [36.0]},
+        layer = gpd.GeoDataFrame({'type': [2], 'nb_lanes': [2], 'throughput': [1800.0], 'speed': [36.0]},
                                  geometry=[LineString([(0, 0), (100, 0)])])
         net = Network.from_layer(layer, od_nodes([(0, 0)]), scenario_type=cfg.k_cars, vehicle_length=8.0)
         s = net.sections
@@ -79,7 +80,43 @@ class NetworkTest(unittest.TestCase):
         self.assertFalse({cfg.f_fr_2w, cfg.f_area, cfg.f_size} & set(written.columns))
         np.testing.assert_allclose(units.to_internal(cfg.CARS_LOS[:1], cfg.f_density, cfg.k_cars), [0.007])
         with self.assertRaises(InputDataError):                             # cars fields required
-            Network.from_layer(layer.drop(columns='NB_LANES'), od_nodes([(0, 0)]), scenario_type=cfg.k_cars)
+            Network.from_layer(layer.drop(columns='nb_lanes'), od_nodes([(0, 0)]), scenario_type=cfg.k_cars)
+
+    def test_checks(self):
+        lines = [LineString([(0, 0), (1, 0)]), LineString([(1, 0), (5, 0)]), LineString([(5, 0), (6, 0)])]
+        layer = gpd.GeoDataFrame({'id': [1, 2, 3], 'type': [1, 2, 1], 'width': 1.0, 'max_density': 4.0, 'fr_1w': 60.0,
+                                  'speed': 1.0}, geometry=lines, crs=2154)
+        self.assertEqual(checks.check_input_network(layer, cfg.k_ped, 'EPSG:2154'), [])
+        faulty = layer.drop(columns='width').assign(id=[1, 1, 3], type=2, fr_1w=[60.0, -1.0, None])
+        faulty.loc[1, 'geometry'] = shapely.MultiLineString([[(1, 0), (2, 0)], [(3, 0), (5, 0)]])
+        issues = checks.check_input_network(faulty, cfg.k_ped, 'EPSG:27700')
+        self.assertEqual([level for level, _ in issues], ['error'] * 3 + ['warning'] * 2 + ['error'])
+        self.assertIn('fr_1w: 2 sections without a positive value (ids: 1, 3)', issues[2][1])
+
+        nodes = gpd.GeoDataFrame({'od_id': [1, 2, 2, None]}, geometry=gpd.points_from_xy([0, 10, 20, 10.001], [0] * 4),
+                                 crs=2154)
+        issues = checks.check_input_od_nodes(nodes, 'EPSG:2154', tolerance=0.005)
+        self.assertEqual([message for _, message in issues],
+                         ['1 OD nodes without OD id.', '2 duplicated node IDs: 2.',
+                          '2 OD nodes are closer than the node tolerance (0.005 m) (OD ids: 2, ?).'])
+        self.assertEqual(checks.check_input_od_nodes(nodes.drop(columns='od_id'))[0][0], checks.ERROR)
+        same_place = gpd.GeoDataFrame({'od_id': [1, 1]}, geometry=gpd.points_from_xy([0, 0], [0, 0]), crs=2154)
+        self.assertEqual(len(checks.check_input_od_nodes(same_place)), 1)            # duplicates, not too close
+
+    def test_od_id_duplicates(self):
+        nodes = gpd.GeoDataFrame({'od_id': [1, 1, 1, 2, 2, 3]}, geometry=gpd.points_from_xy([0, 0, 0, 5, 9, 7], [0] * 6),
+                                 crs=2154)
+        self.assertEqual(checks.od_id_duplicates(nodes), (3, {2: [(5.0, 0.0), (9.0, 0.0)]}))
+        with tempfile.TemporaryDirectory() as folder:
+            project = Project.create(folder, crs='EPSG:2154')
+            nodes.to_file(project.layers_folder / 'od.gpkg')
+            self.assertEqual(project.drop_duplicate_od_nodes('od.gpkg'), 3)
+            kept = gpd.read_file(project.layers_folder / 'od.gpkg')
+            self.assertEqual((kept['od_id'].tolist(), kept.geometry.x.tolist()), ([1, 2, 3], [0.0, 5.0, 7.0]))
+
+    def test_od_nodes_closer_than_the_tolerance_are_named(self):
+        with self.assertRaisesRegex(InputDataError, r'3 OD nodes .* OD ids: 1, 3, 4\.$'):
+            network([[(0, 0), (10, 0)]], [(0, 0), (10, 0), (0, 0.001), (0, 0.002)])
 
     def test_nodes_are_merged_within_tolerance_and_od_nodes_come_first(self):
         net = network([[(0, 0), (10, 0)], [(10.001, 0), (20, 0)], [(10.1, 0), (10.1, 5)]], [(20, 0)])
@@ -240,6 +277,35 @@ class ProjectTest(unittest.TestCase):
             self.assertEqual(json.loads((Path(folder) / cfg.PROJECT_FILE).read_text(encoding='utf-8'))['crs'],
                              'EPSG:2154')
 
+    def test_layers(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Project.create(folder, crs='EPSG:2154')
+            source = gpd.GeoDataFrame({'LARGEUR': [2.0], 'COMMENT': ['kept']}, geometry=[LineString([(2.35, 48.85),
+                                      (2.36, 48.85)])], crs=4326)
+            source.to_file(f'{folder}/input.shp')
+            name = project.import_layer(f'{folder}/input.shp', 'streets', {cfg.f_width: 'LARGEUR', cfg.f_area: 'LARGEUR'},
+                                        {cfg.f_type: 2, cfg.f_width: 9.0})
+            imported = gpd.read_file(project.layers_folder / name)
+            self.assertEqual((name, crs_name(imported.crs)), ('streets.gpkg', 'EPSG:2154'))     # reprojected
+            self.assertEqual(list(imported.columns), [cfg.f_width, cfg.f_area, cfg.f_type, 'COMMENT', 'geometry'])
+            self.assertEqual(imported.loc[0, [cfg.f_width, cfg.f_area, cfg.f_type]].tolist(), [2.0, 2.0, 2])  # default
+            self.assertEqual(imported['COMMENT'][0], 'kept')                                   # unused if matched
+            dropped = gpd.read_file(project.layers_folder / project.import_layer(
+                f'{folder}/input.shp', 'streets 2', {cfg.f_width: 'LARGEUR'}, drop=['comment']))
+            self.assertEqual(list(dropped.columns), [cfg.f_width, 'geometry'])
+            self.assertEqual(project.copy_layer(name, 'streets copy'), 'streets copy.gpkg')
+            for kind, scenario_type, fields in ((cfg.k_network, cfg.k_cars, cfg.SECTION_FIELDS[cfg.k_cars]),
+                                                (cfg.k_od_nodes, cfg.k_ped, cfg.OD_FIELDS)):
+                new = gpd.read_file(project.layers_folder / project.layer_from_template(kind, scenario_type, kind))
+                self.assertEqual((crs_name(new.crs), len(new)), ('EPSG:2154', 0))
+                self.assertEqual(set(new.columns) - {'geometry'}, set(fields) - {cfg.f_one_way})
+            self.assertEqual(project.layer_names(cfg.k_network),
+                             ['network.gpkg', 'streets 2.gpkg', 'streets copy.gpkg', 'streets.gpkg'])
+            self.assertEqual(project.layer_names(cfg.k_od_nodes), ['od_nodes.gpkg'])
+            for invalid in ('streets', 'a/b', ' '):
+                with self.subTest(invalid), self.assertRaises(InputDataError):
+                    project.check_layer_name(invalid)
+
     def test_scenario_names(self):
         project = Project('.')
         project.add(corridor())
@@ -252,14 +318,16 @@ class ProjectTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             scenario, layers = corridor(), Path(folder) / cfg.LAYERS_DIR
             layers.mkdir()
-            gpd.GeoDataFrame({'ID': range(3), 'TYPE': [1, 2, 1], 'WIDTH': 1.0, 'DENS_LIMIT': 4.0, 'FR_LIM_1W': 60.0,
-                              'FR_LIM_2W': 40.0, 'FREE_SPEED': 1.0},
+            gpd.GeoDataFrame({'id': range(3), 'type': [1, 2, 1], 'width': 1.0, 'max_density': 4.0, 'fr_1w': 60.0,
+                              'fr_2w': 40.0, 'speed': 1.0},
                              geometry=scenario.network.sections.geometry.to_list()).to_file(layers / 'network.gpkg')
-            gpd.GeoDataFrame({'OD_ID': [1, 2]}, geometry=[Point(0, 0), Point(102, 0)]).to_file(layers / 'od.gpkg')
+            gpd.GeoDataFrame({'od_id': [1, 2]}, geometry=[Point(0, 0), Point(102, 0)]).to_file(layers / 'od.gpkg')
             scenario.sources = {cfg.k_network: 'network.gpkg', cfg.k_od_nodes: 'od.gpkg'}
             project = Project(folder)
             project.add(scenario)
             project.save()
+            scenario.network = None                                 # built from the project layers when run
+            self.assertIsNotNone(project.run_scenario('corridor', write=False).routes)
 
             loaded = Project.load(folder)
             self.assertEqual(loaded.scenarios['corridor'].sources[cfg.k_network], 'network.gpkg')

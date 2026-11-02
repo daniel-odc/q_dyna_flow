@@ -26,7 +26,7 @@ class TabDemand(TabBase):
     Demand tab
     :param parent: main UI logic (`UiLogic`)
     """
-    UI_FILE = 'tab_03_demand.ui'
+    UI_FILE = 'tab_04_demand.ui'
 
     def __init__(self, parent=None):
         super().__init__(parent)

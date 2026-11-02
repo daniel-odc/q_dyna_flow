@@ -166,3 +166,5 @@ _bk/
 # Q Dyna Flow test / run outputs
 tests/**/outputs/
 *.gpkg-journal
+*.gpkg-shm
+*.gpkg-wal

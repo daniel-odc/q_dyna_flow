@@ -39,7 +39,7 @@ class TabResults(TabBase):
     Results tab
     :param parent: main UI logic (`UiLogic`)
     """
-    UI_FILE = 'tab_08_results.ui'
+    UI_FILE = 'tab_09_results.ui'
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -94,6 +94,7 @@ class TabResults(TabBase):
                      f'{summary[f"share_los_{label}"]:.1%}' for label in cfg.LOS_LABELS if f'share_los_{label}' in summary})
         uiu.fill_table(self.tableSummary, pd.DataFrame({tr('Indicator'): list(rows), tr('Value'): list(rows.values())}))
 
+    @uiu.waiting(tr('Loading the results...'))
     def _load_layers(self):
         """Loads the static assignment layers and, after a dynamic assignment, the cells layer"""
         for kind, (result, style) in LAYERS.items():
@@ -131,6 +132,7 @@ class TabResults(TabBase):
         table = frame.pivot_table(index=cfg.f_time, columns=cfg.f_cell, values=variable)
         return table.reindex(index=np.arange(0, table.index.max() + dt, dt), columns=cells).fillna(0.0)
 
+    @uiu.waiting(tr('Reading the time series...'))
     def _plot(self):
         layer = self._layer(cfg.l_cells)
         cells = sorted(f[cfg.f_cell] for f in layer.selectedFeatures()) if layer is not None else []
@@ -171,7 +173,7 @@ class TabResults(TabBase):
         super().refresh_ui()
         if self.project is None:
             return
-        names = [n for n in self.project.scenarios if self.project.summary_path(n).is_file()]
+        names = [n for n in uiu.sorted_names(self.project.scenarios) if self.project.summary_path(n).is_file()]
         current = self._parent.current_name if self._parent.current_name in names else self.name
         self.comboScenario.blockSignals(True)
         self.comboScenario.clear()

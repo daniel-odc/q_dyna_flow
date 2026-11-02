@@ -52,6 +52,7 @@ path_icons = {
     'copy': join(dir_icons, 'file-50.png'),
     'export': join(dir_icons, 'export-50.png'),
     'file': join(dir_icons, 'file-50.png'),
+    'fix': join(dir_icons, 'fix-50.png'),
     'folder': join(dir_icons, 'folder-50.png'),
     'help': join(dir_icons, 'help-50.png'),
     'import': join(dir_icons, 'upload-50.png'),
@@ -62,6 +63,7 @@ path_icons = {
     'remove': join(dir_icons, 'remove-48.png'),
     'rename': join(dir_icons, 'fix-50.png'),
     'run': join(dir_icons, 'next-50.png'),
+    'update': join(dir_icons, 'update-50.png'),
     'odc': join(dir_icons, 'odc_green-16.png'),
 }
 icons = {}
@@ -79,8 +81,29 @@ footer = {'version': tr('Version {version}').format(version=version),
 # # File dialogs ------------------------------------------------------:
 files_filters = {
     'csv': tr('CSV files (*.csv)'),
-    'layer': tr('GIS layers (*.gpkg *.shp *.geojson);;All files (*)'),
+    'layer': tr('GIS layers (*.gpkg *.shp *.dbf *.geojson *.json *.parquet *.fgb *.gml *.kml *.sqlite);;'
+                'All files (*)'),
 }
+
+# # Layer fields ------------------------------------------------------:
+# #     labels of the fields of the network and OD-node layers (followed by the unit of the scenario type)
+field_labels = {
+    'id': tr('Id'), 'name': tr('Name'), 'status': tr('Status (disabled if set)'), 'type': tr('Type (1 = boundary)'),
+    'width': tr('Width'), 'nb_lanes': tr('Number of lanes'), 'max_density': tr('Max density'),
+    'fr_1w': tr('Flow rate 1 way'), 'fr_2w': tr('Flow rate 2 ways'), 'throughput': tr('Throughput per lane'),
+    'speed': tr('Free speed'), 'area': tr('Area'), 'pop_init': tr('Initial population'),
+    'one_way': tr('One way (drawing direction)'), 'z_start': tr('Z start'), 'z_end': tr('Z end'),
+    'od_id': tr('OD id (ids of the OD matrix)'),
+}
+no_unit_labels = ('nb_lanes',)       # the unit is in the label
+
+
+def field_label(field, scenario_type):
+    """Label of a layer field, with its unit for the scenario type"""
+    from .engine import units
+    label = field_labels.get(field, field)
+    return label if field in no_unit_labels else units.label(label, field, scenario_type)
+
 
 # # Results styling ---------------------------------------------------:
 # #     Fruin levels of service A to F then beyond (Q):

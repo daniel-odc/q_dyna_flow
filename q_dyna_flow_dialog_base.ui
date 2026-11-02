@@ -70,6 +70,12 @@
          </attribute>
          <layout class="QVBoxLayout" name="layoutProject"/>
         </widget>
+        <widget class="QWidget" name="tabScenario">
+         <attribute name="title">
+          <string>Scenario</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="layoutScenario"/>
+        </widget>
         <widget class="QWidget" name="tabNetwork">
          <attribute name="title">
           <string>Network</string>

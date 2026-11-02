@@ -19,7 +19,7 @@ from qgis.PyQt.QtGui import QIcon
 
 from . import zDeclarations as zd
 from . import ui_utils as uiu
-from .engine import InputDataError, Scenario
+from .engine import InputDataError
 from .translation import tr
 
 UI_PATH = join(zd.path_ui, 'scenario_list.ui')
@@ -67,24 +67,20 @@ class ScenarioList(QtWidgets.QWidget):
         return name
 
     def _add(self):
-        name = self._ask_name(tr('New scenario'))
-        if name:
-            self.project.add(Scenario(name))
-            self._parent.update_project(names=[name], current=name)
+        self._parent.new_scenario()
 
     def _copy(self):
-        current = self._parent.current_name
-        name = current and self._ask_name(tr('Copy scenario'), tr('{name} - copy').format(name=current))
-        if name:
-            self.project.copy(current, name)
-            self._parent.update_project(names=[name], current=name)
+        if self._parent.current_name:
+            self._parent.new_scenario(self._parent.current_name)
 
     def _rename(self):
         current = self._parent.current_name
         name = current and self._ask_name(tr('Rename scenario'), current)
         if name:
-            self.project.rename(current, name)
-            self._parent.update_project(names=[name], current=name)
+            try:
+                self._parent.rename_scenario(current, name)
+            except OSError as error:
+                uiu.show_message(self, tr('Scenario not renamed: {error}').format(error=error), error=True)
 
     def _remove(self):
         current = self._parent.current_name
@@ -104,7 +100,7 @@ class ScenarioList(QtWidgets.QWidget):
         self.listScenarios.blockSignals(True)
         self.listScenarios.clear()
         if enabled:
-            self.listScenarios.addItems(list(self.project.scenarios))
+            self.listScenarios.addItems(uiu.sorted_names(self.project.scenarios))
             items = self.listScenarios.findItems(self._parent.current_name or '', Qt.MatchExactly)
             if items:
                 self.listScenarios.setCurrentItem(items[0])

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LayerChoice</class>
+ <widget class="QWidget" name="LayerChoice">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>420</width>
+    <height>120</height>
+   </rect>
+  </property>
+  <layout class="QGridLayout" name="layoutChoice">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item row="0" column="0">
+    <widget class="QRadioButton" name="radioProject">
+     <property name="text">
+      <string>Layer of the project</string>
+     </property>
+     <property name="toolTip">
+      <string>Use a layer of the layers folder of the project (shared with the scenarios using it)</string>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="1" colspan="3">
+    <widget class="QComboBox" name="comboProject"/>
+   </item>
+   <item row="1" column="0">
+    <widget class="QRadioButton" name="radioCopy">
+     <property name="text">
+      <string>Copy of a project layer</string>
+     </property>
+     <property name="toolTip">
+      <string>Copy a layer of the project as a new layer of this scenario</string>
+     </property>
+    </widget>
+   </item>
+   <item row="1" column="1">
+    <widget class="QComboBox" name="comboCopy"/>
+   </item>
+   <item row="1" column="2">
+    <widget class="QLabel" name="labelCopyAs">
+     <property name="text">
+      <string>as</string>
+     </property>
+    </widget>
+   </item>
+   <item row="1" column="3">
+    <widget class="QLineEdit" name="lineCopyName"/>
+   </item>
+   <item row="2" column="0">
+    <widget class="QRadioButton" name="radioImport">
+     <property name="text">
+      <string>Import from a file</string>
+     </property>
+     <property name="toolTip">
+      <string>Copy a GIS file in the layers folder, with its fields matched to the standard fields</string>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="1" colspan="2">
+    <widget class="QPushButton" name="pushImport">
+     <property name="text">
+      <string>Browse...</string>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="3">
+    <widget class="QLineEdit" name="lineImportName"/>
+   </item>
+   <item row="3" column="0">
+    <widget class="QRadioButton" name="radioNew">
+     <property name="text">
+      <string>New empty layer</string>
+     </property>
+     <property name="toolTip">
+      <string>New layer with the standard fields of the scenario type, in the project CRS</string>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="1" colspan="3">
+    <widget class="QLineEdit" name="lineNewName"/>
+   </item>
+   <item row="4" column="0" colspan="4">
+    <widget class="QLabel" name="labelInfo">
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

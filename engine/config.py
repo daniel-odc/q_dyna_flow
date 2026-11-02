@@ -66,13 +66,32 @@ f_static = 'static'                 # static assignment (people), both direction
 f_static_d1 = 'static_d1'           # ... in the drawing direction
 f_static_d2 = 'static_d2'           # ... in the opposite direction
 
-# # Section fields in input layers (SENSE names, case insensitive) and older SENSE names
-FIELDS = {f_id: 'ID', f_name: 'NAME', f_status: 'STATUS', f_type: 'TYPE', f_width: 'WIDTH',
-          f_max_density: 'DENS_LIMIT', f_fr_1w: 'FR_LIM_1W', f_fr_2w: 'FR_LIM_2W', f_speed: 'FREE_SPEED',
-          f_area: 'AREA', f_pop_init: 'POP_INIT', f_one_way: 'ONE_WAY', f_z_start: 'ZBEG', f_z_end: 'ZEND',
-          f_nb_lanes: 'NB_LANES', f_throughput: 'THROUGHPUT'}
-FIELD_ALIASES = {f_max_density: ('MAX_DENS',), f_fr_1w: ('FR_LIMIT', 'FLOW_RATE'), f_area: ('SURFACE',)}
-# #     fields read by scenario type (abstracts: as pedestrians for now); cars sections are all one way
+# # OD nodes fields
+f_od_id = 'od_id'                   # OD id (field of the OD-node layers)
+
+# #     data type of the fields of the network and OD-node layers (as in the templates)
+FIELD_TYPES = {
+    f_id:           int,
+    f_name:         str,
+    f_status:       str,
+    f_type:         int,
+    f_width:        float,
+    f_nb_lanes:     int,
+    f_max_density:  float,
+    f_fr_1w:        int,
+    f_fr_2w:        int,
+    f_throughput:   int,
+    f_speed:        float,
+    f_area:         float,
+    f_pop_init:     int,
+    f_one_way:      str,                # non-empty: drawing direction only
+    f_z_start:      float,
+    f_z_end:        float,
+    f_od_id:        int,
+}
+
+# # Section fields of the network layers (named as the columns, case insensitive, see templates/), by scenario type
+# #     (abstracts: as pedestrians for now); cars sections are all one way
 SECTION_FIELDS = {
     k_ped: (f_id, f_name, f_status, f_type, f_width, f_max_density, f_fr_1w, f_fr_2w, f_speed, f_area, f_pop_init,
             f_one_way, f_z_start, f_z_end),
@@ -80,8 +99,9 @@ SECTION_FIELDS = {
 }
 REQUIRED_FIELDS = {k_ped: (f_type, f_width, f_max_density, f_fr_1w, f_speed),
                    k_cars: (f_type, f_nb_lanes, f_throughput, f_speed)}
-NUMERIC_FIELDS = (f_type, f_width, f_nb_lanes, f_max_density, f_fr_1w, f_fr_2w, f_throughput, f_speed, f_area,
-                  f_pop_init, f_z_start, f_z_end)
+# NUMERIC_FIELDS = (f_type, f_width, f_nb_lanes, f_max_density, f_fr_1w, f_fr_2w, f_throughput, f_speed, f_area,
+#                   f_pop_init, f_z_start, f_z_end)
+NUMERIC_FIELDS = tuple([k for k, v in FIELD_TYPES.items() if v in (int, float)])
 
 DEFAULT_VALUES = {
     k_ped: {
@@ -101,8 +121,9 @@ DEFAULT_VALUES = {
 }
 VEHICLE_LENGTH = 7.0                # m, average length of a vehicle in a queue (gap included): cars max density
 # # OD nodes -------------------------------------------------------------------------------------
-f_od_id = 'id'
-OD_ID_FIELD = 'OD_ID'
+OD_FIELDS = (f_od_id, f_name)       # fields of the OD-node layers
+OD_REQUIRED_FIELDS = (f_od_id,)
+TEMPLATE_FILES = {k_network: 'network_{}.gpkg', k_od_nodes: 'od_nodes.gpkg'}   # in templates/ ({}: scenario type)
 
 # # Paths ----------------------------------------------------------------------------------------
 f_origin = 'origin'                 # OD id

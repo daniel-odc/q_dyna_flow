@@ -30,5 +30,17 @@
   internal units, the same model for pedestrians and cars (`nb_lanes`, `throughput` in veh/h/lane, speed in
   km/h, one way, max density from the vehicle length of the scenario settings); results in the units of the
   type. Cars are not validated yet. `capa` removed.
+- Scenario tab: name, type (read only once created) and the *New scenario* frame: empty or copied scenario,
+  network and OD-node layers taken from the project, copied, imported from a file (fields matched to the
+  standard fields or given a default value of their type, `config.FIELD_TYPES`; reprojected) or created from
+  the templates. Standard field names: those of the templates
+  (`od_id` for the OD nodes); SENSE names only in `engine/sense.py`. Tab files renumbered.
+- Scenario tab: *Update* of the name and of the network / OD-node layers (project layer or import); checks
+  of the layers (`engine/checks.py`) in a foldable box under each layer. Scenarios read their layers in the
+  layers folder of their project (runs of scenarios not built yet). OD nodes closer than the tolerance named.
+  Duplicated OD ids reported apart from close nodes, and dropped with *Drop duplicates* once confirmed.
+  Import: *Keep field* column (standard fields left out of the layer). Update buttons with an icon.
+- Scenarios sorted by name (natural order); wait boxes during the operations taking time; progress box with
+  *Cancel* during runs.
 - *Settings > Plugin settings*: light / dark mode and language of the plugin, saved in
   `<QGIS profile>/q_dyna_flow/user_settings.json` (with the last folder of the file dialogs).

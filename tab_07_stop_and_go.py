@@ -28,7 +28,7 @@ class TabStopAndGo(TabBase):
     Stop and go tab: the times are shown in minutes (seconds in the engine)
     :param parent: main UI logic (`UiLogic`)
     """
-    UI_FILE = 'tab_06_stop_and_go.ui'
+    UI_FILE = 'tab_07_stop_and_go.ui'
 
     def __init__(self, parent=None):
         super().__init__(parent)

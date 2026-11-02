@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>TabScenario</class>
+ <widget class="QWidget" name="TabScenario">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>440</width>
+    <height>520</height>
+   </rect>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QGroupBox" name="groupNew">
+     <property name="title">
+      <string>New scenario</string>
+     </property>
+     <layout class="QVBoxLayout" name="layoutNew">
+      <item>
+       <layout class="QFormLayout" name="layoutNewForm">
+        <item row="0" column="0">
+         <widget class="QLabel" name="labelNewName">
+          <property name="text">
+           <string>Name:</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QLineEdit" name="lineName"/>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="labelNewType">
+          <property name="text">
+           <string>Type:</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <layout class="QHBoxLayout" name="layoutTypes"/>
+        </item>
+        <item row="2" column="0">
+         <widget class="QLabel" name="labelStart">
+          <property name="text">
+           <string>Start:</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="1">
+         <layout class="QHBoxLayout" name="layoutStart">
+          <item>
+           <widget class="QRadioButton" name="radioEmpty">
+            <property name="text">
+             <string>Empty</string>
+            </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QRadioButton" name="radioCopy">
+            <property name="text">
+             <string>Copy of</string>
+            </property>
+            <property name="toolTip">
+             <string>Copy the inputs and settings of a scenario (not its results); its type is kept</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QComboBox" name="comboSource">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="groupNetwork">
+        <property name="title">
+         <string>Network (lines)</string>
+        </property>
+        <layout class="QVBoxLayout" name="layoutNetwork"/>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="groupOdNodes">
+        <property name="title">
+         <string>OD nodes (points)</string>
+        </property>
+        <layout class="QVBoxLayout" name="layoutOdNodes"/>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelError">
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="layoutButtons">
+        <item>
+         <spacer name="spacerButtons">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pushCreate">
+          <property name="text">
+           <string>Create</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pushCancel">
+          <property name="text">
+           <string>Cancel</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupInfo">
+     <property name="title">
+      <string>Scenario</string>
+     </property>
+     <layout class="QGridLayout" name="layoutInfo" rowstretch="0,0,0,0,0,0,0,0,0,0,1" columnstretch="0,1,0">
+      <item row="0" column="0">
+       <widget class="QLabel" name="label_1">
+        <property name="styleSheet">
+         <string notr="true">color: grey</string>
+        </property>
+        <property name="text">
+         <string>Name:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QLabel" name="labelName"/>
+      </item>
+      <item row="0" column="2">
+       <widget class="QToolButton" name="pushUpdateName">
+        <property name="toolTip">
+         <string>Change scenario name</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0" colspan="3">
+       <widget class="QFrame" name="frameRename">
+        <layout class="QHBoxLayout" name="layoutRename">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLineEdit" name="lineRename"/>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushRenameApply">
+           <property name="text">
+            <string>Apply</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushRenameCancel">
+           <property name="text">
+            <string>Cancel</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="label_2">
+        <property name="styleSheet">
+         <string notr="true">color: grey</string>
+        </property>
+        <property name="text">
+         <string>Type:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1" colspan="2">
+       <widget class="QLabel" name="labelType">
+        <property name="toolTip">
+         <string>Chosen at creation: the input layers depend on it</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="label_3">
+        <property name="styleSheet">
+         <string notr="true">color: grey</string>
+        </property>
+        <property name="text">
+         <string>Network:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QLabel" name="labelNetwork"/>
+      </item>
+      <item row="3" column="2">
+       <widget class="QToolButton" name="pushUpdateNetwork">
+        <property name="toolTip">
+         <string>Change source</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="0" colspan="3">
+       <layout class="QVBoxLayout" name="layoutNetworkUpdate"/>
+      </item>
+      <item row="5" column="0" colspan="3">
+       <layout class="QVBoxLayout" name="layoutNetworkChecks"/>
+      </item>
+      <item row="6" column="0">
+       <widget class="QLabel" name="label_4">
+        <property name="styleSheet">
+         <string notr="true">color: grey</string>
+        </property>
+        <property name="text">
+         <string>OD nodes:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="6" column="1">
+       <widget class="QLabel" name="labelOdNodes"/>
+      </item>
+      <item row="6" column="2">
+       <widget class="QToolButton" name="pushUpdateOdNodes">
+        <property name="toolTip">
+         <string>Change source</string>
+        </property>
+       </widget>
+      </item>
+      <item row="7" column="0" colspan="3">
+       <layout class="QVBoxLayout" name="layoutOdNodesUpdate"/>
+      </item>
+      <item row="8" column="0" colspan="3">
+       <layout class="QVBoxLayout" name="layoutOdNodesChecks"/>
+      </item>
+      <item row="9" column="0" colspan="3">
+       <widget class="QLabel" name="labelUpdateError">
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="10" column="0" colspan="3">
+       <spacer name="spacerInfo">
+        <property name="orientation">
+         <enum>Qt::Vertical</enum>
+        </property>
+       </spacer>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="labelHint">
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -8,6 +8,7 @@ engine/
   errors.py       exceptions
   translation.py  tr(): translation hook of the messages (English without translator)
   units.py        units of the scenario types: layer fields -> internal units, results -> units of the type
+  checks.py       checks of the network and OD-node layers: errors and warnings
   network.py      Network: sections, nodes, shortest paths
   demand.py       Demand: OD nodes, matrix, profiles
   curves.py       SpeedCurves, FlowDensityCurves
@@ -22,9 +23,11 @@ tests/            unit tests and SENSE validation scenarios
 q_dyna_flow.py          QGIS plugin entry point (toolbar action, dock widget)
 q_dyna_flow_dialog.py   dock widget (q_dyna_flow_dialog_base.ui: header, scenario frame, tabs, log, footer)
 q_dyna_flow_code.py     UiLogic: project and current scenario, menu, log, refresh of the list and the tabs
-scenario_list.py        ScenarioList: add, copy, rename, remove, select scenarios
+scenario_list.py        ScenarioList: add, copy (Scenario tab), rename, remove, select scenarios
+layer_choice.py         LayerChoice: network / OD-node layer of a new scenario (project layer, copy, import, new)
+import_layer_dialog.py  ImportLayerDialog: GIS file, layer, matching of its fields with the standard fields
 tab_00_base.py          TabBase: loads ui/<UI_FILE>, gives access to the project and current scenario
-tab_01_project.py ... tab_08_results.py   one class (and one ui/*.ui file) per tab
+tab_01_project.py ... tab_09_results.py   one class (and one ui/*.ui file) per tab
 table_editor.py         TableEditor: editable table bound to a DataFrame (grid or records), csv import/export
 qgis_layers.py          layer sources, memory layers from GeoDataFrames, styles, temporal settings, point picker
 tasks.py                RunTask: runs of scenarios in the QGIS task manager
@@ -34,6 +37,7 @@ translation.py          language of the interface: loads i18n/q_dyna_flow_<langu
 plugin_settings.py      user settings (<QGIS profile>/q_dyna_flow/user_settings.json), Plugin settings dialog
 i18n/                   translation files and update_translations.py
 ui/                     Qt Designer files of the tabs and widgets
+templates/              empty network (per scenario type) and OD-node layers: the standard fields
 styles/                 .qml styles (network, OD nodes, static assignment), converted from the SENSE ones;
                         light.qss and dark.qss (modes of the plugin settings), arrows/ (their images)
 ```
@@ -48,6 +52,11 @@ session. The scenario list and every tab get it as `_parent`:
 * `UiLogic.update_project(names, current, refresh)` saves and refreshes, `update_all_tabs(exclude)`
   refreshes the other tabs after a change affecting them (e.g. a new network);
 * every tab implements `refresh_ui()` (and `_reset_ui()` when there is no scenario).
+
+Operations taking time run in a wait box: `with uiu.busy(self, tr('Loading...')):` or the decorator
+`@uiu.waiting(tr('Loading...'))` on a method (the interface does not redraw meanwhile; nested boxes are
+merged); `uiu.show_message` / `ask_yes_no` show the normal cursor. Scenario names are listed with
+`uiu.sorted_names` (natural order).
 
 Runs happen in a `QgsTask` (`tasks.py`): the engine must not touch Qt objects, it logs with `logging`,
 sent to the QGIS message log (tab *Q Dyna Flow*) and to the log panel of the dock widget.

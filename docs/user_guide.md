@@ -59,7 +59,11 @@ space or a dot.
 
 ## Scenario list
 
-*Add*, *Copy*, *Rename*, *Remove* scenarios; the selected scenario is the one edited by the tabs.
+Scenarios are sorted by name (numbers in order: `sc_2` before `sc_10`). *Add* and *Copy* open the
+*New scenario* frame of the Scenario tab; *Rename*, *Remove* scenarios; the selected scenario is the one
+edited by the tabs. Operations taking time (loading a project or a scenario, importing, building the
+network, computing routes, loading results) show a wait box; runs show a progress box with *Cancel* (the
+runs stop after the scenario running).
 Drag the splitter to resize or collapse the list, or hide / show it with *View > Scenario list*; the
 list is never wider than its longest scenario name.
 Selecting a scenario adds its network and OD-node layers to the map (if not loaded yet), with their
@@ -79,35 +83,67 @@ results.
    * *Import a SENSE project* imports every scenario with an `inputs/ARG_SP.arg` file of a SENSE project
      folder, copies its layers to `layers/` as GeoPackages and saves them in the new project folder (CRS
      of the first network having one, else EPSG:3857; layers without CRS are imported in it).
-2. **Network**: the line layer of the sections and the point layer of the OD nodes (GeoPackages of the
-   project `layers` folder), the OD id field, the node tolerance and the field of each attribute (found automatically when
-   named as in SENSE). The attributes and their units depend on the scenario type: width (m), max density
+2. **Scenario**: name, type and layers of the selected scenario.
+   * The update button (*Change scenario name*) next to the name renames the scenario (its folder and result
+     files); next to a layer (*Change source*), it replaces the layer by another layer of the project or by a
+     file imported (see below).
+   * Under each layer, **Checks** lists its errors (the network cannot be built: required field missing,
+     values not positive, sections in several parts, duplicated OD ids, OD nodes closer than the node
+     tolerance, CRS...) and warnings (duplicated section ids, sections ignored by their status, no
+     boundary section...). Unfolded when there are errors. When OD ids are duplicated, the *Drop duplicates*
+     button (wrench icon) keeps the first node of each OD id in the layer, once confirmed (the confirmation
+     lists the duplicated ids found at different locations, whose other nodes would be lost).
+
+   *Add* or *Copy* in the scenario list opens the *New scenario* frame:
+   * name, type (pedestrians, cars or abstracts: read only once created, the layers depend on it) and start:
+     an empty scenario, or a copy of a scenario (inputs and settings, not its results; its type is kept);
+   * the network layer (lines) and the OD-node layer (points), each:
+     * a **layer of the project** (GeoPackages of the `layers` folder; the layer of the copied scenario by
+       default): shared with the scenarios using it;
+     * a **copy** of a layer of the project, as a new layer;
+     * **imported from a file** (shapefile, GeoPackage, GeoJSON, GeoParquet...): the dialog checks the
+       geometry and the CRS (reprojected in the project CRS; the project CRS is assumed when the file has
+       none) and matches the fields of the file with the standard fields (by name, required fields in bold; a
+       field of the file can give several standard fields). A standard field missing from the file takes
+       its **default value** (pre-filled with the defaults of the scenario type, e.g. type 2; "none" leaves
+       it empty). Untick *Keep field* to leave a standard field out of the layer, with the field of the file
+       matched to it (required fields are always kept). The layer is copied to `layers/` with the standard
+       fields first, the other fields of the file kept;
+     * a **new empty layer** with the standard fields of the type (`templates/`), in the project CRS.
+
+   The standard fields are those of the templates: `id`, `name`, `status`, `type`, `width`,
+   `max_density`, `fr_1w`, `fr_2w`, `speed`, `area`, `pop_init`, `one_way`, `z_start`, `z_end` for
+   pedestrians; `nb_lanes` and `throughput` instead of the width, densities and flow rates for cars;
+   `od_id` and `name` for the OD nodes. *Create* adds the scenario and opens the Network tab.
+3. **Network**: the line layer of the sections and the point layer of the OD nodes (GeoPackages of the
+   project `layers` folder), the OD id field, the node tolerance and the field of each attribute (found
+   automatically when named as the standard fields). The attributes and their units depend on the scenario type: width (m), max density
    (ppl/m²), flow rates (ppl/m/min) and speed (m/s) for pedestrians; number of lanes, throughput per lane
    (veh/h/lane) and speed (km/h) for cars, whose sections are all one way. Results are written in the same
    units (densities in ppl/m² or veh/km/lane, flow rates in ppl/m/min or veh/h/lane). *Apply and check* builds the network and reports sections, boundaries and nodes;
    *Load layers* adds the scenario layers to the map; *Show nodes* adds the network nodes (temporary
    layer) to check the connections.
-3. **Demand**: the OD matrix (people from each origin, in rows, to each destination, in columns), the
+4. **Demand**: the OD matrix (people from each origin, in rows, to each destination, in columns), the
    profile of each OD pair and the profiles (share of the demand per interval, columns labelled with the
    interval start in minutes). *Tables from OD nodes* creates the rows and columns of the OD nodes.
    Tables can be edited, or imported from / exported to csv files.
-4. **Behaviour**: speed / density curves (route choice, per section type) and flow / density curves
+5. **Behaviour**: speed / density curves (route choice, per section type) and flow / density curves
    (dynamic assignment, one table per section type).
-5. **Routes**: split coefficients (e.g. `0.5, 0.3, 0.2` for up to 3 paths per OD pair), manual paths
+6. **Routes**: split coefficients (e.g. `0.5, 0.3, 0.2` for up to 3 paths per OD pair), manual paths
    (via points typed as `x y; x y` or picked on the map with *Pick via points*). *Compute routes* runs
    the route choice: the paths are listed and drawn in a temporary layer; selecting rows selects the
    routes on the map.
-6. **Stop and go**: sections periodically closed (traffic lights, gates). Each rule applies to the
+7. **Stop and go**: sections periodically closed (traffic lights, gates). Each rule applies to the
    sections with the given name, from *start* to *end* (minutes, `inf` = until the end): closed during
    *stop* minutes then open during *go* minutes.
-7. **Run**: dynamic assignment settings of the current scenario (time step, maximum simulated time,
+8. **Run**: dynamic assignment settings of the current scenario (time step, maximum simulated time,
    levels of service, density-dependent speeds, smoothed profiles, arrival profiles). *Run current
    scenario* or *Run checked scenarios* runs in the background (QGIS task manager, *Cancel* stops
    after the running scenario) and writes the results to the `results` folder of the scenario (previous
    results of the scenario are replaced). *Static assignment only* runs the route choice alone (quick: to
    check the routes and volumes before the dynamic assignment). The *dynamic layer* (the `_dynamic` table)
    holds every cell at every time step: uncheck it for large networks if the time series are not needed.
-8. **Results**: the scenarios with results and their network indicators (paths, people, max static
+9. **Results**: the scenarios with results and their network indicators (paths, people, max static
    assignment; after a dynamic assignment: clearance time, peak time, queues, share of the people × time
    at each level of service). *Load layers* adds:
    * the **static assignment** (people on each section, line width by class) and the **static assignment

@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import geopandas as gpd
+import pyogrio
 import shapely
 from pyproj import CRS
 from scipy.sparse import coo_matrix, csr_matrix
@@ -16,6 +17,9 @@ from . import config as cfg
 from .errors import InputDataError
 from .translation import tr
 from . import units
+
+
+MAX_IDS = 20               # ids listed in an error message
 
 
 def read_layer(source):
@@ -32,6 +36,15 @@ def read_layer(source):
     table = pd.read_csv(path, sep=';', dtype=str, encoding='latin-1')
     table = table.loc[:, ~table.columns.str.startswith('Unnamed')]
     return gpd.GeoDataFrame(table.iloc[:, 1:], geometry=gpd.GeoSeries.from_wkt(table.iloc[:, 0]))
+
+
+def layer_geometry(source):
+    """Geometry type of a layer (``file`` or ``file|layername=name``): 'LineString', 'MultiPoint'... ('' if none)."""
+    path, _, layer = str(source).partition('|layername=')
+    try:
+        return pyogrio.read_info(path, layer=layer or None)['geometry_type'] or ''
+    except (pyogrio.errors.DataSourceError, pyogrio.errors.DataLayerError):
+        return ''
 
 
 def crs_name(crs):
@@ -57,7 +70,7 @@ def check_crs(layers, crs=''):
 
 def find_column(columns, name, aliases=()):
     """Column among ``columns`` matching ``name`` or one of its aliases (case insensitive), else ``None``."""
-    upper = {c.upper(): c for c in columns}
+    upper = {str(c).upper(): c for c in columns}
     return next((upper[n.upper()] for n in (name, *aliases) if n and n.upper() in upper), None)
 
 
@@ -79,21 +92,20 @@ class Network:
         """Network from a line layer, with the section fields of the scenario type (:data:`cfg.SECTION_FIELDS`,
         in the units of :data:`cfg.UNITS`), converted into internal units (see :mod:`~q_dyna_flow.engine.units`).
 
-        :param fields: ``{cfg.f_*: field name}`` overriding :data:`cfg.FIELDS`.
+        :param fields: ``{cfg.f_*: field name}`` for fields not named as the columns.
         :param vehicle_length: cars: average length (m) of a vehicle in a queue.
         Sections with a non-empty status are ignored; the 2-way flow rate defaults to the 1-way one,
         the area to length x size; the length includes the slope between both ends.
         """
         section_type = units.base_type(scenario_type)
-        fields = {**cfg.FIELDS, **(fields or {})}
-        fields = {column: fields[column] for column in cfg.SECTION_FIELDS[section_type]}
+        fields = {column: (fields or {}).get(column) or column for column in cfg.SECTION_FIELDS[section_type]}
         required = cfg.REQUIRED_FIELDS[section_type]
         status = find_column(layer.columns, fields[cfg.f_status])
         if status:
             layer = layer[layer[status].isna() | (layer[status].astype(str).str.strip() == '')]
         s = gpd.GeoDataFrame(geometry=shapely.line_merge(layer.geometry.values), crs=layer.crs)
         for column, name in fields.items():
-            source = find_column(layer.columns, name, cfg.FIELD_ALIASES.get(column, ()))
+            source = find_column(layer.columns, name)
             if source is None and column in required:
                 raise InputDataError(tr('Field {field} not found in the network layer.').format(field=name))
             s[column] = layer[source].to_numpy() if source else np.nan
@@ -132,7 +144,12 @@ class Network:
         node = np.argsort(np.argsort(first))[inverse]       # numbered in order of first appearance
         n_od, n = len(od_nodes), len(s)
         if len(np.unique(node[:n_od])) < n_od:
-            raise InputDataError(tr('Two OD nodes are closer than the node tolerance.'))
+            shared = pd.Series(node[:n_od]).duplicated(keep=False).to_numpy()
+            ids = list(dict.fromkeys(od_nodes[cfg.f_od_id].to_numpy()[shared].tolist()))
+            raise InputDataError(tr('{count} OD nodes are closer than the node tolerance ({tolerance:g} m), OD ids: '
+                                    '{ids}.').format(count=int(shared.sum()), tolerance=tolerance,
+                                                     ids=', '.join(map(str, ids[:MAX_IDS])) +
+                                                     (f' (+{len(ids) - MAX_IDS})' if len(ids) > MAX_IDS else '')))
         s[cfg.f_node_from], s[cfg.f_node_to] = node[n_od:n_od + n], node[n_od + n:]
         return gpd.GeoDataFrame(geometry=gpd.points_from_xy(*xy[np.sort(first)].T), crs=s.crs)
 

@@ -70,7 +70,7 @@ A project folder (layout in the [user guide](user_guide.md#project-folder)):
 
 ```python
 project = Project.create('path/to/folder', 'Stadium egress', 'EPSG:2154')  # name, CRS
-project.import_layer('network.shp')  # copied to layers/network.gpkg (project CRS if it has none)
+project.import_layer('network.shp')  # copied to layers/network.gpkg, in the project CRS
 project = Project.load('path/to/folder')
 project.run_scenario('base')  # results in scenarios/base/results/
 ```
@@ -89,7 +89,7 @@ import pandas as pd
 import pyogrio
 from q_dyna_flow.engine import Demand, Network, Scenario, Settings
 
-od_nodes = Demand.od_nodes_from_layer(gpd.read_file('od_nodes.gpkg'))  # field OD_ID
+od_nodes = Demand.od_nodes_from_layer(gpd.read_file('od_nodes.gpkg'))  # field od_id
 network = Network.from_layer(gpd.read_file('network.gpkg'), od_nodes)  # fields of config.FIELDS
 demand = Demand(od_nodes,
                 matrix=pd.DataFrame([[0, 500], [300, 0]], index=[1, 2], columns=[1, 2]),  # origin x destination ids
@@ -110,26 +110,55 @@ for kind, table in results.tables().items():
 | `stop_and_go`        | DataFrame `f_name, f_start, f_end, f_stop, f_go` (seconds), applied to sections by name                     |
 | `settings`           | `config.Settings`                                                                                           |
 
-### Network fields (`config.FIELDS`)
+### Network fields (`config.SECTION_FIELDS`)
 
-| Column                 | Field                | Pedestrians                                  | Cars                      |
-|------------------------|----------------------|----------------------------------------------|---------------------------|
-| `f_type`               | TYPE                 | 1 = boundary (OD connector)                  | same                      |
-| `f_width`              | WIDTH                | m                                            | —                         |
-| `f_nb_lanes`           | NB_LANES             | —                                            | lanes                     |
-| `f_max_density`        | DENS_LIMIT           | ppl/m²                                       | — (vehicle length)        |
-| `f_fr_1w`, `f_fr_2w`   | FR_LIM_1W, FR_LIM_2W | ppl/m/min (2W defaults to 1W)                | —                         |
-| `f_throughput`         | THROUGHPUT           | —                                            | veh/h/lane                |
-| `f_speed`              | FREE_SPEED           | m/s                                          | km/h                      |
-| `f_area`               | AREA                 | optional, m²                                 | —                         |
-| `f_pop_init`           | POP_INIT             | optional, people at time 0                   | optional, vehicles        |
-| `f_one_way`            | ONE_WAY              | optional, non-empty = drawing direction only | — (always one way)        |
-| `f_status`             | STATUS               | optional, non-empty = section ignored        | same                      |
-| `f_name`               | NAME                 | optional, used by stop and go                | same                      |
-| `f_z_start`, `f_z_end` | ZBEG, ZEND           | optional, m                                  | same                      |
+Fields are named as the engine columns (case insensitive), as in the templates of `templates/`:
 
-Other field names can be given with `Network.from_layer(layer, od_nodes, fields={cfg.f_width: 'LARGEUR'})`; the
-type with `scenario_type=cfg.k_cars` (and `vehicle_length`).
+| Field                  | Pedestrians                                  | Cars                      |
+|------------------------|----------------------------------------------|---------------------------|
+| `type`                 | 1 = boundary (OD connector)                  | same                      |
+| `width`                | m                                            | —                         |
+| `nb_lanes`             | —                                            | lanes                     |
+| `max_density`          | ppl/m²                                       | — (vehicle length)        |
+| `fr_1w`, `fr_2w`       | ppl/m/min (2W defaults to 1W)                | —                         |
+| `throughput`           | —                                            | veh/h/lane                |
+| `speed`                | m/s                                          | km/h                      |
+| `area`                 | optional, m²                                 | —                         |
+| `pop_init`             | optional, people at time 0                   | optional, vehicles        |
+| `one_way`              | optional, non-empty = drawing direction only | — (always one way)        |
+| `status`               | optional, non-empty = section ignored        | same                      |
+| `name`                 | optional, used by stop and go                | same                      |
+| `z_start`, `z_end`     | optional, m                                  | same                      |
+
+OD-node layers have the fields `od_id` (ids of the OD matrix) and `name`. Other field names can be given
+with `Network.from_layer(layer, od_nodes, fields={cfg.f_width: 'LARGEUR'})`; the type with
+`scenario_type=cfg.k_cars` (and `vehicle_length`). SENSE field names are only read by `engine/sense.py`.
+
+### Checks of the input layers
+
+`engine/checks.py` reports every issue of a layer, as `(level, message)` with level `checks.ERROR` or
+`checks.WARNING`, without stopping (`Network.from_layer` stops at the first error):
+
+```python
+from q_dyna_flow.engine import checks
+checks.check_input_network(gpd.read_file('network.gpkg'), cfg.k_cars, crs='EPSG:2154')
+checks.check_input_od_nodes(gpd.read_file('od_nodes.gpkg'), crs='EPSG:2154', tolerance=0.005)
+checks.od_id_duplicates(layer)  # (nodes to drop, {od_id: [(x, y), ...]} of the ids at several locations)
+project.drop_duplicate_od_nodes('od_nodes.gpkg')  # keeps the first node of each OD id
+```
+
+### Project layers
+
+`Project` manages the GeoPackages of `layers/` (one layer per file, in the project CRS):
+
+```python
+project.layer_names(cfg.k_network)  # line layers ('network.gpkg', ...); cfg.k_od_nodes: point layers
+project.import_layer('roads.shp', 'roads', {cfg.f_throughput: 'CAPA'}, {cfg.f_type: 2, cfg.f_nb_lanes: 1})
+# standard fields from fields of the file (one may give several), else default values; others kept, unless in
+# drop=[fields of the file]; reprojected
+project.copy_layer('roads.gpkg', 'roads v2')
+project.layer_from_template(cfg.k_network, cfg.k_cars, 'new roads')  # empty, fields of templates/network_cars.gpkg
+```
 
 ## Results
 

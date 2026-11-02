@@ -11,11 +11,16 @@
     Email       :   dmarin@open-dc.com
  ***************************************************************************/
 """
+import functools
+import inspect
 import math
+import re
+from contextlib import contextmanager
 
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QColor
-from qgis.PyQt.QtWidgets import QFileDialog, QInputDialog, QMessageBox, QTableWidgetItem
+from qgis.PyQt.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessageBox, QProgressDialog, \
+    QTableWidgetItem
 
 from . import plugin_settings
 from . import zDeclarations as zd
@@ -24,6 +29,71 @@ HEADER_COLOR = QColor('#eeeeee')
 HEADER_COLOR_DARK = QColor('#3a3c41')
 # # Colours of the status messages, light and dark themes:
 STATUS_COLORS = {'error': ('red', '#ff7b72'), 'ok': ('green', '#56d364'), 'warning': ('orange', '#e3b341')}
+
+
+def natural_key(name):
+    """Sort key of names: case ignored, numbers in order ('sc_2' before 'sc_10')"""
+    return [int(part) if part.isdigit() else part for part in re.split(r'(\d+)', str(name).casefold())]
+
+
+def sorted_names(names):
+    return sorted(names, key=natural_key)
+
+
+# # Wait box --------------------------------------------------------------------
+_busy = []          # wait box open (nested calls keep it)
+
+
+@contextmanager
+def busy(parent, message):
+    """
+    Wait box (message, busy bar) and wait cursor while the block runs (closed even after an error).
+    The interface does not redraw meanwhile: the bar does not move. Nested calls keep the first box.
+    """
+    if _busy:
+        yield
+        return
+    box = QProgressDialog(message, None, 0, 0, parent)
+    box.setWindowTitle(zd.app_name)
+    box.setWindowModality(Qt.WindowModal)
+    box.setCancelButton(None)
+    box.setMinimumDuration(0)
+    box.show()
+    QApplication.processEvents()
+    QApplication.setOverrideCursor(Qt.WaitCursor)
+    _busy.append(box)
+    try:
+        yield
+    finally:
+        _busy.pop()
+        QApplication.restoreOverrideCursor()
+        box.close()
+        box.deleteLater()
+
+
+def waiting(message):
+    """Decorator of the methods of a widget (or of UiLogic) running with a wait box (`message`); the extra
+    arguments of the signals connected (e.g. `checked`) are not passed"""
+    def decorate(method):
+        parameters = list(inspect.signature(method).parameters.values())[1:]
+        count = None if any(p.kind == p.VAR_POSITIONAL for p in parameters) else len(parameters)
+
+        @functools.wraps(method)
+        def wrapper(self, *args, **kwargs):
+            with busy(getattr(self, 'dlg', self), message):
+                return method(self, *args[:count], **kwargs)
+        return wrapper
+    return decorate
+
+
+@contextmanager
+def _normal_cursor():
+    """Normal cursor in a message box opened during a wait box"""
+    QApplication.setOverrideCursor(Qt.ArrowCursor)
+    try:
+        yield
+    finally:
+        QApplication.restoreOverrideCursor()
 
 
 def format_number(value):
@@ -110,8 +180,10 @@ def ask_text(parent, title, label, text=''):
 
 
 def ask_yes_no(parent, message):
-    return QMessageBox.question(parent, zd.app_name, message) == QMessageBox.Yes
+    with _normal_cursor():
+        return QMessageBox.question(parent, zd.app_name, message) == QMessageBox.Yes
 
 
 def show_message(parent, message, error=False):
-    (QMessageBox.critical if error else QMessageBox.information)(parent, zd.app_name, message)
+    with _normal_cursor():
+        (QMessageBox.critical if error else QMessageBox.information)(parent, zd.app_name, message)

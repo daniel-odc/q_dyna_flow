@@ -16,28 +16,31 @@ from os.path import join
 from pathlib import Path
 
 from qgis.core import Qgis, QgsApplication, QgsMessageLog
-from qgis.PyQt.QtCore import Qt, QUrl
+from qgis.PyQt.QtCore import QUrl
 from qgis.PyQt.QtGui import QDesktopServices, QIcon
-from qgis.PyQt.QtWidgets import QAction, QApplication, QMenuBar
+from qgis.PyQt.QtWidgets import QAction, QMenuBar
 
 from .engine import config as cfg, Project, QDynaFlowError
 from .plugin_settings import PluginSettings
 from .q_dyna_flow_dialog import QDynaFlowDialog
 from .scenario_list import ScenarioList
 from .tab_01_project import TabProject
-from .tab_02_network import TabNetwork
-from .tab_03_demand import TabDemand
-from .tab_04_behaviour import TabBehaviour
-from .tab_05_routes import TabRoutes
-from .tab_06_stop_and_go import TabStopAndGo
-from .tab_07_run import TabRun
-from .tab_08_results import TabResults
+from .tab_02_scenario import TabScenario
+from .tab_03_network import TabNetwork
+from .tab_04_demand import TabDemand
+from .tab_05_behaviour import TabBehaviour
+from .tab_06_routes import TabRoutes
+from .tab_07_stop_and_go import TabStopAndGo
+from .tab_08_run import TabRun
+from .tab_09_results import TabResults
 from .translation import tr
+from . import qgis_layers as ql
 from . import ui_utils as uiu
 from . import zDeclarations as zd
 
 # # Tab classes and the layouts of the main dialog receiving them:
-TABS = {'project': (TabProject, 'layoutProject'), 'network': (TabNetwork, 'layoutNetwork'),
+TABS = {'project': (TabProject, 'layoutProject'), 'scenario': (TabScenario, 'layoutScenario'),
+        'network': (TabNetwork, 'layoutNetwork'),
         'demand': (TabDemand, 'layoutDemand'), 'behaviour': (TabBehaviour, 'layoutBehaviour'),
         'routes': (TabRoutes, 'layoutRoutes'), 'stop_and_go': (TabStopAndGo, 'layoutStopGo'),
         'run': (TabRun, 'layoutRun'), 'results': (TabResults, 'layoutResults')}
@@ -73,7 +76,7 @@ class UiLogic:
         logger.handlers = [h for h in logger.handlers if type(h).__name__ != MessageLogHandler.__name__]
         logger.addHandler(MessageLogHandler())
         logger.setLevel(logging.INFO)
-        logger.propagate = False        # QGIS log only, not the root handlers other plugins add (stderr is None in QGIS)
+        logger.propagate = False        # QGIS log only, not the root handlers added by other plugins
 
     @property
     def current_scenario(self):
@@ -141,21 +144,22 @@ class UiLogic:
             self.dlg.textLog.appendPlainText(message)
 
     # # Project ---------------------------------------------------------------
-    def _set_project(self, load):
-        """Sets the project returned by `load()` (wait cursor, errors shown); returns True if set"""
-        QApplication.setOverrideCursor(Qt.WaitCursor)
-        try:
-            project = load()
-        except (QDynaFlowError, OSError, ValueError, KeyError) as error:
-            QApplication.restoreOverrideCursor()
-            uiu.show_message(self.dlg, tr('Project not loaded: {error}').format(error=error), error=True)
-            return False
-        QApplication.restoreOverrideCursor()
-        self.project, self.routes, self.results = project, {}, {}
-        logging.getLogger(__package__).info(tr('Project {folder}: {count} scenario(s)').format(
-            folder=project.folder, count=len(project.scenarios)))
-        self.select_scenario(next(iter(project.scenarios), None))
+    def _set_project(self, load, message=None):
+        """Sets the project returned by `load()` (wait box with `message`, errors shown); returns True if set"""
+        with uiu.busy(self.dlg, message or tr('Loading the project...')):
+            try:
+                project = load()
+            except (QDynaFlowError, OSError, ValueError, KeyError) as error:
+                uiu.show_message(self.dlg, tr('Project not loaded: {error}').format(error=error), error=True)
+                return False
+            self.project, self.routes, self.results = project, {}, {}
+            logging.getLogger(__package__).info(tr('Project {folder}: {count} scenario(s)').format(
+                folder=project.folder, count=len(project.scenarios)))
+            self.select_scenario(self._first_scenario())
         return True
+
+    def _first_scenario(self):
+        return next(iter(uiu.sorted_names(self.project.scenarios)), None)
 
     def new_project(self):
         """Closes the current project (cleared from the tabs) and opens the "New project" frame of the Project tab"""
@@ -169,7 +173,7 @@ class UiLogic:
         replace = tr('This folder already holds a project: replace its project file?')
         if (Path(folder) / cfg.PROJECT_FILE).is_file() and not uiu.ask_yes_no(self.dlg, replace):
             return False
-        return self._set_project(lambda: Project.create(folder, name, crs))
+        return self._set_project(lambda: Project.create(folder, name, crs), tr('Creating the project...'))
 
     def open_project(self):
         folder = uiu.select_folder(self.dlg, tr('Folder of the project'))
@@ -180,7 +184,7 @@ class UiLogic:
         source = uiu.select_folder(self.dlg, tr('SENSE project folder (scenarios in sub folders)'))
         target = source and uiu.select_folder(self.dlg, tr('Folder of the new Q Dyna Flow project'))
         if target:
-            self._set_project(lambda: Project.from_sense_folder(source, target))
+            self._set_project(lambda: Project.from_sense_folder(source, target), tr('Importing the SENSE project...'))
 
     def update_project(self, names=None, current=..., refresh=True):
         """
@@ -197,10 +201,25 @@ class UiLogic:
             for name in set(cache) - set(self.project.scenarios):
                 del cache[name]
         if current is not ...:
-            self.current_name = current if current is not None else next(iter(self.project.scenarios), None)
+            self.current_name = current if current is not None else self._first_scenario()
         if refresh:
             self.refresh_ui()
 
+    def new_scenario(self, source=None):
+        """Opens the "New scenario" frame of the Scenario tab (copy of the scenario `source` if given)"""
+        self.dlg.tabAll.setCurrentWidget(self.dlg.tabScenario)
+        self.tabs['scenario'].show_new(source)
+
+    @uiu.waiting(tr('Renaming the scenario...'))
+    def rename_scenario(self, name, new_name):
+        """Renames a scenario, its folder and its result files (their layers removed from the map first)"""
+        self.project.check_name(new_name)
+        for path in self.project.result_files(name):
+            ql.remove_file_layers(path)
+        self.project.rename(name, new_name)
+        self.update_project(names=[new_name], current=new_name)
+
+    @uiu.waiting(tr('Loading the scenario...'))
     def select_scenario(self, name):
         """Makes the scenario current and adds its network and OD-node layers to the map"""
         self.current_name = name

@@ -12,9 +12,7 @@
  ***************************************************************************/
 """
 import pandas as pd
-from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QApplication
 
 from .engine import config as cfg, QDynaFlowError
 from .table_editor import TableEditor
@@ -34,7 +32,7 @@ class TabRoutes(TabBase):
     Routes tab
     :param parent: main UI logic (`UiLogic`)
     """
-    UI_FILE = 'tab_05_routes.ui'
+    UI_FILE = 'tab_06_routes.ui'
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -100,14 +98,12 @@ class TabRoutes(TabBase):
 
     def _compute(self):
         """Route choice of the scenario: routes shown in the table and on the map"""
-        QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
-            routes = self.scenario.route_choice()
-        except (QDynaFlowError, KeyError, ValueError) as error:
-            QApplication.restoreOverrideCursor()
+            with uiu.busy(self, tr('Computing the routes...')):
+                routes = self.scenario.route_choice()
+        except (QDynaFlowError, KeyError, ValueError, OSError) as error:
             uiu.show_message(self, tr('Route choice failed: {error}').format(error=error), error=True)
             return
-        QApplication.restoreOverrideCursor()
         self._parent.routes[self.scenario.name] = routes
         self.routes_layer = ql.frame_to_memory_layer(routes.to_layer(), tr('{name} - routes').format(
             name=self.scenario.name), replace=True)

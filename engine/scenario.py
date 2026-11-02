@@ -38,6 +38,8 @@ class Scenario:
     :param sources: ``{cfg.k_network: file, cfg.k_od_nodes: file, cfg.k_fields: {cfg.f_*: field},
         cfg.k_od_id_field: field}`` of the GIS layers; files named in the project layers folder.
     :param type: one of ``cfg.SCENARIO_TYPES`` (sets the standard flow rates, curves...).
+    :param layers_folder, crs: layers folder and CRS of the project (not saved, set by the project): defaults of
+        :meth:`load_sources`.
     """
     name: str
     type: str = cfg.SCENARIO_TYPES[0]
@@ -49,6 +51,8 @@ class Scenario:
     stop_and_go: pd.DataFrame = None
     settings: cfg.Settings = None
     sources: dict = field(default_factory=dict)
+    layers_folder: Path = field(default=None, repr=False)
+    crs: str = field(default='', repr=False)
 
     def __post_init__(self):
         if self.type not in cfg.SCENARIO_TYPES:
@@ -59,9 +63,12 @@ class Scenario:
         if self.demand is None:
             self.demand = Demand(None, pd.DataFrame(), pd.DataFrame([[1.0]], columns=[0.0]))
 
-    def load_sources(self, layers_folder='.', crs=''):
+    def load_sources(self, layers_folder=None, crs=None):
         """(Re)build the network and the OD nodes from the layers in ``sources`` (files in ``layers_folder``),
-        checking that they share the project CRS ``crs`` (see :func:`~q_dyna_flow.engine.network.check_crs`)."""
+        checking that they share the project CRS ``crs`` (see :func:`~q_dyna_flow.engine.network.check_crs`).
+        Defaults: the layers folder and CRS of the project of the scenario."""
+        layers_folder = layers_folder or self.layers_folder or '.'
+        crs = self.crs if crs is None else crs
         if not self.sources.get(cfg.k_network) or not self.sources.get(cfg.k_od_nodes):
             raise InputDataError(tr('Scenario {name}: the network and OD-node layers are not defined.').format(
                 name=self.name))
@@ -69,7 +76,7 @@ class Scenario:
                   for key in (cfg.k_network, cfg.k_od_nodes)}
         check_crs(layers, crs)
         od_nodes = Demand.od_nodes_from_layer(layers[self.sources[cfg.k_od_nodes]],
-                                              self.sources.get(cfg.k_od_id_field, cfg.OD_ID_FIELD))
+                                              self.sources.get(cfg.k_od_id_field) or cfg.f_od_id)
         self.network = Network.from_layer(layers[self.sources[cfg.k_network]], od_nodes,
                                           self.sources.get(cfg.k_fields), self.settings.node_tolerance,
                                           self.type, self.settings.vehicle_length)

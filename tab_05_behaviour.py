@@ -36,7 +36,7 @@ class TabBehaviour(TabBase):
     Behaviour tab
     :param parent: main UI logic (`UiLogic`)
     """
-    UI_FILE = 'tab_04_behaviour.ui'
+    UI_FILE = 'tab_05_behaviour.ui'
 
     def __init__(self, parent=None):
         super().__init__(parent)

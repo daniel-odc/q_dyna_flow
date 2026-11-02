@@ -28,15 +28,6 @@ from . import zDeclarations as zd
 
 log = logging.getLogger(__name__)
 
-# # Labels of the network attributes in the fields table (followed by the unit of the scenario type):
-FIELD_LABELS = {cfg.f_id: tr('Id'), cfg.f_name: tr('Name'), cfg.f_status: tr('Status (disabled if set)'),
-                cfg.f_type: tr('Type (1 = boundary)'), cfg.f_width: tr('Width'), cfg.f_nb_lanes: tr('Number of lanes'),
-                cfg.f_max_density: tr('Max density'), cfg.f_fr_1w: tr('Flow rate 1 way'),
-                cfg.f_fr_2w: tr('Flow rate 2 ways'), cfg.f_throughput: tr('Throughput per lane'),
-                cfg.f_speed: tr('Free speed'), cfg.f_area: tr('Area'), cfg.f_pop_init: tr('Initial population'),
-                cfg.f_one_way: tr('One way (drawing direction)'), cfg.f_z_start: tr('Z start'),
-                cfg.f_z_end: tr('Z end')}
-NO_UNIT_LABEL = (cfg.f_nb_lanes,)       # the unit is in the label
 
 
 class TabNetwork(TabBase):
@@ -44,7 +35,7 @@ class TabNetwork(TabBase):
     Network tab
     :param parent: main UI logic (`UiLogic`)
     """
-    UI_FILE = 'tab_02_network.ui'
+    UI_FILE = 'tab_03_network.ui'
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -72,8 +63,7 @@ class TabNetwork(TabBase):
         self.tableFields.setRowCount(len(fields))
         self.field_combos = {}
         for row, column in enumerate(fields):
-            label = FIELD_LABELS[column] if column in NO_UNIT_LABEL else \
-                units.label(FIELD_LABELS[column], column, scenario_type)
+            label = zd.field_label(column, scenario_type)
             self.tableFields.setItem(row, 0, uiu.read_only(QTableWidgetItem(label)))
             combo = QgsFieldComboBox()
             combo.setAllowEmptyFieldName(True)
@@ -87,15 +77,15 @@ class TabNetwork(TabBase):
         names = [f.name() for f in layer.fields()] if layer is not None else []
         for column, combo in self.field_combos.items():
             combo.setLayer(layer)
-            name = fields.get(column) or cfg.FIELDS[column]
-            match = find_column(names, name, cfg.FIELD_ALIASES.get(column, ()))
+            match = find_column(names, fields.get(column) or column)
             combo.setField(match or '')
 
     def _od_layer_changed(self, layer, field=None):
         self.comboOdId.setLayer(layer)
         names = [f.name() for f in layer.fields()] if layer is not None else []
-        self.comboOdId.setField(find_column(names, field or cfg.OD_ID_FIELD) or '')
+        self.comboOdId.setField(find_column(names, field or cfg.f_od_id) or '')
 
+    @uiu.waiting(tr('Building the network...'))
     def _apply(self):
         """Stores the layers and fields in the scenario, then builds the network"""
         network, od_nodes = self.comboNetwork.currentLayer(), self.comboOdNodes.currentLayer()
@@ -145,6 +135,7 @@ class TabNetwork(TabBase):
                                                                                     layer=source))
         self.refresh_ui()
 
+    @uiu.waiting(tr('Building the network...'))
     def _show_nodes(self):
         if self.scenario.network is None and not self._check():
             return

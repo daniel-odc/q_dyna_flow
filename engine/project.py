@@ -20,17 +20,21 @@ import shutil
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
+import pandas as pd
 import pyogrio
 
 from . import config as cfg
 from .errors import InputDataError, QDynaFlowError
-from .network import crs_name, read_layer
+from .network import crs_name, find_column, layer_geometry, read_layer
 from .scenario import Scenario
 from .translation import tr
+from . import units
 
 log = logging.getLogger(__name__)
 
 NOT_SAVED = {'saved': False}        # metadata of the attributes not written in the project file
+TEMPLATES_DIR = Path(__file__).resolve().parent.parent / 'templates'
+GEOMETRIES = {cfg.k_network: 'LineString', cfg.k_od_nodes: 'Point'}     # geometry of the layers of each kind
 
 
 @dataclass(eq=False)
@@ -93,7 +97,7 @@ class Project:
             except (QDynaFlowError, OSError) as error:       # keep the scenario, its layers can be fixed later
                 log.warning(tr('Scenario {name}: {error}').format(name=scenario_file.parent.name, error=error))
                 scenario = Scenario.load(scenario_file.parent, build_network=False)
-            project.scenarios[scenario.name] = scenario
+            project.scenarios[scenario.name] = project._attach(scenario)
         return project
 
     def save(self, names=None):
@@ -110,18 +114,88 @@ class Project:
         layers = sorted(self.layers_folder.glob('*.gpkg'))
         return next((crs_name(crs) for crs in (pyogrio.read_info(path)['crs'] for path in layers) if crs), '')
 
-    def import_layer(self, source):
-        """Copy a GIS layer (any source read by :func:`~q_dyna_flow.engine.network.read_layer`) to the layers
-        folder as a GeoPackage named after it (in the project CRS if it has none); returns the file name."""
-        stem = Path(str(source).partition('|')[0]).stem
+    # # Layers (one GeoPackage per layer in the layers folder) ----------------------------------------------
+    def layer_names(self, kind=None):
+        """File names of the layers folder; of the network layers (lines) or OD-node layers (points) if ``kind``
+        is ``cfg.k_network`` or ``cfg.k_od_nodes``."""
+        paths = sorted(self.layers_folder.glob('*.gpkg'))
+        return [p.name for p in paths if kind is None or GEOMETRIES[kind] in (layer_geometry(p) or '')]
+
+    def free_layer_name(self, stem):
+        """``<stem>.gpkg``, or ``<stem>_2.gpkg``... if it exists"""
         names = itertools.chain([f'{stem}.gpkg'], (f'{stem}_{n}.gpkg' for n in itertools.count(2)))
-        path = next(self.layers_folder / name for name in names if not (self.layers_folder / name).exists())
+        return next(name for name in names if not (self.layers_folder / name).exists())
+
+    def check_layer_name(self, name):
+        """File name of a new layer (``.gpkg`` added); raise :class:`InputDataError` if not valid or existing."""
+        name = name.strip()
+        name = name if name.lower().endswith('.gpkg') else f'{name}.gpkg'
+        if name[:-5].strip() == '' or set(name) & set(cfg.INVALID_NAME_CHARACTERS):
+            raise InputDataError(tr('"{name}" is not a valid layer name.').format(name=name))
+        if (self.layers_folder / name).exists():
+            raise InputDataError(tr('The layer {name} already exists in the project.').format(name=name))
+        return name
+
+    def _write_layer(self, frame, name, geometry_type=None):
+        """Write a GeoDataFrame as ``layers/<name>`` in the project CRS (reprojected; set if it has none)."""
+        if frame.crs is None and self.crs:
+            frame = frame.set_crs(self.crs)
+        elif self.crs and crs_name(frame.crs) != self.crs:
+            frame = frame.to_crs(self.crs)
         self.layers_folder.mkdir(parents=True, exist_ok=True)
-        layer = read_layer(source)
-        if layer.crs is None and self.crs:
-            layer = layer.set_crs(self.crs)
-        layer.to_file(path, driver='GPKG')
-        return path.name
+        pyogrio.write_dataframe(frame, self.layers_folder / name, layer=Path(name).stem, driver='GPKG',
+                                geometry_type=geometry_type)
+        return name
+
+    def import_layer(self, source, name=None, fields=None, defaults=None, drop=None):
+        """Copy a GIS layer (any source read by :func:`~q_dyna_flow.engine.network.read_layer`) to the layers
+        folder; returns the file name.
+
+        :param name: file name (default: named after the source).
+        :param fields: ``{standard field: field of the source}``: the field of the source becomes the standard field
+            (a field of the source may give several standard fields); the other fields are kept.
+        :param defaults: ``{standard field: value}`` of the standard fields not in ``fields``.
+        :param drop: fields of the source not imported (unless given by ``fields``).
+        """
+        stem = Path(str(source).partition('|')[0]).stem
+        name = self.check_layer_name(name) if name else self.free_layer_name(stem)
+        frame = read_layer(source)
+        fields = {field: find_column(frame.columns, column) for field, column in (fields or {}).items() if column}
+        fields = {field: column for field, column in fields.items() if column is not None}     # case insensitive
+        defaults = {field: value for field, value in (defaults or {}).items() if field not in fields}
+        standard = {**{field: frame[column].to_numpy() for field, column in fields.items()}, **defaults}
+        replaced = {str(c).upper() for c in (*fields.values(), *standard, *(drop or ()))}  # given, named alike, dropped
+        kept = [c for c in frame.columns if c == frame.geometry.name or str(c).upper() not in replaced]
+        frame = frame[kept].assign(**standard)
+        frame = frame[[*standard, *(c for c in kept if c != frame.geometry.name), frame.geometry.name]]
+        return self._write_layer(frame, name)
+
+    def drop_duplicate_od_nodes(self, name, id_field=cfg.f_od_id):
+        """Rewrite the OD-node layer ``layers/<name>`` with the first node of each OD id; returns the nodes dropped."""
+        path = self.layers_folder / name
+        layer = read_layer(path)
+        column = find_column(layer.columns, id_field)
+        if column is None:
+            return 0
+        ids = pd.to_numeric(layer[column], errors='coerce')
+        dropped = ids.notna() & ids.duplicated()
+        if dropped.any():
+            pyogrio.write_dataframe(layer[~dropped], path, layer=pyogrio.list_layers(path)[0][0], driver='GPKG',
+                                    geometry_type=layer_geometry(path))
+        return int(dropped.sum())
+
+    def copy_layer(self, name, new_name):
+        """Copy ``layers/<name>`` as ``new_name``; returns the new file name."""
+        new_name = self.check_layer_name(new_name)
+        path = self.layers_folder / name
+        return self._write_layer(read_layer(path), new_name, layer_geometry(path))
+
+    def layer_from_template(self, kind, scenario_type, name):
+        """New empty layer ``name`` of a kind (``cfg.k_network`` or ``cfg.k_od_nodes``), with the fields of the scenario
+        type (``templates/``); returns the file name."""
+        name = self.check_layer_name(name)
+        template = TEMPLATES_DIR / cfg.TEMPLATE_FILES[kind].format(units.base_type(scenario_type))
+        return self._write_layer(read_layer(template), name, layer_geometry(template))
 
     @classmethod
     def from_sense_folder(cls, folder, target=None, crs=''):
@@ -145,10 +219,14 @@ class Project:
                                                 if s.network.sections.crs), cfg.DEFAULT_CRS))
             imported = {}               # {SENSE file: GeoPackage}: layers shared by scenarios are imported once
             for scenario in project.scenarios.values():
+                sources = scenario.sources          # imported with the standard field names
+                renamed = {cfg.k_network: sources.pop(cfg.k_fields, {}),
+                           cfg.k_od_nodes: {cfg.f_od_id: sources.pop(cfg.k_od_id_field, cfg.f_od_id)}}
                 for key in (cfg.k_network, cfg.k_od_nodes):
-                    source = scenario.sources[key]
-                    imported[source] = imported.get(source) or project.import_layer(source)
-                    scenario.sources[key] = imported[source]
+                    source = sources[key]
+                    imported[source] = imported.get(source) or project.import_layer(source, fields=renamed[key])
+                    sources[key] = imported[source]
+                project._attach(scenario)                   # project CRS known now
             project.save()
         return project
 
@@ -186,7 +264,12 @@ class Project:
 
     def add(self, scenario):
         self.check_name(scenario.name)
-        self.scenarios[scenario.name] = scenario
+        self.scenarios[scenario.name] = self._attach(scenario)
+        return scenario
+
+    def _attach(self, scenario):
+        """The scenario reads its layers in the layers folder of the project, in its CRS"""
+        scenario.layers_folder, scenario.crs = self.layers_folder, self.crs
         return scenario
 
     def copy(self, name, new_name):

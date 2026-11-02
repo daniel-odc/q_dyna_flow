@@ -15,11 +15,18 @@ from . import config as cfg
 from .curves import FlowDensityCurves, SpeedCurves
 from .demand import Demand
 from .errors import InputDataError
-from .network import Network, read_layer
+from .network import Network, find_column, read_layer
 from .scenario import Scenario
 
 log = logging.getLogger(__name__)
 
+# # SENSE fields of the network layers (case insensitive), with older names, and of the OD-node layers
+SENSE_FIELDS = {cfg.f_id: 'ID', cfg.f_name: 'NAME', cfg.f_status: 'STATUS', cfg.f_type: 'TYPE', cfg.f_width: 'WIDTH',
+                cfg.f_max_density: 'DENS_LIMIT', cfg.f_fr_1w: 'FR_LIM_1W', cfg.f_fr_2w: 'FR_LIM_2W',
+                cfg.f_speed: 'FREE_SPEED', cfg.f_area: 'AREA', cfg.f_pop_init: 'POP_INIT', cfg.f_one_way: 'ONE_WAY',
+                cfg.f_z_start: 'ZBEG', cfg.f_z_end: 'ZEND'}
+SENSE_ALIASES = {cfg.f_max_density: ('MAX_DENS',), cfg.f_fr_1w: ('FR_LIMIT', 'FLOW_RATE'), cfg.f_area: ('SURFACE',)}
+SENSE_OD_ID = 'OD_ID'
 # # ARG keys of the section fields
 ARG_FIELDS = {'sect_id': cfg.f_id, 'sect_name': cfg.f_name, 'link_status': cfg.f_status, 'min_width': cfg.f_width,
               'max_density': cfg.f_max_density, 'max_flowRate_1w': cfg.f_fr_1w, 'max_flowRate_2w': cfg.f_fr_2w,
@@ -81,6 +88,13 @@ def read_stop_and_go(path):
     return table
 
 
+def sense_fields(layer, arg_fields=None):
+    """``{cfg.f_*: field of the layer}`` of a SENSE network layer: fields of the ARG file, else SENSE names"""
+    found = {column: find_column(layer.columns, name, SENSE_ALIASES.get(column, ()))
+             for column, name in SENSE_FIELDS.items()}
+    return {column: field for column, field in {**found, **(arg_fields or {})}.items() if field}
+
+
 def read_sense_scenario(folder, search_dirs=()):
     """:class:`~q_dyna_flow.engine.scenario.Scenario` of a SENSE scenario folder."""
     folder = Path(folder)
@@ -103,8 +117,10 @@ def read_sense_scenario(folder, search_dirs=()):
     files = {key: find(key) for key in ('network_file', 'ODnodes_file', 'OD_matrix_file', 'demand_profile')}
     if None in files.values():
         raise InputDataError(f'Network, OD nodes, OD matrix or profiles of {folder} not found.')
-    od_nodes = Demand.od_nodes_from_layer(read_layer(files['ODnodes_file']), arg.get('od_id', cfg.OD_ID_FIELD))
-    fields = {column: arg[key] for key, column in ARG_FIELDS.items() if arg.get(key)}
+    od_id = arg.get('od_id') or SENSE_OD_ID
+    od_nodes = Demand.od_nodes_from_layer(read_layer(files['ODnodes_file']), od_id)
+    network_layer = read_layer(files['network_file'])
+    fields = sense_fields(network_layer, {column: arg[key] for key, column in ARG_FIELDS.items() if arg.get(key)})
     number = lambda key, default: float(arg[key]) if arg.get(key, '') not in ('', '#N/A') else default
     matrix = read_grid(files['OD_matrix_file'], int, int)
     profile_ids = find('OD_profileID_file')
@@ -125,10 +141,10 @@ def read_sense_scenario(folder, search_dirs=()):
     read_if = lambda key, reader: reader(optional[key]) if optional[key] is not None else None
     gis_path = lambda path: path.with_suffix('.shp') if path.with_suffix('.shp').is_file() else path
     sources = {cfg.k_network: str(gis_path(files['network_file'])), cfg.k_od_nodes: str(gis_path(files['ODnodes_file'])),
-               cfg.k_fields: fields, cfg.k_od_id_field: arg.get('od_id', cfg.OD_ID_FIELD)}
+               cfg.k_fields: fields, cfg.k_od_id_field: od_id}
     return Scenario(
         name=folder.name,
-        network=Network.from_layer(read_layer(files['network_file']), od_nodes, fields),
+        network=Network.from_layer(network_layer, od_nodes, fields),
         demand=Demand(od_nodes, matrix, read_grid(files['demand_profile']).reset_index(drop=True), profile_ids),
         speed_curves=read_if('speedDensityCurves_file', lambda p: SpeedCurves(read_grid(p, float, int))),
         flow_density=read_if('flowDensityCurves_file', read_flow_density),
