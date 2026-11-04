@@ -116,10 +116,10 @@ class TabNetwork(TabBase):
             uiu.set_status(self.labelInfo, tr('Network not valid: {error}').format(error=error), 'error')
             return False
         sections = network.sections
-        boundaries = int(network.is_boundary().sum())
-        uiu.set_status(self.labelInfo, tr('{sections} sections ({boundaries} boundaries), {nodes} nodes, {od_nodes} '
+        connectors = int(network.is_connector().sum())
+        uiu.set_status(self.labelInfo, tr('{sections} sections ({connectors} connectors), {nodes} nodes, {od_nodes} '
                                           'OD nodes, total length {length:.0f} m.').format(
-            sections=len(sections), boundaries=boundaries, nodes=len(network.nodes),
+            sections=len(sections), connectors=connectors, nodes=len(network.nodes),
             od_nodes=len(self.scenario.demand.od_nodes), length=sections[cfg.f_length].sum()), 'ok')
         self._parent.update_all_tabs(exclude=self)
         return True

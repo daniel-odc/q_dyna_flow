@@ -4,7 +4,7 @@
 left, one **tab per step** on the right and the **log** at the bottom. Every change is saved to the
 project folder at once: there is no *Save* button.
 
-The modelling concepts (sections, boundary sections, OD matrix and profiles, curves) are described in
+The modelling concepts (sections, connector sections, OD matrix and profiles, curves) are described in
 the [model](model.md) and the [engine guide](engine_guide.md).
 
 ## Settings
@@ -90,7 +90,7 @@ results.
    * Under each layer, **Checks** lists its errors (the network cannot be built: required field missing,
      values not positive, sections in several parts, duplicated OD ids, OD nodes closer than the node
      tolerance, CRS...) and warnings (duplicated section ids, sections ignored by their status, no
-     boundary section...). Unfolded when there are errors. When OD ids are duplicated, the *Drop duplicates*
+     connector section...). Unfolded when there are errors. When OD ids are duplicated, the *Drop duplicates*
      button (wrench icon) keeps the first node of each OD id in the layer, once confirmed (the confirmation
      lists the duplicated ids found at different locations, whose other nodes would be lost).
 
@@ -120,7 +120,7 @@ results.
    automatically when named as the standard fields). The attributes and their units depend on the scenario type: width (m), max density
    (ppl/m²), flow rates (ppl/m/min) and speed (m/s) for pedestrians; number of lanes, throughput per lane
    (veh/h/lane) and speed (km/h) for cars, whose sections are all one way. Results are written in the same
-   units (densities in ppl/m² or veh/km/lane, flow rates in ppl/m/min or veh/h/lane). *Apply and check* builds the network and reports sections, boundaries and nodes;
+   units (densities in ppl/m² or veh/km/lane, flow rates in ppl/m/min or veh/h/lane). *Apply and check* builds the network and reports sections, connectors and nodes;
    *Load layers* adds the scenario layers to the map; *Show nodes* adds the network nodes (temporary
    layer) to check the connections.
 4. **Demand**: the OD matrix (people from each origin, in rows, to each destination, in columns), the

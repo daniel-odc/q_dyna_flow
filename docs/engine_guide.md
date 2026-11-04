@@ -116,7 +116,7 @@ Fields are named as the engine columns (case insensitive), as in the templates o
 
 | Field                  | Pedestrians                                  | Cars                      |
 |------------------------|----------------------------------------------|---------------------------|
-| `type`                 | 1 = boundary (OD connector)                  | same                      |
+| `type`                 | integer, 0 = connector (OD node - network)   | same                      |
 | `width`                | m                                            | —                         |
 | `nb_lanes`             | —                                            | lanes                     |
 | `max_density`          | ppl/m²                                       | — (vehicle length)        |

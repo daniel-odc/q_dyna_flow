@@ -56,7 +56,7 @@ class Simulation:
         """Simulate until the network is empty; returns a :class:`DynamicResult`."""
         c, n_steps = self.cells, self.profiles.shape[1]
         demand = c.routes.volumes
-        max_pop, inner = c.column(cfg.f_max_pop).astype(float), ~c.column(cfg.f_boundary)
+        max_pop, inner = c.column(cfg.f_max_pop).astype(float), ~c.column(cfg.f_connector)
 
         # Initial population shared among the paths of each cell in proportion to their demand
         weight = demand[c.path]
@@ -144,7 +144,7 @@ class DynamicResult:
         self.speed, self.queue = np.stack(series[cfg.f_speed]), np.stack(series[cfg.f_queue])
         self.stuck = stuck
         self.type = cells.routes.network.type
-        self.inner = ~cells.column(cfg.f_boundary)
+        self.inner = ~cells.column(cfg.f_connector)
 
     @property
     def density(self):
@@ -164,7 +164,7 @@ class DynamicResult:
 
     @property
     def peak_step(self):
-        """Step with the largest population in the network (boundaries excluded)."""
+        """Step with the largest population in the network (connectors excluded)."""
         return int(self.population[:, self.inner].sum(axis=(1, 2)).argmax())
 
     def level_of_service(self):
@@ -191,7 +191,7 @@ class DynamicResult:
         return pd.DataFrame(indicators, index=self.cells.cells.index)
 
     def summary(self):
-        """Dictionary of network indicators (boundary cells excluded)."""
+        """Dictionary of network indicators (connector cells excluded)."""
         dt, population = self.time_step, self.population.sum(axis=2)[:, self.inner]
         queue = self.queue[:, self.inner].sum(axis=1)
         los = self.level_of_service()[:, self.inner]

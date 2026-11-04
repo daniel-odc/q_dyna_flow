@@ -40,6 +40,10 @@
   layers folder of their project (runs of scenarios not built yet). OD nodes closer than the tolerance named.
   Duplicated OD ids reported apart from close nodes, and dropped with *Drop duplicates* once confirmed.
   Import: *Keep field* column (standard fields left out of the layer). Update buttons with an icon.
+- Connector sections: type 0 (`config.CONNECTOR_TYPE`, was the boundary type 1 of SENSE, converted when
+  SENSE data is read or imported, with the curves of type 1); the type is an integer of 0 or more, required on
+  every section. "Boundary" renamed "connector" (cells result column `connector`). Network style rules on the
+  standard fields.
 - OD pairs without route, and demand from an OD node to itself: warning and the other pairs assigned
   (error only when no pair has a route); summary indicators of the demand not assigned. Status messages
   selectable.

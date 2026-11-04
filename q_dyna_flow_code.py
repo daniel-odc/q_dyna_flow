@@ -78,9 +78,21 @@ class UiLogic:
         logger.setLevel(logging.INFO)
         logger.propagate = False        # QGIS log only, not the root handlers added by other plugins
 
+
     @property
     def current_scenario(self):
         return self.project.scenarios.get(self.current_name) if self.project is not None else None
+
+    def _startup_tests(self):
+        """
+        Test function to be ran straight after the dialog is open to avoid wasting time selecting files
+        :return:
+        """
+        folder = r'c:\Users\dmarin\Dropbox\Pro\OpenDC\99 Projects\0159-QDynaFlow\02 Work\99 Projects tests\centaure2'
+
+        # # Load project:
+        self.open_project(folder=folder)
+
 
     def build_ui(self):
         """Adds the menu, the scenario list and the tabs to the dock widget"""
@@ -125,6 +137,11 @@ class UiLogic:
         QgsApplication.messageLog().messageReceived.connect(self._log)
 
         self.refresh_ui()
+
+        # # Run tests:
+        if zd.run_tests:
+            self._startup_tests()
+
         return self.dlg
 
     def show_scenarios(self, visible):
@@ -175,8 +192,9 @@ class UiLogic:
             return False
         return self._set_project(lambda: Project.create(folder, name, crs), tr('Creating the project...'))
 
-    def open_project(self):
-        folder = uiu.select_folder(self.dlg, tr('Folder of the project'))
+    def open_project(self, folder=None):
+        if not folder:                      # menu: `triggered` passes checked=False
+            folder = uiu.select_folder(self.dlg, tr('Folder of the project'))
         if folder:
             self._set_project(lambda: Project.load(folder))
 

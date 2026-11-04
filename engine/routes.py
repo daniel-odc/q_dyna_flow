@@ -29,7 +29,7 @@ class Routes:
 
     ``paths`` is a DataFrame with the columns ``cfg.f_origin``, ``f_destination``, ``f_demand``,
     ``f_share``, ``f_profile``, ``f_nodes``, ``f_sections``, ``f_directions``, ``f_length`` and
-    ``f_travel_time`` (lengths and times exclude boundary sections). The static assignment is added to
+    ``f_travel_time`` (lengths and times exclude connector sections). The static assignment is added to
     the network sections (``cfg.f_static``, ``f_static_d1``, ``f_static_d2``). ``no_route`` and ``same_od``:
     ``{(origin, destination): demand}`` of the OD pairs without route and of the OD pairs from an OD node to
     itself (not assigned).
@@ -127,7 +127,7 @@ class Routes:
         paths[cfg.f_directions] = [list(np.where(node_from[route] == np.asarray(nodes[:-1]), 1, 2))
                                    for nodes, route in zip(paths[cfg.f_nodes], paths[cfg.f_sections])]
         legs = self.legs()
-        inner = legs[s[cfg.f_type].to_numpy()[legs[cfg.f_sections]] != cfg.BOUNDARY_TYPE]
+        inner = legs[s[cfg.f_type].to_numpy()[legs[cfg.f_sections]] != cfg.CONNECTOR_TYPE]
         length = s[cfg.f_length].to_numpy()[inner[cfg.f_sections]]
         time = length / s[cfg.f_speed].to_numpy()[inner[cfg.f_sections]]
         paths[cfg.f_length] = pd.Series(length, inner.index).groupby(level=0).sum().reindex(paths.index, fill_value=0)

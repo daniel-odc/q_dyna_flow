@@ -192,7 +192,7 @@ class Results:
         :meth:`~q_dyna_flow.engine.simulation.DynamicResult.summary`)."""
         paths, sections = self.routes.paths, self.routes.network.sections
         summary = {'paths': len(paths), 'people': (paths[cfg.f_demand] * paths[cfg.f_share]).sum(),
-                   'static_max': sections.loc[~self.routes.network.is_boundary(), cfg.f_static].max()}
+                   'static_max': sections.loc[~self.routes.network.is_connector(), cfg.f_static].max()}
         if self.routes.no_route:                    # demand not assigned
             summary['no_route_pairs'] = len(self.routes.no_route)
         if self.routes.same_od:

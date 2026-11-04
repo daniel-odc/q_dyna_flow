@@ -49,7 +49,7 @@
         <translation>Le réseau doit contenir des lignes simples (un tronçon multi-parties a été trouvé).</translation>
     </message>
     <message>
-        <location filename="../engine/network.py" line="126"/>
+        <location filename="../engine/network.py" line="132"/>
         <source>{field} must be positive on every section (section {section}).</source>
         <translation>{field} doit être positif sur chaque tronçon (tronçon {section}).</translation>
     </message>
@@ -64,17 +64,17 @@
         <translation>Projet {name} : SCR {crs}, repris de ses couches.</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="310"/>
+        <location filename="../engine/project.py" line="316"/>
         <source>Scenario {name}: {error}</source>
         <translation>Scénario {name} : {error}</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="258"/>
+        <location filename="../engine/project.py" line="264"/>
         <source>A scenario named &quot;{name}&quot; already exists.</source>
         <translation>Un scénario nommé « {name} » existe déjà.</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="261"/>
+        <location filename="../engine/project.py" line="267"/>
         <source>&quot;{name}&quot; is not a valid scenario name: it cannot be &quot;{reserved}&quot;, contain {characters} or end with a space or a dot.</source>
         <translation>« {name} » n'est pas un nom de scénario valide : il ne peut pas être « {reserved} », contenir {characters} ni se terminer par une espace ou un point.</translation>
     </message>
@@ -119,87 +119,87 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="89"/>
+        <location filename="../q_dyna_flow_code.py" line="101"/>
         <source>Project</source>
         <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="89"/>
+        <location filename="../q_dyna_flow_code.py" line="101"/>
         <source>New project...</source>
         <translation>Nouveau projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="90"/>
+        <location filename="../q_dyna_flow_code.py" line="102"/>
         <source>Open project...</source>
         <translation>Ouvrir un projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="91"/>
+        <location filename="../q_dyna_flow_code.py" line="103"/>
         <source>Import a SENSE project...</source>
         <translation>Importer un projet SENSE...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="92"/>
+        <location filename="../q_dyna_flow_code.py" line="104"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="96"/>
+        <location filename="../q_dyna_flow_code.py" line="108"/>
         <source>Help</source>
         <translation>Aide</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="96"/>
+        <location filename="../q_dyna_flow_code.py" line="108"/>
         <source>User guide</source>
         <translation>Guide d'utilisation</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="104"/>
+        <location filename="../q_dyna_flow_code.py" line="116"/>
         <source>View</source>
         <translation>Affichage</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="105"/>
+        <location filename="../q_dyna_flow_code.py" line="117"/>
         <source>Scenario list</source>
         <translation>Liste des scénarios</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="153"/>
+        <location filename="../q_dyna_flow_code.py" line="170"/>
         <source>Project not loaded: {error}</source>
         <translation>Projet non chargé : {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="156"/>
+        <location filename="../q_dyna_flow_code.py" line="173"/>
         <source>Project {folder}: {count} scenario(s)</source>
         <translation>Projet {folder} : {count} scénario(s)</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="173"/>
+        <location filename="../q_dyna_flow_code.py" line="190"/>
         <source>This folder already holds a project: replace its project file?</source>
         <translation>Ce dossier contient déjà un projet : remplacer son fichier projet ?</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="179"/>
+        <location filename="../q_dyna_flow_code.py" line="197"/>
         <source>Folder of the project</source>
         <translation>Dossier du projet</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="184"/>
+        <location filename="../q_dyna_flow_code.py" line="202"/>
         <source>SENSE project folder (scenarios in sub folders)</source>
         <translation>Dossier du projet SENSE (scénarios dans des sous-dossiers)</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="185"/>
+        <location filename="../q_dyna_flow_code.py" line="203"/>
         <source>Folder of the new Q Dyna Flow project</source>
         <translation>Dossier du nouveau projet Q Dyna Flow</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="199"/>
+        <location filename="../q_dyna_flow_code.py" line="217"/>
         <source>Project not saved: {error}</source>
         <translation>Projet non enregistré : {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="236"/>
+        <location filename="../q_dyna_flow_code.py" line="254"/>
         <source>No project: create or open one.</source>
         <translation>Aucun projet : en créer ou en ouvrir un.</translation>
     </message>
@@ -239,32 +239,27 @@
         <translation>{count} scénario(s). Sélectionner un scénario dans la liste pour le modifier.</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="91"/>
+        <location filename="../zDeclarations.py" line="97"/>
         <source>Id</source>
         <translation>Id</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="91"/>
+        <location filename="../zDeclarations.py" line="97"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="91"/>
+        <location filename="../zDeclarations.py" line="97"/>
         <source>Status (disabled if set)</source>
         <translation>Statut (désactivé si renseigné)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="91"/>
-        <source>Type (1 = boundary)</source>
-        <translation>Type (1 = limite)</translation>
-    </message>
-    <message>
-        <location filename="../zDeclarations.py" line="94"/>
+        <location filename="../zDeclarations.py" line="100"/>
         <source>Initial population</source>
         <translation>Population initiale</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="95"/>
+        <location filename="../zDeclarations.py" line="101"/>
         <source>One way (drawing direction)</source>
         <translation>Sens unique (sens de saisie)</translation>
     </message>
@@ -292,11 +287,6 @@
         <location filename="../tab_08_run.py" line="81"/>
         <source>Network not valid: {error}</source>
         <translation>Réseau non valide : {error}</translation>
-    </message>
-    <message>
-        <location filename="../tab_03_network.py" line="120"/>
-        <source>{sections} sections ({boundaries} boundaries), {nodes} nodes, {od_nodes} OD nodes, total length {length:.0f} m.</source>
-        <translation>{sections} tronçons ({boundaries} limites), {nodes} nœuds, {od_nodes} nœuds OD, longueur totale {length:.0f} m.</translation>
     </message>
     <message>
         <location filename="../tab_03_network.py" line="134"/>
@@ -534,67 +524,67 @@
         <translation>Exporter en fichier csv</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="75"/>
+        <location filename="../zDeclarations.py" line="81"/>
         <source>Version {version}</source>
         <translation>Version {version}</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="76"/>
+        <location filename="../zDeclarations.py" line="82"/>
         <source>&lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;All&lt;/a&gt; icons by &lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Icons8&lt;/a&gt;</source>
         <translation>&lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Toutes&lt;/a&gt; les icônes par &lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Icons8&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="77"/>
+        <location filename="../zDeclarations.py" line="83"/>
         <source>Author: &lt;a target=&quot;_blank&quot; href=&quot;https://www.open-dc.com&quot;&gt; OpenDC &lt;/a&gt;(info@open-dc.com)</source>
         <translation>Auteur : &lt;a target=&quot;_blank&quot; href=&quot;https://www.open-dc.com&quot;&gt; OpenDC &lt;/a&gt;(info@open-dc.com)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="83"/>
+        <location filename="../zDeclarations.py" line="89"/>
         <source>CSV files (*.csv)</source>
         <translation>Fichiers CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="122"/>
+        <location filename="../zDeclarations.py" line="128"/>
         <source>Paths</source>
         <translation>Chemins</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="123"/>
+        <location filename="../zDeclarations.py" line="129"/>
         <source>People assigned</source>
         <translation>Personnes affectées</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="127"/>
+        <location filename="../zDeclarations.py" line="133"/>
         <source>Max static assignment on a section (ppl)</source>
         <translation>Affectation statique max sur un tronçon (pers.)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="128"/>
+        <location filename="../zDeclarations.py" line="134"/>
         <source>Clearance time</source>
         <translation>Temps d'évacuation</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="129"/>
+        <location filename="../zDeclarations.py" line="135"/>
         <source>Opposite flows blocked</source>
         <translation>Flux opposés bloqués</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="130"/>
+        <location filename="../zDeclarations.py" line="136"/>
         <source>Peak time</source>
         <translation>Heure du pic</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="131"/>
+        <location filename="../zDeclarations.py" line="137"/>
         <source>People in the network at peak time</source>
         <translation>Personnes dans le réseau au pic</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="132"/>
+        <location filename="../zDeclarations.py" line="138"/>
         <source>Max people queuing</source>
         <translation>Personnes en file d'attente max</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="133"/>
+        <location filename="../zDeclarations.py" line="139"/>
         <source>Time with queues</source>
         <translation>Durée avec files d'attente</translation>
     </message>
@@ -634,62 +624,62 @@
         <translation>La langue changera au prochain démarrage de l'extension (Plugin Reloader ou redémarrage de QGIS).</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="94"/>
+        <location filename="../q_dyna_flow_code.py" line="106"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="94"/>
+        <location filename="../q_dyna_flow_code.py" line="106"/>
         <source>Plugin settings...</source>
         <translation>Paramètres de l'extension...</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="92"/>
+        <location filename="../zDeclarations.py" line="98"/>
         <source>Width</source>
         <translation>Largeur</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="92"/>
+        <location filename="../zDeclarations.py" line="98"/>
         <source>Number of lanes</source>
         <translation>Nombre de voies</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="113"/>
+        <location filename="../zDeclarations.py" line="119"/>
         <source>Max density</source>
         <translation>Densité max</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="93"/>
+        <location filename="../zDeclarations.py" line="99"/>
         <source>Flow rate 1 way</source>
         <translation>Débit 1 sens</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="93"/>
+        <location filename="../zDeclarations.py" line="99"/>
         <source>Flow rate 2 ways</source>
         <translation>Débit 2 sens</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="93"/>
+        <location filename="../zDeclarations.py" line="99"/>
         <source>Throughput per lane</source>
         <translation>Débit par voie</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="94"/>
+        <location filename="../zDeclarations.py" line="100"/>
         <source>Free speed</source>
         <translation>Vitesse libre</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="94"/>
+        <location filename="../zDeclarations.py" line="100"/>
         <source>Area</source>
         <translation>Surface</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="95"/>
+        <location filename="../zDeclarations.py" line="101"/>
         <source>Z start</source>
         <translation>Z début</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="95"/>
+        <location filename="../zDeclarations.py" line="101"/>
         <source>Z end</source>
         <translation>Z fin</translation>
     </message>
@@ -724,22 +714,22 @@
         <translation>File d'attente</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="114"/>
+        <location filename="../zDeclarations.py" line="120"/>
         <source>Density at peak time</source>
         <translation>Densité au pic</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="115"/>
+        <location filename="../zDeclarations.py" line="121"/>
         <source>Max population</source>
         <translation>Population max</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="116"/>
+        <location filename="../zDeclarations.py" line="122"/>
         <source>Max flow rate</source>
         <translation>Débit max</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="117"/>
+        <location filename="../zDeclarations.py" line="123"/>
         <source>Max queue</source>
         <translation>File d'attente max</translation>
     </message>
@@ -904,12 +894,12 @@
         <translation>Aucun scénario : cliquer sur + dans la liste des scénarios pour en créer un.</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="84"/>
+        <location filename="../zDeclarations.py" line="90"/>
         <source>GIS layers (*.gpkg *.shp *.dbf *.geojson *.json *.parquet *.fgb *.gml *.kml *.sqlite);;All files (*)</source>
         <translation>Couches SIG (*.gpkg *.shp *.dbf *.geojson *.json *.parquet *.fgb *.gml *.kml *.sqlite);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="96"/>
+        <location filename="../zDeclarations.py" line="102"/>
         <source>OD id (ids of the OD matrix)</source>
         <translation>Id OD (ids de la matrice OD)</translation>
     </message>
@@ -939,7 +929,7 @@
         <translation>Chaque champ obligatoire a un champ du fichier ou une valeur par défaut.</translation>
     </message>
     <message>
-        <location filename="../engine/network.py" line="149"/>
+        <location filename="../engine/network.py" line="155"/>
         <source>{count} OD nodes are closer than the node tolerance ({tolerance:g} m), OD ids: {ids}.</source>
         <translation>{count} nœuds OD sont plus proches que la tolérance des nœuds ({tolerance:g} m), ids OD : {ids}.</translation>
     </message>
@@ -969,52 +959,47 @@
         <translation>Champ obligatoire {field} introuvable.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="69"/>
+        <location filename="../engine/checks.py" line="77"/>
         <source>{field}: {count} sections without a positive value (ids: {ids}).</source>
         <translation>{field} : {count} tronçons sans valeur positive (ids : {ids}).</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="76"/>
+        <location filename="../engine/checks.py" line="84"/>
         <source>Every section has a status ({field}): they are all ignored.</source>
         <translation>Chaque tronçon a un statut ({field}) : ils sont tous ignorés.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="79"/>
+        <location filename="../engine/checks.py" line="87"/>
         <source>{count} sections have a status ({field}): they are ignored.</source>
         <translation>{count} tronçons ont un statut ({field}) : ils sont ignorés.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="84"/>
+        <location filename="../engine/checks.py" line="92"/>
         <source>{count} sections share their id with another one (ids: {ids}).</source>
         <translation>{count} tronçons partagent leur id avec un autre (ids : {ids}).</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="88"/>
-        <source>No boundary section (type {type}): the OD nodes are not connected.</source>
-        <translation>Aucun tronçon limite (type {type}) : les nœuds OD ne sont pas reliés.</translation>
-    </message>
-    <message>
-        <location filename="../engine/checks.py" line="102"/>
+        <location filename="../engine/checks.py" line="110"/>
         <source>The layer has no OD node.</source>
         <translation>La couche n'a aucun nœud OD.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="106"/>
+        <location filename="../engine/checks.py" line="114"/>
         <source>{count} features are not points.</source>
         <translation>{count} entités ne sont pas des points.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="109"/>
+        <location filename="../engine/checks.py" line="117"/>
         <source>Field {field} (OD ids) not found.</source>
         <translation>Champ {field} (ids OD) introuvable.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="114"/>
+        <location filename="../engine/checks.py" line="122"/>
         <source>{count} OD nodes without OD id.</source>
         <translation>{count} nœuds OD sans id OD.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="124"/>
+        <location filename="../engine/checks.py" line="132"/>
         <source>{count} OD nodes are closer than the node tolerance ({tolerance:g} m) (OD ids: {ids}).</source>
         <translation>{count} nœuds OD sont plus proches que la tolérance des nœuds ({tolerance:g} m) (ids OD : {ids}).</translation>
     </message>
@@ -1064,7 +1049,7 @@
         <translation>Fichier {file} introuvable dans le dossier layers du projet.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="117"/>
+        <location filename="../engine/checks.py" line="125"/>
         <source>{count} duplicated node IDs: {ids}.</source>
         <translation>{count} ID de nœuds en double : {ids}.</translation>
     </message>
@@ -1111,27 +1096,27 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Décocher pour ne pas importer le champ dans la couche</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="149"/>
+        <location filename="../q_dyna_flow_code.py" line="166"/>
         <source>Loading the project...</source>
         <translation>Chargement du projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="176"/>
+        <location filename="../q_dyna_flow_code.py" line="193"/>
         <source>Creating the project...</source>
         <translation>Création du projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="187"/>
+        <location filename="../q_dyna_flow_code.py" line="205"/>
         <source>Importing the SENSE project...</source>
         <translation>Import du projet SENSE...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="213"/>
+        <location filename="../q_dyna_flow_code.py" line="231"/>
         <source>Renaming the scenario...</source>
         <translation>Renommage du scénario...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="222"/>
+        <location filename="../q_dyna_flow_code.py" line="240"/>
         <source>Loading the scenario...</source>
         <translation>Chargement du scénario...</translation>
     </message>
@@ -1186,7 +1171,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} couples OD sans itinéraire, {people:,.0f} personnes non affectées : {pairs}</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="124"/>
+        <location filename="../zDeclarations.py" line="130"/>
         <source>OD pairs without route</source>
         <translation>Couples OD sans itinéraire</translation>
     </message>
@@ -1206,14 +1191,39 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{name} : {people:,.0f} personnes non affectées : {no_route} couples OD sans itinéraire, {same_od} avec la même origine et destination (voir le journal)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="125"/>
+        <location filename="../zDeclarations.py" line="131"/>
         <source>OD pairs with the same origin and destination</source>
         <translation>Couples OD avec la même origine et destination</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="126"/>
+        <location filename="../zDeclarations.py" line="132"/>
         <source>People not assigned</source>
         <translation>Personnes non affectées</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="70"/>
+        <source>{field}: {count} sections without a type (integer, {connector} = connector) (ids: {ids}).</source>
+        <translation>{field} : {count} tronçons sans type (entier, {connector} = connecteur) (ids : {ids}).</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="96"/>
+        <source>No connector section (type {type}): the OD nodes are not connected.</source>
+        <translation>Aucun tronçon connecteur (type {type}) : les nœuds OD ne sont pas reliés.</translation>
+    </message>
+    <message>
+        <location filename="../engine/network.py" line="125"/>
+        <source>{field} must be an integer, {connector} or more, on every section (section {section}).</source>
+        <translation>{field} doit être un entier, {connector} ou plus, sur chaque tronçon (tronçon {section}).</translation>
+    </message>
+    <message>
+        <location filename="../tab_03_network.py" line="120"/>
+        <source>{sections} sections ({connectors} connectors), {nodes} nodes, {od_nodes} OD nodes, total length {length:.0f} m.</source>
+        <translation>{sections} tronçons ({connectors} connecteurs), {nodes} nœuds, {od_nodes} nœuds OD, longueur totale {length:.0f} m.</translation>
+    </message>
+    <message>
+        <location filename="../zDeclarations.py" line="97"/>
+        <source>Type (0 = connector)</source>
+        <translation>Type (0 = connecteur)</translation>
     </message>
 </context>
 <context>
@@ -1855,12 +1865,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Nouveau scénario</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="151"/>
+        <location filename="../ui/tab_02_scenario.ui" line="284"/>
         <source>Name:</source>
         <translation>Nom :</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="206"/>
+        <location filename="../ui/tab_02_scenario.ui" line="157"/>
         <source>Type:</source>
         <translation>Type :</translation>
     </message>
@@ -1875,12 +1885,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Vide</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="64"/>
+        <location filename="../ui/tab_02_scenario.ui" line="67"/>
         <source>Copy of</source>
         <translation>Copie de</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="67"/>
+        <location filename="../ui/tab_02_scenario.ui" line="64"/>
         <source>Copy the inputs and settings of a scenario (not its results); its type is kept</source>
         <translation>Copier les données et paramètres d'un scénario (pas ses résultats) ; son type est conservé</translation>
     </message>
@@ -1895,47 +1905,47 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Nœuds OD (points)</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="123"/>
+        <location filename="../ui/tab_02_scenario.ui" line="129"/>
         <source>Create</source>
         <translation>Créer</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="193"/>
+        <location filename="../ui/tab_02_scenario.ui" line="189"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="142"/>
+        <location filename="../ui/tab_02_scenario.ui" line="148"/>
         <source>Scenario</source>
         <translation>Scénario</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="213"/>
+        <location filename="../ui/tab_02_scenario.ui" line="294"/>
         <source>Chosen at creation: the input layers depend on it</source>
         <translation>Choisi à la création : les couches en dépendent</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="223"/>
+        <location filename="../ui/tab_02_scenario.ui" line="219"/>
         <source>Network:</source>
         <translation>Réseau :</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="249"/>
+        <location filename="../ui/tab_02_scenario.ui" line="202"/>
         <source>OD nodes:</source>
         <translation>Nœuds OD :</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="186"/>
+        <location filename="../ui/tab_02_scenario.ui" line="182"/>
         <source>Apply</source>
         <translation>Appliquer</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="161"/>
+        <location filename="../ui/tab_02_scenario.ui" line="255"/>
         <source>Change scenario name</source>
         <translation>Changer le nom du scénario</translation>
     </message>
     <message>
-        <location filename="../ui/tab_02_scenario.ui" line="259"/>
+        <location filename="../ui/tab_02_scenario.ui" line="248"/>
         <source>Change source</source>
         <translation>Changer la source</translation>
     </message>

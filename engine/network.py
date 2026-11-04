@@ -119,9 +119,15 @@ class Network:
         if cfg.f_one_way in fields:
             s[cfg.f_one_way] = text[cfg.f_one_way] != ''
         numeric = [c for c in cfg.NUMERIC_FIELDS if c in fields]
-        s[numeric] = s[numeric].apply(pd.to_numeric, errors='coerce').fillna(0.0)
+        s[numeric] = s[numeric].apply(pd.to_numeric, errors='coerce')
+        wrong = s[cfg.f_type].isna() | (s[cfg.f_type] < 0) | (s[cfg.f_type] % 1 != 0)
+        if wrong.any():                         # a missing type is not a connector
+            raise InputDataError(tr('{field} must be an integer, {connector} or more, on every section (section '
+                                    '{section}).').format(field=fields[cfg.f_type], connector=cfg.CONNECTOR_TYPE,
+                                                          section=s[cfg.f_id][wrong].iloc[0]))
+        s[numeric] = s[numeric].fillna(0.0)
         s[cfg.f_type] = s[cfg.f_type].astype(int)
-        for column in required:
+        for column in (c for c in required if c != cfg.f_type):
             if (s[column] <= 0).any():
                 raise InputDataError(tr('{field} must be positive on every section (section {section}).').format(
                     field=fields[column], section=s[cfg.f_id][s[column] <= 0].iloc[0]))
@@ -183,5 +189,5 @@ class Network:
         nodes.reverse()
         return nodes, [section_of[link] for link in zip(nodes, nodes[1:])]
 
-    def is_boundary(self):
-        return (self.sections[cfg.f_type] == cfg.BOUNDARY_TYPE).to_numpy()
+    def is_connector(self):
+        return (self.sections[cfg.f_type] == cfg.CONNECTOR_TYPE).to_numpy()

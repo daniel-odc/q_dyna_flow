@@ -3,8 +3,8 @@ Discretisation of the network for the dynamic assignment.
 
 Each section used by a path is cut into cells of length ``free speed x time step`` (their number is
 rounded), so that people walking at free speed cross one cell per time step; storage and densities use
-this length, the cell geometries are the actual pieces of the section. Boundary sections and unused
-sections are a single cell; boundary cells have no storage limit (they stand for the outside). Internal units
+this length, the cell geometries are the actual pieces of the section. Connector sections and unused
+sections are a single cell; connector cells have no storage limit (they stand for the outside). Internal units
 (see :mod:`~q_dyna_flow.engine.units`): the surface is length x size, capacities are people per time step.
 """
 import numpy as np
@@ -33,8 +33,8 @@ class CellNetwork:
         s, dt = self.routes.network.sections, self.time_step
         used = np.zeros(len(s), dtype=bool)
         used[self.routes.legs()[cfg.f_sections]] = True
-        boundary = (s[cfg.f_type] == cfg.BOUNDARY_TYPE).to_numpy()
-        n_cells = np.where(used & ~boundary, np.round(s[cfg.f_length] / (s[cfg.f_speed] * dt)), 1)
+        connector = (s[cfg.f_type] == cfg.CONNECTOR_TYPE).to_numpy()
+        n_cells = np.where(used & ~connector, np.round(s[cfg.f_length] / (s[cfg.f_speed] * dt)), 1)
         n_cells = np.maximum(n_cells, 1).astype(int)
 
         cells = s.loc[s.index.repeat(n_cells)].rename_axis(cfg.f_section).reset_index()
@@ -43,9 +43,9 @@ class CellNetwork:
         cells[cfg.f_geometry] = [line if k == 1 else ops.substring(line, i / k, (i + 1) / k, normalized=True)
                              for line, i, k in zip(cells.geometry, sub, n)]
         cells[cfg.f_length] = cells[cfg.f_speed] * dt
-        cells[cfg.f_boundary] = boundary[cells[cfg.f_section]]
+        cells[cfg.f_connector] = connector[cells[cfg.f_section]]
         cells[cfg.f_surface] = cells[cfg.f_size] * cells[cfg.f_length]
-        cells[cfg.f_max_pop] = np.where(cells[cfg.f_boundary], np.inf, cells[cfg.f_max_density] * cells[cfg.f_surface])
+        cells[cfg.f_max_pop] = np.where(cells[cfg.f_connector], np.inf, cells[cfg.f_max_density] * cells[cfg.f_surface])
         cells[cfg.f_capacity_1w] = cells[cfg.f_fr_1w] * cells[cfg.f_size] * dt
         cells[cfg.f_capacity_2w] = cells[cfg.f_fr_2w] * cells[cfg.f_size] * dt
         cells[cfg.f_pop_init] = cells[cfg.f_pop_init] / n

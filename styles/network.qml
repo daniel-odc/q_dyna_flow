@@ -147,10 +147,10 @@
   <renderer-v2 forceraster="0" enableorderby="0" type="RuleRenderer" symbollevels="0" referencescale="-1">
     <rules key="{e9fdcda5-ff10-403b-9680-8d4939c70f5d}">
       <rule key="{1da264c8-9eec-4b1d-a118-38203e797e95}" filter="ELSE" symbol="0"/>
-      <rule key="{9e48e70c-ca29-459c-b6d6-c87a098b3d3d}" label="One Way" filter=" (&quot;ONE_WAY&quot; = 'Y') and ( &quot;STATUS&quot;  is not 'B')" symbol="1"/>
-      <rule key="{fedbea37-0d22-4bdc-b0c3-60f8c0fb9e45}" label="Links Type 1" description="Boundary links" filter="(&quot;TYPE&quot;=1) AND (&quot;STATUS&quot; is not 'B') " symbol="2"/>
-      <rule checkstate="0" key="{8a1a582a-1b98-499d-aaf2-3bf3251b5def}" label="Blocked" filter="(&quot;STATUS&quot; = 'B') AND (&quot;ONE_WAY&quot; is not 'Y')" symbol="3"/>
-      <rule checkstate="0" key="{6bef8f26-3325-41fa-9a49-9f8486f9ebed}" label="One Way Blocked" filter=" (&quot;ONE_WAY&quot; = 'Y') and (&quot;STATUS&quot; = 'B')" symbol="4"/>
+      <rule key="{9e48e70c-ca29-459c-b6d6-c87a098b3d3d}" label="One way" filter="(&quot;one_way&quot; is not null and &quot;one_way&quot; &lt;&gt; '') and (&quot;status&quot; is null or &quot;status&quot; = '')" symbol="1"/>
+      <rule key="{fedbea37-0d22-4bdc-b0c3-60f8c0fb9e45}" label="Connectors" description="Connectors (type 0)" filter="&quot;type&quot; = 0 and (&quot;status&quot; is null or &quot;status&quot; = '')" symbol="2"/>
+      <rule checkstate="0" key="{8a1a582a-1b98-499d-aaf2-3bf3251b5def}" label="Ignored (status)" filter="(&quot;status&quot; is not null and &quot;status&quot; &lt;&gt; '') and (&quot;one_way&quot; is null or &quot;one_way&quot; = '')" symbol="3"/>
+      <rule checkstate="0" key="{6bef8f26-3325-41fa-9a49-9f8486f9ebed}" label="One way ignored (status)" filter="(&quot;one_way&quot; is not null and &quot;one_way&quot; &lt;&gt; '') and (&quot;status&quot; is not null and &quot;status&quot; &lt;&gt; '')" symbol="4"/>
     </rules>
     <symbols>
       <symbol alpha="1" type="line" name="0" force_rhr="0" frame_rate="10" clip_to_extent="1" is_animated="0">
@@ -798,7 +798,7 @@
   </selection>
   <labeling type="simple">
     <settings calloutType="simple">
-      <text-style fontItalic="0" fontWordSpacing="0" fontUnderline="0" textColor="0,0,0,255,rgb:0,0,0,1" fontSize="8" useSubstitutions="0" fontSizeUnit="Point" previewBkgrdColor="255,255,255,255,rgb:1,1,1,1" fontSizeMapUnitScale="3x:0,0,0,0,0,0" legendString="Aa" fontKerning="1" fontFamily="Helvetica" tabStopDistanceUnit="Percentage" fieldName="case when &quot;ZBEG&quot; > 0 or &quot;ZEND&quot; > 0 then 'Height: ' || (&quot;ZEND&quot; - &quot;ZBEG&quot;) || 'm' else '' end" forcedItalic="0" fontLetterSpacing="0" textOpacity="1" multilineHeight="1" capitalization="0" forcedBold="0" namedStyle="" textOrientation="horizontal" tabStopDistance="6" fontWeight="50" blendMode="0" fontStrikeout="0" multilineHeightUnit="Percentage" allowHtml="0" isExpression="1" tabStopDistanceMapUnitScale="3x:0,0,0,0,0,0">
+      <text-style fontItalic="0" fontWordSpacing="0" fontUnderline="0" textColor="0,0,0,255,rgb:0,0,0,1" fontSize="8" useSubstitutions="0" fontSizeUnit="Point" previewBkgrdColor="255,255,255,255,rgb:1,1,1,1" fontSizeMapUnitScale="3x:0,0,0,0,0,0" legendString="Aa" fontKerning="1" fontFamily="Helvetica" tabStopDistanceUnit="Percentage" fieldName="case when &quot;z_start&quot; > 0 or &quot;z_end&quot; > 0 then 'Height: ' || (&quot;z_end&quot; - &quot;z_start&quot;) || 'm' else '' end" forcedItalic="0" fontLetterSpacing="0" textOpacity="1" multilineHeight="1" capitalization="0" forcedBold="0" namedStyle="" textOrientation="horizontal" tabStopDistance="6" fontWeight="50" blendMode="0" fontStrikeout="0" multilineHeightUnit="Percentage" allowHtml="0" isExpression="1" tabStopDistanceMapUnitScale="3x:0,0,0,0,0,0">
         <families/>
         <text-buffer bufferBlendMode="0" bufferSizeUnits="MM" bufferSizeMapUnitScale="3x:0,0,0,0,0,0" bufferOpacity="1" bufferNoFill="1" bufferDraw="1" bufferJoinStyle="128" bufferSize="0.80000000000000004" bufferColor="255,255,255,255,rgb:1,1,1,1"/>
         <text-mask maskSizeUnits="MM" maskType="0" maskSize2="1.5" maskOpacity="1" maskSizeMapUnitScale="3x:0,0,0,0,0,0" maskedSymbolLayers="" maskJoinStyle="128" maskSize="1.5" maskEnabled="0"/>

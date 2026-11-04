@@ -32,10 +32,10 @@ def network(lines, points, types=None, fr_1w=60.0, one_way=None, names=None):
 
 
 def corridor(people=60.0, length=100.0, fr_1w=60.0, names=None, **settings):
-    """Boundary (1 m) - corridor - boundary (1 m) from OD 1 to OD 2."""
+    """Connector (1 m) - corridor - connector (1 m) from OD 1 to OD 2."""
     lines = [[(0, 0), (1, 0)], [(1, 0), (1 + length, 0)], [(1 + length, 0), (2 + length, 0)]]
     points = [(0, 0), (2 + length, 0)]
-    net = network(lines, points, types=[1, 2, 1], fr_1w=fr_1w, names=names)
+    net = network(lines, points, types=[0, 2, 0], fr_1w=fr_1w, names=names)
     demand = Demand(od_nodes(points), pd.DataFrame([[0.0, people], [0.0, 0.0]], index=[1, 2], columns=[1, 2]),
                     pd.DataFrame([[1.0, 0.0]], columns=[0.0, 15.0]))
     return Scenario('corridor', network=net, demand=demand, settings=Settings(**settings))
@@ -84,7 +84,7 @@ class NetworkTest(unittest.TestCase):
 
     def test_checks(self):
         lines = [LineString([(0, 0), (1, 0)]), LineString([(1, 0), (5, 0)]), LineString([(5, 0), (6, 0)])]
-        layer = gpd.GeoDataFrame({'id': [1, 2, 3], 'type': [1, 2, 1], 'width': 1.0, 'max_density': 4.0, 'fr_1w': 60.0,
+        layer = gpd.GeoDataFrame({'id': [1, 2, 3], 'type': [0, 2, 0], 'width': 1.0, 'max_density': 4.0, 'fr_1w': 60.0,
                                   'speed': 1.0}, geometry=lines, crs=2154)
         self.assertEqual(checks.check_input_network(layer, cfg.k_ped, 'EPSG:2154'), [])
         faulty = layer.drop(columns='width').assign(id=[1, 1, 3], type=2, fr_1w=[60.0, -1.0, None])
@@ -131,7 +131,7 @@ class RoutesTest(unittest.TestCase):
         routes = corridor().route_choice()
         path = routes.paths.iloc[0]
         self.assertEqual(path[cfg.f_sections], [0, 1, 2])
-        self.assertAlmostEqual(path[cfg.f_length], 100.0)          # boundary sections excluded
+        self.assertAlmostEqual(path[cfg.f_length], 100.0)          # connector sections excluded
         np.testing.assert_allclose(routes.network.sections[cfg.f_static_d1], 60.0)
 
     def test_shortest_route_and_one_way(self):
@@ -328,7 +328,7 @@ class ProjectTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             scenario, layers = corridor(), Path(folder) / cfg.LAYERS_DIR
             layers.mkdir()
-            gpd.GeoDataFrame({'id': range(3), 'type': [1, 2, 1], 'width': 1.0, 'max_density': 4.0, 'fr_1w': 60.0,
+            gpd.GeoDataFrame({'id': range(3), 'type': [0, 2, 0], 'width': 1.0, 'max_density': 4.0, 'fr_1w': 60.0,
                               'fr_2w': 40.0, 'speed': 1.0},
                              geometry=scenario.network.sections.geometry.to_list()).to_file(layers / 'network.gpkg')
             gpd.GeoDataFrame({'od_id': [1, 2]}, geometry=[Point(0, 0), Point(102, 0)]).to_file(layers / 'od.gpkg')

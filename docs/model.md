@@ -3,8 +3,8 @@
 ## Network
 
 Sections are lines with a width, a maximum density, maximum flow rates for uni- and
-bi-directional flows (ppl/m/min) and a free walking speed. Boundary sections (TYPE 1) connect the
-OD nodes to the network. Section ends closer than 5 mm are the same node. The length includes the
+bi-directional flows (ppl/m/min) and a free walking speed. Connector sections (type 0, `config.CONNECTOR_TYPE`) connect
+the OD nodes to the network. Section ends closer than 5 mm are the same node. The length includes the
 slope between ZBEG and ZEND.
 
 ## Route choice
@@ -13,14 +13,14 @@ Each OD pair takes the shortest path in travel time (length / speed). With split
 (e.g. 0.5, 0.3, 0.2) the assignment is repeated: after each iteration, the speed of the loaded
 sections becomes `free speed × f(static density)` (speed/density curves), so later iterations may
 find other routes; each iteration carries its share of the demand. Manual paths, forced through
-given points, replace the paths of their OD pair. Path lengths and travel times exclude boundary
+given points, replace the paths of their OD pair. Path lengths and travel times exclude connector
 sections.
 
 ## Dynamic assignment
 
 Each section used by a path is cut into cells of length `dx = free speed × dt`: a person walking at
 free speed crosses one cell per time step. A cell stores up to `max density × width × dx` people
-(boundary cells: unlimited) and lets out up to `FR × width × dt / 60` people per time step.
+(connector cells: unlimited) and lets out up to `FR × width × dt / 60` people per time step.
 
 People are tracked per (cell, path). At each step:
 
@@ -48,7 +48,7 @@ arrivals rather than departures.
 ## Indicators
 
 * **Clearance time**: from the moment people enter the network until the last one leaves it.
-* **Peak time**: time step with the most people in the network (boundaries excluded).
+* **Peak time**: time step with the most people in the network (connectors excluded).
 * Per cell: maximum population / density / flow rate and when they occur, values at the peak time,
   clearance time, maximum queue and time with a queue (people unable to leave during a step), time
   at each Fruin level of service.

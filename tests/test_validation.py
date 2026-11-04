@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pyogrio
+
 from q_dyna_flow.engine import Project, SimulationTimeTooShortError, config as cfg
 
 VALIDATION = Path(__file__).parent / 'data' / 'validation'
@@ -43,6 +45,17 @@ class ValidationTest(unittest.TestCase):
             self.assertEqual(sources, {p.name for p in (Path(folder) / cfg.LAYERS_DIR).glob('*.gpkg')})
             self.assertEqual(len(project.scenarios['MS_06'].network.sections),
                              len(self.project.scenarios['MS_06'].network.sections))
+            layer = pyogrio.read_dataframe(Path(folder) / cfg.LAYERS_DIR / project.scenarios['MS_06'].sources[cfg.k_network],
+                                           read_geometry=False)
+            self.assertEqual(sorted(layer[cfg.f_type].unique()), [cfg.CONNECTOR_TYPE, 2])       # SENSE type 1 -> 0
+            self.assertEqual(list(project.scenarios['MS_06'].speed_curves.table.columns)[0], cfg.CONNECTOR_TYPE)
+
+    def test_sense_connector_type(self):
+        """SENSE connectors (type 1) are read as cfg.CONNECTOR_TYPE, in the sections and the curves."""
+        scenario = self.project.scenarios['MS_06']
+        self.assertEqual(sorted(scenario.network.sections[cfg.f_type].unique()), [cfg.CONNECTOR_TYPE, 2])
+        self.assertIn(cfg.CONNECTOR_TYPE, scenario.speed_curves.table.columns)
+        self.assertNotIn(1, scenario.speed_curves.table.columns)
 
 
 if __name__ == '__main__':

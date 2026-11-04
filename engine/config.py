@@ -45,7 +45,7 @@ STOP_AND_GO_FILE = 'stop_and_go.csv'
 f_id = 'id'
 f_name = 'name'
 f_status = 'status'                 # non-empty: section ignored
-f_type = 'type'                     # BOUNDARY_TYPE: connector between an OD node and the network
+f_type = 'type'                     # CONNECTOR_TYPE: connector between an OD node and the network
 f_width = 'width'                   # pedestrians: section width
 f_nb_lanes = 'nb_lanes'             # cars: number of lanes (the width of pedestrians)
 f_max_density = 'max_density'       # pedestrians: max density (cars: from the vehicle length)
@@ -134,7 +134,7 @@ f_profile = 'profile'               # demand profile number
 f_nodes = 'nodes'                   # list of node ids
 f_sections = 'sections'             # list of section indexes
 f_directions = 'directions'         # list: 1 = drawing direction of the section, 2 = opposite
-f_travel_time = 'travel_time'       # s, free flow, boundary sections excluded
+f_travel_time = 'travel_time'       # s, free flow, connector sections excluded
 f_via = 'via'                       # manual paths: list of (x, y) points to go through
 
 # # Stop and go ----------------------------------------------------------------------------------
@@ -143,7 +143,7 @@ f_start, f_end, f_stop, f_go = 'start', 'end', 'stop', 'go'     # s
 # # Cells ----------------------------------------------------------------------------------------
 f_section = 'section'
 f_sub = 'sub'                       # rank of the cell in its section
-f_boundary = 'boundary'
+f_connector = 'connector'
 f_surface = 'surface'               # m2
 f_max_pop = 'max_population'
 f_capacity_1w = 'capacity_1w'       # people per time step
@@ -229,8 +229,26 @@ UNIT_FACTORS = {'m': 1.0, 'lane': 1.0, 'sqm': 1.0, 's': 1.0, 'ppl': 1.0, 'veh': 
 TRANSLATED_UNITS = (QT_TR_NOOP('ppl'), QT_TR_NOOP('veh'), QT_TR_NOOP('lane'), QT_TR_NOOP('ppl/sqm'),
                     QT_TR_NOOP('ppl/m/min'), QT_TR_NOOP('veh/km/lane'), QT_TR_NOOP('veh/h/lane'))
 
+LINK_TYPES = {
+    k_ped: {
+        0: 'Connector',
+        1: 'Flat ground',
+        2: 'Ramp',
+        3: 'Stairs',
+        4: 'Escalator',
+        5: 'Lift',
+    },
+    k_cars: {
+        0: 'Connector',
+        1: 'Local road',
+        2: 'Urban road',
+        3: 'Main road',
+        4: 'Highway',
+    }
+}
+
 # # Constants ------------------------------------------------------------------------------------
-BOUNDARY_TYPE = 1
+CONNECTOR_TYPE = 0                                  # section type of the connectors (OD node - network)
 FRUIN_LOS = (0.31, 0.43, 0.72, 1.08, 2.17, 4.0)     # upper densities (ppl/m2) of levels of service A to F
 CARS_LOS = (7.0, 11.0, 16.0, 22.0, 28.0, 143.0)      # veh/km/lane, A to E as in the HCM (motorways), F up to jam
 LOS_LABELS = 'ABCDEFQ'                              # Q = beyond F

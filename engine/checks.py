@@ -64,6 +64,14 @@ def check_input_network(layer, scenario_type, crs='', fields=None):
             issues.append((ERROR, tr('Required field {field} not found.').format(field=fields.get(field) or field)))
             continue
         values = pd.to_numeric(layer[column[field]], errors='coerce')
+        if field == cfg.f_type:                 # integer, CONNECTOR_TYPE or more
+            wrong = values.isna() | (values < cfg.CONNECTOR_TYPE) | (values % 1 != 0)
+            if wrong.any():
+                issues.append((ERROR, tr('{field}: {count} sections without a type (integer, {connector} = '
+                                         'connector) (ids: {ids}).').format(field=column[field], count=int(wrong.sum()),
+                                                                            connector=cfg.CONNECTOR_TYPE,
+                                                                            ids=_ids(ids[wrong]))))
+            continue
         wrong = values.isna() | (values <= 0)
         if wrong.any():
             issues.append((ERROR, tr('{field}: {count} sections without a positive value (ids: {ids}).').format(
@@ -84,9 +92,9 @@ def check_input_network(layer, scenario_type, crs='', fields=None):
             issues.append((WARNING, tr('{count} sections share their id with another one (ids: {ids}).').format(
                 count=int(twice.sum()), ids=_ids(ids[twice]))))
     types = pd.to_numeric(layer[column[cfg.f_type]], errors='coerce') if column[cfg.f_type] else None
-    if types is not None and not (types == cfg.BOUNDARY_TYPE).any():
-        issues.append((WARNING, tr('No boundary section (type {type}): the OD nodes are not connected.').format(
-            type=cfg.BOUNDARY_TYPE)))
+    if types is not None and not (types == cfg.CONNECTOR_TYPE).any():
+        issues.append((WARNING, tr('No connector section (type {type}): the OD nodes are not connected.').format(
+            type=cfg.CONNECTOR_TYPE)))
     return issues + _crs_issues(layer, crs)
 
 def check_input_od_nodes(layer, crs='', tolerance=0.005, id_field=cfg.f_od_id):

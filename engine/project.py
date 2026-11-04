@@ -205,7 +205,7 @@ class Project:
         :param crs: project CRS; by default the CRS of the first network having one, else ``cfg.DEFAULT_CRS``
             (SENSE csv layers have no CRS: they are imported in the project CRS).
         """
-        from .sense import read_sense_scenario
+        from .sense import read_sense_scenario, sense_types
         folder = Path(folder)
         project = cls(target or folder, name=folder.name)
         for arg in sorted(folder.glob('*/*/inputs/ARG_SP.arg')):
@@ -224,7 +224,13 @@ class Project:
                            cfg.k_od_nodes: {cfg.f_od_id: sources.pop(cfg.k_od_id_field, cfg.f_od_id)}}
                 for key in (cfg.k_network, cfg.k_od_nodes):
                     source = sources[key]
-                    imported[source] = imported.get(source) or project.import_layer(source, fields=renamed[key])
+                    if source not in imported:
+                        imported[source] = project.import_layer(source, fields=renamed[key])
+                        if key == cfg.k_network:            # section types of SENSE (connectors)
+                            path = project.layers_folder / imported[source]
+                            layer = read_layer(path)
+                            layer[cfg.f_type] = sense_types(layer[cfg.f_type])
+                            project._write_layer(layer, imported[source], layer_geometry(path))
                     sources[key] = imported[source]
                 project._attach(scenario)                   # project CRS known now
             project.save()

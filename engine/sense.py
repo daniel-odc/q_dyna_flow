@@ -27,6 +27,7 @@ SENSE_FIELDS = {cfg.f_id: 'ID', cfg.f_name: 'NAME', cfg.f_status: 'STATUS', cfg.
                 cfg.f_z_start: 'ZBEG', cfg.f_z_end: 'ZEND'}
 SENSE_ALIASES = {cfg.f_max_density: ('MAX_DENS',), cfg.f_fr_1w: ('FR_LIMIT', 'FLOW_RATE'), cfg.f_area: ('SURFACE',)}
 SENSE_OD_ID = 'OD_ID'
+SENSE_CONNECTOR_TYPE = 1        # section type of the connectors in SENSE (cfg.CONNECTOR_TYPE in Q Dyna Flow)
 # # ARG keys of the section fields
 ARG_FIELDS = {'sect_id': cfg.f_id, 'sect_name': cfg.f_name, 'link_status': cfg.f_status, 'min_width': cfg.f_width,
               'max_density': cfg.f_max_density, 'max_flowRate_1w': cfg.f_fr_1w, 'max_flowRate_2w': cfg.f_fr_2w,
@@ -51,9 +52,22 @@ def read_grid(path, index_type=float, column_type=float):
     """Numeric table whose first row and first column are labels (matrices, profiles, curves)."""
     raw = pd.read_csv(path, sep=';', header=None, dtype=str, encoding=ENCODING).dropna(how='all', axis=1)
     grid = raw.iloc[1:, 1:].apply(pd.to_numeric, errors='coerce').fillna(0.0)
-    grid.index = raw.iloc[1:, 0].astype(float).astype(index_type)
-    grid.columns = raw.iloc[0, 1:].astype(float).astype(column_type)
+    grid.index = raw.iloc[1:, 0].astype(float).astype(index_type).rename(None)
+    grid.columns = raw.iloc[0, 1:].astype(float).astype(column_type).rename(None)
     return grid
+
+
+def read_speed_curves(path):
+    """Speed / density curves, one column per section type (types of Q Dyna Flow)"""
+    table = read_grid(path, float, int)
+    table.columns = sense_types(table.columns).astype(int).to_numpy()
+    return table
+
+
+def sense_types(values):
+    """Section types of SENSE -> Q Dyna Flow (connectors: SENSE_CONNECTOR_TYPE -> cfg.CONNECTOR_TYPE)"""
+    values = pd.to_numeric(values if isinstance(values, pd.Series) else pd.Series(values), errors='coerce')
+    return values.where(values != SENSE_CONNECTOR_TYPE, cfg.CONNECTOR_TYPE)
 
 
 def read_flow_density(path):
@@ -66,7 +80,7 @@ def read_flow_density(path):
         shares = block.iloc[0, 1:].dropna()
         table = block.iloc[1:].dropna(subset=[0]).set_index(0)[shares.index]
         table.columns, table.index.name = shares.to_numpy(), None
-        tables[int(rows.iloc[start, 1])] = table
+        tables[int(sense_types([int(rows.iloc[start, 1])]).iloc[0])] = table
     return FlowDensityCurves(tables)
 
 
@@ -121,6 +135,9 @@ def read_sense_scenario(folder, search_dirs=()):
     od_nodes = Demand.od_nodes_from_layer(read_layer(files['ODnodes_file']), od_id)
     network_layer = read_layer(files['network_file'])
     fields = sense_fields(network_layer, {column: arg[key] for key, column in ARG_FIELDS.items() if arg.get(key)})
+    type_field = find_column(network_layer.columns, fields.get(cfg.f_type, ''))
+    if type_field:
+        network_layer[type_field] = sense_types(network_layer[type_field])
     number = lambda key, default: float(arg[key]) if arg.get(key, '') not in ('', '#N/A') else default
     matrix = read_grid(files['OD_matrix_file'], int, int)
     profile_ids = find('OD_profileID_file')
@@ -146,7 +163,7 @@ def read_sense_scenario(folder, search_dirs=()):
         name=folder.name,
         network=Network.from_layer(network_layer, od_nodes, fields),
         demand=Demand(od_nodes, matrix, read_grid(files['demand_profile']).reset_index(drop=True), profile_ids),
-        speed_curves=read_if('speedDensityCurves_file', lambda p: SpeedCurves(read_grid(p, float, int))),
+        speed_curves=read_if('speedDensityCurves_file', lambda p: SpeedCurves(read_speed_curves(p))),
         flow_density=read_if('flowDensityCurves_file', read_flow_density),
         manual_paths=read_if('manual_paths_file', read_manual_paths),
         stop_and_go=read_if('stopAndGo_file', read_stop_and_go),

@@ -33,6 +33,12 @@ path_plugin = os.path.dirname(os.path.realpath(__file__))
 path_ui = join(path_plugin, 'ui')
 
 version = 0.1
+# # To run tests at startup. For debugging only
+run_tests = True #False  #
+user = path_plugin.split('\\')[2]
+if user != 'dmarin':
+    run_tests = False
+
 author = "OpenDC"
 app_name = 'Q Dyna Flow'
 log_tag = 'Q Dyna Flow'     # tab of the QGIS log messages panel
@@ -88,7 +94,7 @@ files_filters = {
 # # Layer fields ------------------------------------------------------:
 # #     labels of the fields of the network and OD-node layers (followed by the unit of the scenario type)
 field_labels = {
-    'id': tr('Id'), 'name': tr('Name'), 'status': tr('Status (disabled if set)'), 'type': tr('Type (1 = boundary)'),
+    'id': tr('Id'), 'name': tr('Name'), 'status': tr('Status (disabled if set)'), 'type': tr('Type (0 = connector)'),
     'width': tr('Width'), 'nb_lanes': tr('Number of lanes'), 'max_density': tr('Max density'),
     'fr_1w': tr('Flow rate 1 way'), 'fr_2w': tr('Flow rate 2 ways'), 'throughput': tr('Throughput per lane'),
     'speed': tr('Free speed'), 'area': tr('Area'), 'pop_init': tr('Initial population'),
