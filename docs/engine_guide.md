@@ -41,6 +41,12 @@ the network layer (`config.SECTION_FIELDS`, `REQUIRED_FIELDS`) and their units (
 
 A new unit needs its factor to internal units in `config.UNIT_FACTORS`.
 
+The field labels are `config.FIELD_ALIASES` (`short_label` for the tables, `full_label` for the tooltips,
+translated when shown); the link types (`type`, `config.CONNECTOR_TYPE` = 0 for the connectors) are
+`config.LINK_TYPES` by scenario type. `Scenario.link_defaults` (`{link type: {field: value}}`, saved in
+`scenario.json`, initial values `config.DEFAULT_VALUES` of the type) gives the default values of the
+section fields by link type.
+
 Messages are in English unless a translator is set with `engine.translation.set_translator(function)`
 (the plugin sets Qt's): see the [developer guide](dev_guide.md#translations).
 

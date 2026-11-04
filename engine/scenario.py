@@ -4,6 +4,7 @@ A scenario (network, demand, behaviour and settings) and its results.
 A scenario is saved in a folder: ``cfg.SCENARIO_FILE`` (name, type, settings, layer file names) and one csv
 file per table (OD matrix, profiles, curves, manual paths, stop and go).
 """
+import copy
 import json
 import logging
 from dataclasses import asdict, dataclass, field
@@ -38,6 +39,8 @@ class Scenario:
     :param sources: ``{cfg.k_network: file, cfg.k_od_nodes: file, cfg.k_fields: {cfg.f_*: field},
         cfg.k_od_id_field: field}`` of the GIS layers; files named in the project layers folder.
     :param type: one of ``cfg.SCENARIO_TYPES`` (sets the standard flow rates, curves...).
+    :param link_defaults: ``{link type: {cfg.f_*: value}}`` default values of the section fields by link type, in the
+        units of the scenario type (default: ``cfg.DEFAULT_VALUES`` of the type).
     :param layers_folder, crs: layers folder and CRS of the project (not saved, set by the project): defaults of
         :meth:`load_sources`.
     """
@@ -51,6 +54,7 @@ class Scenario:
     stop_and_go: pd.DataFrame = None
     settings: cfg.Settings = None
     sources: dict = field(default_factory=dict)
+    link_defaults: dict = None
     layers_folder: Path = field(default=None, repr=False)
     crs: str = field(default='', repr=False)
 
@@ -60,6 +64,8 @@ class Scenario:
                 type=self.type, types=', '.join(cfg.SCENARIO_TYPES)))
         if self.settings is None:
             self.settings = cfg.Settings.for_type(self.type)
+        if self.link_defaults is None:
+            self.link_defaults = copy.deepcopy(cfg.DEFAULT_VALUES[units.base_type(self.type)])
         if self.demand is None:
             self.demand = Demand(None, pd.DataFrame(), pd.DataFrame([[1.0]], columns=[0.0]))
 
@@ -104,7 +110,8 @@ class Scenario:
         folder.mkdir(parents=True, exist_ok=True)
         settings = {k: list(v) if isinstance(v, tuple) else v for k, v in asdict(self.settings).items()}
         (folder / cfg.SCENARIO_FILE).write_text(json.dumps(
-            {cfg.k_name: self.name, cfg.k_type: self.type, cfg.k_settings: settings, **self.sources}, indent=2), encoding='utf-8')
+            {cfg.k_name: self.name, cfg.k_type: self.type, cfg.k_settings: settings, **self.sources,
+             cfg.k_link_defaults: self.link_defaults}, indent=2), encoding='utf-8')
         tables = {cfg.SPEED_CURVES_FILE: self.speed_curves.table if self.speed_curves is not None else None,
                   cfg.STOP_AND_GO_FILE: self.stop_and_go}
         if self.demand is not None:
@@ -149,7 +156,9 @@ class Scenario:
                        manual_paths=manual, stop_and_go=read(cfg.STOP_AND_GO_FILE),
                        settings=cfg.Settings.for_type(scenario_type, **settings),
                        sources={k: data[k] for k in (cfg.k_network, cfg.k_od_nodes, cfg.k_fields, cfg.k_od_id_field)
-                                if k in data})
+                                if k in data},
+                       link_defaults={int(t): values for t, values in data[cfg.k_link_defaults].items()}
+                       if cfg.k_link_defaults in data else None)          # json keys: strings
         if build_network and scenario.sources.get(cfg.k_network):
             scenario.load_sources(layers_folder, crs)
         return scenario

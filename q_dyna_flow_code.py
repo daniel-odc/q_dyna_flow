@@ -22,6 +22,8 @@ from qgis.PyQt.QtWidgets import QAction, QMenuBar
 
 from .engine import config as cfg, Project, QDynaFlowError
 from .plugin_settings import PluginSettings
+from .simulation_settings import SimulationSettings
+from .symbology_settings import SymbologySettings
 from .q_dyna_flow_dialog import QDynaFlowDialog
 from .scenario_list import ScenarioList
 from .tab_01_project import TabProject
@@ -104,7 +106,11 @@ class UiLogic:
                             (tr('Close'), self.dlg.close, 'quit')],
             tr('View'): [],
             tr('Settings'): [(tr('Plugin settings...'), self.menu_settings,
-                              QgsApplication.getThemeIcon('/mActionOptions.svg'))],
+                              QgsApplication.getThemeIcon('/mActionOptions.svg')),
+                             (tr('Simulation settings...'), self.menu_simulation_settings,
+                              QgsApplication.getThemeIcon('/propertyicons/settings.svg')),
+                             (tr('Symbology settings...'), self.menu_symbology_settings,
+                              QgsApplication.getThemeIcon('/propertyicons/symbology.svg'))],
             tr('Help'): [(tr('User guide'), self.menu_help, 'help')],
         }
         for title, actions in menus.items():
@@ -269,6 +275,15 @@ class UiLogic:
     # # Menu ----------------------------------------------------------------------
     def menu_settings(self):
         PluginSettings(self).exec_()
+
+    def menu_simulation_settings(self):
+        if self.current_scenario is None:
+            uiu.show_message(self.dlg, tr('Select a scenario first.'), error=True)
+            return
+        SimulationSettings(self).exec_()
+
+    def menu_symbology_settings(self):
+        SymbologySettings(self).exec_()
 
     def menu_help(self):
         QDesktopServices.openUrl(QUrl.fromLocalFile(join(zd.path_plugin, 'docs', 'user_guide.md')))

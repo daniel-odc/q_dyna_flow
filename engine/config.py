@@ -13,25 +13,27 @@ k_name, k_type = 'name', 'type'
 k_cars, k_ped, k_abstract = 'cars', 'pedestrians', 'abstracts'
 k_network, k_od_nodes, k_fields, k_od_id_field = 'network', 'od_nodes', 'fields', 'od_id_field'
 k_settings = 'settings'
+k_link_defaults = 'link_defaults'
+k_short, k_full = 'short_label', 'full_label'
 k_veh_length = 'vehicle_length'
 
 # # Projects and scenarios -----------------------------------------------------------------------
-SCENARIO_TYPES = (k_ped, k_cars, k_abstract)    # defines the standard flow rates, curves...
+SCENARIO_TYPES = (k_ped, k_cars, k_abstract)  # defines the standard flow rates, curves...
 INVALID_NAME_CHARACTERS = '<>:"/\\|?*'
 # #     official projected CRS by country (ISO code of the regional settings), default CRS of new projects
 OFFICIAL_CRS = {'AT': 'EPSG:31287', 'BE': 'EPSG:31370', 'CH': 'EPSG:2056', 'DE': 'EPSG:25832', 'DK': 'EPSG:25832',
                 'ES': 'EPSG:25830', 'FI': 'EPSG:3067', 'FR': 'EPSG:2154', 'GB': 'EPSG:27700', 'IE': 'EPSG:2157',
                 'LU': 'EPSG:2169', 'NL': 'EPSG:28992', 'NO': 'EPSG:25833', 'PL': 'EPSG:2180', 'PT': 'EPSG:3763',
                 'SE': 'EPSG:3006'}
-DEFAULT_CRS = 'EPSG:3857'           # countries not listed above (projected, but distorted far from the equator)
+DEFAULT_CRS = 'EPSG:3857'  # countries not listed above (projected, but distorted far from the equator)
 
 # # Project files (see :mod:`~q_dyna_flow.engine.project` for the layout) ----------------------------
 PROJECT_FILE = 'project.json'
-LAYERS_DIR = 'layers'               # GIS layers of the project (one GeoPackage per layer)
-SCENARIOS_DIR = 'scenarios'         # one folder per scenario
-RESULTS_DIR = 'results'             # in the scenario folder
-RESULT_FILE = '{}_{}.parquet'       # scenario, result kind
-SUMMARY_FILE = '{}_summary.json'    # scenario
+LAYERS_DIR = 'layers'  # GIS layers of the project (one GeoPackage per layer)
+SCENARIOS_DIR = 'scenarios'  # one folder per scenario
+RESULTS_DIR = 'results'  # in the scenario folder
+RESULT_FILE = '{}_{}.parquet'  # scenario, result kind
+SUMMARY_FILE = '{}_summary.json'  # scenario
 SCENARIO_FILE = 'scenario.json'
 MATRIX_FILE = 'od_matrix.csv'
 PROFILE_IDS_FILE = 'od_profiles.csv'
@@ -44,50 +46,115 @@ STOP_AND_GO_FILE = 'stop_and_go.csv'
 # # Sections (network) ---------------------------------------------------------------------------
 f_id = 'id'
 f_name = 'name'
-f_status = 'status'                 # non-empty: section ignored
-f_type = 'type'                     # CONNECTOR_TYPE: connector between an OD node and the network
-f_width = 'width'                   # pedestrians: section width
-f_nb_lanes = 'nb_lanes'             # cars: number of lanes (the width of pedestrians)
-f_max_density = 'max_density'       # pedestrians: max density (cars: from the vehicle length)
-f_fr_1w = 'fr_1w'                   # pedestrians: max flow rate, uni-directional flows
-f_fr_2w = 'fr_2w'                   # pedestrians: max flow rate, bi-directional flows
-f_throughput = 'throughput'         # cars: max flow rate per lane (the fr_1w of pedestrians; one way only)
-f_speed = 'speed'                   # free speed
-f_area = 'area'                     # pedestrians: area (default: length x width)
-f_pop_init = 'pop_init'             # people / vehicles at time 0
-f_size = 'size'                     # engine: cross-section size, width (m) or lanes (see engine.units)
-f_one_way = 'one_way'               # non-empty: drawing direction only
-f_z_start = 'z_start'               # m
-f_z_end = 'z_end'                   # m
-f_length = 'length'                 # m (3D)
+f_status = 'status'  # non-empty: section ignored
+f_type = 'type'  # CONNECTOR_TYPE: connector between an OD node and the network
+f_width = 'width'  # pedestrians: section width
+f_nb_lanes = 'nb_lanes'  # cars: number of lanes (the width of pedestrians)
+f_max_density = 'max_density'  # pedestrians: max density (cars: from the vehicle length)
+f_fr_1w = 'fr_1w'  # pedestrians: max flow rate, uni-directional flows
+f_fr_2w = 'fr_2w'  # pedestrians: max flow rate, bi-directional flows
+f_throughput = 'throughput'  # cars: max flow rate per lane (the fr_1w of pedestrians; one way only)
+f_speed = 'speed'  # free speed
+f_area = 'area'  # pedestrians: area (default: length x width)
+f_pop_init = 'pop_init'  # people / vehicles at time 0
+f_size = 'size'  # engine: cross-section size, width (m) or lanes (see engine.units)
+f_one_way = 'one_way'  # non-empty: drawing direction only
+f_z_start = 'z_start'  # m
+f_z_end = 'z_end'  # m
+f_length = 'length'  # m (3D)
 f_node_from = 'node_from'
 f_node_to = 'node_to'
-f_static = 'static'                 # static assignment (people), both directions
-f_static_d1 = 'static_d1'           # ... in the drawing direction
-f_static_d2 = 'static_d2'           # ... in the opposite direction
+f_static = 'static'  # static assignment (people), both directions
+f_static_d1 = 'static_d1'  # ... in the drawing direction
+f_static_d2 = 'static_d2'  # ... in the opposite direction
 
 # # OD nodes fields
-f_od_id = 'od_id'                   # OD id (field of the OD-node layers)
+f_od_id = 'od_id'  # OD id (field of the OD-node layers)
+
+# # Field aliases: short label (table headers and rows), full label (tooltips, followed by the unit of the scenario
+# #     type); translated when shown
+FIELD_ALIASES = {
+    f_id: {
+        k_short: QT_TR_NOOP('Id'),
+        k_full: QT_TR_NOOP('Identifier of the section')},
+    f_name: {
+        k_short: QT_TR_NOOP('Name'),
+        k_full: QT_TR_NOOP('Name of the section (used by the stop and go rules)')},
+    f_status: {
+        k_short: QT_TR_NOOP('Status'),
+        k_full: QT_TR_NOOP('Status: the section is ignored when it is set')},
+    f_type: {
+        k_short: QT_TR_NOOP('Type'),
+        k_full: QT_TR_NOOP('Type of link (0: connector between an OD node and the network)')},
+    f_width: {
+        k_short: QT_TR_NOOP('Width'),
+        k_full: QT_TR_NOOP('Width of the section')},
+    f_nb_lanes: {
+        k_short: QT_TR_NOOP('Lanes'),
+        k_full: QT_TR_NOOP('Number of lanes')},
+    f_max_density: {
+        k_short: QT_TR_NOOP('Max density'),
+        k_full: QT_TR_NOOP('Maximum density')},
+    f_fr_1w: {
+        k_short: QT_TR_NOOP('Flow rate 1 way'),
+        k_full: QT_TR_NOOP('Maximum flow rate, flows in one direction')},
+    f_fr_2w: {
+        k_short: QT_TR_NOOP('Flow rate 2 ways'),
+        k_full: QT_TR_NOOP('Maximum flow rate, flows in both directions')},
+    f_throughput: {
+        k_short: QT_TR_NOOP('Throughput'),
+        k_full: QT_TR_NOOP('Maximum throughput per lane')},
+    f_speed: {
+        k_short: QT_TR_NOOP('Free speed'),
+        k_full: QT_TR_NOOP('Free speed (without congestion)')},
+    f_area: {
+        k_short: QT_TR_NOOP('Area'),
+        k_full: QT_TR_NOOP('Area of the section (default: length x width)')},
+    f_pop_init: {
+        k_short: QT_TR_NOOP('Initial population'),
+        k_full: QT_TR_NOOP('People or vehicles in the section at time 0')},
+    f_one_way: {
+        k_short: QT_TR_NOOP('One way'),
+        k_full: QT_TR_NOOP('One way: drawing direction only when it is set')},
+    f_z_start: {
+        k_short: QT_TR_NOOP('Z start'),
+        k_full: QT_TR_NOOP('Altitude of the start of the section')},
+    f_z_end: {
+        k_short: QT_TR_NOOP('Z end'),
+        k_full: QT_TR_NOOP('Altitude of the end of the section')},
+    f_static: {
+        k_short: QT_TR_NOOP('Static'),
+        k_full: QT_TR_NOOP('Static assignment, both directions')},
+    f_static_d1: {
+        k_short: QT_TR_NOOP('Static 1'),
+        k_full: QT_TR_NOOP('Static assignment, drawing direction')},
+    f_static_d2: {
+        k_short: QT_TR_NOOP('Static 2'),
+        k_full: QT_TR_NOOP('Static assignment, opposite direction')},
+    f_od_id: {
+        k_short: QT_TR_NOOP('OD id'),
+        k_full: QT_TR_NOOP('Id of the OD node (ids of the OD matrix)')},
+}
 
 # #     data type of the fields of the network and OD-node layers (as in the templates)
 FIELD_TYPES = {
-    f_id:           int,
-    f_name:         str,
-    f_status:       str,
-    f_type:         int,
-    f_width:        float,
-    f_nb_lanes:     int,
-    f_max_density:  float,
-    f_fr_1w:        int,
-    f_fr_2w:        int,
-    f_throughput:   int,
-    f_speed:        float,
-    f_area:         float,
-    f_pop_init:     int,
-    f_one_way:      str,                # non-empty: drawing direction only
-    f_z_start:      float,
-    f_z_end:        float,
-    f_od_id:        int,
+    f_id: int,
+    f_name: str,
+    f_status: str,
+    f_type: int,
+    f_width: float,
+    f_nb_lanes: int,
+    f_max_density: float,
+    f_fr_1w: int,
+    f_fr_2w: int,
+    f_throughput: int,
+    f_speed: float,
+    f_area: float,
+    f_pop_init: int,
+    f_one_way: str,  # non-empty: drawing direction only
+    f_z_start: float,
+    f_z_end: float,
+    f_od_id: int,
 }
 
 # # Section fields of the network layers (named as the columns, case insensitive, see templates/), by scenario type
@@ -103,50 +170,55 @@ REQUIRED_FIELDS = {k_ped: (f_type, f_width, f_max_density, f_fr_1w, f_speed),
 #                   f_pop_init, f_z_start, f_z_end)
 NUMERIC_FIELDS = tuple([k for k, v in FIELD_TYPES.items() if v in (int, float)])
 
+# # Default values of the section fields, by scenario type and link type (LINK_TYPES), in the units of the scenario
+# #     type; copied in the scenarios (scenario.json), where they can be changed. Same values for every link type
+# #     for now: to be refined.
 DEFAULT_VALUES = {
     k_ped: {
-        f_type: 2,
-        f_width: 1,
-        f_max_density: 4,
-        f_fr_1w: 82,
-        f_fr_2w: 66,
-        f_speed: 1,
+        0: {f_width: 1, f_max_density: 4, f_fr_1w: 82, f_fr_2w: 66, f_speed: 1},    # connector
+        1: {f_width: 1, f_max_density: 4, f_fr_1w: 82, f_fr_2w: 66, f_speed: 1},    # flat ground
+        2: {f_width: 1, f_max_density: 4, f_fr_1w: 82, f_fr_2w: 66, f_speed: 1},    # ramp
+        3: {f_width: 1, f_max_density: 3, f_fr_1w: 66, f_fr_2w: 49, f_speed: 0.5},  # stairs
+        4: {f_width: 1, f_max_density: 4, f_fr_1w: 82, f_fr_2w: 66, f_speed: 2},    # escalator
+        5: {f_width: 1, f_max_density: 5, f_fr_1w: 82, f_fr_2w: 66, f_speed: 1},    # lift
     },
     k_cars: {
-        f_type: 2,
-        f_nb_lanes: 1,
-        f_throughput: 1800,
-        f_speed: 50,
-    }
+        0: {f_nb_lanes: 1, f_throughput: 600, f_speed: 50},     # connector
+        1: {f_nb_lanes: 1, f_throughput: 800, f_speed: 30},     # local road
+        2: {f_nb_lanes: 1, f_throughput: 1200, f_speed: 50},    # urban road
+        3: {f_nb_lanes: 1, f_throughput: 1800, f_speed: 70},    # main road
+        4: {f_nb_lanes: 1, f_throughput: 2100, f_speed: 130},   # highway
+    },
 }
-VEHICLE_LENGTH = 7.0                # m, average length of a vehicle in a queue (gap included): cars max density
+DEFAULT_LINK_TYPE = {k_ped: 1, k_cars: 2}  # link type given to the sections of an imported layer by default
+VEHICLE_LENGTH = 7.0  # m, average length of a vehicle in a queue (gap included): cars max density
 # # OD nodes -------------------------------------------------------------------------------------
-OD_FIELDS = (f_od_id, f_name)       # fields of the OD-node layers
+OD_FIELDS = (f_od_id, f_name)  # fields of the OD-node layers
 OD_REQUIRED_FIELDS = (f_od_id,)
-TEMPLATE_FILES = {k_network: 'network_{}.gpkg', k_od_nodes: 'od_nodes.gpkg'}   # in templates/ ({}: scenario type)
+TEMPLATE_FILES = {k_network: 'network_{}.gpkg', k_od_nodes: 'od_nodes.gpkg'}  # in templates/ ({}: scenario type)
 
 # # Paths ----------------------------------------------------------------------------------------
-f_origin = 'origin'                 # OD id
-f_destination = 'destination'       # OD id
-f_demand = 'demand'                 # people of the OD pair
-f_share = 'share'                   # share of the OD demand using the path
-f_profile = 'profile'               # demand profile number
-f_nodes = 'nodes'                   # list of node ids
-f_sections = 'sections'             # list of section indexes
-f_directions = 'directions'         # list: 1 = drawing direction of the section, 2 = opposite
-f_travel_time = 'travel_time'       # s, free flow, connector sections excluded
-f_via = 'via'                       # manual paths: list of (x, y) points to go through
+f_origin = 'origin'  # OD id
+f_destination = 'destination'  # OD id
+f_demand = 'demand'  # people of the OD pair
+f_share = 'share'  # share of the OD demand using the path
+f_profile = 'profile'  # demand profile number
+f_nodes = 'nodes'  # list of node ids
+f_sections = 'sections'  # list of section indexes
+f_directions = 'directions'  # list: 1 = drawing direction of the section, 2 = opposite
+f_travel_time = 'travel_time'  # s, free flow, connector sections excluded
+f_via = 'via'  # manual paths: list of (x, y) points to go through
 
 # # Stop and go ----------------------------------------------------------------------------------
-f_start, f_end, f_stop, f_go = 'start', 'end', 'stop', 'go'     # s
+f_start, f_end, f_stop, f_go = 'start', 'end', 'stop', 'go'  # s
 
 # # Cells ----------------------------------------------------------------------------------------
 f_section = 'section'
-f_sub = 'sub'                       # rank of the cell in its section
+f_sub = 'sub'  # rank of the cell in its section
 f_connector = 'connector'
-f_surface = 'surface'               # m2
+f_surface = 'surface'  # m2
 f_max_pop = 'max_population'
-f_capacity_1w = 'capacity_1w'       # people per time step
+f_capacity_1w = 'capacity_1w'  # people per time step
 f_capacity_2w = 'capacity_2w'
 
 # # Indicators (cells and dynamic layer) ---------------------------------------------------------
@@ -156,7 +228,7 @@ f_clearance_time = 'clearance_time'
 f_pop = 'population'
 f_pop_d1, f_pop_d2 = 'population_d1', 'population_d2'
 f_density = 'density'
-f_flow_rate = 'flow_rate'           # (quantity of UNITS)
+f_flow_rate = 'flow_rate'  # (quantity of UNITS)
 f_flow_rate_d1, f_flow_rate_d2 = 'flow_rate_d1', 'flow_rate_d2'
 f_speed_d1, f_speed_d2 = 'speed_d1', 'speed_d2'
 f_queue = 'queue'
@@ -166,17 +238,17 @@ f_flow_rate_max = 'flow_rate_max'
 f_flow_rate_max_d1, f_flow_rate_max_d2 = 'flow_rate_max_d1', 'flow_rate_max_d2'
 f_pop_peak, f_density_peak = 'pop_peak', 'density_peak'
 f_queue_max, f_queue_time = 'queue_max', 'queue_time'
-f_time_los = 'time_los_{}'          # formatted with the level of service letter
+f_time_los = 'time_los_{}'  # formatted with the level of service letter
 
 # # Working columns ------------------------------------------------------------------------------
 f_geometry = 'geometry'
-f_path = 'path'                     # path index
-f_leg = 'leg'                       # rank of a section in its path
-f_order = 'order'                   # rank of a cell along the path within its section
-f_u, f_v = 'u', 'v'                 # link start and end nodes
-f_cost = 'cost'                     # link travel time
-f_volume = 'volume'                 # people of a path
-f_flow = 'flow'                     # people leaving a cell during a step
+f_path = 'path'  # path index
+f_leg = 'leg'  # rank of a section in its path
+f_order = 'order'  # rank of a cell along the path within its section
+f_u, f_v = 'u', 'v'  # link start and end nodes
+f_cost = 'cost'  # link travel time
+f_volume = 'volume'  # people of a path
+f_flow = 'flow'  # people leaving a cell during a step
 
 # # Result files (``<scenario>_<kind>.parquet``) ------------------------------------------------
 l_sections, l_routes, l_cells, l_dynamic = 'sections', 'routes', 'cells', 'dynamic'
@@ -187,39 +259,39 @@ RESULT_KINDS = (l_sections, l_routes, l_cells, l_dynamic)
 # #     pedestrians). The engine computes in internal units (see engine.units): m, s, m/s, and the cross-section
 # #     size of a section (width in m, or lanes): densities per m per size unit, flow rates per s per size unit.
 UNITS = {
-    f_width:        'm',
-    f_nb_lanes:     'lane',
-    f_length:       'm',
-    f_area:         'sqm',
-    f_z_start:      'm',
-    f_z_end:        'm',
-    k_veh_length:   'm',
-    f_fr_1w:        'ppl/m/min',
-    f_fr_2w:        'ppl/m/min',
-    f_throughput:   'veh/h/lane',
-    f_time:         's',
+    f_width: 'm',
+    f_nb_lanes: 'lane',
+    f_length: 'm',
+    f_area: 'sqm',
+    f_z_start: 'm',
+    f_z_end: 'm',
+    k_veh_length: 'm',
+    f_fr_1w: 'ppl/m/min',
+    f_fr_2w: 'ppl/m/min',
+    f_throughput: 'veh/h/lane',
+    f_time: 's',
     f_speed: {
-        k_ped:  'm/s',
+        k_ped: 'm/s',
         k_cars: 'km/h',
     },
     f_max_density: {
-        k_ped:  'ppl/sqm',
+        k_ped: 'ppl/sqm',
         k_cars: 'veh/km/lane',
     },
     f_pop_init: {
-        k_ped:  'ppl',
+        k_ped: 'ppl',
         k_cars: 'veh',
     },
-    f_density: {                    # also: density indicators, curves, levels of service
-        k_ped:  'ppl/sqm',
+    f_density: {  # also: density indicators, curves, levels of service
+        k_ped: 'ppl/sqm',
         k_cars: 'veh/km/lane',
     },
-    f_flow_rate: {                  # also: flow rate indicators
-        k_ped:  'ppl/m/min',
+    f_flow_rate: {  # also: flow rate indicators
+        k_ped: 'ppl/m/min',
         k_cars: 'veh/h/lane',
     },
-    f_pop: {                        # also: static assignment, populations, queues
-        k_ped:  'ppl',
+    f_pop: {  # also: static assignment, populations, queues
+        k_ped: 'ppl',
         k_cars: 'veh',
     },
 }
@@ -229,35 +301,36 @@ UNIT_FACTORS = {'m': 1.0, 'lane': 1.0, 'sqm': 1.0, 's': 1.0, 'ppl': 1.0, 'veh': 
 TRANSLATED_UNITS = (QT_TR_NOOP('ppl'), QT_TR_NOOP('veh'), QT_TR_NOOP('lane'), QT_TR_NOOP('ppl/sqm'),
                     QT_TR_NOOP('ppl/m/min'), QT_TR_NOOP('veh/km/lane'), QT_TR_NOOP('veh/h/lane'))
 
+# # Link types (section field "type"), by scenario type: names translated when shown
 LINK_TYPES = {
     k_ped: {
-        0: 'Connector',
-        1: 'Flat ground',
-        2: 'Ramp',
-        3: 'Stairs',
-        4: 'Escalator',
-        5: 'Lift',
+        0: QT_TR_NOOP('Connector'),
+        1: QT_TR_NOOP('Flat ground'),
+        2: QT_TR_NOOP('Ramp'),
+        3: QT_TR_NOOP('Stairs'),
+        4: QT_TR_NOOP('Escalator'),
+        5: QT_TR_NOOP('Lift'),
     },
     k_cars: {
-        0: 'Connector',
-        1: 'Local road',
-        2: 'Urban road',
-        3: 'Main road',
-        4: 'Highway',
+        0: QT_TR_NOOP('Connector'),
+        1: QT_TR_NOOP('Local road'),
+        2: QT_TR_NOOP('Urban road'),
+        3: QT_TR_NOOP('Main road'),
+        4: QT_TR_NOOP('Highway'),
     }
 }
 
 # # Constants ------------------------------------------------------------------------------------
-CONNECTOR_TYPE = 0                                  # section type of the connectors (OD node - network)
-FRUIN_LOS = (0.31, 0.43, 0.72, 1.08, 2.17, 4.0)     # upper densities (ppl/m2) of levels of service A to F
-CARS_LOS = (7.0, 11.0, 16.0, 22.0, 28.0, 143.0)      # veh/km/lane, A to E as in the HCM (motorways), F up to jam
-LOS_LABELS = 'ABCDEFQ'                              # Q = beyond F
-MIN_DEMAND = 1e-5           # OD demand below this is ignored
-EMPTY = 1e-3                # people under which a cell or the network is empty
-OCCUPIED = 0.1              # people above which a cell counts as occupied / queuing in indicators
-TWO_WAY_SHARE = 0.02        # share of the minor direction above which the bi-directional capacity applies
-MIN_AREA = 0.1              # areas below this value are computed as length x width
-GPKG_START = '2000-01-01'   # date of time 0 in the QGIS temporal controller
+CONNECTOR_TYPE = 0  # section type of the connectors (OD node - network)
+FRUIN_LOS = (0.31, 0.43, 0.72, 1.08, 2.17, 4.0)  # upper densities (ppl/m2) of levels of service A to F
+CARS_LOS = (7.0, 11.0, 16.0, 22.0, 28.0, 143.0)  # veh/km/lane, A to E as in the HCM (motorways), F up to jam
+LOS_LABELS = 'ABCDEFQ'  # Q = beyond F
+MIN_DEMAND = 1e-5  # OD demand below this is ignored
+EMPTY = 1e-3  # people under which a cell or the network is empty
+OCCUPIED = 0.1  # people above which a cell counts as occupied / queuing in indicators
+TWO_WAY_SHARE = 0.02  # share of the minor direction above which the bi-directional capacity applies
+MIN_AREA = 0.1  # areas below this value are computed as length x width
+GPKG_START = '2000-01-01'  # date of time 0 in the QGIS temporal controller
 
 
 @dataclass(frozen=True)

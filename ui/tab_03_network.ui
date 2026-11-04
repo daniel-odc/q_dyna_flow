@@ -6,155 +6,215 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>400</width>
-    <height>500</height>
+    <width>460</width>
+    <height>560</height>
    </rect>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <layout class="QFormLayout" name="layoutLayers">
-     <item row="0" column="0">
-      <widget class="QLabel" name="label_1">
+    <layout class="QHBoxLayout" name="layoutZoom">
+     <item>
+      <widget class="QPushButton" name="pushZoom">
        <property name="text">
-        <string>Network (lines):</string>
+        <string>Zoom to current network</string>
        </property>
-      </widget>
-     </item>
-     <item row="0" column="1">
-      <widget class="QgsMapLayerComboBox" name="comboNetwork">
        <property name="toolTip">
-        <string>Layer of the sections (saved on disk: shapefile, GeoPackage...)</string>
+        <string>Shows only the network of the scenario among the networks of the project, and zooms to it</string>
        </property>
       </widget>
      </item>
-     <item row="1" column="0">
-      <widget class="QLabel" name="label_2">
-       <property name="text">
-        <string>OD nodes (points):</string>
+     <item>
+      <spacer name="spacerZoom">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
        </property>
-      </widget>
-     </item>
-     <item row="1" column="1">
-      <widget class="QgsMapLayerComboBox" name="comboOdNodes">
-       <property name="toolTip">
-        <string>Layer of the origin / destination nodes</string>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="0">
-      <widget class="QLabel" name="label_3">
-       <property name="text">
-        <string>OD id field:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="1">
-      <widget class="QgsFieldComboBox" name="comboOdId">
-       <property name="toolTip">
-        <string>Field identifying the OD nodes (ids of the OD matrix)</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="0">
-      <widget class="QLabel" name="label_4">
-       <property name="text">
-        <string>Node tolerance (m):</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="1">
-      <widget class="QDoubleSpinBox" name="spinTolerance">
-       <property name="toolTip">
-        <string>Section ends closer than this distance are the same node</string>
-       </property>
-       <property name="decimals">
-        <number>3</number>
-       </property>
-       <property name="singleStep">
-        <double>0.005</double>
-       </property>
-      </widget>
+      </spacer>
      </item>
     </layout>
    </item>
    <item>
-    <widget class="QLabel" name="label_5">
-     <property name="styleSheet">
-      <string notr="true">color: grey</string>
+    <widget class="QGroupBox" name="groupProperties">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
      </property>
-     <property name="text">
-      <string>Fields of the network layer:</string>
+     <property name="title">
+      <string>Set properties for selected links</string>
      </property>
+     <layout class="QVBoxLayout" name="layoutProperties">
+      <item>
+       <widget class="QTableWidget" name="tableProperties">
+        <property name="toolTip">
+         <string>Values written to the links selected on the map (empty cell: field not changed)</string>
+        </property>
+        <property name="verticalScrollBarPolicy">
+         <enum>Qt::ScrollBarAlwaysOff</enum>
+        </property>
+        <property name="selectionMode">
+         <enum>QAbstractItemView::NoSelection</enum>
+        </property>
+        <attribute name="verticalHeaderVisible">
+         <bool>false</bool>
+        </attribute>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="layoutPropertiesApply">
+        <item>
+         <spacer name="spacerProperties">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pushApplyProperties">
+          <property name="text">
+           <string>Apply</string>
+          </property>
+          <property name="toolTip">
+           <string>Write these values to the links selected on the map (the layer is saved)</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
     </widget>
    </item>
    <item>
-    <widget class="QTableWidget" name="tableFields">
+    <layout class="QHBoxLayout" name="layoutCheckDefaults">
+     <item>
+      <widget class="QCheckBox" name="checkDefaults">
+       <property name="text">
+        <string>Set default for missing values</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="labelMissing">
+       <property name="textInteractionFlags">
+        <set>Qt::TextSelectableByMouse</set>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="spacerCheckDefaults">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeType">
+        <enum>QSizePolicy::Expanding</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QFrame" name="frameDefaults">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <layout class="QVBoxLayout" name="layoutDefaults">
+      <property name="sizeConstraint">
+       <enum>QLayout::SetMaximumSize</enum>
+      </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QTableWidget" name="tableDefaults">
+        <property name="toolTip">
+         <string>Default value of each field (rows) for each link type (columns), saved with the scenario</string>
+        </property>
+        <property name="horizontalScrollBarPolicy">
+         <enum>Qt::ScrollBarAlwaysOff</enum>
+        </property>
+        <property name="verticalScrollMode">
+         <enum>QAbstractItemView::ScrollPerPixel</enum>
+        </property>
+        <property name="selectionMode">
+         <enum>QAbstractItemView::NoSelection</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="layoutDefaultsApply">
+        <item>
+         <spacer name="spacerDefaults">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pushApplyDefaults">
+          <property name="text">
+           <string>Apply</string>
+          </property>
+          <property name="toolTip">
+           <string>Set these defaults on every missing value of the network, by link type (the layer is saved)</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupAttributes">
+     <property name="title">
+      <string>Show network attributes</string>
+     </property>
      <property name="toolTip">
-      <string>Field of the network layer giving each attribute (TYPE 1 = boundary section)</string>
+      <string>Style of the network of the scenario on the map: one attribute (classes computed from its values) or the raw style</string>
      </property>
+     <layout class="QGridLayout" name="layoutAttributes"/>
     </widget>
-   </item>
-   <item>
-    <layout class="QHBoxLayout" name="layoutButtons">
-     <item>
-      <widget class="QPushButton" name="pushApply">
-       <property name="text">
-        <string>Apply and check</string>
-       </property>
-       <property name="toolTip">
-        <string>Use these layers and fields for the scenario and check the network</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushLoadLayers">
-       <property name="text">
-        <string>Load layers</string>
-       </property>
-       <property name="toolTip">
-        <string>Add the layers of the scenario to the map</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushShowNodes">
-       <property name="text">
-        <string>Show nodes</string>
-       </property>
-       <property name="toolTip">
-        <string>Add the nodes of the network to the map (temporary layer)</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
    </item>
    <item>
     <widget class="QLabel" name="labelInfo">
      <property name="textInteractionFlags">
       <set>Qt::TextSelectableByMouse</set>
      </property>
-     <property name="text">
-      <string/>
-     </property>
      <property name="wordWrap">
       <bool>true</bool>
      </property>
     </widget>
    </item>
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeType">
+      <enum>QSizePolicy::Expanding</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
   </layout>
  </widget>
- <customwidgets>
-  <customwidget>
-   <class>QgsMapLayerComboBox</class>
-   <extends>QComboBox</extends>
-   <header>qgsmaplayercombobox.h</header>
-  </customwidget>
-  <customwidget>
-   <class>QgsFieldComboBox</class>
-   <extends>QComboBox</extends>
-   <header>qgsfieldcombobox.h</header>
-  </customwidget>
- </customwidgets>
  <resources/>
  <connections/>
 </ui>

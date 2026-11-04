@@ -265,6 +265,10 @@ class ProjectTest(unittest.TestCase):
             loaded = Project.load(folder)
             self.assertEqual({n: s.type for n, s in loaded.scenarios.items()},
                              {'cars': cfg.k_cars, 'copy': cfg.k_cars, 'old': cfg.k_ped})
+            self.assertEqual(loaded.scenarios['old'].link_defaults, cfg.DEFAULT_VALUES[cfg.k_ped])    # default
+            loaded.scenarios['cars'].link_defaults[2][cfg.f_speed] = 30
+            loaded.save(names=['cars'])
+            self.assertEqual(Project.load(folder).scenarios['cars'].link_defaults[2][cfg.f_speed], 30)   # int keys
 
     def test_crs(self):
         line = lambda crs: gpd.GeoDataFrame(geometry=[LineString([(0, 0), (1, 0)])], crs=crs)

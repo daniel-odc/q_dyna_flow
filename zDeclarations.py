@@ -47,6 +47,10 @@ log_tag = 'Q Dyna Flow'     # tab of the QGIS log messages panel
 dir_styles = join(path_plugin, 'styles')
 styles = {'network': join(dir_styles, 'network.qml'), 'od_nodes': join(dir_styles, 'od_nodes.qml'),
           'static': join(dir_styles, 'static.qml'), 'static_per_direction': join(dir_styles, 'static_per_direction.qml')}
+# #     network attributes shown on the map (Network tab): symbology only, classes computed from the layer values
+attribute_styles = {field: join(dir_styles, f'network_{field}.qml')
+                    for field in ('type', 'speed', 'fr_1w', 'fr_2w', 'throughput', 'nb_lanes', 'max_density', 'width',
+                                  'area', 'pop_init', 'z_start', 'z_end')}
 
 # # Plugin icons ----------------------------------------------------:
 dir_icons = join(path_plugin, 'icons')
@@ -63,6 +67,7 @@ path_icons = {
     'help': join(dir_icons, 'help-50.png'),
     'import': join(dir_icons, 'upload-50.png'),
     'map': join(dir_icons, 'map-64.png'),
+    'odc': join(dir_icons, 'odc_green-16.png'),
     'pick': join(dir_icons, 'gps-50.png'),
     'quit': join(dir_icons, 'quit-50.png'),
     'refresh': join(dir_icons, 'refresh-50.png'),
@@ -70,7 +75,8 @@ path_icons = {
     'rename': join(dir_icons, 'fix-50.png'),
     'run': join(dir_icons, 'next-50.png'),
     'update': join(dir_icons, 'update-50.png'),
-    'odc': join(dir_icons, 'odc_green-16.png'),
+    'zoom_in': join(dir_icons, 'zoom-in-50.png'),
+    'zoom_in': join(dir_icons, 'zoom-in-50.png'),
 }
 icons = {}
 if pyqt_import is True:
@@ -92,23 +98,27 @@ files_filters = {
 }
 
 # # Layer fields ------------------------------------------------------:
-# #     labels of the fields of the network and OD-node layers (followed by the unit of the scenario type)
-field_labels = {
-    'id': tr('Id'), 'name': tr('Name'), 'status': tr('Status (disabled if set)'), 'type': tr('Type (0 = connector)'),
-    'width': tr('Width'), 'nb_lanes': tr('Number of lanes'), 'max_density': tr('Max density'),
-    'fr_1w': tr('Flow rate 1 way'), 'fr_2w': tr('Flow rate 2 ways'), 'throughput': tr('Throughput per lane'),
-    'speed': tr('Free speed'), 'area': tr('Area'), 'pop_init': tr('Initial population'),
-    'one_way': tr('One way (drawing direction)'), 'z_start': tr('Z start'), 'z_end': tr('Z end'),
-    'od_id': tr('OD id (ids of the OD matrix)'),
-}
+# #     labels of the fields of the network and OD-node layers: engine.config.FIELD_ALIASES (translated here)
 no_unit_labels = ('nb_lanes',)       # the unit is in the label
 
 
-def field_label(field, scenario_type):
-    """Label of a layer field, with its unit for the scenario type"""
-    from .engine import units
-    label = field_labels.get(field, field)
+def field_label(field):
+    """Short label of a layer field (table headers and rows)"""
+    from .engine import config as cfg
+    return tr(cfg.FIELD_ALIASES[field][cfg.k_short]) if field in cfg.FIELD_ALIASES else field
+
+
+def field_tooltip(field, scenario_type):
+    """Full label of a layer field, with its unit for the scenario type (tooltips)"""
+    from .engine import config as cfg, units
+    label = tr(cfg.FIELD_ALIASES[field][cfg.k_full]) if field in cfg.FIELD_ALIASES else field
     return label if field in no_unit_labels else units.label(label, field, scenario_type)
+
+
+def link_types(scenario_type):
+    """{link type: name} of a scenario type (translated)"""
+    from .engine import config as cfg, units
+    return {code: tr(name) for code, name in cfg.LINK_TYPES[units.base_type(scenario_type)].items()}
 
 
 # # Results styling ---------------------------------------------------:

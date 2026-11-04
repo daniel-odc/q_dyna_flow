@@ -2,7 +2,7 @@
 """
 /***************************************************************************
  Q Dyna Flow
- UI Network tab: network and OD-node layers of the scenario, field mapping, checks
+ UI Network tab: zoom to the network of the scenario, properties of the selected links, defaults of the missing values
                               -------------------
     Project     :   QDynaFlow
     Version     :   0.1
@@ -12,14 +12,15 @@
  ***************************************************************************/
 """
 import logging
-from pathlib import Path
 
-from qgis.core import QgsMapLayerProxyModel
-from qgis.gui import QgsFieldComboBox
-from qgis.PyQt.QtWidgets import QTableWidgetItem
+from qgis.core import QgsExpression
+from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtWidgets import (QButtonGroup, QComboBox, QHeaderView, QRadioButton, QSizePolicy,
+                                 QTableWidgetItem)
 
-from .engine import config as cfg, units, QDynaFlowError
-from .engine.network import find_column
+from .engine import config as cfg, units
+from . import plugin_settings
 from . import qgis_layers as ql
 from . import ui_utils as uiu
 from .tab_00_base import TabBase
@@ -28,11 +29,25 @@ from . import zDeclarations as zd
 
 log = logging.getLogger(__name__)
 
+# # Fields of the properties of the links, in this order (those of the scenario type)
+PROPERTY_FIELDS = (cfg.f_type, cfg.f_speed, cfg.f_fr_1w, cfg.f_throughput, cfg.f_fr_2w, cfg.f_nb_lanes,
+                   cfg.f_max_density, cfg.f_width, cfg.f_area, cfg.f_pop_init, cfg.f_one_way, cfg.f_z_start,
+                   cfg.f_z_end, cfg.f_name, cfg.f_status)
+# #     fields without default value by link type
+NO_DEFAULT_FIELDS = (cfg.f_type, cfg.f_name, cfg.f_status, cfg.f_one_way)
+# #     decimals of the decimal fields (a dictionary when they depend on the scenario type; others: DECIMALS)
+FIELD_DECIMALS = {cfg.f_speed: {cfg.k_ped: 1, cfg.k_cars: 0}, cfg.f_max_density: 1, cfg.f_width: 2,
+                  cfg.f_z_start: 2, cfg.f_z_end: 2}
+DECIMALS = 3
+# # Network attributes on the map: radio buttons per row, key of the raw style (base style of the network)
+ATTRIBUTE_COLUMNS = 4
+RAW_STYLE = ''
+LABELED_ON_CONNECTORS = (cfg.f_width,)          # attributes labelled on the connectors too (others: not)
 
 
 class TabNetwork(TabBase):
     """
-    Network tab
+    Network tab: edits the network layer of the scenario (loaded in QGIS); the changes are saved in the layer
     :param parent: main UI logic (`UiLogic`)
     """
     UI_FILE = 'tab_03_network.ui'
@@ -40,89 +55,51 @@ class TabNetwork(TabBase):
     def __init__(self, parent=None):
         super().__init__(parent)
 
+        # # Attributes:
+        self.property_widgets, self.default_widgets = {}, {}    # {field: editor}, {(link type, field): editor}
+        self._tables_for = None                                 # (scenario name, type) of the tables
+
         # # UI widgets:
-        self.comboNetwork.setFilters(QgsMapLayerProxyModel.LineLayer)
-        self.comboOdNodes.setFilters(QgsMapLayerProxyModel.PointLayer)
-        self.comboOdId.setLayer(self.comboOdNodes.currentLayer())
-        self.tableFields.setColumnCount(2)
-        self.tableFields.setHorizontalHeaderLabels([tr('Attribute'), tr('Field')])
-        self.field_combos, self.fields_type = {}, None
-        self._fill_fields(cfg.SCENARIO_TYPES[0])
+        self.pushZoom.setIcon(QIcon(zd.icons['zoom_in']))
+        self.frameDefaults.hide()
+        # #     the defaults table takes the free height when shown; the bottom spacer (pushing everything up) otherwise
+        layout = self.layout()
+        layout.setStretchFactor(self.frameDefaults, 1)
+        self._spacer = next(item.spacerItem() for item in (layout.itemAt(i) for i in reversed(range(layout.count())))
+                            if item.spacerItem())
 
         # # Connect to actions:
-        self.comboNetwork.layerChanged.connect(self._network_layer_changed)
-        self.comboOdNodes.layerChanged.connect(self._od_layer_changed)
-        self.pushApply.clicked.connect(self._apply)
-        self.pushLoadLayers.clicked.connect(self.load_layers)
-        self.pushShowNodes.clicked.connect(self._show_nodes)
+        self.pushZoom.clicked.connect(self._zoom)
+        self.pushApplyProperties.clicked.connect(self._apply_properties)
+        self.checkDefaults.toggled.connect(self._defaults_toggled)
+        self.pushApplyDefaults.clicked.connect(self._apply_defaults)
+        self.attribute_buttons = QButtonGroup(self)                # radio buttons of the attributes on the map
+        self.attribute_buttons.buttonClicked.connect(self._show_attributes)
 
-    def _fill_fields(self, scenario_type):
-        """One row per section field of the scenario type, labelled with its unit"""
-        self.fields_type = scenario_type
-        fields = cfg.SECTION_FIELDS[units.base_type(scenario_type)]
-        self.tableFields.setRowCount(len(fields))
-        self.field_combos = {}
-        for row, column in enumerate(fields):
-            label = zd.field_label(column, scenario_type)
-            self.tableFields.setItem(row, 0, uiu.read_only(QTableWidgetItem(label)))
-            combo = QgsFieldComboBox()
-            combo.setAllowEmptyFieldName(True)
-            self.tableFields.setCellWidget(row, 1, combo)
-            self.field_combos[column] = combo
-        self.tableFields.resizeColumnsToContents()
+    # # Network layer ---------------------------------------------------------------
+    @property
+    def _fields(self):
+        """Fields of the scenario type, in the order of the tables"""
+        fields = cfg.SECTION_FIELDS[units.base_type(self.scenario.type)]
+        return [field for field in PROPERTY_FIELDS if field in fields]
 
-    def _network_layer_changed(self, layer, fields=None):
-        """Binds the field combos to the layer and selects the default (or given) fields"""
-        fields = fields or {}
-        names = [f.name() for f in layer.fields()] if layer is not None else []
-        for column, combo in self.field_combos.items():
-            combo.setLayer(layer)
-            match = find_column(names, fields.get(column) or column)
-            combo.setField(match or '')
+    def _decimals(self, field):
+        if cfg.FIELD_TYPES.get(field) is int:
+            return 0
+        decimals = FIELD_DECIMALS.get(field, DECIMALS)
+        return decimals.get(units.base_type(self.scenario.type), DECIMALS) if isinstance(decimals, dict) else decimals
 
-    def _od_layer_changed(self, layer, field=None):
-        self.comboOdId.setLayer(layer)
-        names = [f.name() for f in layer.fields()] if layer is not None else []
-        self.comboOdId.setField(find_column(names, field or cfg.f_od_id) or '')
+    def _layer_field(self, field):
+        """Name of a standard field in the network layer of the scenario"""
+        return (self.scenario.sources.get(cfg.k_fields) or {}).get(field) or field
 
-    @uiu.waiting(tr('Building the network...'))
-    def _apply(self):
-        """Stores the layers and fields in the scenario, then builds the network"""
-        network, od_nodes = self.comboNetwork.currentLayer(), self.comboOdNodes.currentLayer()
-        if network is None or od_nodes is None:
-            uiu.show_message(self, tr('Select the network and OD-node layers.'), error=True)
-            return
-        files = [Path(ql.layer_source(layer).partition('|')[0]) if ql.is_file_layer(layer) else None
-                 for layer in (network, od_nodes)]
-        if any(f is None or f.suffix.lower() != '.gpkg' or f.parent.resolve() != self.project.layers_folder.resolve()
-               for f in files):
-            uiu.show_message(self, tr('The layers must be GeoPackages of the project layers folder ({folder}).').format(
-                folder=self.project.layers_folder), error=True)
-            return
-        s = self.scenario
-        s.sources = {cfg.k_network: files[0].name, cfg.k_od_nodes: files[1].name,
-                     cfg.k_fields: {c: combo.currentField() for c, combo in self.field_combos.items()
-                                    if combo.currentField()},
-                     cfg.k_od_id_field: self.comboOdId.currentField()}
-        s.settings = s.settings.replace(node_tolerance=self.spinTolerance.value())
-        self.save()
-        self._check()
-
-    def _check(self):
-        """Builds the network of the scenario and shows its description (or the error)"""
-        try:
-            network = self.scenario.load_sources(self.project.layers_folder, self.project.crs)
-        except (QDynaFlowError, OSError, KeyError, ValueError) as error:
-            uiu.set_status(self.labelInfo, tr('Network not valid: {error}').format(error=error), 'error')
-            return False
-        sections = network.sections
-        connectors = int(network.is_connector().sum())
-        uiu.set_status(self.labelInfo, tr('{sections} sections ({connectors} connectors), {nodes} nodes, {od_nodes} '
-                                          'OD nodes, total length {length:.0f} m.').format(
-            sections=len(sections), connectors=connectors, nodes=len(network.nodes),
-            od_nodes=len(self.scenario.demand.od_nodes), length=sections[cfg.f_length].sum()), 'ok')
-        self._parent.update_all_tabs(exclude=self)
-        return True
+    def _network_layer(self, load=False):
+        """Network layer of the scenario in the QGIS project (loaded if `load`), else None"""
+        source = self.scenario.sources.get(cfg.k_network)
+        if not source:
+            return None
+        source = ql.absolute_source(source, self.project.layers_folder)
+        return ql.load_layer(source, zd.styles['network']) if load else ql.find_layer(source)
 
     def load_layers(self):
         """Adds the network and OD-node layers of the scenario to the map (with their style)"""
@@ -135,37 +112,294 @@ class TabNetwork(TabBase):
                                                                                     layer=source))
         self.refresh_ui()
 
-    @uiu.waiting(tr('Building the network...'))
-    def _show_nodes(self):
-        if self.scenario.network is None and not self._check():
+    def _zoom(self):
+        """Only the network of the scenario ticked among the networks of the project, and zoomed to"""
+        layer = self._network_layer(load=True)
+        if layer is None:
+            uiu.set_status(self.labelInfo, tr('The network layer of the scenario is not found.'), 'error')
             return
-        nodes = self.scenario.network.nodes.assign(node=lambda frame: frame.index)
-        ql.frame_to_memory_layer(nodes, tr('{name} - nodes').format(name=self.scenario.name), replace=True)
+        ql.show_only(layer, ql.network_layers(self.project.layers_folder), self.iface.mapCanvas())
+        self.iface.setActiveLayer(layer)
+        self._update_missing()
+        uiu.set_status(self.labelInfo, '')
 
+    def _edited(self, message):
+        """The network layer changed: network built again at its next use, checks done again"""
+        self.scenario.network = None
+        shown = self.attribute_buttons.checkedButton()
+        if shown is not None and shown.property('field') != RAW_STYLE:
+            self._show_attributes(shown, quiet=True)            # classes of the new values
+        self._update_missing()
+        uiu.set_status(self.labelInfo, message, 'ok')
+        self._parent.update_all_tabs(exclude=self)
+
+    # # Properties of the selected links -------------------------------------------------
+    def _fill_properties(self):
+        """One column per field; the type combo fills the other cells with the defaults of the link type"""
+        fields, scenario_type = self._fields, self.scenario.type
+        self.tableProperties.clear()
+        self.tableProperties.setColumnCount(len(fields))
+        self.tableProperties.setRowCount(1)
+        self.property_widgets = {}
+        for column, field in enumerate(fields):
+            header = QTableWidgetItem(zd.field_label(field))
+            header.setToolTip(zd.field_tooltip(field, scenario_type))
+            self.tableProperties.setHorizontalHeaderItem(column, header)
+            if field == cfg.f_type:
+                widget = QComboBox()
+                widget.setFrame(False)
+                for code, name in zd.link_types(scenario_type).items():
+                    widget.addItem(f'{code} - {name}', code)
+                widget.setCurrentIndex(max(widget.findData(cfg.DEFAULT_LINK_TYPE[units.base_type(scenario_type)]), 0))
+                widget.currentIndexChanged.connect(self._type_changed)
+            else:
+                widget = uiu.value_widget(cfg.FIELD_TYPES.get(field, str), decimals=self._decimals(field))
+            widget.setToolTip(zd.field_tooltip(field, scenario_type))
+            self.tableProperties.setCellWidget(0, column, widget)
+            self.property_widgets[field] = widget
+        self.tableProperties.resizeColumnsToContents()
+        self._fit_height(self.tableProperties)
+        self._type_changed()
+
+    def _type_changed(self):
+        """Defaults of the link type chosen in the properties ('none' for the fields without default)"""
+        defaults = self.scenario.link_defaults.get(self.property_widgets[cfg.f_type].currentData(), {})
+        for field, widget in self.property_widgets.items():
+            if field != cfg.f_type:
+                uiu.set_widget_value(widget, defaults.get(field))
+
+    def _selected_links(self):
+        """Feature ids of the links selected in the network layer of the scenario (None and a warning if none)"""
+        layer = self._network_layer()
+        if layer is None:
+            message = tr('Load the network of the scenario ("Zoom to current network") and select links on the map.')
+            uiu.set_status(self.labelInfo, message, 'warning')
+            uiu.show_warning(self, message)
+            return None, None
+        ids = layer.selectedFeatureIds()
+        if not ids:
+            active = self.iface.activeLayer()
+            other = active is not None and active.id() != layer.id() and getattr(active, 'selectedFeatureCount',
+                                                                                 lambda: 0)()
+            if other:
+                message = tr('The selection is on another layer ({layer}): select links of the network of the '
+                             'scenario ({network}).').format(layer=active.name(), network=layer.name())
+            else:
+                message = tr('No link selected in the network of the scenario ({network}).').format(
+                    network=layer.name())
+            uiu.set_status(self.labelInfo, message, 'warning')
+            uiu.show_warning(self, message)
+            return None, None
+        return layer, ids
+
+    def _value_text(self, field, value):
+        """Value of a field shown to the user, with its unit: 'Flat ground', '1.2 m/s'"""
+        if field == cfg.f_type:
+            return zd.link_types(self.scenario.type).get(value, str(value))
+        text = f'{value:.{self._decimals(field)}f}' if isinstance(value, float) else str(value)
+        unit = '' if field in zd.no_unit_labels else units.unit_text(field, self.scenario.type)
+        return f'{text} {unit}' if unit else text
+
+    def _apply_properties(self):
+        """Writes the values to the selected links, once confirmed (the values listed)"""
+        layer, ids = self._selected_links()
+        if layer is None:
+            return
+        values = {field: (widget.currentData() if field == cfg.f_type else uiu.widget_value(widget))
+                  for field, widget in self.property_widgets.items()}
+        values = {field: value for field, value in values.items() if value is not None}
+        if not values:
+            uiu.show_warning(self, tr('No value to write: fill at least one cell.'))
+            return
+        summary = '\n'.join(f'{zd.field_label(field)}: {self._value_text(field, value)}'
+                            for field, value in values.items())
+        question = tr('Update {count} selected links of {network} with these values?').format(
+            count=len(ids), network=layer.name())
+        if not uiu.ask_yes_no(self, f'{question}\n\n{summary}'):
+            return
+        values = {self._layer_field(field): value for field, value in values.items()}
+        try:
+            with uiu.busy(self, tr('Writing the properties...')):
+                count = ql.set_values(layer, ids, values)
+        except OSError as error:
+            uiu.set_status(self.labelInfo, str(error), 'error')
+            return
+        self._edited(tr('{count} links updated.').format(count=count))
+
+    # # Defaults of the missing values ------------------------------------------------------
+    def _fill_defaults(self):
+        """Rows: fields, columns: link types, cells: defaults of the scenario (saved when changed)"""
+        scenario_type = self.scenario.type
+        types = zd.link_types(scenario_type)
+        fields = [field for field in self._fields if field not in NO_DEFAULT_FIELDS]
+        self.tableDefaults.clear()
+        self.tableDefaults.setRowCount(len(fields))
+        self.tableDefaults.setColumnCount(len(types))
+        self.default_widgets = {}
+        for column, (code, name) in enumerate(types.items()):
+            header = QTableWidgetItem(name)
+            header.setToolTip(tr('Link type {code}').format(code=code))
+            self.tableDefaults.setHorizontalHeaderItem(column, header)
+        for row, field in enumerate(fields):
+            header = QTableWidgetItem(zd.field_label(field))
+            header.setToolTip(zd.field_tooltip(field, scenario_type))
+            self.tableDefaults.setVerticalHeaderItem(row, header)
+            for column, code in enumerate(types):
+                widget = uiu.value_widget(cfg.FIELD_TYPES.get(field, str),
+                                          self.scenario.link_defaults.get(code, {}).get(field), self._decimals(field))
+                for signal in ('textChanged', 'valueChanged'):
+                    if hasattr(widget, signal):
+                        getattr(widget, signal).connect(lambda *_, c=code, f=field: self._default_changed(c, f))
+                self.tableDefaults.setCellWidget(row, column, widget)
+                self.default_widgets[(code, field)] = widget
+        self.tableDefaults.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.tableDefaults.resizeRowsToContents()
+        self._fit_height(self.tableDefaults, min_rows=3)
+
+    def _defaults_toggled(self, shown):
+        """Defaults shown: their table takes the free height (the spacer stops expanding); else the spacer does"""
+        self.frameDefaults.setVisible(shown)
+        self._spacer.changeSize(20, 0 if shown else 40, QSizePolicy.Minimum,
+                                QSizePolicy.Minimum if shown else QSizePolicy.Expanding)
+        self.layout().invalidate()
+
+    @staticmethod
+    def _fit_height(table, min_rows=None):
+        """Height of the table: its rows (the vertical spacer of the tab takes the rest); with `min_rows`, the table
+        can shrink down to these rows (then it scrolls) instead of making the window taller"""
+        heights = [table.rowHeight(row) for row in range(table.rowCount())]
+        frame = table.horizontalHeader().sizeHint().height() + 2 * table.frameWidth()
+        if table.horizontalScrollBarPolicy() != Qt.ScrollBarAlwaysOff:
+            frame += table.horizontalScrollBar().sizeHint().height()
+        table.setMaximumHeight(frame + sum(heights))
+        table.setMinimumHeight(frame + sum(heights[:min_rows]) if min_rows is not None else frame + sum(heights))
+
+    def _default_changed(self, code, field):
+        """A default value changed: saved with the scenario"""
+        value = uiu.widget_value(self.default_widgets[(code, field)])
+        values = self.scenario.link_defaults.setdefault(code, {})
+        if value is None:
+            values.pop(field, None)
+        else:
+            values[field] = value
+        self.save()
+
+    def _update_missing(self):
+        """Number of links with a missing value in a mandatory field, next to the defaults (none if the network is
+        not loaded)"""
+        layer = self._network_layer() if self.scenario is not None else None
+        if layer is None:
+            uiu.set_status(self.labelMissing, '')
+            return
+        fields = cfg.REQUIRED_FIELDS[units.base_type(self.scenario.type)]
+        count = ql.count_missing(layer, [self._layer_field(field) for field in fields],
+                                 self._layer_field(cfg.f_status))
+        uiu.set_status(self.labelMissing, tr('({count} links with missing values on mandatory fields)').format(
+            count=count), 'error' if count else 'ok')
+        self.labelMissing.setToolTip(tr('Mandatory fields: {fields} (links ignored by their status left out)').format(
+            fields=', '.join(zd.field_label(field) for field in fields)))
+
+    @uiu.waiting(tr('Setting the missing values...'))
+    def _apply_defaults(self):
+        layer = self._network_layer()
+        if layer is None:
+            uiu.set_status(self.labelInfo, tr('Load the network of the scenario ("Zoom to current network").'),
+                           'warning')
+            return
+        defaults = {code: {self._layer_field(field): value for field, value in values.items()}
+                    for code, values in self.scenario.link_defaults.items()}
+        try:
+            count, unknown = ql.fill_missing(layer, defaults, self._layer_field(cfg.f_type))
+        except OSError as error:
+            uiu.set_status(self.labelInfo, str(error), 'error')
+            return
+        message = tr('{count} missing values set.').format(count=count)
+        if unknown:
+            message += ' ' + tr('{count} links without a known type: not changed.').format(count=unknown)
+        self._edited(message)
+
+    # # Network attributes on the map ----------------------------------------------------
+    def _fill_attributes(self):
+        """One radio button per attribute of the scenario type with a style, after the raw style (none checked: the
+        style of the layer is not changed until one is clicked)"""
+        for button in self.attribute_buttons.buttons():
+            self.attribute_buttons.removeButton(button)
+            self.layoutAttributes.removeWidget(button)
+            button.setParent(None)                              # removed now (deleteLater: still drawn meanwhile)
+        fields = [RAW_STYLE] + [field for field in self._fields if field in zd.attribute_styles]
+        for index, field in enumerate(fields):
+            if field == RAW_STYLE:
+                button = QRadioButton(tr('Raw style'))
+                button.setToolTip(tr('Base style of the network'))
+            else:
+                button = QRadioButton(zd.field_label(field))
+                button.setToolTip(zd.field_tooltip(field, self.scenario.type))
+            button.setProperty('field', field)
+            self.attribute_buttons.addButton(button)
+            self.layoutAttributes.addWidget(button, index // ATTRIBUTE_COLUMNS, index % ATTRIBUTE_COLUMNS)
+
+    def _show_attributes(self, button, quiet=False):
+        """Style of the network layer: raw, or the attribute of the button (classes computed from its values)"""
+        field = button.property('field')
+        layer = self._network_layer(load=not quiet)
+        if layer is None:
+            if not quiet:
+                uiu.set_status(self.labelInfo, tr('The network layer of the scenario is not found.'), 'error')
+            return
+        if field == RAW_STYLE:
+            ql.apply_base_style(layer, zd.styles['network'])
+            message = ''
+        else:
+            labels = zd.link_types(self.scenario.type) if field == cfg.f_type else None
+            try:
+                count = ql.apply_attribute_style(layer, zd.attribute_styles[field], self._layer_field(field), labels,
+                                                 self._decimals(field), self._label_expression(field, labels),
+                                                 plugin_settings.get('max_zoom_labels'))
+            except OSError as error:
+                uiu.set_status(self.labelInfo, str(error), 'error')
+                return
+            message = '' if count else tr('No value of {field} in the network.').format(field=zd.field_label(field))
+        if not quiet:
+            self._update_missing()                              # the layer may have just been loaded
+            uiu.set_status(self.labelInfo, message, 'warning' if message else None)
+
+    def _label_expression(self, field, labels=None):
+        """QGIS expression of the labels of an attribute: its value and unit ('1.2 m/s'), the link type with its name
+        ('1 (Flat ground)'); no label on the connectors, except their width"""
+        column = QgsExpression.quotedColumnRef(self._layer_field(field))
+        if labels:
+            cases = ' '.join(f'WHEN {column} = {code} THEN {QgsExpression.quotedString(f"{code} ({name})")}'
+                             for code, name in labels.items())
+            text = f'CASE {cases} ELSE to_string({column}) END'
+        else:
+            unit = '' if field in zd.no_unit_labels else units.unit_text(field, self.scenario.type)
+            text = f'format_number({column}, {self._decimals(field)})'
+            text = f"{text} || {QgsExpression.quotedString(' ' + unit)}" if unit else text
+        if field in LABELED_ON_CONNECTORS:
+            return text
+        type_column = QgsExpression.quotedColumnRef(self._layer_field(cfg.f_type))
+        return f'CASE WHEN {type_column} = {cfg.CONNECTOR_TYPE} THEN NULL ELSE {text} END'
+
+    def restyle_attributes(self):
+        """The attribute shown on the map styled again (settings changed)"""
+        shown = self.attribute_buttons.checkedButton()
+        if self.scenario is not None and shown is not None and shown.property('field') != RAW_STYLE:
+            self._show_attributes(shown, quiet=True)
+
+    # # Refresh -----------------------------------------------------------------------
     def _reset_ui(self):
         self.labelInfo.setText('')
 
     def refresh_ui(self):
-        """Selects the layers and fields of the scenario"""
+        """Tables of the scenario type (built again for another scenario)"""
         super().refresh_ui()
+        self._update_missing()
         if self.scenario is None:
+            self._tables_for = None
             return
-        sources, root = self.scenario.sources, self.project.layers_folder
-        if self.scenario.type != self.fields_type:
-            self._fill_fields(self.scenario.type)
-        self.spinTolerance.setValue(self.scenario.settings.node_tolerance)
-        for key, combo in ((cfg.k_network, self.comboNetwork), (cfg.k_od_nodes, self.comboOdNodes)):
-            layer = ql.find_layer(ql.absolute_source(sources[key], root)) if sources.get(key) else None
-            if layer is not None:
-                combo.setLayer(layer)
-        self._network_layer_changed(self.comboNetwork.currentLayer(), sources.get(cfg.k_fields))
-        self._od_layer_changed(self.comboOdNodes.currentLayer(), sources.get(cfg.k_od_id_field))
-        if sources.get(cfg.k_network) and self.scenario.network is not None:
-            n = self.scenario.network
-            uiu.set_status(self.labelInfo, tr('{sections} sections, {nodes} nodes.').format(
-                sections=len(n.sections), nodes=len(n.nodes)))
-        elif sources.get(cfg.k_network):
-            uiu.set_status(self.labelInfo, tr('Network not built: click "Apply and check".'), 'warning')
-        else:
-            uiu.set_status(self.labelInfo, tr('Select the layers of the scenario.'), 'warning')
-
+        if self._tables_for != (self.scenario.name, self.scenario.type):
+            self._tables_for = (self.scenario.name, self.scenario.type)
+            self._fill_properties()
+            self._fill_defaults()
+            self._fill_attributes()
+            self.labelInfo.setText('')

@@ -35,6 +35,7 @@ ui_utils.py             dialogs, table filling, formatting
 zDeclarations.py        interface constants (icons, footer, file filters, colours, labels)
 translation.py          language of the interface: loads i18n/q_dyna_flow_<language>.qm, tr()
 plugin_settings.py      user settings (<QGIS profile>/q_dyna_flow/user_settings.json), Plugin settings dialog
+simulation_settings.py  Simulation settings dialog: run settings of the current scenario (node tolerance)
 i18n/                   translation files and update_translations.py
 ui/                     Qt Designer files of the tabs and widgets
 templates/              empty network (per scenario type) and OD-node layers: the standard fields

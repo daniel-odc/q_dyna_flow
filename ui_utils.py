@@ -17,12 +17,14 @@ import math
 import re
 from contextlib import contextmanager
 
+from qgis.PyQt import QtWidgets
 from qgis.PyQt.QtCore import Qt
-from qgis.PyQt.QtGui import QColor
+from qgis.PyQt.QtGui import QColor, QValidator
 from qgis.PyQt.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessageBox, QProgressDialog, \
     QTableWidgetItem
 
 from . import plugin_settings
+from .translation import tr
 from . import zDeclarations as zd
 
 HEADER_COLOR = QColor('#eeeeee')
@@ -38,6 +40,69 @@ def natural_key(name):
 
 def sorted_names(names):
     return sorted(names, key=natural_key)
+
+
+# # Editors of field values ------------------------------------------------------
+NO_VALUE = -1               # minimum of the integer spin boxes: no value (empty cell)
+MAX_VALUE = 1e9
+
+
+class _EmptyMinimum:
+    """Spin box whose minimum is no value: shown as an empty text, and an empty text gives it"""
+
+    def textFromValue(self, value):
+        return '' if value == self.minimum() else super().textFromValue(value)
+
+    def valueFromText(self, text):
+        return self.minimum() if not text.strip() else super().valueFromText(text)
+
+    def validate(self, text, position):
+        if not text.strip():
+            return QValidator.Acceptable, text, position
+        return super().validate(text, position)
+
+
+class SpinBox(_EmptyMinimum, QtWidgets.QSpinBox):
+    pass
+
+
+class DoubleSpinBox(_EmptyMinimum, QtWidgets.QDoubleSpinBox):
+    pass
+
+
+def value_widget(field_type, value=None, decimals=3):
+    """Editor of a field value, of its type (int, float or str); `value`: initial value (None: no value, empty cell);
+    `decimals` of the float values"""
+    if field_type is str:
+        widget = QtWidgets.QLineEdit('' if value is None else str(value))
+        widget.setFrame(False)                      # editors in table cells: the grid frames them
+        return widget
+    if field_type is int:
+        widget = SpinBox()
+        widget.setRange(NO_VALUE, int(MAX_VALUE))
+    else:
+        widget = DoubleSpinBox()
+        widget.setDecimals(decimals)
+        widget.setRange(-MAX_VALUE, MAX_VALUE)       # negative values allowed (altitudes): the minimum is no value
+    widget.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)     # no up/down arrows (the keyboard arrows work)
+    widget.setFrame(False)
+    widget.setValue(widget.minimum() if value is None else value)
+    return widget
+
+
+def set_widget_value(widget, value):
+    """Shows `value` in an editor of value_widget() (None: no value)"""
+    if isinstance(widget, QtWidgets.QLineEdit):
+        widget.setText('' if value is None else str(value))
+    else:
+        widget.setValue(widget.minimum() if value is None else value)
+
+
+def widget_value(widget):
+    """Value of an editor of value_widget() (None: no value)"""
+    if isinstance(widget, QtWidgets.QLineEdit):
+        return widget.text().strip() or None
+    return None if widget.value() == widget.minimum() else widget.value()
 
 
 # # Wait box --------------------------------------------------------------------
@@ -187,3 +252,8 @@ def ask_yes_no(parent, message):
 def show_message(parent, message, error=False):
     with _normal_cursor():
         (QMessageBox.critical if error else QMessageBox.information)(parent, zd.app_name, message)
+
+
+def show_warning(parent, message):
+    with _normal_cursor():
+        QMessageBox.warning(parent, zd.app_name, message)

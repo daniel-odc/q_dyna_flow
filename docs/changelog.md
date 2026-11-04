@@ -40,6 +40,18 @@
   layers folder of their project (runs of scenarios not built yet). OD nodes closer than the tolerance named.
   Duplicated OD ids reported apart from close nodes, and dropped with *Drop duplicates* once confirmed.
   Import: *Keep field* column (standard fields left out of the layer). Update buttons with an icon.
+- Network tab rebuilt: zoom to the network of the scenario, properties of the selected links, defaults of
+  the missing values by link type (`Scenario.link_defaults`, saved in `scenario.json`); changes written to
+  the layer at once. Field labels `config.FIELD_ALIASES` (short and full labels), link types
+  `config.LINK_TYPES`, translated. *Settings > Simulation settings* (node tolerance).
+  Show network attributes: base styles `styles/network_<field>.qml` (`zDeclarations.attribute_styles`),
+  applied by `qgis_layers.apply_attribute_style` (classes from the layer values) or the raw style; labels
+  with value and unit below the scale `max_zoom_labels` (user setting, *Settings > Symbology settings*).
+  Confirmation of the properties lists the values written. Count of the links with missing mandatory values.
+  Empty cells instead of "none" in the value tables (`ui_utils.SpinBox`, `DoubleSpinBox`).
+  Network labels on the right-hand side of the links in their drawing direction (all network styles);
+  `static_per_direction.qml`: two labels, d1 on the right, d2 on the left. Attribute labels not shown on
+  connectors (except the width); type labels "1 (Flat ground)".
 - Connector sections: type 0 (`config.CONNECTOR_TYPE`, was the boundary type 1 of SENSE, converted when
   SENSE data is read or imported, with the curves of type 1); the type is an integer of 0 or more, required on
   every section. "Boundary" renamed "connector" (cells result column `connector`). Network style rules on the

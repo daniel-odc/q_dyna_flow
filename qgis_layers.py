@@ -15,15 +15,19 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from qgis.core import (QgsClassificationJenks, QgsCoordinateReferenceSystem, QgsCoordinateTransform,
-                       QgsDateTimeRange, QgsFeature, QgsField, QgsGeometry, QgsGraduatedSymbolRenderer, QgsInterval,
-                       QgsProject, QgsProviderRegistry, QgsRendererRange, QgsStyle, QgsSymbol,
-                       QgsTemporalNavigationObject, QgsUnitTypes, QgsVectorLayer, QgsVectorLayerTemporalProperties)
+from qgis.core import (NULL, Qgis, QgsCategorizedSymbolRenderer, QgsClassificationJenks, QgsCoordinateReferenceSystem,
+                       QgsCoordinateTransform, QgsDateTimeRange, QgsFeature, QgsField, QgsGeometry,
+                       QgsGraduatedSymbolRenderer, QgsInterval, QgsMapLayer, QgsPalLayerSettings, QgsProject,
+                       QgsVectorLayerSimpleLabeling, QgsProviderRegistry, QgsRendererRange, QgsStyle, QgsSymbol,
+                       QgsTemporalNavigationObject, QgsUnitTypes, QgsVectorLayer, QgsVectorLayerTemporalProperties,
+                       QgsWkbTypes)
 from qgis.gui import QgsMapToolEmitPoint
 from qgis.PyQt.QtCore import QDateTime, Qt, QVariant
 from qgis.PyQt.QtGui import QColor
 
 from .engine import config as cfg
+from .engine.network import find_column
+from .translation import tr
 from . import zDeclarations as zd
 
 LINE_WIDTH = 1.2        # mm
@@ -92,6 +96,121 @@ def remove_file_layers(path):
                                            Path(_decode(l.source())['path']).resolve() == Path(path).resolve()])
 
 
+def network_layers(folder):
+    """Line layers of the QGIS project read from a file of `folder` (the network layers of a Q Dyna Flow project)"""
+    return [layer for layer in QgsProject.instance().mapLayers().values()
+            if isinstance(layer, QgsVectorLayer) and layer.geometryType() == QgsWkbTypes.LineGeometry
+            and is_file_layer(layer)
+            and Path(_decode(layer.source())['path']).resolve().parent == Path(folder).resolve()]
+
+
+def show_only(layer, others, canvas):
+    """Ticks `layer` in the layers panel, unticks the `others` and zooms the canvas to `layer`"""
+    root = QgsProject.instance().layerTreeRoot()
+    for other in others:
+        node = root.findLayer(other.id())
+        if node is not None and other.id() != layer.id():
+            node.setItemVisibilityChecked(False)
+    node = root.findLayer(layer.id())
+    if node is not None:
+        node.setItemVisibilityChecked(True)
+    transform = QgsCoordinateTransform(layer.crs(), canvas.mapSettings().destinationCrs(), QgsProject.instance())
+    extent = transform.transformBoundingBox(layer.extent())
+    extent.scale(1.05)
+    canvas.setExtent(extent)
+    canvas.refresh()
+
+
+# # Edition of the network layers -----------------------------------------------
+QVARIANT_TYPES = {int: QVariant.LongLong, float: QVariant.Double, str: QVariant.String}
+
+
+def _field_indexes(layer, fields):
+    """{standard field: index of the field in the layer (case insensitive)}; the fields missing are added
+    (type of cfg.FIELD_TYPES); the layer must be in edition"""
+    names = [f.name() for f in layer.fields()]
+    missing = [field for field in fields if find_column(names, field) is None]
+    if missing:
+        for field in missing:                   # in the edit buffer
+            layer.addAttribute(QgsField(field, QVARIANT_TYPES[cfg.FIELD_TYPES.get(field, str)]))
+        layer.updateFields()
+        names = [f.name() for f in layer.fields()]
+    return {field: names.index(find_column(names, field)) for field in fields}
+
+
+def _commit(layer, edit):
+    """Runs `edit()` in an edition session of the layer, then saves the layer (rolled back on error)"""
+    started = not layer.isEditable() and layer.startEditing()
+    try:
+        result = edit()
+    except Exception:
+        if started:
+            layer.rollBack()
+        raise
+    if not layer.commitChanges():
+        errors = '; '.join(layer.commitErrors())
+        layer.rollBack()
+        raise OSError(tr('{layer} not saved: {errors}').format(layer=layer.name(), errors=errors))
+    return result
+
+
+def set_values(layer, feature_ids, values):
+    """Sets `values` ({standard field: value}) on the features `feature_ids` of the layer and saves it"""
+    def edit():
+        indexes = _field_indexes(layer, values)
+        changes = {indexes[field]: value for field, value in values.items()}
+        for fid in feature_ids:
+            layer.changeAttributeValues(fid, changes)
+        return len(feature_ids)
+    return _commit(layer, edit)
+
+
+def _missing(value):
+    return value is None or value == NULL or (isinstance(value, str) and not value.strip())
+
+
+def count_missing(layer, fields, status_field=cfg.f_status):
+    """Number of features with a missing value in one of `fields` (a field not in the layer: missing everywhere),
+    features ignored by their status left out"""
+    indexes = [layer.fields().indexOf(field) for field in fields]
+    absent = any(index < 0 for index in indexes)
+    status = layer.fields().indexOf(status_field)
+    count = 0
+    for feature in layer.getFeatures():
+        if status >= 0 and not _missing(feature[status]):
+            continue
+        if absent or any(_missing(feature[index]) for index in indexes):
+            count += 1
+    return count
+
+
+def fill_missing(layer, defaults, type_field=cfg.f_type):
+    """
+    Sets the missing values (NULL or empty) of the features with the default of their link type, and saves the layer
+    :param defaults: {link type: {field: value}}
+    :param type_field: field of the link types
+    :return: (values set, features whose type has no defaults)
+    """
+    fields = sorted({field for values in defaults.values() for field in values})
+
+    def edit():
+        indexes = _field_indexes(layer, [type_field, *fields])
+        set_count, unknown = 0, 0
+        for feature in layer.getFeatures():
+            link_type = feature[indexes[type_field]]
+            values = defaults.get(int(link_type)) if not _missing(link_type) else None
+            if values is None:
+                unknown += 1
+                continue
+            changes = {indexes[field]: value for field, value in values.items()
+                       if value is not None and _missing(feature[indexes[field]])}
+            if changes:
+                layer.changeAttributeValues(feature.id(), changes)
+                set_count += len(changes)
+        return set_count, unknown
+    return _commit(layer, edit)
+
+
 # # GeoDataFrame -> memory layer ------------------------------------------------
 def _field_type(dtype):
     if pd.api.types.is_bool_dtype(dtype) or pd.api.types.is_integer_dtype(dtype):
@@ -153,6 +272,72 @@ def style_los(layer, field, los_steps, unit):
         ranges.append(QgsRendererRange(low, high, symbol, f'{label} ({low:g} - {high:g} {unit})'))
     layer.setRenderer(QgsGraduatedSymbolRenderer(field, ranges))
     layer.triggerRepaint()
+
+
+def apply_base_style(layer, style):
+    """Base style of the layer: its own default style (.qml next to the file, GeoPackage style), else `style`"""
+    if not layer.loadDefaultStyle()[1]:
+        layer.loadNamedStyle(style)
+    layer.triggerRepaint()
+    layer.emitStyleChanged()
+
+
+def apply_attribute_style(layer, style, field, labels=None, decimals=2, label_expression=None, max_scale=None):
+    """
+    Symbology and labels of a .qml file (other settings of the layer kept), on `field`:
+    graduated (colours or sizes): as many classes as in the .qml (fewer if fewer distinct values), their bounds
+    computed from the layer values, shown with `decimals`;
+    categorized: only the categories of the values of `labels` ({value: label}), labelled with them.
+    The labels of the .qml (if any) show `label_expression`, below the scale 1:`max_scale` (None: as in the .qml)
+    :return: number of classes (0: no value to show)
+    """
+    message, ok = layer.loadNamedStyle(style, QgsMapLayer.StyleCategory.Symbology |
+                                       QgsMapLayer.StyleCategory.Labeling)
+    if not ok:
+        raise OSError(message)
+    if label_expression and isinstance(layer.labeling(), QgsVectorLayerSimpleLabeling):
+        settings = QgsPalLayerSettings(layer.labeling().settings())
+        settings.fieldName, settings.isExpression = label_expression, True
+        if max_scale:
+            settings.scaleVisibility = True
+            settings.minimumScale, settings.maximumScale = float(max_scale), 0.0     # minimum: most zoomed out
+        layer.setLabeling(QgsVectorLayerSimpleLabeling(settings))
+    renderer = layer.renderer()
+    if isinstance(renderer, QgsGraduatedSymbolRenderer):
+        renderer.setClassAttribute(field)
+        index = layer.fields().indexOf(field)
+        values = {value for value in layer.uniqueValues(index) if not _missing(value)} if index >= 0 else set()
+        method = renderer.classificationMethod()
+        method.setLabelPrecision(decimals)
+        method.setLabelTrimTrailingZeroes(True)
+        if values:
+            sizes = renderer.minSymbolSize(), renderer.maxSymbolSize()     # of the .qml (reset by updateClasses)
+            renderer.updateClasses(layer, min(max(len(renderer.ranges()), 1), len(values)))
+            if renderer.graduatedMethod() == Qgis.GraduatedMethod.Size:
+                renderer.setSymbolSizes(*sizes)
+        else:
+            for _ in range(len(renderer.ranges())):
+                renderer.deleteClass(0)
+        count = len(renderer.ranges())
+    elif isinstance(renderer, QgsCategorizedSymbolRenderer):
+        renderer.setClassAttribute(field)
+        if labels is not None:
+            for index in reversed(range(len(renderer.categories()))):
+                value = renderer.categories()[index].value()
+                try:
+                    value = int(value)
+                except (TypeError, ValueError):
+                    pass
+                if value in labels:
+                    renderer.updateCategoryLabel(index, f'{value} - {labels[value]}')
+                else:
+                    renderer.deleteCategory(index)
+        count = len(renderer.categories())
+    else:
+        count = 1
+    layer.triggerRepaint()
+    layer.emitStyleChanged()
+    return count
 
 
 def style_graduated(layer, field, classes=5, ramp='Reds'):

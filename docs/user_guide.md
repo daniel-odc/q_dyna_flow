@@ -105,8 +105,8 @@ results.
        geometry and the CRS (reprojected in the project CRS; the project CRS is assumed when the file has
        none) and matches the fields of the file with the standard fields (by name, required fields in bold; a
        field of the file can give several standard fields). A standard field missing from the file takes
-       its **default value** (pre-filled with the defaults of the scenario type, e.g. type 2; "none" leaves
-       it empty). Untick *Keep field* to leave a standard field out of the layer, with the field of the file
+       its **default value** (pre-filled with the defaults of the scenario type, e.g. type 2; an empty cell
+       leaves it empty). Untick *Keep field* to leave a standard field out of the layer, with the field of the file
        matched to it (required fields are always kept). The layer is copied to `layers/` with the standard
        fields first, the other fields of the file kept;
      * a **new empty layer** with the standard fields of the type (`templates/`), in the project CRS.
@@ -115,14 +115,30 @@ results.
    `max_density`, `fr_1w`, `fr_2w`, `speed`, `area`, `pop_init`, `one_way`, `z_start`, `z_end` for
    pedestrians; `nb_lanes` and `throughput` instead of the width, densities and flow rates for cars;
    `od_id` and `name` for the OD nodes. *Create* adds the scenario and opens the Network tab.
-3. **Network**: the line layer of the sections and the point layer of the OD nodes (GeoPackages of the
-   project `layers` folder), the OD id field, the node tolerance and the field of each attribute (found
-   automatically when named as the standard fields). The attributes and their units depend on the scenario type: width (m), max density
-   (ppl/m²), flow rates (ppl/m/min) and speed (m/s) for pedestrians; number of lanes, throughput per lane
-   (veh/h/lane) and speed (km/h) for cars, whose sections are all one way. Results are written in the same
-   units (densities in ppl/m² or veh/km/lane, flow rates in ppl/m/min or veh/h/lane). *Apply and check* builds the network and reports sections, connectors and nodes;
-   *Load layers* adds the scenario layers to the map; *Show nodes* adds the network nodes (temporary
-   layer) to check the connections.
+3. **Network**: edits the network layer of the scenario (the changes are saved in the layer at once). The
+   fields and their units depend on the scenario type: width (m), max density (ppl/m²), flow rates
+   (ppl/m/min) and speed (m/s) for pedestrians; number of lanes, throughput per lane (veh/h/lane) and speed
+   (km/h) for cars, whose sections are all one way. Results are written in the same units (densities in
+   ppl/m² or veh/km/lane, flow rates in ppl/m/min or veh/h/lane). The link types (field `type`, 0 =
+   connector) are listed in `LINK_TYPES` of `engine/config.py`.
+   * *Zoom to current network* shows only the network of the scenario among the networks of the project
+     loaded in QGIS (the others are unticked) and zooms to it;
+   * *Set properties for selected links*: one value per field (the type chosen in its list fills the
+     others with the defaults of the link type); *Apply* writes them to the links selected on the map in
+     the network of the scenario, once the values to write are confirmed (empty cells: fields not changed);
+   * *Set default for missing values*: the default value of each field for each link type, saved with the
+     scenario (`scenario.json`, initial values `DEFAULT_VALUES` of `engine/config.py`); *Apply* sets them on
+     every missing value of the network, by link type. Next to it, the number of links with a missing value
+     in a mandatory field (`REQUIRED_FIELDS` of `engine/config.py`; links ignored by their status left out),
+     green when there is none, red otherwise;
+   * *Show network attributes*: the network of the scenario on the map styled by one attribute (line width
+     for the width, lanes and throughput, colours for the others, categories for the type; classes computed
+     from the values of the layer, again after each change) or its *Raw style*. Each link is labelled with
+     its value and unit (the name of its type), when zoomed in beyond the scale set in *Settings >
+     Symbology settings* (1:10000 by default). The styles are the `styles/network_<field>.qml` files (their
+     renderer, colours or sizes and number of classes, and the look of their labels, are used).
+
+   In the tables, an empty cell is no value. The node tolerance is set in *Settings > Simulation settings*.
 4. **Demand**: the OD matrix (people from each origin, in rows, to each destination, in columns), the
    profile of each OD pair and the profiles (share of the demand per interval, columns labelled with the
    interval start in minutes). *Tables from OD nodes* creates the rows and columns of the OD nodes.

@@ -27,39 +27,12 @@ from . import ui_utils as uiu
 from . import zDeclarations as zd
 
 UI_PATH = join(zd.path_ui, 'import_layer.ui')
-NO_DEFAULT = -1             # minimum of the default value spin boxes, shown as "none" (no default value)
-MAX_VALUE = 1e9
-
-
-def default_widget(field_type, value=None):
-    """Editor of the default value of a field, of its type (int, float or str); `value`: initial value (None: none)"""
-    if field_type is str:
-        widget = QtWidgets.QLineEdit('' if value is None else str(value))
-        widget.setPlaceholderText(tr('none'))
-        return widget
-    if field_type is int:
-        widget = QtWidgets.QSpinBox()
-        widget.setRange(NO_DEFAULT, int(MAX_VALUE))
-    else:
-        widget = QtWidgets.QDoubleSpinBox()
-        widget.setDecimals(3)
-        widget.setRange(-MAX_VALUE, MAX_VALUE)       # negative values allowed (altitudes): the minimum is "none"
-    widget.setSpecialValueText(tr('none'))
-    widget.setValue(widget.minimum() if value is None else value)
-    return widget
-
-
-def default_value(widget):
-    """Default value of an editor of default_widget() (None: none)"""
-    if isinstance(widget, QtWidgets.QLineEdit):
-        return widget.text().strip() or None
-    return None if widget.value() == widget.minimum() else widget.value()
 
 
 class ImportLayerDialog(QtWidgets.QDialog):
     """
     Choice of a GIS file and matching of its fields with the standard fields of the scenario type, or default
-    values (types of cfg.FIELD_TYPES, initial values of cfg.DEFAULT_VALUES). Once accepted: `source` (file, or
+    values (types of cfg.FIELD_TYPES, initial values of cfg.DEFAULT_VALUES for cfg.DEFAULT_LINK_TYPE). Once accepted: `source` (file, or
     'file|layername=name'), `fields` ({standard field: field of the file}), `defaults` ({standard field: value})
     and `drop` (fields of the file of the standard fields not kept) for `Project.import_layer`, `description` (file
     and layer)
@@ -78,7 +51,8 @@ class ImportLayerDialog(QtWidgets.QDialog):
         self.required = cfg.REQUIRED_FIELDS[section_type] if network else cfg.OD_REQUIRED_FIELDS
         self.geometry_ok = False
         self.source, self.fields, self.defaults, self.drop, self.description = None, {}, {}, [], ''
-        initial = cfg.DEFAULT_VALUES.get(section_type, {}) if network else {}
+        link_type = cfg.DEFAULT_LINK_TYPE[section_type]
+        initial = {cfg.f_type: link_type, **cfg.DEFAULT_VALUES[section_type][link_type]} if network else {}
 
         # # UI widgets: one row per standard field (label with its unit, field of the file, default value, kept)
         self.setWindowTitle(tr('Import the network layer (lines)') if network else
@@ -89,8 +63,8 @@ class ImportLayerDialog(QtWidgets.QDialog):
         self.tableFields.setRowCount(len(self.standard))
         self.combos, self.default_widgets, self.keep = {}, {}, {}
         for row, field in enumerate(self.standard):
-            item = uiu.read_only(QtWidgets.QTableWidgetItem(zd.field_label(field, scenario_type)))
-            item.setToolTip(field)
+            item = uiu.read_only(QtWidgets.QTableWidgetItem(zd.field_label(field)))
+            item.setToolTip(zd.field_tooltip(field, scenario_type))
             if field in self.required:
                 font = QFont()
                 font.setBold(True)
@@ -100,7 +74,7 @@ class ImportLayerDialog(QtWidgets.QDialog):
             combo.currentIndexChanged.connect(self._check)
             self.tableFields.setCellWidget(row, 1, combo)
             self.combos[field] = combo
-            widget = default_widget(cfg.FIELD_TYPES.get(field, str), initial.get(field))
+            widget = uiu.value_widget(cfg.FIELD_TYPES.get(field, str), initial.get(field))
             widget.setToolTip(tr('Value of the field when not given by a field of the file'))
             for signal in ('textChanged', 'valueChanged'):
                 if hasattr(widget, signal):
@@ -200,7 +174,7 @@ class ImportLayerDialog(QtWidgets.QDialog):
 
     def _defaults(self):
         """{standard field kept: default value} of the standard fields not given by a field of the file"""
-        values = {field: default_value(widget) for field, widget in self.default_widgets.items()
+        values = {field: uiu.widget_value(widget) for field, widget in self.default_widgets.items()
                   if not self.combos[field].currentText() and self._kept(field)}
         return {field: value for field, value in values.items() if value is not None}
 
@@ -215,7 +189,7 @@ class ImportLayerDialog(QtWidgets.QDialog):
         for field, widget in self.default_widgets.items():
             widget.setEnabled(field not in matched and self._kept(field))
             self.combos[field].setEnabled(self._kept(field))
-        missing = [zd.field_label(f, self.scenario_type) for f in self.required
+        missing = [zd.field_label(f) for f in self.required
                    if f not in matched and f not in defaults]
         if not self.lineFile.text():
             uiu.set_status(self.labelCheck, '')
