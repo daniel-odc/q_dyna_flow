@@ -13,7 +13,7 @@
 """
 import logging
 
-from qgis.core import QgsExpression
+from qgis.core import QgsExpression, QgsWkbTypes
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import (QButtonGroup, QComboBox, QHeaderView, QRadioButton, QSizePolicy,
@@ -102,14 +102,19 @@ class TabNetwork(TabBase):
         return ql.load_layer(source, zd.styles['network']) if load else ql.find_layer(source)
 
     def load_layers(self):
-        """Adds the network and OD-node layers of the scenario to the map (with their style)"""
+        """Adds the network and OD-node layers of the scenario to the map (with their style); among the network and
+        OD-node layers of the project, only those of the scenario stay ticked"""
         if self.scenario is None:
             return
-        for key, style in ((cfg.k_network, zd.styles['network']), (cfg.k_od_nodes, zd.styles['od_nodes'])):
+        folder = self.project.layers_folder
+        for key, style, geometry in ((cfg.k_network, zd.styles['network'], QgsWkbTypes.LineGeometry),
+                                     (cfg.k_od_nodes, zd.styles['od_nodes'], QgsWkbTypes.PointGeometry)):
             source = self.scenario.sources.get(key)
-            if source and ql.load_layer(ql.absolute_source(source, self.project.layers_folder), style) is None:
+            layer = ql.load_layer(ql.absolute_source(source, folder), style) if source else None
+            if source and layer is None:
                 log.warning(tr('Scenario {name}: layer {layer} not found.').format(name=self.scenario.name,
                                                                                     layer=source))
+            ql.tick_only(layer, ql.project_layers(folder, geometry))
         self.refresh_ui()
 
     def _zoom(self):

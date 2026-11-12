@@ -110,6 +110,16 @@ for kind, table in results.tables().items():
 |----------------------|-------------------------------------------------------------------------------------------------------------|
 | `network`            | `Network.from_layer(layer, od_nodes, fields)`                                                               |
 | `demand`             | `Demand(od_nodes, matrix, profiles, profile_ids)`; profiles numbered from 0, columns = interval start (min) |
+
+`Demand.profile_ids` always has the shape of `Demand.matrix` (new pairs: profile 0).
+`Demand.load_from_file(path, layout=None, columns=None)` reads a matrix file with `engine/matrix_files_import.py`
+(csv, xls, xlsx, dbf; a new format: a reader `path -> raw grid` in `READERS` and its extension in
+`config.MATRIX_IMPORT_FORMATS`): layout `COLUMNS` with `columns={'from': i, 'to': j, 'volume': k}` (numbers of the
+columns of the file) or `SQUARE`, guessed when not given (`guess_layout`). `read_grid`, `column_names` and
+`grid_to_matrix` (`Demand.load_from_grid`) split the reading for the import dialog.
+`emitted`, `attracted`, `total`, `set_total(total, origin=… | destination=…)` (row or column scaled), `add_od` and
+`remove_od` work on the matrix; `checks.check_demand(matrix, od_nodes, network, tolerance)` lists the OD ids not in
+the OD-node layer or not connected (`checks.unconnected_od_ids`).
 | `speed_curves`       | `SpeedCurves(DataFrame)`: index density, one column per section type                                        |
 | `flow_density`       | `FlowDensityCurves({type: DataFrame})`: index density, columns share of the direction (0–1)                 |
 | `manual_paths`       | DataFrame `f_origin, f_destination, f_share, f_profile, f_via` (list of (x, y) points)                      |

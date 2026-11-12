@@ -9,12 +9,12 @@
         <translation>Un chemin passe deux fois par la même cellule (demi-tour ou boucle).</translation>
     </message>
     <message>
-        <location filename="../engine/demand.py" line="39"/>
+        <location filename="../engine/demand.py" line="137"/>
         <source>Field {field} not found in the OD-node layer.</source>
         <translation>Champ {field} introuvable dans la couche des nœuds OD.</translation>
     </message>
     <message>
-        <location filename="../engine/demand.py" line="70"/>
+        <location filename="../engine/demand.py" line="169"/>
         <source>The profile interval ({interval:.0f} s) is shorter than the time step.</source>
         <translation>L'intervalle des profils ({interval:.0f} s) est plus court que le pas de temps.</translation>
     </message>
@@ -84,22 +84,22 @@
         <translation>Les chemins {paths} reviennent sur le même tronçon (vérifier les chemins manuels).</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="63"/>
+        <location filename="../engine/scenario.py" line="66"/>
         <source>Unknown scenario type &quot;{type}&quot; (types: {types}).</source>
         <translation>Type de scénario inconnu « {type} » (types : {types}).</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="79"/>
+        <location filename="../engine/scenario.py" line="82"/>
         <source>Scenario {name}: the network and OD-node layers are not defined.</source>
         <translation>Scénario {name} : les couches du réseau et des nœuds OD ne sont pas définies.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="186"/>
+        <location filename="../engine/scenario.py" line="192"/>
         <source>Profile {profile} is not in the profile list.</source>
         <translation>Le profil {profile} n'est pas dans la liste des profils.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="194"/>
+        <location filename="../engine/scenario.py" line="200"/>
         <source>{name}: clearance time {time:.0f} s</source>
         <translation>{name} : temps d'évacuation {time:.0f} s</translation>
     </message>
@@ -259,59 +259,9 @@
         <translation>Réseau non valide : {error}</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="110"/>
+        <location filename="../tab_03_network.py" line="115"/>
         <source>Scenario {name}: layer {layer} not found.</source>
         <translation>Scénario {name} : couche {layer} introuvable.</translation>
-    </message>
-    <message>
-        <location filename="../tab_04_demand.py" line="35"/>
-        <source>People from each origin (rows) to each destination (columns), identified by their OD id.</source>
-        <translation>Personnes de chaque origine (lignes) vers chaque destination (colonnes), identifiées par leur id OD.</translation>
-    </message>
-    <message>
-        <location filename="../tab_04_demand.py" line="37"/>
-        <source>Demand profile (row number of the Profiles table, from 0) used by each OD pair.</source>
-        <translation>Profil de demande (numéro de ligne de la table Profils, à partir de 0) utilisé par chaque couple OD.</translation>
-    </message>
-    <message>
-        <location filename="../tab_04_demand.py" line="39"/>
-        <source>One row per profile (numbered from 0), one column per interval labelled by its start time (minutes). Values: share of the OD demand entering during the interval (100 % enters at the start of the interval).</source>
-        <translation>Une ligne par profil (numérotés à partir de 0), une colonne par intervalle, nommée par son heure de début (minutes). Valeurs : part de la demande OD entrant pendant l'intervalle (100 % entre au début de l'intervalle).</translation>
-    </message>
-    <message>
-        <location filename="../tab_04_demand.py" line="64"/>
-        <source>Define the OD-node layer first (Network tab).</source>
-        <translation>Définir d'abord la couche des nœuds OD (onglet Réseau).</translation>
-    </message>
-    <message>
-        <location filename="../tab_04_demand.py" line="80"/>
-        <source>Total demand: {total:,.0f} people</source>
-        <translation>Demande totale : {total:,.0f} personnes</translation>
-    </message>
-    <message>
-        <location filename="../tab_04_demand.py" line="83"/>
-        <source>Profiles not summing to 100 %: {profiles}</source>
-        <translation>Profils dont la somme ne fait pas 100 % : {profiles}</translation>
-    </message>
-    <message>
-        <location filename="../tab_04_demand.py" line="83"/>
-        <source>Every profile sums to 100 %.</source>
-        <translation>La somme de chaque profil fait 100 %.</translation>
-    </message>
-    <message>
-        <location filename="../tab_04_demand.py" line="87"/>
-        <source>Profiles not defined: {profiles}</source>
-        <translation>Profils non définis : {profiles}</translation>
-    </message>
-    <message>
-        <location filename="../tab_04_demand.py" line="102"/>
-        <source>from \ to</source>
-        <translation>de \ vers</translation>
-    </message>
-    <message>
-        <location filename="../tab_04_demand.py" line="104"/>
-        <source>profile \ min</source>
-        <translation>profil \ min</translation>
     </message>
     <message>
         <location filename="../tab_05_behaviour.py" line="79"/>
@@ -474,67 +424,67 @@
         <translation>Exporter en fichier csv</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="87"/>
+        <location filename="../zDeclarations.py" line="89"/>
         <source>Version {version}</source>
         <translation>Version {version}</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="88"/>
+        <location filename="../zDeclarations.py" line="90"/>
         <source>&lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;All&lt;/a&gt; icons by &lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Icons8&lt;/a&gt;</source>
         <translation>&lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Toutes&lt;/a&gt; les icônes par &lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Icons8&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="89"/>
+        <location filename="../zDeclarations.py" line="91"/>
         <source>Author: &lt;a target=&quot;_blank&quot; href=&quot;https://www.open-dc.com&quot;&gt; OpenDC &lt;/a&gt;(info@open-dc.com)</source>
         <translation>Auteur : &lt;a target=&quot;_blank&quot; href=&quot;https://www.open-dc.com&quot;&gt; OpenDC &lt;/a&gt;(info@open-dc.com)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="95"/>
+        <location filename="../zDeclarations.py" line="97"/>
         <source>CSV files (*.csv)</source>
         <translation>Fichiers CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="138"/>
+        <location filename="../zDeclarations.py" line="140"/>
         <source>Paths</source>
         <translation>Chemins</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="139"/>
+        <location filename="../zDeclarations.py" line="141"/>
         <source>People assigned</source>
         <translation>Personnes affectées</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="143"/>
+        <location filename="../zDeclarations.py" line="145"/>
         <source>Max static assignment on a section (ppl)</source>
         <translation>Affectation statique max sur un tronçon (pers.)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="144"/>
+        <location filename="../zDeclarations.py" line="146"/>
         <source>Clearance time</source>
         <translation>Temps d'évacuation</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="145"/>
+        <location filename="../zDeclarations.py" line="147"/>
         <source>Opposite flows blocked</source>
         <translation>Flux opposés bloqués</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="146"/>
+        <location filename="../zDeclarations.py" line="148"/>
         <source>Peak time</source>
         <translation>Heure du pic</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="147"/>
+        <location filename="../zDeclarations.py" line="149"/>
         <source>People in the network at peak time</source>
         <translation>Personnes dans le réseau au pic</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="148"/>
+        <location filename="../zDeclarations.py" line="150"/>
         <source>Max people queuing</source>
         <translation>Personnes en file d'attente max</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="149"/>
+        <location filename="../zDeclarations.py" line="151"/>
         <source>Time with queues</source>
         <translation>Durée avec files d'attente</translation>
     </message>
@@ -594,7 +544,7 @@
         <translation>Nombre de voies</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="129"/>
+        <location filename="../zDeclarations.py" line="131"/>
         <source>Max density</source>
         <translation>Densité max</translation>
     </message>
@@ -659,57 +609,57 @@
         <translation>File d'attente</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="130"/>
+        <location filename="../zDeclarations.py" line="132"/>
         <source>Density at peak time</source>
         <translation>Densité au pic</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="131"/>
+        <location filename="../zDeclarations.py" line="133"/>
         <source>Max population</source>
         <translation>Population max</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="132"/>
+        <location filename="../zDeclarations.py" line="134"/>
         <source>Max flow rate</source>
         <translation>Débit max</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="133"/>
+        <location filename="../zDeclarations.py" line="135"/>
         <source>Max queue</source>
         <translation>File d'attente max</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="301"/>
+        <location filename="../engine/config.py" line="342"/>
         <source>ppl</source>
         <translation>pers.</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="301"/>
+        <location filename="../engine/config.py" line="342"/>
         <source>veh</source>
         <translation>véh.</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="301"/>
+        <location filename="../engine/config.py" line="342"/>
         <source>lane</source>
         <translation>voie</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="301"/>
+        <location filename="../engine/config.py" line="342"/>
         <source>ppl/m/min</source>
         <translation>pers./m/min</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="301"/>
+        <location filename="../engine/config.py" line="342"/>
         <source>veh/km/lane</source>
         <translation>véh./km/voie</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="301"/>
+        <location filename="../engine/config.py" line="342"/>
         <source>veh/h/lane</source>
         <translation>véh./h/voie</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="301"/>
+        <location filename="../engine/config.py" line="342"/>
         <source>ppl/sqm</source>
         <translation>pers./m2</translation>
     </message>
@@ -839,7 +789,7 @@
         <translation>Aucun scénario : cliquer sur + dans la liste des scénarios pour en créer un.</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="96"/>
+        <location filename="../zDeclarations.py" line="98"/>
         <source>GIS layers (*.gpkg *.shp *.dbf *.geojson *.json *.parquet *.fgb *.gml *.kml *.sqlite);;All files (*)</source>
         <translation>Couches SIG (*.gpkg *.shp *.dbf *.geojson *.json *.parquet *.fgb *.gml *.kml *.sqlite);;Tous les fichiers (*)</translation>
     </message>
@@ -1101,7 +1051,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} couples OD sans itinéraire, {people:,.0f} personnes non affectées : {pairs}</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="140"/>
+        <location filename="../zDeclarations.py" line="142"/>
         <source>OD pairs without route</source>
         <translation>Couples OD sans itinéraire</translation>
     </message>
@@ -1121,12 +1071,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{name} : {people:,.0f} personnes non affectées : {no_route} couples OD sans itinéraire, {same_od} avec la même origine et destination (voir le journal)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="141"/>
+        <location filename="../zDeclarations.py" line="143"/>
         <source>OD pairs with the same origin and destination</source>
         <translation>Couples OD avec la même origine et destination</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="142"/>
+        <location filename="../zDeclarations.py" line="144"/>
         <source>People not assigned</source>
         <translation>Personnes non affectées</translation>
     </message>
@@ -1286,52 +1236,52 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Id du nœud OD (ids de la matrice OD)</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="315"/>
+        <location filename="../engine/config.py" line="356"/>
         <source>Connector</source>
         <translation>Connecteur</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="308"/>
+        <location filename="../engine/config.py" line="349"/>
         <source>Flat ground</source>
         <translation>Plat</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="309"/>
+        <location filename="../engine/config.py" line="350"/>
         <source>Ramp</source>
         <translation>Rampe</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="310"/>
+        <location filename="../engine/config.py" line="351"/>
         <source>Stairs</source>
         <translation>Escalier</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="311"/>
+        <location filename="../engine/config.py" line="352"/>
         <source>Escalator</source>
         <translation>Escalator</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="312"/>
+        <location filename="../engine/config.py" line="353"/>
         <source>Lift</source>
         <translation>Ascenseur</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="316"/>
+        <location filename="../engine/config.py" line="357"/>
         <source>Local road</source>
         <translation>Route locale</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="317"/>
+        <location filename="../engine/config.py" line="358"/>
         <source>Urban road</source>
         <translation>Route urbaine</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="318"/>
+        <location filename="../engine/config.py" line="359"/>
         <source>Main road</source>
         <translation>Route principale</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="319"/>
+        <location filename="../engine/config.py" line="360"/>
         <source>Highway</source>
         <translation>Autoroute</translation>
     </message>
@@ -1346,7 +1296,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Sélectionner d'abord un scénario.</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="153"/>
+        <location filename="../qgis_layers.py" line="165"/>
         <source>{layer} not saved: {errors}</source>
         <translation>{layer} non enregistrée : {errors}</translation>
     </message>
@@ -1356,72 +1306,72 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Scénario : {name}</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="346"/>
+        <location filename="../tab_03_network.py" line="352"/>
         <source>The network layer of the scenario is not found.</source>
         <translation>La couche réseau du scénario est introuvable.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="174"/>
+        <location filename="../tab_03_network.py" line="180"/>
         <source>Load the network of the scenario (&quot;Zoom to current network&quot;) and select links on the map.</source>
         <translation>Charger le réseau du scénario (« Zoomer sur le réseau courant ») et sélectionner des liens sur la carte.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="184"/>
+        <location filename="../tab_03_network.py" line="190"/>
         <source>The selection is on another layer ({layer}): select links of the network of the scenario ({network}).</source>
         <translation>La sélection est sur une autre couche ({layer}) : sélectionner des liens du réseau du scénario ({network}).</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="187"/>
+        <location filename="../tab_03_network.py" line="193"/>
         <source>No link selected in the network of the scenario ({network}).</source>
         <translation>Aucun lien sélectionné dans le réseau du scénario ({network}).</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="221"/>
+        <location filename="../tab_03_network.py" line="227"/>
         <source>Writing the properties...</source>
         <translation>Écriture des propriétés...</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="226"/>
+        <location filename="../tab_03_network.py" line="232"/>
         <source>{count} links updated.</source>
         <translation>{count} liens mis à jour.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="240"/>
+        <location filename="../tab_03_network.py" line="246"/>
         <source>Link type {code}</source>
         <translation>Type de lien {code}</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="301"/>
+        <location filename="../tab_03_network.py" line="307"/>
         <source>Setting the missing values...</source>
         <translation>Remplissage des valeurs manquantes...</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="305"/>
+        <location filename="../tab_03_network.py" line="311"/>
         <source>Load the network of the scenario (&quot;Zoom to current network&quot;).</source>
         <translation>Charger le réseau du scénario (« Zoomer sur le réseau courant »).</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="315"/>
+        <location filename="../tab_03_network.py" line="321"/>
         <source>{count} missing values set.</source>
         <translation>{count} valeurs manquantes renseignées.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="317"/>
+        <location filename="../tab_03_network.py" line="323"/>
         <source>{count} links without a known type: not changed.</source>
         <translation>{count} liens sans type connu : non modifiés.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="331"/>
+        <location filename="../tab_03_network.py" line="337"/>
         <source>Raw style</source>
         <translation>Style brut</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="332"/>
+        <location filename="../tab_03_network.py" line="338"/>
         <source>Base style of the network</source>
         <translation>Style de base du réseau</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="360"/>
+        <location filename="../tab_03_network.py" line="366"/>
         <source>No value of {field} in the network.</source>
         <translation>Aucune valeur de {field} dans le réseau.</translation>
     </message>
@@ -1431,24 +1381,669 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Paramètres de symbologie...</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="211"/>
+        <location filename="../tab_03_network.py" line="217"/>
         <source>No value to write: fill at least one cell.</source>
         <translation>Aucune valeur à écrire : remplir au moins une cellule.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="215"/>
+        <location filename="../tab_03_network.py" line="221"/>
         <source>Update {count} selected links of {network} with these values?</source>
         <translation>Mettre à jour les {count} liens sélectionnés de {network} avec ces valeurs ?</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="296"/>
+        <location filename="../tab_03_network.py" line="302"/>
         <source>({count} links with missing values on mandatory fields)</source>
         <translation>({count} liens avec des valeurs manquantes dans les champs obligatoires)</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="298"/>
+        <location filename="../tab_03_network.py" line="304"/>
         <source>Mandatory fields: {fields} (links ignored by their status left out)</source>
         <translation>Champs obligatoires : {fields} (liens ignorés par leur statut non comptés)</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="223"/>
+        <source>Origins</source>
+        <translation>Origines</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="223"/>
+        <source>Destinations</source>
+        <translation>Destinations</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="183"/>
+        <source>{what} not in the OD-node layer ({count}): {ids}</source>
+        <translation>{what} absentes de la couche des nœuds OD ({count}) : {ids}</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="190"/>
+        <source>{what} not connected to a connector section of the network ({count}): {ids}</source>
+        <translation>{what} non reliées à un tronçon connecteur du réseau ({count}) : {ids}</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="204"/>
+        <source>CSV files</source>
+        <translation>Fichiers CSV</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="205"/>
+        <source>Excel 97-2003 files</source>
+        <translation>Fichiers Excel 97-2003</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="206"/>
+        <source>Excel files</source>
+        <translation>Fichiers Excel</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="207"/>
+        <source>dBase files</source>
+        <translation>Fichiers dBase</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="221"/>
+        <source>pedestrians</source>
+        <translation>piétons</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="221"/>
+        <source>cars</source>
+        <translation>voitures</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="41"/>
+        <source>Excel files cannot be read: {error}</source>
+        <translation>Les fichiers Excel ne peuvent pas être lus : {error}</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="64"/>
+        <source>Unknown matrix file format: {extension} (formats: {formats}).</source>
+        <translation>Format de fichier de matrice inconnu : {extension} (formats : {formats}).</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="67"/>
+        <source>File not found: {path}</source>
+        <translation>Fichier introuvable : {path}</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="136"/>
+        <source>The matrix file is empty.</source>
+        <translation>Le fichier de matrice est vide.</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="187"/>
+        <source>{what}: {count} values are not OD ids (integers): {values}</source>
+        <translation>{what} : {count} valeurs ne sont pas des ids OD (entiers) : {values}</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="197"/>
+        <source>{count} volumes are not numbers: {values}</source>
+        <translation>{count} volumes ne sont pas des nombres : {values}</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="201"/>
+        <source>{count} volumes are negative.</source>
+        <translation>{count} volumes sont négatifs.</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="220"/>
+        <source>The matrix file has no OD pair.</source>
+        <translation>Le fichier de matrice n'a aucune paire OD.</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="221"/>
+        <source>Destinations (first row)</source>
+        <translation>Destinations (première ligne)</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="222"/>
+        <source>Origins (first column)</source>
+        <translation>Origines (première colonne)</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="226"/>
+        <source>{what} given twice: {ids}</source>
+        <translation>{what} en double : {ids}</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="63"/>
+        <source>OD id {id} not found.</source>
+        <translation>Id OD {id} introuvable.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="70"/>
+        <source>&quot;{text}&quot; is not an OD id or a range of OD ids (e.g. 12, 20-35).</source>
+        <translation>« {text} » n'est pas un id OD ni une plage d'ids OD (ex. 12, 20-35).</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="75"/>
+        <source>No OD id found in {text}.</source>
+        <translation>Aucun id OD trouvé dans {text}.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="163"/>
+        <source>Warnings on the OD nodes ({count})</source>
+        <translation>Avertissements sur les nœuds OD ({count})</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="231"/>
+        <source>Total</source>
+        <translation>Total</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="232"/>
+        <source>Total attracted by each destination</source>
+        <translation>Total attiré par chaque destination</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="233"/>
+        <source>Total emitted by each origin</source>
+        <translation>Total émis par chaque origine</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="253"/>
+        <source>Total of the matrix</source>
+        <translation>Total de la matrice</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="268"/>
+        <source>Total decreased</source>
+        <translation>Total diminué</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="268"/>
+        <source>Total increased</source>
+        <translation>Total augmenté</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="268"/>
+        <source>Edit the total to scale the cells of the row or column</source>
+        <translation>Modifier le total pour mettre à l’échelle les cellules de la ligne ou de la colonne</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="279"/>
+        <source>Total emitted: {total} {unit}</source>
+        <translation>Total émis : {total} {unit}</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="282"/>
+        <source>Large matrix ({origins} origins x {destinations} destinations): {rows} origins and {columns} destinations shown.</source>
+        <translation>Grande matrice ({origins} origines x {destinations} destinations) : {rows} origines et {columns} destinations affichées.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="300"/>
+        <source>&quot;{text}&quot; is not a positive number.</source>
+        <translation>« {text} » n'est pas un nombre positif.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="333"/>
+        <source>Zoom to centroid</source>
+        <translation>Zoomer sur le centroïde</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="336"/>
+        <source>Add row</source>
+        <translation>Ajouter une ligne</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="338"/>
+        <source>Add column</source>
+        <translation>Ajouter une colonne</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="340"/>
+        <source>Delete row {id}</source>
+        <translation>Supprimer la ligne {id}</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="340"/>
+        <source>Delete column {id}</source>
+        <translation>Supprimer la colonne {id}</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="355"/>
+        <source>OD id of the new origin (row):</source>
+        <translation>Id OD de la nouvelle origine (ligne) :</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="355"/>
+        <source>OD id of the new destination (column):</source>
+        <translation>Id OD de la nouvelle destination (colonne) :</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="361"/>
+        <source>OD id {id} is already in the matrix.</source>
+        <translation>L'id OD {id} est déjà dans la matrice.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="368"/>
+        <source>Row {id} added.</source>
+        <translation>Ligne {id} ajoutée.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="368"/>
+        <source>Column {id} added.</source>
+        <translation>Colonne {id} ajoutée.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="373"/>
+        <source>Delete the row of origin {id} (total {total})?</source>
+        <translation>Supprimer la ligne de l'origine {id} (total {total}) ?</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="373"/>
+        <source>Delete the column of destination {id} (total {total})?</source>
+        <translation>Supprimer la colonne de la destination {id} (total {total}) ?</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="385"/>
+        <source>Row {id} deleted.</source>
+        <translation>Ligne {id} supprimée.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="385"/>
+        <source>Column {id} deleted.</source>
+        <translation>Colonne {id} supprimée.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="441"/>
+        <source>Import matrix file</source>
+        <translation>Importer un fichier de matrice</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="453"/>
+        <source>Replace the current matrix ({origins} origins x {destinations} destinations)?</source>
+        <translation>Remplacer la matrice actuelle ({origins} origines x {destinations} destinations) ?</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="458"/>
+        <source>Importing the matrix...</source>
+        <translation>Import de la matrice...</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="462"/>
+        <source>Matrix not imported: {error}</source>
+        <translation>Matrice non importée : {error}</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="468"/>
+        <source>{origins} origins x {destinations} destinations imported.</source>
+        <translation>{origins} origines x {destinations} destinations importées.</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="185"/>
+        <source>Layer {layer} not read for the demand checks: {error}</source>
+        <translation>Couche {layer} non lue pour les vérifications de la demande : {error}</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="198"/>
+        <source>The OD-node layer of the scenario is not defined or cannot be read: origins and destinations not checked.</source>
+        <translation>La couche des nœuds OD du scénario n'est pas définie ou ne peut pas être lue : origines et destinations non vérifiées.</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="212"/>
+        <source>The OD-node layer of the scenario is not found.</source>
+        <translation>La couche des nœuds OD du scénario est introuvable.</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="217"/>
+        <source>OD node {id} not found in {layer}.</source>
+        <translation>Nœud OD {id} introuvable dans {layer}.</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="237"/>
+        <source>Large matrix: OD profiles of the origins and destinations shown in the OD matrix tab.</source>
+        <translation>Grande matrice : profils OD des origines et destinations affichées dans l'onglet Matrice OD.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="36"/>
+        <source>Matrix files</source>
+        <translation>Fichiers de matrice</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="103"/>
+        <source>Column {number}</source>
+        <translation>Colonne {number}</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="144"/>
+        <source>Choose 3 different columns for the origins, destinations and volumes.</source>
+        <translation>Choisir 3 colonnes différentes pour les origines, destinations et volumes.</translation>
+    </message>
+    <message>
+        <location filename="../engine/matrix_files_import.py" line="146"/>
+        <source>The matrix file has only {count} columns.</source>
+        <translation>Le fichier de matrice n'a que {count} colonnes.</translation>
+    </message>
+    <message>
+        <location filename="../help_dialog.py" line="59"/>
+        <source>No help found for &quot;{topic}&quot; (docs/help/{topic}.md).</source>
+        <translation>Aucune aide trouvée pour « {topic} » (docs/help/{topic}.md).</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="126"/>
+        <source>OD matrix</source>
+        <translation>Matrice OD</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="445"/>
+        <source>Reading the file...</source>
+        <translation>Lecture du fichier...</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="388"/>
+        <source>{count} cells copied.</source>
+        <translation>{count} cellules copiées.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="523"/>
+        <source>Not pasted: &quot;{text}&quot; is not a positive number.</source>
+        <translation>Non collé : « {text} » n'est pas un nombre positif.</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="417"/>
+        <source>{count} cells pasted.</source>
+        <translation>{count} cellules collées.</translation>
+    </message>
+    <message>
+        <location filename="../matrix_import_dialog.py" line="54"/>
+        <source>{file}: {rows} rows x {columns} columns</source>
+        <translation>{file} : {rows} lignes x {columns} colonnes</translation>
+    </message>
+    <message>
+        <location filename="../matrix_import_dialog.py" line="110"/>
+        <source>Choose 3 different fields.</source>
+        <translation>Choisir 3 champs différents.</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="152"/>
+        <source>The OD-node layer of the scenario is not defined or cannot be read (Scenario tab).</source>
+        <translation>La couche des nœuds OD du scénario n'est pas définie ou ne peut pas être lue (onglet Scénario).</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="163"/>
+        <source>The OD-node layer has no OD node.</source>
+        <translation>La couche des nœuds OD n'a aucun nœud OD.</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="170"/>
+        <source>Matrix of {count} OD nodes created.</source>
+        <translation>Matrice de {count} nœuds OD créée.</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="226"/>
+        <source>ASAP</source>
+        <translation>ASAP</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="227"/>
+        <source>Uniform</source>
+        <translation>Uniforme</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="228"/>
+        <source>Exponential</source>
+        <translation>Exponentiel</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="229"/>
+        <source>Gaussian</source>
+        <translation>Gaussien</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="234"/>
+        <source>Hours</source>
+        <translation>Heures</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="234"/>
+        <source>Minutes</source>
+        <translation>Minutes</translation>
+    </message>
+    <message>
+        <location filename="../engine/config.py" line="235"/>
+        <source>Seconds</source>
+        <translation>Secondes</translation>
+    </message>
+    <message>
+        <location filename="../engine/profiles.py" line="58"/>
+        <source>Unknown profile type: {kind} (types: {kinds}).</source>
+        <translation>Type de profil inconnu : {kind} (types : {kinds}).</translation>
+    </message>
+    <message>
+        <location filename="../engine/profiles.py" line="76"/>
+        <source>The duration and the time step of the profiles must be positive.</source>
+        <translation>La durée et le pas de temps des profils doivent être positifs.</translation>
+    </message>
+    <message>
+        <location filename="../engine/profiles.py" line="78"/>
+        <source>The time step of the profiles is longer than their duration.</source>
+        <translation>Le pas de temps des profils est plus long que leur durée.</translation>
+    </message>
+    <message>
+        <location filename="../engine/profiles.py" line="81"/>
+        <source>{count} intervals: {most} at most (longer time step or shorter duration).</source>
+        <translation>{count} intervalles : {most} au plus (pas de temps plus long ou durée plus courte).</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="410"/>
+        <source>Restore the matrix saved before the last change ({count} previous versions kept, {most} at most, during the session)</source>
+        <translation>Restaurer la matrice enregistrée avant la dernière modification ({count} versions précédentes conservées, {most} au plus, pendant la session)</translation>
+    </message>
+    <message>
+        <location filename="../matrix_editor.py" line="427"/>
+        <source>Previous matrix restored ({origins} origins x {destinations} destinations).</source>
+        <translation>Matrice précédente restaurée ({origins} origines x {destinations} destinations).</translation>
+    </message>
+    <message>
+        <location filename="../matrix_import_dialog.py" line="81"/>
+        <source>First rows of the file: origins (rows) to destinations (columns)</source>
+        <translation>Premières lignes du fichier : origines (lignes) vers destinations (colonnes)</translation>
+    </message>
+    <message>
+        <location filename="../matrix_import_dialog.py" line="87"/>
+        <source>First rows of the file:</source>
+        <translation>Premières lignes du fichier :</translation>
+    </message>
+    <message>
+        <location filename="../od_profiles_editor.py" line="79"/>
+        <source>Profile followed by each OD pair (origins in rows, destinations in columns).</source>
+        <translation>Profil suivi par chaque paire OD (origines en lignes, destinations en colonnes).</translation>
+    </message>
+    <message>
+        <location filename="../od_profiles_editor.py" line="61"/>
+        <source>OD profiles</source>
+        <translation>Profils OD</translation>
+    </message>
+    <message>
+        <location filename="../od_profiles_editor.py" line="109"/>
+        <source>Profile {id} is not defined (Profiles tab).</source>
+        <translation>Le profil {id} n'est pas défini (onglet Profils).</translation>
+    </message>
+    <message>
+        <location filename="../od_profiles_editor.py" line="128"/>
+        <source>&quot;{text}&quot; is not a profile id (0, 1, 2...).</source>
+        <translation>« {text} » n'est pas un id de profil (0, 1, 2...).</translation>
+    </message>
+    <message>
+        <location filename="../od_profiles_editor.py" line="172"/>
+        <source>Not pasted: &quot;{text}&quot; is not a profile id (0, 1, 2...).</source>
+        <translation>Non collé : « {text} » n'est pas un id de profil (0, 1, 2...).</translation>
+    </message>
+    <message>
+        <location filename="../od_profiles_editor.py" line="212"/>
+        <source>Restore the OD profiles saved before the last change ({count} previous versions kept, {most} at most, during the session)</source>
+        <translation>Restaurer les profils OD enregistrés avant la dernière modification ({count} versions précédentes conservées, {most} au plus, pendant la session)</translation>
+    </message>
+    <message>
+        <location filename="../od_profiles_editor.py" line="224"/>
+        <source>Previous OD profiles restored.</source>
+        <translation>Profils OD précédents restaurés.</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="63"/>
+        <source>Profiles used in the OD profiles but not defined: {ids}</source>
+        <translation>Profils utilisés dans les profils OD mais non définis : {ids}</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="66"/>
+        <source>Profiles defined but used by no OD pair: {ids}</source>
+        <translation>Profils définis mais utilisés par aucune paire OD : {ids}</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="119"/>
+        <source>Profiles</source>
+        <translation>Profils</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="148"/>
+        <source>Profile 0 is the ASAP profile: one was inserted, the other profiles moved to 1, 2... (OD profiles updated).</source>
+        <translation>Le profil 0 est le profil ASAP : il a été inséré, les autres profils passent à 1, 2... (profils OD mis à jour).</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="269"/>
+        <source>Arrivals over</source>
+        <translation>Arrivées sur</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="269"/>
+        <source>Departures over</source>
+        <translation>Départs sur</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="203"/>
+        <source>Sum</source>
+        <translation>Somme</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="205"/>
+        <source>Sum of the profile: 100 % expected</source>
+        <translation>Somme du profil : 100 % attendu</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="206"/>
+        <source>Profile 0: ASAP (the whole demand at the start), not editable</source>
+        <translation>Profil 0 : ASAP (toute la demande au début), non modifiable</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="219"/>
+        <source>Profile / {unit} (start of each interval). Values in % (20 = 20 %), 100 % per profile.</source>
+        <translation>Profil / {unit} (début de chaque intervalle). Valeurs en % (20 = 20 %), 100 % par profil.</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="248"/>
+        <source>Time ({unit})</source>
+        <translation>Temps ({unit})</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="253"/>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="255"/>
+        <source>Add a profile to see it here (profile 0: ASAP).</source>
+        <translation>Ajouter un profil pour le voir ici (profil 0 : ASAP).</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="294"/>
+        <source>The time step of the profiles is shorter than the time step of the simulation ({step:g} s).</source>
+        <translation>Le pas de temps des profils est plus court que le pas de temps de la simulation ({step:g} s).</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="294"/>
+        <source>{count} intervals: profiles resampled.</source>
+        <translation>{count} intervalles : profils rééchantillonnés.</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="310"/>
+        <source>&quot;{text}&quot; is not a positive share or percentage.</source>
+        <translation>« {text} » n'est pas une part ou un pourcentage positif.</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="333"/>
+        <source>Profile {id} ({type}) added.</source>
+        <translation>Profil {id} ({type}) ajouté.</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="344"/>
+        <source>Set to 100 %</source>
+        <translation>Ramener à 100 %</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="347"/>
+        <source>Move up</source>
+        <translation>Monter</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="349"/>
+        <source>Move down</source>
+        <translation>Descendre</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="350"/>
+        <source>Delete profile</source>
+        <translation>Supprimer le profil</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="358"/>
+        <source>Profile {id} is empty: nothing to scale.</source>
+        <translation>Le profil {id} est vide : rien à mettre à l’échelle.</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="362"/>
+        <source>Profile {id} set to 100 % (from {total}).</source>
+        <translation>Profil {id} ramené à 100 % (au lieu de {total}).</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="409"/>
+        <source>Not pasted: &quot;{text}&quot; is not a positive percentage.</source>
+        <translation>Non collé : « {text} » n'est pas un pourcentage positif.</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="436"/>
+        <source>Profile {old} is now profile {new} (OD profiles updated).</source>
+        <translation>Le profil {old} est maintenant le profil {new} (profils OD mis à jour).</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="444"/>
+        <source>Delete profile {id}?</source>
+        <translation>Supprimer le profil {id} ?</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="446"/>
+        <source>{count} OD pairs follow it: they will follow profile 0 (ASAP).</source>
+        <translation>{count} paires OD le suivent : elles suivront le profil 0 (ASAP).</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="448"/>
+        <source>The next profiles move up by one (OD profiles updated).</source>
+        <translation>Les profils suivants remontent d’un rang (profils OD mis à jour).</translation>
+    </message>
+    <message>
+        <location filename="../profiles_editor.py" line="453"/>
+        <source>Profile {id} deleted.</source>
+        <translation>Profil {id} supprimé.</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="106"/>
+        <source>Field {field} (OD ids) not found in {layer}.</source>
+        <translation>Champ {field} (ids OD) introuvable dans {layer}.</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="113"/>
+        <source>The matrix has no volume: no OD node shown.</source>
+        <translation>La matrice n'a aucun volume : aucun nœud OD affiché.</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="114"/>
+        <source>No OD id of {layer} is in the matrix: no OD node shown.</source>
+        <translation>Aucun id OD de {layer} n'est dans la matrice : aucun nœud OD affiché.</translation>
+    </message>
+    <message>
+        <location filename="../tab_04_demand.py" line="116"/>
+        <source>The OD nodes of the matrix have no volume: none shown.</source>
+        <translation>Les nœuds OD de la matrice n'ont aucun volume : aucun affiché.</translation>
     </message>
 </context>
 <context>
@@ -1538,6 +2133,125 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
     </message>
 </context>
 <context>
+    <name>MatrixEditor</name>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="67"/>
+        <source>Import matrix file</source>
+        <translation>Importer un fichier de matrice</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="168"/>
+        <source>Origins:</source>
+        <translation>Origines :</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="175"/>
+        <source>An OD id (rows shown from it), or OD ids and ranges: 12, 20-35</source>
+        <translation>Un id OD (lignes affichées à partir de celui-ci), ou des ids et plages d'ids OD : 12, 20-35</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="185"/>
+        <source>Destinations:</source>
+        <translation>Destinations :</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="192"/>
+        <source>An OD id (columns shown from it), or OD ids and ranges: 12, 20-35</source>
+        <translation>Un id OD (colonnes affichées à partir de celui-ci), ou des ids et plages d'ids OD : 12, 20-35</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="202"/>
+        <source>Show</source>
+        <translation>Afficher</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="205"/>
+        <source>Show the origins and destinations searched (empty: from the first ones)</source>
+        <translation>Afficher les origines et destinations recherchées (vide : à partir des premières)</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="31"/>
+        <source>Tables from OD nodes</source>
+        <translation>Tables depuis les nœuds OD</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="34"/>
+        <source>Create a square matrix of zeros with one row and one column per node of the OD-node layer (shown while the matrix is empty or has no volume)</source>
+        <translation>Créer une matrice carrée de zéros avec une ligne et une colonne par nœud de la couche des nœuds OD (affiché tant que la matrice est vide ou sans volume)</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="70"/>
+        <source>Replace the matrix with the one of a file (csv, xls, xlsx, dbf): fields of the origins, destinations and volumes, or square matrix</source>
+        <translation>Remplacer la matrice par celle d'un fichier (csv, xls, xlsx, dbf) : champs des origines, destinations et volumes, ou matrice carrée</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="77"/>
+        <source>Help on the OD matrix</source>
+        <translation>Aide sur la matrice OD</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="57"/>
+        <source>Restore previous matrix</source>
+        <translation>Restaurer la matrice précédente</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_editor.ui" line="60"/>
+        <source>Restore the matrix saved before the last change (the last 10 changes of the session can be undone)</source>
+        <translation>Restaurer la matrice enregistrée avant la dernière modification (les 10 dernières modifications de la session peuvent être annulées)</translation>
+    </message>
+</context>
+<context>
+    <name>MatrixImportDialog</name>
+    <message>
+        <location filename="../ui/matrix_import.ui" line="14"/>
+        <source>Import matrix file</source>
+        <translation>Importer un fichier de matrice</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_import.ui" line="30"/>
+        <source>Columns: one row per OD pair (origin, destination, volume)</source>
+        <translation>En colonnes : une ligne par paire OD (origine, destination, volume)</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_import.ui" line="42"/>
+        <source>Field origin:</source>
+        <translation>Champ origine :</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_import.ui" line="52"/>
+        <source>Field destination:</source>
+        <translation>Champ destination :</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_import.ui" line="62"/>
+        <source>Field volume:</source>
+        <translation>Champ volume :</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_import.ui" line="74"/>
+        <source>Square matrix: first column = origins, first row = destinations, cells = volumes</source>
+        <translation>Matrice carrée : première colonne = origines, première ligne = destinations, cellules = volumes</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_import.ui" line="81"/>
+        <source>First rows of the file:</source>
+        <translation>Premières lignes du fichier :</translation>
+    </message>
+</context>
+<context>
+    <name>OdProfilesEditor</name>
+    <message>
+        <location filename="../ui/od_profiles_editor.ui" line="57"/>
+        <source>Restore previous OD profiles</source>
+        <translation>Restaurer les profils OD précédents</translation>
+    </message>
+    <message>
+        <location filename="../ui/od_profiles_editor.ui" line="64"/>
+        <source>Help on the OD profiles</source>
+        <translation>Aide sur les profils OD</translation>
+    </message>
+</context>
+<context>
     <name>PluginSettings</name>
     <message>
         <location filename="../ui/plugin_settings.ui" line="14"/>
@@ -1563,6 +2277,69 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../ui/plugin_settings.ui" line="43"/>
         <source>Language of the Q Dyna Flow panel, applied at the next start of the plugin</source>
         <translation>Langue du panneau Q Dyna Flow, appliquée au prochain démarrage de l'extension</translation>
+    </message>
+</context>
+<context>
+    <name>ProfilesEditor</name>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="31"/>
+        <source>Departures</source>
+        <translation>Départs</translation>
+    </message>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="34"/>
+        <source>The profiles give the departures from the origins</source>
+        <translation>Les profils donnent les départs des origines</translation>
+    </message>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="41"/>
+        <source>Arrivals</source>
+        <translation>Arrivées</translation>
+    </message>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="67"/>
+        <source>Departures over</source>
+        <translation>Départs sur</translation>
+    </message>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="74"/>
+        <source>Duration of the profiles</source>
+        <translation>Durée des profils</translation>
+    </message>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="112"/>
+        <source>Time step:</source>
+        <translation>Pas de temps :</translation>
+    </message>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="119"/>
+        <source>Duration of the intervals of the profiles (one column each)</source>
+        <translation>Durée des intervalles des profils (une colonne chacun)</translation>
+    </message>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="157"/>
+        <source>Help on the profiles</source>
+        <translation>Aide sur les profils</translation>
+    </message>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="171"/>
+        <source>Add profile</source>
+        <translation>Ajouter un profil</translation>
+    </message>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="174"/>
+        <source>Add a profile of the type chosen (its values can then be edited)</source>
+        <translation>Ajouter un profil du type choisi (ses valeurs peuvent ensuite être modifiées)</translation>
+    </message>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="181"/>
+        <source>Profile type:</source>
+        <translation>Type de profil :</translation>
+    </message>
+    <message>
+        <location filename="../ui/profiles_editor.ui" line="44"/>
+        <source>The profiles give the arrivals at the destinations: each path leaves earlier by its walk time (Run tab option &quot;Profiles given as arrivals&quot;)</source>
+        <translation>Les profils donnent les arrivées aux destinations : chaque chemin part plus tôt de son temps de marche (option « Profils donnés en arrivées » de l’onglet Calcul)</translation>
     </message>
 </context>
 <context>
@@ -1743,29 +2520,69 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
 <context>
     <name>TabDemand</name>
     <message>
-        <location filename="../ui/tab_04_demand.ui" line="19"/>
-        <source>Tables from OD nodes</source>
-        <translation>Tables depuis les nœuds OD</translation>
-    </message>
-    <message>
-        <location filename="../ui/tab_04_demand.ui" line="22"/>
-        <source>Create the OD matrix and OD profiles with one row and one column per OD node (existing values are kept)</source>
-        <translation>Créer la matrice OD et les profils OD avec une ligne et une colonne par nœud OD (les valeurs existantes sont conservées)</translation>
-    </message>
-    <message>
-        <location filename="../ui/tab_04_demand.ui" line="55"/>
+        <location filename="../ui/tab_04_demand.ui" line="21"/>
         <source>OD matrix</source>
         <translation>Matrice OD</translation>
     </message>
     <message>
-        <location filename="../ui/tab_04_demand.ui" line="61"/>
+        <location filename="../ui/tab_04_demand.ui" line="102"/>
         <source>OD profiles</source>
         <translation>Profils OD</translation>
     </message>
     <message>
-        <location filename="../ui/tab_04_demand.ui" line="67"/>
+        <location filename="../ui/tab_04_demand.ui" line="96"/>
         <source>Profiles</source>
         <translation>Profils</translation>
+    </message>
+    <message>
+        <location filename="../ui/tab_04_demand.ui" line="27"/>
+        <source>Show nodes attributes</source>
+        <translation>Afficher les attributs des nœuds</translation>
+    </message>
+    <message>
+        <location filename="../ui/tab_04_demand.ui" line="30"/>
+        <source>Style of the OD-node layer of the scenario on the map, from the totals of the matrix</source>
+        <translation>Style de la couche des nœuds OD du scénario sur la carte, à partir des totaux de la matrice</translation>
+    </message>
+    <message>
+        <location filename="../ui/tab_04_demand.ui" line="36"/>
+        <source>Raw style</source>
+        <translation>Style brut</translation>
+    </message>
+    <message>
+        <location filename="../ui/tab_04_demand.ui" line="39"/>
+        <source>Base style of the OD nodes</source>
+        <translation>Style de base des nœuds OD</translation>
+    </message>
+    <message>
+        <location filename="../ui/tab_04_demand.ui" line="46"/>
+        <source>Emissions/Attractions</source>
+        <translation>Émissions/Attractions</translation>
+    </message>
+    <message>
+        <location filename="../ui/tab_04_demand.ui" line="49"/>
+        <source>Circles sized by the total emitted + attracted by each node, pie of the emitted and attracted shares</source>
+        <translation>Cercles proportionnels au total émis + attiré par chaque nœud, camembert des parts émise et attirée</translation>
+    </message>
+    <message>
+        <location filename="../ui/tab_04_demand.ui" line="56"/>
+        <source>Origins</source>
+        <translation>Origines</translation>
+    </message>
+    <message>
+        <location filename="../ui/tab_04_demand.ui" line="59"/>
+        <source>Nodes emitting a demand</source>
+        <translation>Nœuds émettant une demande</translation>
+    </message>
+    <message>
+        <location filename="../ui/tab_04_demand.ui" line="66"/>
+        <source>Destinations</source>
+        <translation>Destinations</translation>
+    </message>
+    <message>
+        <location filename="../ui/tab_04_demand.ui" line="69"/>
+        <source>Nodes attracting a demand</source>
+        <translation>Nœuds attirant une demande</translation>
     </message>
 </context>
 <context>

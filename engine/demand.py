@@ -23,13 +23,111 @@ class Demand:
     :param matrix: demand, index = origin ids, columns = destination ids.
     :param profiles: one row per profile, columns = interval start times (minutes).
     :param profile_ids: profile of each OD pair, same layout as ``matrix`` (default: profile 0).
+
+    ``profile_ids`` always has the shape of the matrix: rows and columns added (profile 0) or removed with those of
+    the matrix (None with an empty matrix).
     """
 
     def __init__(self, od_nodes, matrix, profiles, profile_ids=None):
         self.od_nodes = od_nodes.reset_index(drop=True) if od_nodes is not None else None
+        self._profile_ids = profile_ids
         self.matrix = matrix
         self.profiles = profiles
-        self.profile_ids = profile_ids
+
+    # # Matrix and profile of each OD pair -----------------------------------------------------------
+    @property
+    def matrix(self):
+        return self._matrix
+
+    @matrix.setter
+    def matrix(self, matrix):
+        self._matrix = matrix if matrix is not None else pd.DataFrame()
+        self._fit_profile_ids()
+
+    @property
+    def profile_ids(self):
+        return self._profile_ids
+
+    @profile_ids.setter
+    def profile_ids(self, profile_ids):
+        self._profile_ids = profile_ids
+        self._fit_profile_ids()
+
+    def _fit_profile_ids(self):
+        """Profile of each OD pair with the rows and columns of the matrix (new pairs: profile 0)"""
+        matrix, ids = self._matrix, self._profile_ids
+        if matrix.empty:
+            self._profile_ids = None
+        elif ids is None:
+            self._profile_ids = pd.DataFrame(0, index=matrix.index, columns=matrix.columns)
+        elif not (ids.index.equals(matrix.index) and ids.columns.equals(matrix.columns)):
+            self._profile_ids = ids.reindex(index=matrix.index, columns=matrix.columns).fillna(0).astype(int)
+
+    def load_from_file(self, path, layout=None, columns=None):
+        """OD matrix read from a file (formats and layouts: :mod:`~q_dyna_flow.engine.matrix_files_import`); the
+        profiles of the OD pairs follow its shape.
+        :param layout, columns: layout of the file and its "from, to, volume" columns (None: guessed), see
+            :func:`~q_dyna_flow.engine.matrix_files_import.grid_to_matrix`
+        :return: the matrix"""
+        from .matrix_files_import import read_matrix
+        self.matrix = read_matrix(path, layout, columns)
+        return self.matrix
+
+    def load_from_grid(self, grid, layout=None, columns=None):
+        """OD matrix of a grid already read (:func:`~q_dyna_flow.engine.matrix_files_import.read_grid`)"""
+        from .matrix_files_import import grid_to_matrix
+        self.matrix = grid_to_matrix(grid, layout, columns)
+        return self.matrix
+
+    @property
+    def emitted(self):
+        """Demand from each origin (Series)"""
+        return self._matrix.sum(axis=1)
+
+    @property
+    def attracted(self):
+        """Demand to each destination (Series)"""
+        return self._matrix.sum(axis=0)
+
+    @property
+    def total(self):
+        return float(self._matrix.to_numpy().sum()) if not self._matrix.empty else 0.0
+
+    def set_total(self, total, origin=None, destination=None):
+        """Scales the row of an origin (or the column of a destination) so that it sums to ``total``; a row
+        summing to 0 gets the total evenly over its pairs (the pair from the node to itself left out)."""
+        matrix = self._matrix.astype(float)
+        node = origin if origin is not None else destination
+        cells = matrix.loc[origin] if origin is not None else matrix[destination]
+        current = cells.sum()
+        if current > 0:
+            values = cells * (total / current)
+        else:
+            others = [od for od in cells.index if od != node] or list(cells.index)
+            values = pd.Series(0.0, index=cells.index)
+            values[others] = total / len(others)
+        if origin is not None:
+            matrix.loc[origin] = values
+        else:
+            matrix[destination] = values
+        self.matrix = matrix
+
+    def add_od(self, od_id, origin=True):
+        """Row (origin) or column (destination) of zeros for an OD id, at the end (an empty matrix gets the id
+        as origin and destination)"""
+        matrix = self._matrix.astype(float)
+        if matrix.index.empty or matrix.columns.empty:
+            matrix = pd.DataFrame(0.0, index=[od_id], columns=[od_id])
+        elif origin:
+            matrix.loc[od_id] = 0.0
+        else:
+            matrix[od_id] = 0.0
+        self.matrix = matrix
+
+    def remove_od(self, od_id, origin=True):
+        """Row (origin) or column (destination) of an OD id removed"""
+        matrix = self._matrix.drop(index=od_id) if origin else self._matrix.drop(columns=od_id)
+        self.matrix = matrix if not (matrix.index.empty or matrix.columns.empty) else pd.DataFrame()
 
     @staticmethod
     def od_nodes_from_layer(layer, id_field=cfg.f_od_id):
@@ -64,7 +162,8 @@ class Demand:
 
     def per_step(self, time_step, n_steps, smooth=False):
         """Share of the demand of each profile entering at each time step: array (profiles, steps)."""
-        interval = (self.profiles.columns[1] - self.profiles.columns[0]) * 60
+        columns = self.profiles.columns
+        interval = (columns[1] - columns[0]) * 60 if len(columns) > 1 else time_step     # 1 column: ASAP
         n_sub = int(round(interval / time_step))
         if n_sub < 1:
             raise InputDataError(tr('The profile interval ({interval:.0f} s) is shorter than the time step.').format(

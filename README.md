@@ -1,5 +1,10 @@
 # Q Dyna Flow
 
+## TO DO
+- Documentation as github doc
+- Make sure snapping is on when editing network
+------------------------------
+
 Macroscopic **dynamic assignment of pedestrian flows** on a GIS network, as a QGIS plugin.
 
 Given a network of sections with capacities, OD nodes, an OD matrix and demand time profiles,

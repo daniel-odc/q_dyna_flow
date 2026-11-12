@@ -29,8 +29,15 @@ from . import zDeclarations as zd
 
 HEADER_COLOR = QColor('#eeeeee')
 HEADER_COLOR_DARK = QColor('#3a3c41')
-# # Colours of the status messages, light and dark themes:
-STATUS_COLORS = {'error': ('red', '#ff7b72'), 'ok': ('green', '#56d364'), 'warning': ('orange', '#e3b341')}
+# # Colours of the status messages, light and dark themes (total: editable totals of the OD matrix; label: texts
+# #     not editable next to editable ones):
+STATUS_COLORS = {'error': ('red', '#ff7b72'), 'ok': ('green', '#56d364'), 'warning': ('orange', '#e3b341'),
+                 'total': ('#1565c0', '#64b5f6'), 'label': ('#555555', '#a8a8a8')}
+
+
+def status_color(level):
+    """QColor of a status level (STATUS_COLORS) in the current theme"""
+    return QColor(STATUS_COLORS[level][plugin_settings.is_dark()])
 
 
 def natural_key(name):

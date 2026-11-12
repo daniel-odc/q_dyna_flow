@@ -51,6 +51,8 @@ styles = {'network': join(dir_styles, 'network.qml'), 'od_nodes': join(dir_style
 attribute_styles = {field: join(dir_styles, f'network_{field}.qml')
                     for field in ('type', 'speed', 'fr_1w', 'fr_2w', 'throughput', 'nb_lanes', 'max_density', 'width',
                                   'area', 'pop_init', 'z_start', 'z_end')}
+# #     OD-node attributes shown on the map (Demand tab), from the totals of the matrix joined to the layer
+od_node_styles = {kind: join(dir_styles, f'od_nodes_{kind}.qml') for kind in ('totals', 'origins', 'destinations')}
 
 # # Plugin icons ----------------------------------------------------:
 dir_icons = join(path_plugin, 'icons')

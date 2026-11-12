@@ -1,6 +1,100 @@
 # Changelog
 
-## Unreleased
+One section per working day, the latest first.
+
+## 12/11/2026
+
+- Demand tab, OD matrix: `MatrixEditor` (`matrix_editor.py`) saved at each change (no export button).
+- *Import matrix file* (`Demand.load_from_file`, `engine/matrix_files_import.py`): csv, xls, xlsx, dbf
+  (`config.MATRIX_IMPORT_FORMATS`), "from, to, volume" or square layout. Import dialog (`MatrixImportDialog`):
+  layout and origin / destination / volume fields, preview (square: origins and destinations as row and column
+  titles).
+- `od_profiles` kept in the shape of the matrix (`Demand.profile_ids`, new pairs 0).
+- Editable totals per origin and destination (row / column scaled, green or red once changed); header menus
+  (zoom to centroid, add, delete); *Total emitted* in pedestrians or cars.
+- Orange box of the OD ids not in the OD-node layer or not connected (`checks.check_demand`).
+- Large matrices shown as a subset searched by origin and destination (`config.MATRIX_MAX_ROWS`,
+  `MATRIX_MAX_CELLS`, `MATRIX_SUBSET`).
+- *Tables from OD nodes* in the OD matrix tab, reading the OD-node layer, shown while the matrix has no volume.
+- Help dialog (`help_dialog.HelpDialog`, Markdown of `docs/help/`). Copy / paste of cells (spreadsheets).
+- *Restore previous matrix* (`MatrixEditor.history`, `config.MATRIX_HISTORY` versions in memory).
+- *Show nodes attributes*: OD-node styles `styles/od_nodes_totals.qml`, `_origins`, `_destinations` on the
+  totals of the matrix joined to the layer (`qgis_layers.join_od_totals`, `apply_od_style`); *Origins* /
+  *Destinations* sized by their totals, on the scale of the pies (layer variable `qdf_max_total`); joins of the
+  totals left by a previous session removed; status message when no node can be shown.
+- Selecting a scenario unticks the network and OD-node layers of the other scenarios (`qgis_layers.tick_only`,
+  `project_layers`).
+- Demand tab, Profiles (before OD profiles): `ProfilesEditor` (`profiles_editor.py`): departures / arrivals
+  (`Settings.offset_walk_time`), duration and time step with their units (`Scenario.profile_options`,
+  `config.PROFILE_OPTIONS`, `TIME_UNITS`), profiles added by type (`config.PROFILE_TYPES`, `engine/profiles.py`:
+  generators, grid, resampling, moves and deletions with the OD profiles following), values typed in %, sums
+  checked, profile 0 always ASAP, *Set to 100 %*, copy / paste (without the Sum column), chart (profile 0 left
+  out) below a splitter, warnings on the profiles used, help `docs/help/profiles.md` (dynamic assignment only).
+  `Demand.per_step` accepts a single interval.
+- OD profiles: `OdProfilesEditor` (`od_profiles_editor.py`): cells only (shape of the matrix), copy / paste,
+  *Restore previous OD profiles*, same warnings as the Profiles tab, help `docs/help/od_profiles.md`.
+- French translation of the Demand tab texts and help files (`docs/help/*_fr.md`).
+
+## 04/11/2026
+
+- Connector sections: type 0 (`config.CONNECTOR_TYPE`, was the boundary type 1 of SENSE, converted when
+  SENSE data is read or imported, with the curves of type 1); the type is an integer of 0 or more, required on
+  every section. "Boundary" renamed "connector" (cells result column `connector`). Network style rules on the
+  standard fields.
+- Network tab rebuilt: zoom to the network of the scenario, properties of the selected links, defaults of
+  the missing values by link type (`Scenario.link_defaults`, saved in `scenario.json`); changes written to
+  the layer at once. Field labels `config.FIELD_ALIASES` (short and full labels), link types
+  `config.LINK_TYPES`, translated. *Settings > Simulation settings* (node tolerance).
+- Show network attributes: base styles `styles/network_<field>.qml` (`zDeclarations.attribute_styles`),
+  applied by `qgis_layers.apply_attribute_style` (classes from the layer values) or the raw style; labels
+  with value and unit below the scale `max_zoom_labels` (user setting, *Settings > Symbology settings*).
+- Confirmation of the properties lists the values written. Count of the links with missing mandatory values.
+  Empty cells instead of "none" in the value tables (`ui_utils.SpinBox`, `DoubleSpinBox`).
+- Network labels on the right-hand side of the links in their drawing direction (all network styles);
+  `static_per_direction.qml`: two labels, d1 on the right, d2 on the left. Attribute labels not shown on
+  connectors (except the width); type labels "1 (Flat ground)".
+
+## 02/11/2026
+
+- Plugin icon.
+- Translatable interface and engine messages (`tr()`, Qt Linguist files in `i18n/`, compiled by
+  `i18n/update_translations.bat`), in the language of QGIS: English and French.
+- Scenario types (`config.SCENARIO_TYPES`: pedestrians, cars, abstracts) saved in `scenario.json`
+  (pedestrians by default); the project has no type any more.
+- *Settings > Plugin settings*: light / dark mode and language of the plugin, saved in
+  `<QGIS profile>/q_dyna_flow/user_settings.json` (with the last folder of the file dialogs).
+- Scenario types with their fields and units (`config.UNITS`, `engine/units.py`): the engine computes in
+  internal units, the same model for pedestrians and cars (`nb_lanes`, `throughput` in veh/h/lane, speed in
+  km/h, one way, max density from the vehicle length of the scenario settings); results in the units of the
+  type. Cars are not validated yet. `capa` removed.
+- Scenario tab: name, type (read only once created) and the *New scenario* frame: empty or copied scenario,
+  network and OD-node layers taken from the project, copied, imported from a file (fields matched to the
+  standard fields or given a default value of their type, `config.FIELD_TYPES`; reprojected) or created from
+  the templates. Standard field names: those of the templates (`od_id` for the OD nodes); SENSE names only in
+  `engine/sense.py`. Tab files renumbered.
+- Scenario tab: *Update* of the name and of the network / OD-node layers (project layer or import); checks
+  of the layers (`engine/checks.py`) in a foldable box under each layer. Scenarios read their layers in the
+  layers folder of their project (runs of scenarios not built yet). OD nodes closer than the tolerance named.
+  Duplicated OD ids reported apart from close nodes, and dropped with *Drop duplicates* once confirmed.
+  Import: *Keep field* column (standard fields left out of the layer). Update buttons with an icon.
+- Scenarios sorted by name (natural order); wait boxes during the operations taking time; progress box with
+  *Cancel* during runs.
+- OD pairs without route, and demand from an OD node to itself: warning and the other pairs assigned
+  (error only when no pair has a route); summary indicators of the demand not assigned. Status messages
+  selectable.
+
+## 30/10/2026
+
+- Project layout: `project.json` (every `Project` attribute: name, CRS, client, description), GIS layers
+  in `layers/` (referred to by file name in `scenario.json`), results in the scenario folder
+  (`scenarios/<scenario>/results/<scenario>_<kind>.parquet`, GeoParquet; `_dynamic` without geometry).
+- Project CRS, chosen in the *New project* frame of the Project tab (opened from the *Project* menu; default
+  CRS from the QGIS project or the regional settings); layers checked against the project CRS. The Project tab
+  only edits the project information.
+- Scenario list never wider than its longest name; the tabs cannot be collapsed.
+- Scenario names checked (not `results`, no `< > : " / \ | ? *`); SENSE layers imported to `layers/`.
+
+## 30/09/2026
 
 - Python engine (`engine/`): route choice with multi-path split and manual paths, cell transmission
   model with flow/density curves and stop and go, indicators.
@@ -14,52 +108,3 @@
 - Static assignment only runs; static assignment layers (total and per direction, styles of SENSE).
 - Tests on in-memory networks and on the SENSE validation scenarios.
 - The version reproducing SENSE outputs exactly is on the `legacy_checks` branch.
-- Project layout: `project.json` (every `Project` attribute: name, CRS, client, description), GIS layers
-  in `layers/` (referred to by file name in `scenario.json`), results in the scenario folder
-  (`scenarios/<scenario>/results/<scenario>_<kind>.parquet`, GeoParquet; `_dynamic` without geometry).
-- Project CRS, chosen in the *New project* frame of the Project tab
-  (opened from the *Project* menu; default CRS from the QGIS project or the regional settings); layers
-  checked against the project CRS. The Project tab only edits the project information.
-- Scenario list never wider than its longest name; the tabs cannot be collapsed.
-- Scenario names checked (not `results`, no `< > : " / \ | ? *`); SENSE layers imported to `layers/`.
-- Scenario types (`config.SCENARIO_TYPES`: pedestrians, cars, abstracts) saved in `scenario.json`
-  (pedestrians by default); the project has no type any more.
-- Translatable interface and engine messages (`tr()`, Qt Linguist files in `i18n/`, compiled by
-  `i18n/update_translations.bat`), in the language of QGIS: English and French.
-- Scenario types with their fields and units (`config.UNITS`, `engine/units.py`): the engine computes in
-  internal units, the same model for pedestrians and cars (`nb_lanes`, `throughput` in veh/h/lane, speed in
-  km/h, one way, max density from the vehicle length of the scenario settings); results in the units of the
-  type. Cars are not validated yet. `capa` removed.
-- Scenario tab: name, type (read only once created) and the *New scenario* frame: empty or copied scenario,
-  network and OD-node layers taken from the project, copied, imported from a file (fields matched to the
-  standard fields or given a default value of their type, `config.FIELD_TYPES`; reprojected) or created from
-  the templates. Standard field names: those of the templates
-  (`od_id` for the OD nodes); SENSE names only in `engine/sense.py`. Tab files renumbered.
-- Scenario tab: *Update* of the name and of the network / OD-node layers (project layer or import); checks
-  of the layers (`engine/checks.py`) in a foldable box under each layer. Scenarios read their layers in the
-  layers folder of their project (runs of scenarios not built yet). OD nodes closer than the tolerance named.
-  Duplicated OD ids reported apart from close nodes, and dropped with *Drop duplicates* once confirmed.
-  Import: *Keep field* column (standard fields left out of the layer). Update buttons with an icon.
-- Network tab rebuilt: zoom to the network of the scenario, properties of the selected links, defaults of
-  the missing values by link type (`Scenario.link_defaults`, saved in `scenario.json`); changes written to
-  the layer at once. Field labels `config.FIELD_ALIASES` (short and full labels), link types
-  `config.LINK_TYPES`, translated. *Settings > Simulation settings* (node tolerance).
-  Show network attributes: base styles `styles/network_<field>.qml` (`zDeclarations.attribute_styles`),
-  applied by `qgis_layers.apply_attribute_style` (classes from the layer values) or the raw style; labels
-  with value and unit below the scale `max_zoom_labels` (user setting, *Settings > Symbology settings*).
-  Confirmation of the properties lists the values written. Count of the links with missing mandatory values.
-  Empty cells instead of "none" in the value tables (`ui_utils.SpinBox`, `DoubleSpinBox`).
-  Network labels on the right-hand side of the links in their drawing direction (all network styles);
-  `static_per_direction.qml`: two labels, d1 on the right, d2 on the left. Attribute labels not shown on
-  connectors (except the width); type labels "1 (Flat ground)".
-- Connector sections: type 0 (`config.CONNECTOR_TYPE`, was the boundary type 1 of SENSE, converted when
-  SENSE data is read or imported, with the curves of type 1); the type is an integer of 0 or more, required on
-  every section. "Boundary" renamed "connector" (cells result column `connector`). Network style rules on the
-  standard fields.
-- OD pairs without route, and demand from an OD node to itself: warning and the other pairs assigned
-  (error only when no pair has a route); summary indicators of the demand not assigned. Status messages
-  selectable.
-- Scenarios sorted by name (natural order); wait boxes during the operations taking time; progress box with
-  *Cancel* during runs.
-- *Settings > Plugin settings*: light / dark mode and language of the plugin, saved in
-  `<QGIS profile>/q_dyna_flow/user_settings.json` (with the last folder of the file dialogs).

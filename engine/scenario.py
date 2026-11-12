@@ -41,6 +41,8 @@ class Scenario:
     :param type: one of ``cfg.SCENARIO_TYPES`` (sets the standard flow rates, curves...).
     :param link_defaults: ``{link type: {cfg.f_*: value}}`` default values of the section fields by link type, in the
         units of the scenario type (default: ``cfg.DEFAULT_VALUES`` of the type).
+    :param profile_options: duration and time step of the demand profiles, with their units (``cfg.PROFILE_OPTIONS``;
+        None: derived from the profiles, see :func:`~q_dyna_flow.engine.profiles.options_of`).
     :param layers_folder, crs: layers folder and CRS of the project (not saved, set by the project): defaults of
         :meth:`load_sources`.
     """
@@ -55,6 +57,7 @@ class Scenario:
     settings: cfg.Settings = None
     sources: dict = field(default_factory=dict)
     link_defaults: dict = None
+    profile_options: dict = None
     layers_folder: Path = field(default=None, repr=False)
     crs: str = field(default='', repr=False)
 
@@ -111,7 +114,9 @@ class Scenario:
         settings = {k: list(v) if isinstance(v, tuple) else v for k, v in asdict(self.settings).items()}
         (folder / cfg.SCENARIO_FILE).write_text(json.dumps(
             {cfg.k_name: self.name, cfg.k_type: self.type, cfg.k_settings: settings, **self.sources,
-             cfg.k_link_defaults: self.link_defaults}, indent=2), encoding='utf-8')
+             cfg.k_link_defaults: self.link_defaults,
+             **({cfg.k_profile_options: self.profile_options} if self.profile_options else {})}, indent=2),
+        encoding='utf-8')
         tables = {cfg.SPEED_CURVES_FILE: self.speed_curves.table if self.speed_curves is not None else None,
                   cfg.STOP_AND_GO_FILE: self.stop_and_go}
         if self.demand is not None:
@@ -158,7 +163,8 @@ class Scenario:
                        sources={k: data[k] for k in (cfg.k_network, cfg.k_od_nodes, cfg.k_fields, cfg.k_od_id_field)
                                 if k in data},
                        link_defaults={int(t): values for t, values in data[cfg.k_link_defaults].items()}
-                       if cfg.k_link_defaults in data else None)          # json keys: strings
+                       if cfg.k_link_defaults in data else None,          # json keys: strings
+                       profile_options=data.get(cfg.k_profile_options))
         if build_network and scenario.sources.get(cfg.k_network):
             scenario.load_sources(layers_folder, crs)
         return scenario

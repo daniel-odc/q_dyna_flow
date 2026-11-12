@@ -29,21 +29,26 @@ I18N_DIR = Path(__file__).parent / 'i18n'
 _translator = None
 
 
+def language():
+    """Language code of the plugin: the one of the plugin settings, else the QGIS language"""
+    from . import plugin_settings           # imports this module
+    return plugin_settings.get('language') or QgsApplication.locale()[:2]
+
+
 def install():
     """Installs the translation of the language of the plugin settings (default: the QGIS language), if any, for
     Qt (.ui files) and tr(); returns the language. Called before the UI modules are imported, as some of their
     texts are translated at import."""
     global _translator
-    from . import plugin_settings           # imports this module
-    language = plugin_settings.get('language') or QgsApplication.locale()[:2]
-    path = I18N_DIR / f'q_dyna_flow_{language}.qm'
+    language_code = language()
+    path = I18N_DIR / f'q_dyna_flow_{language_code}.qm'
     if _translator is None and path.is_file():
         translator = QTranslator()
         if translator.load(str(path)):
             QCoreApplication.installTranslator(translator)
             _translator = translator
     set_translator(lambda text: QCoreApplication.translate(CONTEXT, text))
-    return language
+    return language_code
 
 
 def uninstall():

@@ -12,40 +12,6 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <layout class="QHBoxLayout" name="layoutTop">
-     <item>
-      <widget class="QPushButton" name="pushFromOdNodes">
-       <property name="text">
-        <string>Tables from OD nodes</string>
-       </property>
-       <property name="toolTip">
-        <string>Create the OD matrix and OD profiles with one row and one column per OD node (existing values are kept)</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <spacer name="horizontalSpacer">
-       <property name="orientation">
-        <enum>Qt::Horizontal</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>40</width>
-         <height>20</height>
-        </size>
-       </property>
-      </spacer>
-     </item>
-     <item>
-      <widget class="QLabel" name="labelTotal">
-       <property name="text">
-        <string/>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item>
     <widget class="QTabWidget" name="tabsDemand">
      <property name="currentIndex">
       <number>0</number>
@@ -54,19 +20,88 @@
       <attribute name="title">
        <string>OD matrix</string>
       </attribute>
-      <layout class="QVBoxLayout" name="layoutMatrix"/>
-     </widget>
-     <widget class="QWidget" name="pageProfileIds">
-      <attribute name="title">
-       <string>OD profiles</string>
-      </attribute>
-      <layout class="QVBoxLayout" name="layoutProfileIds"/>
+      <layout class="QVBoxLayout" name="layoutMatrix">
+       <item>
+        <widget class="QGroupBox" name="groupNodeAttributes">
+         <property name="title">
+          <string>Show nodes attributes</string>
+         </property>
+         <property name="toolTip">
+          <string>Style of the OD-node layer of the scenario on the map, from the totals of the matrix</string>
+         </property>
+         <layout class="QHBoxLayout" name="layoutNodeAttributes">
+          <item>
+           <widget class="QRadioButton" name="radioNodesRaw">
+            <property name="text">
+             <string>Raw style</string>
+            </property>
+            <property name="toolTip">
+             <string>Base style of the OD nodes</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QRadioButton" name="radioNodesTotals">
+            <property name="text">
+             <string>Emissions/Attractions</string>
+            </property>
+            <property name="toolTip">
+             <string>Circles sized by the total emitted + attracted by each node, pie of the emitted and attracted shares</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QRadioButton" name="radioNodesOrigins">
+            <property name="text">
+             <string>Origins</string>
+            </property>
+            <property name="toolTip">
+             <string>Nodes emitting a demand</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QRadioButton" name="radioNodesDestinations">
+            <property name="text">
+             <string>Destinations</string>
+            </property>
+            <property name="toolTip">
+             <string>Nodes attracting a demand</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="spacerNodeAttributes">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeType">
+             <enum>QSizePolicy::Expanding</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
      </widget>
      <widget class="QWidget" name="pageProfiles">
       <attribute name="title">
        <string>Profiles</string>
       </attribute>
       <layout class="QVBoxLayout" name="layoutProfiles"/>
+     </widget>
+     <widget class="QWidget" name="pageProfileIds">
+      <attribute name="title">
+       <string>OD profiles</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layoutProfileIds"/>
      </widget>
     </widget>
    </item>

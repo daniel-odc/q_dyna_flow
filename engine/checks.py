@@ -135,6 +135,63 @@ def check_input_od_nodes(layer, crs='', tolerance=0.005, id_field=cfg.f_od_id):
     return issues + _crs_issues(layer, crs)
 
 
+def unconnected_od_ids(od_nodes, network, tolerance=0.005, fields=None, id_field=cfg.f_od_id):
+    """
+    OD ids of the OD nodes not connected to the network: no end of a connector section (type
+    ``cfg.CONNECTOR_TYPE``, not ignored by its status) closer than the node tolerance
+    :param od_nodes, network: GeoDataFrames of the OD nodes and of the sections
+    :param fields: ``{cfg.f_*: field}`` of the network fields not named as the standard fields
+    :return: set of OD ids
+    """
+    fields = fields or {}
+    id_column = find_column(od_nodes.columns, id_field)
+    type_column = find_column(network.columns, fields.get(cfg.f_type) or cfg.f_type)
+    if id_column is None or od_nodes.empty:
+        return set()
+    ids = pd.to_numeric(od_nodes[id_column], errors='coerce')
+    connectors = network.iloc[0:0]
+    if type_column is not None and not network.empty:
+        connectors = network[pd.to_numeric(network[type_column], errors='coerce') == cfg.CONNECTOR_TYPE]
+        status_column = find_column(network.columns, fields.get(cfg.f_status) or cfg.f_status)
+        if status_column is not None:
+            status = connectors[status_column]
+            connectors = connectors[status.isna() | (status.astype(str).str.strip() == '')]
+    lines = shapely.get_parts(connectors.geometry.values)
+    ends = shapely.get_coordinates(shapely.boundary(lines)) if len(lines) else []
+    if not len(ends):
+        return {int(i) for i in ids.dropna()}
+    distances, _ = cKDTree(ends).query(shapely.get_coordinates(od_nodes.geometry.centroid.values))
+    return {int(i) for i, d in zip(ids, distances) if pd.notna(i) and d > tolerance}
+
+
+def check_demand(matrix, od_nodes=None, network=None, tolerance=0.005, fields=None, id_field=cfg.f_od_id):
+    """
+    Warnings of an OD matrix: origins and destinations not in the OD-node layer, or not connected to the network
+    (see :func:`unconnected_od_ids`)
+    :param matrix: DataFrame, index = origins, columns = destinations
+    :param od_nodes, network: GeoDataFrames of the OD-node and network layers (None: not checked)
+    :return: list of (WARNING, message)
+    """
+    if matrix is None or matrix.empty or od_nodes is None:
+        return []
+    issues = []
+    column = find_column(od_nodes.columns, id_field)
+    known = set(pd.to_numeric(od_nodes[column], errors='coerce').dropna().astype(int)) if column else set()
+    for what, ids in ((tr('Origins'), matrix.index), (tr('Destinations'), matrix.columns)):
+        missing = [int(i) for i in ids if int(i) not in known]
+        if missing:
+            issues.append((WARNING, tr('{what} not in the OD-node layer ({count}): {ids}').format(
+                count=len(missing), what=what, ids=_ids(missing))))
+    if network is not None:
+        unconnected = unconnected_od_ids(od_nodes, network, tolerance, fields, id_field)
+        for what, ids in ((tr('Origins'), matrix.index), (tr('Destinations'), matrix.columns)):
+            alone = [int(i) for i in ids if int(i) in unconnected]
+            if alone:
+                issues.append((WARNING, tr('{what} not connected to a connector section of the network ({count}): '
+                                           '{ids}').format(count=len(alone), what=what, ids=_ids(alone))))
+    return issues
+
+
 def od_id_duplicates(layer, id_field=cfg.f_od_id, tolerance=0.005):
     """
     Duplicated OD ids of an OD-node layer

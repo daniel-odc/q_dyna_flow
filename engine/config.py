@@ -197,6 +197,47 @@ OD_FIELDS = (f_od_id, f_name)  # fields of the OD-node layers
 OD_REQUIRED_FIELDS = (f_od_id,)
 TEMPLATE_FILES = {k_network: 'network_{}.gpkg', k_od_nodes: 'od_nodes.gpkg'}  # in templates/ ({}: scenario type)
 
+# # OD matrix ------------------------------------------------------------------------------------
+# #     files imported as a matrix: {extension: description} (readers: engine/matrix_files_import.py), either
+# #     "from, to, volume" columns or square (first column: origins, first row: destinations, cells: volumes)
+MATRIX_IMPORT_FORMATS = {
+    'csv': QT_TR_NOOP('CSV files'),
+    'xls': QT_TR_NOOP('Excel 97-2003 files'),
+    'xlsx': QT_TR_NOOP('Excel files'),
+    'dbf': QT_TR_NOOP('dBase files'),
+}
+# #     column names of the "from, to, volume" files (case insensitive, first ones: names written)
+MATRIX_COLUMNS = {
+    'from': ('from', 'origin', 'orig', 'o'),
+    'to': ('to', 'destination', 'dest', 'd'),
+    'volume': ('volume', 'demand', 'trips', 'flow', 'value'),
+}
+# #     matrices larger than this shown as a subset (rows x columns): a window chosen with the search boxes
+MATRIX_MAX_CELLS = 100 * 100
+MATRIX_MAX_ROWS = 1000
+MATRIX_SUBSET = (100, 100)         # rows, columns of the window
+MATRIX_HISTORY = 10                # previous versions of the matrix kept (Restore previous matrix, per session)
+# #     unit of the demand, by scenario type (translated when shown)
+DEMAND_UNITS = {k_ped: QT_TR_NOOP('pedestrians'), k_cars: QT_TR_NOOP('cars')}
+
+# # Demand profiles ------------------------------------------------------------------------------
+# #     types of the profiles added (generators: engine/profiles.py); 'asap' is profile 0, always
+PROFILE_TYPES = {
+    'asap': QT_TR_NOOP('ASAP'),                 # the whole demand at the start
+    'uniform': QT_TR_NOOP('Uniform'),           # the same share in each interval
+    'exponential': QT_TR_NOOP('Exponential'),   # decreasing: most of the demand first
+    'gaussian': QT_TR_NOOP('Gaussian'),         # bell centred on the middle of the duration
+}
+EXPONENTIAL_RATE = 3.0      # exponential profiles: exp(-rate x t / duration) (95 % of the demand over the duration)
+GAUSSIAN_SIGMAS = 3.0       # gaussian profiles: duration = 2 x GAUSSIAN_SIGMAS standard deviations
+# #     time units of the profiles: {unit: (label, seconds)}, largest first
+TIME_UNITS = {'h': (QT_TR_NOOP('Hours'), 3600.0), 'min': (QT_TR_NOOP('Minutes'), 60.0),
+              's': (QT_TR_NOOP('Seconds'), 1.0)}
+# #     profile options of a scenario (scenario.json): duration and interval (time step) of the profiles, in units
+k_profile_options = 'profile_options'
+PROFILE_OPTIONS = {'duration': 60.0, 'duration_unit': 'min', 'step': 5.0, 'step_unit': 'min'}
+MAX_PROFILE_STEPS = 1000    # intervals of the profiles at most
+
 # # Paths ----------------------------------------------------------------------------------------
 f_origin = 'origin'  # OD id
 f_destination = 'destination'  # OD id

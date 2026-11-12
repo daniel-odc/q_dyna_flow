@@ -20,7 +20,8 @@ from qgis.core import (NULL, Qgis, QgsCategorizedSymbolRenderer, QgsClassificati
                        QgsGraduatedSymbolRenderer, QgsInterval, QgsMapLayer, QgsPalLayerSettings, QgsProject,
                        QgsVectorLayerSimpleLabeling, QgsProviderRegistry, QgsRendererRange, QgsStyle, QgsSymbol,
                        QgsTemporalNavigationObject, QgsUnitTypes, QgsVectorLayer, QgsVectorLayerTemporalProperties,
-                       QgsWkbTypes)
+                       QgsWkbTypes, QgsLinearlyInterpolatedDiagramRenderer, QgsVectorLayerJoinInfo,
+                       QgsExpressionContextUtils)
 from qgis.gui import QgsMapToolEmitPoint
 from qgis.PyQt.QtCore import QDateTime, Qt, QVariant
 from qgis.PyQt.QtGui import QColor
@@ -96,24 +97,35 @@ def remove_file_layers(path):
                                            Path(_decode(l.source())['path']).resolve() == Path(path).resolve()])
 
 
-def network_layers(folder):
-    """Line layers of the QGIS project read from a file of `folder` (the network layers of a Q Dyna Flow project)"""
+def project_layers(folder, geometry=QgsWkbTypes.LineGeometry):
+    """Layers of a geometry type in the QGIS project read from a file of `folder` (lines: the network layers of a
+    Q Dyna Flow project, points: its OD-node layers)"""
     return [layer for layer in QgsProject.instance().mapLayers().values()
-            if isinstance(layer, QgsVectorLayer) and layer.geometryType() == QgsWkbTypes.LineGeometry
+            if isinstance(layer, QgsVectorLayer) and layer.geometryType() == geometry
             and is_file_layer(layer)
             and Path(_decode(layer.source())['path']).resolve().parent == Path(folder).resolve()]
 
 
-def show_only(layer, others, canvas):
-    """Ticks `layer` in the layers panel, unticks the `others` and zooms the canvas to `layer`"""
+def network_layers(folder):
+    """Network layers of a Q Dyna Flow project loaded in QGIS (line layers of its layers folder)"""
+    return project_layers(folder, QgsWkbTypes.LineGeometry)
+
+
+def tick_only(layer, others):
+    """Ticks `layer` (if any) in the layers panel and unticks the `others`"""
     root = QgsProject.instance().layerTreeRoot()
     for other in others:
         node = root.findLayer(other.id())
-        if node is not None and other.id() != layer.id():
+        if node is not None and (layer is None or other.id() != layer.id()):
             node.setItemVisibilityChecked(False)
-    node = root.findLayer(layer.id())
+    node = root.findLayer(layer.id()) if layer is not None else None
     if node is not None:
         node.setItemVisibilityChecked(True)
+
+
+def show_only(layer, others, canvas):
+    """Ticks `layer` in the layers panel, unticks the `others` and zooms the canvas to `layer`"""
+    tick_only(layer, others)
     transform = QgsCoordinateTransform(layer.crs(), canvas.mapSettings().destinationCrs(), QgsProject.instance())
     extent = transform.transformBoundingBox(layer.extent())
     extent.scale(1.05)
@@ -278,6 +290,88 @@ def apply_base_style(layer, style):
     """Base style of the layer: its own default style (.qml next to the file, GeoPackage style), else `style`"""
     if not layer.loadDefaultStyle()[1]:
         layer.loadNamedStyle(style)
+    layer.triggerRepaint()
+    layer.emitStyleChanged()
+
+
+# # Totals of the OD matrix joined to the OD-node layer ---------------------------------------------------
+TOTALS_PROPERTY = 'q_dyna_flow/od_totals_layer'     # custom property of the OD-node layer: id of its totals table
+TOTALS_PREFIX = 'qdf_'                              # joined fields: qdf_emitted, qdf_attracted, qdf_total
+
+
+def _remove_totals_joins(layer, keep=None):
+    """Joins of the totals removed (also those left by a previous session, whose table is gone), except `keep`"""
+    for join in list(layer.vectorJoins()):
+        if join.prefix() == TOTALS_PREFIX and join.joinLayerId() != keep:
+            layer.removeJoin(join.joinLayerId())
+
+
+def join_od_totals(layer, id_field, totals):
+    """
+    Totals of the matrix joined to an OD-node layer (not written in it): a memory table (od_id, emitted,
+    attracted, total), not shown in the layer tree, joined on `id_field` with the prefix TOTALS_PREFIX; the largest
+    totals as layer variables (qdf_max_emitted, qdf_max_attracted, qdf_max_total) for the sizes of the styles
+    :param totals: DataFrame, index = OD ids, columns emitted, attracted
+    :return: number of features of the layer with a total (> 0)
+    """
+    project = QgsProject.instance()
+    table = project.mapLayer(layer.customProperty(TOTALS_PROPERTY) or '')
+    _remove_totals_joins(layer, keep=table.id() if table is not None else None)
+    totals = totals.assign(total=totals['emitted'] + totals['attracted'])
+    for column in ('emitted', 'attracted', 'total'):
+        largest = float(totals[column].max()) if not totals.empty else 0.0
+        QgsExpressionContextUtils.setLayerVariable(layer, f'{TOTALS_PREFIX}max_{column}', largest or 1.0)
+    if table is None:
+        table = QgsVectorLayer('None?field=od_id:integer&field=emitted:double&field=attracted:double'
+                               '&field=total:double', f'{layer.name()} totals', 'memory')
+        project.addMapLayer(table, False)
+        layer.setCustomProperty(TOTALS_PROPERTY, table.id())
+    provider = table.dataProvider()
+    provider.truncate()
+    features = []
+    for od_id, row in totals.iterrows():
+        feature = QgsFeature(table.fields())
+        feature.setAttributes([int(od_id), float(row['emitted']), float(row['attracted']), float(row['total'])])
+        features.append(feature)
+    provider.addFeatures(features)
+    table.updateExtents()
+    _remove_totals_joins(layer)                      # joined again: values read again
+    join = QgsVectorLayerJoinInfo()
+    join.setJoinLayer(table)
+    join.setJoinFieldName('od_id')
+    join.setTargetFieldName(id_field)
+    join.setPrefix(TOTALS_PREFIX)
+    join.setUsingMemoryCache(True)
+    layer.addJoin(join)
+    total = layer.fields().indexOf(f'{TOTALS_PREFIX}total')
+    return sum(1 for f in layer.getFeatures() if not _missing(f[total]) and f[total] > 0) if total >= 0 else 0
+
+
+def remove_od_totals(layer):
+    """Joins of the totals removed (their table too)"""
+    table_id = layer.customProperty(TOTALS_PROPERTY)
+    _remove_totals_joins(layer)
+    if table_id:
+        if QgsProject.instance().mapLayer(table_id) is not None:
+            QgsProject.instance().removeMapLayer(table_id)
+        layer.removeCustomProperty(TOTALS_PROPERTY)
+
+
+def apply_od_style(layer, style):
+    """Style of the OD nodes from the joined totals (symbology and diagrams of the .qml; diagrams sized up to the
+    largest total)"""
+    layer.setDiagramRenderer(None)
+    message, ok = layer.loadNamedStyle(style, QgsMapLayer.StyleCategory.Symbology |
+                                       QgsMapLayer.StyleCategory.Diagrams)
+    if not ok:
+        raise OSError(message)
+    renderer = layer.diagramRenderer()
+    if isinstance(renderer, QgsLinearlyInterpolatedDiagramRenderer):
+        field = layer.fields().indexOf(f'{TOTALS_PREFIX}total')
+        largest = max((v for v in layer.uniqueValues(field) if not _missing(v)), default=0) if field >= 0 else 0
+        renderer = renderer.clone()
+        renderer.setUpperValue(float(largest) or 1.0)
+        layer.setDiagramRenderer(renderer)
     layer.triggerRepaint()
     layer.emitStyleChanged()
 

@@ -10,7 +10,9 @@ engine/
   units.py        units of the scenario types: layer fields -> internal units, results -> units of the type
   checks.py       checks of the network and OD-node layers: errors and warnings
   network.py      Network: sections, nodes, shortest paths
-  demand.py       Demand: OD nodes, matrix, profiles
+  demand.py       Demand: OD nodes, matrix (totals, rows and columns), profiles (od_profiles: shape of the matrix)
+  matrix_files_import.py  OD matrix files: one reader per format, "from, to, volume" or square layout
+  profiles.py     demand profiles: generators of the profile types, grid of the profile options, resampling
   curves.py       SpeedCurves, FlowDensityCurves
   routes.py       Routes: route choice, manual paths, static assignment
   cells.py        CellNetwork: cells and (cell, path) entries
@@ -29,6 +31,12 @@ import_layer_dialog.py  ImportLayerDialog: GIS file, layer, matching of its fiel
 tab_00_base.py          TabBase: loads ui/<UI_FILE>, gives access to the project and current scenario
 tab_01_project.py ... tab_09_results.py   one class (and one ui/*.ui file) per tab
 table_editor.py         TableEditor: editable table bound to a DataFrame (grid or records), csv import/export
+matrix_editor.py        MatrixEditor (Demand tab): OD matrix, editable totals, header menus, import, copy / paste,
+                        large-matrix subset
+matrix_import_dialog.py MatrixImportDialog: layout of a matrix file, its origin, destination and volume fields
+profiles_editor.py      ProfilesEditor (Demand tab): departures / arrivals, duration and step, profiles in %, chart
+od_profiles_editor.py   OdProfilesEditor (Demand tab): profile of each OD pair, copy / paste, restore
+help_dialog.py          HelpDialog: Markdown help of a topic (docs/help/<topic>[_<language>].md), help_button()
 qgis_layers.py          layer sources, memory layers from GeoDataFrames, styles, temporal settings, point picker
 tasks.py                RunTask: runs of scenarios in the QGIS task manager
 ui_utils.py             dialogs, table filling, formatting

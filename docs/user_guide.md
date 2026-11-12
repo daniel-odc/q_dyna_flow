@@ -141,8 +141,66 @@ results.
    In the tables, an empty cell is no value. The node tolerance is set in *Settings > Simulation settings*.
 4. **Demand**: the OD matrix (people from each origin, in rows, to each destination, in columns), the
    profile of each OD pair and the profiles (share of the demand per interval, columns labelled with the
-   interval start in minutes). *Tables from OD nodes* creates the rows and columns of the OD nodes.
-   Tables can be edited, or imported from / exported to csv files.
+   interval start in minutes). The help button (?) of the OD matrix tab opens its documentation
+   (`docs/help/od_matrix.md`, `_fr` in French).
+   * **OD matrix**: every change is saved at once in `od_matrix.csv`, and `od_profiles.csv` keeps the
+     shape of the matrix (rows and columns added with profile 0, or removed, with those of the matrix).
+     * *Tables from OD nodes* (shown while the matrix is empty or has no volume): square matrix of zeros with
+       one row and one column per node of the OD-node layer.
+     * *Restore previous matrix*: the matrix and OD profiles as saved before the last change, one change
+       back per click (the last `MATRIX_HISTORY` changes of the session, per scenario).
+     * *Import matrix file* replaces the matrix with the one of a csv, xls, xlsx or dbf file
+       (`MATRIX_IMPORT_FORMATS` of `engine/config.py`). A dialog shows the first rows of the file and asks its
+       layout: **columns** (one row per OD pair: *Field origin*, *Field destination*, *Field volume* chosen
+       among the fields of the file, e.g. `DEPUIS`, `VERS`, `MATRICE2`; guessed from `MATRIX_COLUMNS`; a
+       pair given twice is summed) or **square** (first column: origins, first row: destinations, cells:
+       volumes). The OD ids must be integers and the volumes positive numbers (empty cells: 0; decimal
+       comma accepted). The matrix is then saved in the QDynaFlow format.
+     * *Ctrl+C* copies the selected cells (tab-separated, to paste in a spreadsheet); *Ctrl+V* pastes a block
+       copied from a spreadsheet from the current cell (totals left out); *Delete* sets the selected cells
+       to 0.
+     * *Show nodes attributes* (below the matrix): the OD-node layer on the map in its *Raw style*, or from
+       the totals of the matrix: *Emissions/Attractions* (pies of the emitted and attracted shares, area
+       proportional to their total), *Origins* (nodes emitting), *Destinations* (nodes attracting). Styles
+       `styles/od_nodes_totals.qml`, `_origins`, `_destinations`; the totals are joined to the layer
+       (fields `qdf_emitted`, `qdf_attracted`, `qdf_total`, not written in the layer; the join is removed
+       with the raw style).
+     * *Total emitted* above the matrix: the sum of its cells, in pedestrians or cars.
+     * An orange box (click it to unfold) lists the origins and destinations not in the OD-node layer, and
+       those not connected to the network (no end of a connector section within the node tolerance).
+     * The first column gives the total emitted by each origin and the first row the total attracted by each
+       destination (blue). Editing a total scales the cells of its row or column to reach it (a row of zeros
+       gets it evenly, the pair from the node to itself left out); the total turns green if it was
+       decreased, red if increased.
+     * Right click on an OD id: *Zoom to centroid* (the map centred on the OD node), *Add row* / *Add
+       column* (a new OD id, of zeros) and *Delete row* / *Delete column* (once confirmed).
+     * A large matrix (more than `MATRIX_MAX_ROWS` origins or `MATRIX_MAX_CELLS` cells) is shown as a
+       window of `MATRIX_SUBSET` origins and destinations: type an OD id (shown from it) or ids and ranges
+       (`12, 20-35`) in *Origins* and *Destinations*, then *Show*. The totals are those of the whole matrix,
+       and the OD profiles tab shows the same origins and destinations.
+   * **Profiles** (dynamic assignment only: ignore them for static assignments): how the demand of an OD pair
+     is spread over time. Help: `docs/help/profiles.md`.
+     * *Departures* or *Arrivals*: profiles of the departures, or of the arrivals at the destinations (each
+       path then leaves earlier by its walk time: Run tab option *Profiles given as arrivals*).
+     * *Departures (Arrivals) over* a duration and *Time step*, each in hours, minutes or seconds (the time step
+       in the unit of the duration or a smaller one): one column per interval (`PROFILE_OPTIONS`, saved in
+       `scenario.json`, `MAX_PROFILE_STEPS` intervals at most). Changing them resamples the profiles (each share
+       spread evenly over its interval; demand beyond a shorter duration is lost: its profile then sums to less
+       than 100 %).
+     * *Add profile* of a *Profile type* (`PROFILE_TYPES` of `engine/config.py`, generators in
+       `engine/profiles.py`): ASAP, uniform, exponential (decreasing) or gaussian (bell); its values can then be
+       edited.
+     * The table: one row per profile (its id, numbered automatically; profile 0 is always ASAP, not editable),
+       the *Sum* of the row (green at 100 %, red otherwise), then the shares of the intervals, typed in %
+       (20 = 20 %, 0.5 = 0.5 %). *Ctrl+C* / *Ctrl+V* copy and paste percentages (spreadsheets), *Delete* sets
+       cells to 0 %. Right click on a profile id: *Set to 100 %* (scaled, same distribution), *Move up*, *Move
+       down*, *Delete profile* (the OD pairs following it follow profile 0); the OD profiles follow the new ids.
+     * A chart of the profiles (profile 0 left out) against the time, below a splitter, and the warnings:
+       profiles used by OD pairs but not defined (red), profiles defined but used by no OD pair (orange).
+   * **OD profiles** (dynamic assignment only): the profile followed by each OD pair (shape of the OD matrix),
+     with the same warnings as the Profiles tab: cells edited, copied
+     (*Ctrl+C*), pasted (*Ctrl+V*) or set to 0 (*Delete*); undefined profiles in red; *Restore previous OD
+     profiles* undoes the last changes (10 in the session). Help: `docs/help/od_profiles.md`.
 5. **Behaviour**: speed / density curves (route choice, per section type) and flow / density curves
    (dynamic assignment, one table per section type).
 6. **Routes**: split coefficients (e.g. `0.5, 0.3, 0.2` for up to 3 paths per OD pair), manual paths
