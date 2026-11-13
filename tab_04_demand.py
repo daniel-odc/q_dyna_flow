@@ -89,7 +89,7 @@ class TabDemand(TabBase):
         layer = ql.load_layer(source, zd.styles['od_nodes']) if source else None
         if layer is None:
             if not quiet:
-                uiu.set_status(self.matrix.labelInfo, tr('The OD-node layer of the scenario is not found.'), 'error')
+                uiu.report(tr('The OD-node layer of the scenario is not found.'), 'error')
             return
         kind = button.property('kind')
         try:
@@ -103,7 +103,7 @@ class TabDemand(TabBase):
                     if not demand.matrix.empty else pd.DataFrame(columns=['emitted', 'attracted'])
                 field = self.scenario.sources.get(cfg.k_od_id_field) or cfg.f_od_id
                 if layer.fields().indexOf(field) < 0:
-                    uiu.set_status(self.matrix.labelInfo, tr('Field {field} (OD ids) not found in {layer}.').format(
+                    uiu.report(tr('Field {field} (OD ids) not found in {layer}.').format(
                         field=field, layer=layer.name()), 'error')
                     return
                 shown = ql.join_od_totals(layer, field, totals)
@@ -114,13 +114,10 @@ class TabDemand(TabBase):
                         tr('No OD id of {layer} is in the matrix: no OD node shown.').format(layer=layer.name()) \
                         if not ids & set(totals.index) else \
                         tr('The OD nodes of the matrix have no volume: none shown.')
-                    uiu.set_status(self.matrix.labelInfo, message, 'warning')
+                    uiu.report(message, 'warning')
                     return
         except OSError as error:
-            uiu.set_status(self.matrix.labelInfo, str(error), 'error')
-            return
-        if not quiet:
-            uiu.set_status(self.matrix.labelInfo, '')
+            uiu.report(str(error), 'error')
 
     def _shape_changed(self):
         """Origins or destinations changed: OD profiles of the same shape (saved with the matrix), checks again"""
@@ -167,7 +164,7 @@ class TabDemand(TabBase):
         self.save()
         self.matrix.set_demand(self.scenario.demand, self.scenario.type, reset=True)
         self._shape_changed()
-        uiu.set_status(self.matrix.labelInfo, tr('Matrix of {count} OD nodes created.').format(count=len(ids)), 'ok')
+        uiu.report(tr('Matrix of {count} OD nodes created.').format(count=len(ids)), 'ok')
 
     # # OD nodes --------------------------------------------------------------------------------
     def _source(self, key):

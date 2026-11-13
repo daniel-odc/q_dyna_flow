@@ -13,6 +13,7 @@
 """
 import functools
 import inspect
+import logging
 import math
 import re
 from contextlib import contextmanager
@@ -196,6 +197,16 @@ def format_time(seconds):
 
 def header_color():
     return HEADER_COLOR_DARK if plugin_settings.is_dark() else HEADER_COLOR
+
+
+_LOG_LEVELS = {'error': logging.ERROR, 'warning': logging.WARNING}
+
+
+def report(text, level=None):
+    """Feedback of an action in the log console of the plugin (QGIS Log Messages, tab Q Dyna Flow) instead of in the
+    active frame; `level`: 'error', 'warning' or 'ok' / None (information); empty text: nothing"""
+    if text:
+        logging.getLogger(__package__).log(_LOG_LEVELS.get(level, logging.INFO), text)
 
 
 def set_status(label, text, level=None):

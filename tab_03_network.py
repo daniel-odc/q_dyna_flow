@@ -121,12 +121,11 @@ class TabNetwork(TabBase):
         """Only the network of the scenario ticked among the networks of the project, and zoomed to"""
         layer = self._network_layer(load=True)
         if layer is None:
-            uiu.set_status(self.labelInfo, tr('The network layer of the scenario is not found.'), 'error')
+            uiu.report(tr('The network layer of the scenario is not found.'), 'error')
             return
         ql.show_only(layer, ql.network_layers(self.project.layers_folder), self.iface.mapCanvas())
         self.iface.setActiveLayer(layer)
         self._update_missing()
-        uiu.set_status(self.labelInfo, '')
 
     def _edited(self, message):
         """The network layer changed: network built again at its next use, checks done again"""
@@ -135,7 +134,7 @@ class TabNetwork(TabBase):
         if shown is not None and shown.property('field') != RAW_STYLE:
             self._show_attributes(shown, quiet=True)            # classes of the new values
         self._update_missing()
-        uiu.set_status(self.labelInfo, message, 'ok')
+        uiu.report(message, 'ok')
         self._parent.update_all_tabs(exclude=self)
 
     # # Properties of the selected links -------------------------------------------------
@@ -178,7 +177,7 @@ class TabNetwork(TabBase):
         layer = self._network_layer()
         if layer is None:
             message = tr('Load the network of the scenario ("Zoom to current network") and select links on the map.')
-            uiu.set_status(self.labelInfo, message, 'warning')
+            uiu.report(message, 'warning')
             uiu.show_warning(self, message)
             return None, None
         ids = layer.selectedFeatureIds()
@@ -192,7 +191,7 @@ class TabNetwork(TabBase):
             else:
                 message = tr('No link selected in the network of the scenario ({network}).').format(
                     network=layer.name())
-            uiu.set_status(self.labelInfo, message, 'warning')
+            uiu.report(message, 'warning')
             uiu.show_warning(self, message)
             return None, None
         return layer, ids
@@ -227,7 +226,7 @@ class TabNetwork(TabBase):
             with uiu.busy(self, tr('Writing the properties...')):
                 count = ql.set_values(layer, ids, values)
         except OSError as error:
-            uiu.set_status(self.labelInfo, str(error), 'error')
+            uiu.report(str(error), 'error')
             return
         self._edited(tr('{count} links updated.').format(count=count))
 
@@ -308,7 +307,7 @@ class TabNetwork(TabBase):
     def _apply_defaults(self):
         layer = self._network_layer()
         if layer is None:
-            uiu.set_status(self.labelInfo, tr('Load the network of the scenario ("Zoom to current network").'),
+            uiu.report(tr('Load the network of the scenario ("Zoom to current network").'),
                            'warning')
             return
         defaults = {code: {self._layer_field(field): value for field, value in values.items()}
@@ -316,7 +315,7 @@ class TabNetwork(TabBase):
         try:
             count, unknown = ql.fill_missing(layer, defaults, self._layer_field(cfg.f_type))
         except OSError as error:
-            uiu.set_status(self.labelInfo, str(error), 'error')
+            uiu.report(str(error), 'error')
             return
         message = tr('{count} missing values set.').format(count=count)
         if unknown:
@@ -349,7 +348,7 @@ class TabNetwork(TabBase):
         layer = self._network_layer(load=not quiet)
         if layer is None:
             if not quiet:
-                uiu.set_status(self.labelInfo, tr('The network layer of the scenario is not found.'), 'error')
+                uiu.report(tr('The network layer of the scenario is not found.'), 'error')
             return
         if field == RAW_STYLE:
             ql.apply_base_style(layer, zd.styles['network'])
@@ -361,12 +360,12 @@ class TabNetwork(TabBase):
                                                  self._decimals(field), self._label_expression(field, labels),
                                                  plugin_settings.get('max_zoom_labels'))
             except OSError as error:
-                uiu.set_status(self.labelInfo, str(error), 'error')
+                uiu.report(str(error), 'error')
                 return
             message = '' if count else tr('No value of {field} in the network.').format(field=zd.field_label(field))
         if not quiet:
             self._update_missing()                              # the layer may have just been loaded
-            uiu.set_status(self.labelInfo, message, 'warning' if message else None)
+            uiu.report(message, 'warning' if message else None)
 
     def _label_expression(self, field, labels=None):
         """QGIS expression of the labels of an attribute: its value and unit ('1.2 m/s'), the link type with its name
@@ -392,9 +391,6 @@ class TabNetwork(TabBase):
             self._show_attributes(shown, quiet=True)
 
     # # Refresh -----------------------------------------------------------------------
-    def _reset_ui(self):
-        self.labelInfo.setText('')
-
     def refresh_ui(self):
         """Tables of the scenario type (built again for another scenario)"""
         super().refresh_ui()
@@ -407,4 +403,4 @@ class TabNetwork(TabBase):
             self._fill_properties()
             self._fill_defaults()
             self._fill_attributes()
-            self.labelInfo.setText('')
+    

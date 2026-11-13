@@ -31,6 +31,7 @@ DEFAULTS = {
     'theme': '',            # '', 'light' or 'dark' ('': same as QGIS)
     'language': '',         # language code ('': same as QGIS)
     'last_dir': '',         # last folder of the file dialogs
+    'advanced_modules': [],     # advanced module tabs shown (keys of the Advanced modules menu)
     'max_zoom_labels': 10000,   # labels of the network attributes shown below the scale 1:max_zoom_labels
 }
 OLD_SETTINGS_GROUP = 'Q Dyna Flow'      # QGIS user settings group used before this file (moved to it)

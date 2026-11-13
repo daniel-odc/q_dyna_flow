@@ -223,7 +223,7 @@ class TabScenario(TabBase):
                 raise InputDataError(tr('The network and OD-node layers must have different names.'))
             files = {cfg.k_network: self.network.apply(), cfg.k_od_nodes: self.od_nodes.apply()}
         except (InputDataError, OSError, ValueError) as error:
-            uiu.set_status(self.labelError, str(error), 'error')
+            uiu.report(str(error), 'error')
             return
         scenario = self.project.copy(source.name, name) if source is not None else \
             self.project.add(Scenario(name, type=self._type))
@@ -251,7 +251,7 @@ class TabScenario(TabBase):
             try:
                 self._parent.rename_scenario(self.scenario.name, name)
             except (InputDataError, OSError) as error:
-                uiu.set_status(self.labelUpdateError, str(error), 'error')
+                uiu.report(str(error), 'error')
                 return
         self.frameRename.hide()
         self.labelUpdateError.clear()
@@ -270,7 +270,7 @@ class TabScenario(TabBase):
         try:
             file = self.updates[kind].apply()
         except (InputDataError, OSError, ValueError) as error:
-            uiu.set_status(self.labelUpdateError, str(error), 'error')
+            uiu.report(str(error), 'error')
             return
         if file != s.sources.get(kind):
             s.sources[kind] = file

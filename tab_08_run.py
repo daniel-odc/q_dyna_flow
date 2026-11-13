@@ -2,7 +2,7 @@
 """
 /***************************************************************************
  Q Dyna Flow
- UI Run tab: dynamic assignment settings, runs of one or several scenarios in the background
+ UI Run tab: static parameters (route choice), dynamic parameters, runs of one or several scenarios in the background
                               -------------------
     Project     :   QDynaFlow
     Version     :   0.1
@@ -11,18 +11,41 @@
     Email       :   dmarin@open-dc.com
  ***************************************************************************/
 """
+import numpy as np
 from qgis.core import QgsApplication
-from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtCore import QTime, Qt
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QListWidgetItem, QProgressDialog
+from qgis.PyQt.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QSizePolicy, QTableWidgetItem
 
-from .engine import config as cfg, units, QDynaFlowError
+from .engine import config as cfg, QDynaFlowError
+from .help_dialog import HelpDialog
+from .run_settings import RunSettings
 from .tab_00_base import TabBase
 from .tasks import RunTask
 from .translation import tr
 from . import qgis_layers as ql
 from . import ui_utils as uiu
 from . import zDeclarations as zd
+
+MAX_TIME = 24 * 3600 - 1            # s: the max simulation time is a time of the day (QTimeEdit)
+MIN_TIME_STEP = 0.1                 # s
+SPLIT_DECIMALS = 2                  # of the split percentages
+
+
+def seconds(time):
+    """Seconds of a QTime"""
+    return time.msecsSinceStartOfDay() / 1000.0
+
+
+def qtime(value):
+    """QTime of seconds (milliseconds kept)"""
+    return QTime.fromMSecsSinceStartOfDay(int(round(value * 1000)))
+
+
+def equal_split(count):
+    """Equal shares (summing to 1) of `count` paths, the last one completing the sum"""
+    share = round(1.0 / count, SPLIT_DECIMALS + 2)
+    return tuple([share] * (count - 1) + [round(1.0 - share * (count - 1), SPLIT_DECIMALS + 2)])
 
 
 class TabRun(TabBase):
@@ -37,160 +60,355 @@ class TabRun(TabBase):
 
         # # Attributes:
         self.task = None
-        self.progress = None                # progress box of the runs
+        self._filling = False
 
         # # UI widgets:
-        for button in (self.pushRunCurrent, self.pushRunChecked):
+        for button in (self.pushRunStatic, self.pushRunDynamic, self.pushRunBoth):
             button.setIcon(QIcon(zd.icons['run']))
         self.pushCancel.setIcon(QIcon(zd.icons['cancel']))
+        for button in (self.toolHelp, self.toolHelpAlgorithm, self.toolHelpSplit, self.toolHelpDynamic):
+            button.setIcon(QIcon(zd.icons['help']))
+        self.pushSettings.setIcon(QIcon(zd.icons['settings']))
+        self.pushScaleSplit.setIcon(QIcon(zd.icons['refresh']))
+        for index, (key, label) in enumerate(cfg.ROUTE_ALGORITHMS.items()):
+            self.comboAlgorithm.addItem(tr(label), key)
+            if key in cfg.ROUTE_ALGORITHMS_UNAVAILABLE:                 # greyed: cannot be selected
+                item = self.comboAlgorithm.model().item(index)
+                item.setFlags(item.flags() & ~Qt.ItemIsEnabled & ~Qt.ItemIsSelectable)
+                item.setToolTip(tr('Not implemented yet'))
+        self.radioTime.setText(tr(cfg.SHORTEST_BY['time']))
+        self.radioDistance.setText(tr(cfg.SHORTEST_BY['distance']))
+        self.spinMaxPaths.setMaximum(cfg.MAX_PATHS)
+        self.tableSplit.verticalHeader().setVisible(False)
+        self.tableSplit.setSelectionMode(QAbstractItemView.NoSelection)
+        self.tableSplit.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.tableSplit.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.tableSplit.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.layoutPaths.setStretchFactor(self.widgetSplit, 1)          # the table takes the free width
+        for group in (self.groupStatic, self.groupDynamic):             # no extra height
+            group.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
+        self.timeStep.setDisplayFormat('mm:ss.zzz')
+        self.timeStep.setTimeRange(qtime(MIN_TIME_STEP), QTime(0, 59, 59, 999))
+        self.timeMax.setDisplayFormat('HH:mm:ss')
+        self.timeMax.setTimeRange(QTime(0, 0, 1), QTime(23, 59, 59))
 
         # # Connect to actions:
-        for spin in (self.spinTimeStep, self.spinSimulationTime, self.spinStuck, self.spinVehicleLength):
-            spin.editingFinished.connect(self._update_settings)
-        self.lineLos.editingFinished.connect(self._update_settings)
-        for check in (self.checkDensity, self.checkSmooth, self.checkOffset):
-            check.toggled.connect(self._update_settings)
-        self.pushRunCurrent.clicked.connect(lambda: self._run([self.scenario.name]))
-        self.pushRunChecked.clicked.connect(lambda: self._run(self._checked()))
+        self.comboAlgorithm.currentIndexChanged.connect(self._algorithm_changed)
+        self.radioTime.toggled.connect(self._shortest_by_changed)
+        self.spinMaxPaths.valueChanged.connect(self._max_paths_changed)
+        self.tableSplit.itemChanged.connect(self._split_changed)
+        self.pushScaleSplit.clicked.connect(self._scale_split)
+        self.timeStep.editingFinished.connect(self._update_dynamic)
+        self.timeMax.editingFinished.connect(self._update_dynamic)
+        self.pushSettings.clicked.connect(self._open_settings)
+        self.toolHelp.clicked.connect(lambda: HelpDialog.show_topic(self, 'run', tr('Run')))
+        self.toolHelpAlgorithm.clicked.connect(lambda: HelpDialog.show_topic(self, 'run_route_choice',
+                                                                             tr('Route choice')))
+        self.toolHelpSplit.clicked.connect(lambda: HelpDialog.show_topic(self, 'run_multi_paths',
+                                                                         tr('Split of the demand between the paths')))
+        self.toolHelpDynamic.clicked.connect(lambda: HelpDialog.show_topic(self, 'run_dynamic_time',
+                                                                           tr('Simulation time step and max time')))
+        self.checkMultiple.toggled.connect(self._multiple_toggled)
+        self.pushRunStatic.clicked.connect(lambda: self._run(dynamic=False, static=True))
+        self.pushRunDynamic.clicked.connect(lambda: self._run(dynamic=True, static=False))
+        self.pushRunBoth.clicked.connect(lambda: self._run(dynamic=True, static=True))
         self.pushCancel.clicked.connect(self._cancel)
-        self.checkStaticOnly.toggled.connect(lambda checked: self.checkDynamicLayer.setEnabled(not checked))
 
-    def _update_settings(self):
+    # # Static parameters ------------------------------------------------------------------------------
+    def _replace_settings(self, **changes):
+        self.scenario.settings = self.scenario.settings.replace(**changes)
+        self.save()
+
+    def _algorithm_changed(self):
+        """Route choice algorithm: the options of the algorithm shown; multi-paths: at least 2 paths"""
+        if self._filling or self.scenario is None:
+            return
+        algorithm = self.comboAlgorithm.currentData()
+        changes = {'route_algorithm': algorithm}
+        s = self.scenario.settings
+        if algorithm == 'multi_paths' and len(s.split_coefficients) < 2:
+            changes['split_coefficients'] = equal_split(max(s.max_paths, 2))
+        self._replace_settings(**changes)
+        self._show_static()
+
+    def _shortest_by_changed(self, by_time):
+        if not self._filling and self.scenario is not None:
+            self._replace_settings(shortest_by='time' if by_time else 'distance')
+
+    def _max_paths_changed(self):
+        """Max number of paths per OD pair: the split table resized (multi-paths: equal shares), or the setting"""
+        if self._filling or self.scenario is None:
+            return
+        count, s = self.spinMaxPaths.value(), self.scenario.settings
+        if s.route_algorithm == 'multi_paths' and count != len(s.split_coefficients):
+            self._replace_settings(max_paths=count, split_coefficients=equal_split(count))
+        else:
+            self._replace_settings(max_paths=count)
+        self._show_static()
+
+    def _split_changed(self, item):
+        """Percentages of the split edited (always percentages: 20 = 20 %)"""
+        if self._filling or self.scenario is None:
+            return
+        if item.column() == 0:                      # the sum
+            return
+        shares = list(self.scenario.settings.split_coefficients)
         try:
-            los = tuple(float(v) for v in self.lineLos.text().replace(';', ',').split(',') if v.strip())
+            text = item.text().replace('%', '').replace(',', '.').strip()
+            value = float(text) if text else 0.0
+            if value < 0:
+                raise ValueError(text)
         except ValueError:
-            los = ()
-        if len(los) != 6:
-            uiu.show_message(self, tr('Levels of service: the 6 upper densities of A to F, separated by commas.'),
-                             error=True)
-            los = self.scenario.settings.los_steps
-        settings = self.scenario.settings.replace(
-            time_step=self.spinTimeStep.value(), simulation_time=self.spinSimulationTime.value() * 60,
-            los_steps=los, stuck_steps=self.spinStuck.value(), density_dependent=self.checkDensity.isChecked(),
-            smooth_profiles=self.checkSmooth.isChecked(), offset_walk_time=self.checkOffset.isChecked(),
-            vehicle_length=self.spinVehicleLength.value())
-        if settings != self.scenario.settings:
-            rebuild = settings.vehicle_length != self.scenario.settings.vehicle_length and \
-                self.scenario.network is not None
-            self.scenario.settings = settings
-            self.save()
-            if rebuild:                     # the max density of cars sections depends on the vehicle length
-                try:
-                    self.scenario.load_sources(self.project.layers_folder, self.project.crs)
-                except (QDynaFlowError, OSError, KeyError, ValueError) as error:
-                    uiu.show_message(self, tr('Network not valid: {error}').format(error=error), error=True)
+            uiu.report(tr('"{text}" is not a positive percentage.').format(text=item.text()), 'error')
+            self._show_static()
+            return
+        shares[item.column() - 1] = value / 100.0
+        self._replace_settings(split_coefficients=tuple(shares))
+        self._show_static()
 
-    def _checked(self):
-        items = (self.listScenarios.item(i) for i in range(self.listScenarios.count()))
-        return [item.text() for item in items if item.checkState() == Qt.Checked]
+    def _scale_split(self):
+        """The shares scaled to sum to 100 %, keeping their proportions"""
+        shares = np.array(self.scenario.settings.split_coefficients, dtype=float)
+        if shares.sum() <= 0:
+            uiu.report(tr('The shares are all 0: nothing to scale.'), 'error')
+            return
+        scaled = np.round(shares / shares.sum(), SPLIT_DECIMALS + 2)
+        scaled[np.argmax(scaled)] += round(1.0 - scaled.sum(), SPLIT_DECIMALS + 2)          # rounding left over
+        self._replace_settings(split_coefficients=tuple(float(v) for v in scaled))
+        self._show_static()
+        uiu.report(tr('The shares of the demand on the paths set to 100 % (from {total} %).').format(
+            total=f'{shares.sum() * 100:.2f}'.rstrip('0').rstrip('.')))
+
+    @staticmethod
+    def _split_error(scenario):
+        """Message if the split of a scenario does not sum to 100 % (multi-paths only), else None"""
+        s = scenario.settings
+        if s.route_algorithm == 'multi_paths' and not np.isclose(sum(s.split_coefficients), 1.0, atol=1e-4):
+            return tr('Scenario {name}: the shares of the demand on the paths must sum to 100 % (now {total} %).'
+                      ).format(name=scenario.name, total=f'{sum(s.split_coefficients) * 100:.2f}'.rstrip('0').rstrip('.'))
+        return None
+
+    def _show_static(self):
+        """Static parameters of the scenario: options of the algorithm chosen"""
+        s = self.scenario.settings
+        self._filling = True
+        self.comboAlgorithm.setCurrentIndex(max(self.comboAlgorithm.findData(s.route_algorithm), 0))
+        (self.radioDistance if s.shortest_by == 'distance' else self.radioTime).setChecked(True)
+        multi = s.route_algorithm == 'multi_paths'
+        self.spinMaxPaths.setValue(len(s.split_coefficients) if multi else s.max_paths)
+        self.tableSplit.setColumnCount(len(s.split_coefficients) + 1)
+        self.tableSplit.setRowCount(1)
+        self.tableSplit.setHorizontalHeaderLabels([tr('Sum')] + [tr('Path {number}').format(number=i + 1)
+                                                                 for i in range(len(s.split_coefficients))])
+        percent = lambda share: f'{share * 100:.{SPLIT_DECIMALS}f}'.rstrip('0').rstrip('.') + ' %'
+        total = sum(s.split_coefficients)
+        item = uiu.read_only(QTableWidgetItem(percent(total)))
+        item.setForeground(uiu.status_color('ok' if np.isclose(total, 1.0, atol=1e-4) else 'error'))
+        item.setToolTip(tr('Sum of the shares: 100 % expected'))
+        self.tableSplit.setItem(0, 0, item)
+        for column, share in enumerate(s.split_coefficients):
+            self.tableSplit.setItem(0, column + 1, QTableWidgetItem(percent(share)))
+        table = self.tableSplit
+        table.setFixedHeight(table.horizontalHeader().sizeHint().height() + table.rowHeight(0) + 2 * table.frameWidth())
+        self.widgetShortest.setVisible(s.route_algorithm == 'shortest_path')
+        self.widgetPaths.setVisible(s.route_algorithm != 'shortest_path')
+        self.widgetSplit.setVisible(multi)
+        self._filling = False
+
+    # # Dynamic parameters ---------------------------------------------------------------------------
+    def _update_dynamic(self):
+        """Time step and max simulation time (the time edits)"""
+        if self._filling or self.scenario is None:
+            return
+        self._replace_settings(time_step=max(seconds(self.timeStep.time()), MIN_TIME_STEP),
+                               simulation_time=max(seconds(self.timeMax.time()), 1.0))
+
+    def _show_dynamic(self):
+        s = self.scenario.settings
+        self._filling = True
+        self.timeStep.setTime(qtime(min(max(s.time_step, MIN_TIME_STEP), 3599.0)))
+        self.timeMax.setTime(qtime(min(s.simulation_time, MAX_TIME)))
+        self.timeMax.setToolTip(tr('Maximum simulated time (hours:minutes:seconds, 23:59:59 at most)') + (
+            ' ' + tr('The scenario has {time}: shown cut to 23:59:59.').format(time=uiu.format_time(s.simulation_time))
+            if s.simulation_time > MAX_TIME else ''))
+        self._filling = False
+
+    def _open_settings(self):
+        """Advanced settings of the dynamic assignment (dialog), saved once accepted"""
+        if self.scenario is None:
+            return
+        dialog = RunSettings(self, self.scenario)
+        if not dialog.exec_():
+            return
+        rebuild = dialog.settings.vehicle_length != self.scenario.settings.vehicle_length and \
+            self.scenario.network is not None
+        arrivals = dialog.settings.offset_walk_time != self.scenario.settings.offset_walk_time
+        self._replace_settings(**{key: getattr(dialog.settings, key) for key in (
+            'los_steps', 'stuck_steps', 'density_dependent', 'smooth_profiles', 'offset_walk_time',
+            'vehicle_length')})
+        if rebuild:                     # the max density of cars sections depends on the vehicle length
+            try:
+                self.scenario.load_sources(self.project.layers_folder, self.project.crs)
+            except (QDynaFlowError, OSError, KeyError, ValueError) as error:
+                uiu.show_message(self, tr('Network not valid: {error}').format(error=error), error=True)
+        if arrivals:                    # also set in the Profiles tab
+            self._parent.update_all_tabs(exclude=self)
 
     # # Runs ----------------------------------------------------------------
-    def _run(self, names):
-        if not names:
-            uiu.show_message(self, tr('Check the scenarios to run.'), error=True)
+    def _multiple_toggled(self, multiple):
+        """Several scenarios: the scenario list gets a tick box per scenario"""
+        self._parent.scenario_list.set_multiple(multiple)
+
+    def _names(self):
+        """Scenarios to run: the ticked ones (several scenarios), else the current one"""
+        if self.checkMultiple.isChecked():
+            return self._parent.scenario_list.checked()
+        return [self.scenario.name]
+
+    def _run(self, dynamic, static):
+        """Runs the scenarios: `dynamic` the dynamic assignment (else static assignment only), `static` writes the
+        static assignment layers"""
+        if self.scenario is None:
             return
-        for name in names:                  # the result files are rewritten
-            for path in self.project.result_files(name):
+        names = self._names()
+        if not names:
+            uiu.show_message(self, tr('Tick the scenarios to run in the scenario list.'), error=True)
+            return
+        errors = [self._split_error(self.project.scenarios[name]) for name in names]
+        errors = [error for error in errors if error]
+        if errors:
+            uiu.show_message(self, '\n'.join(errors), error=True)
+            return
+        for name in names:                  # the parameters of each scenario are its own (scenario.json)
+            uiu.report(self._describe(self.project.scenarios[name]))
+            for path in self.project.result_files(name):                # the result files are rewritten
                 ql.remove_file_layers(path)
-        self.task = RunTask(self.project, names, self.checkDynamicLayer.isChecked(), not self.checkStaticOnly.isChecked())
-        self.task.progressChanged.connect(lambda value: self.progressBar.setValue(int(value)))
+        self.task = RunTask(self.project, names, True, dynamic, static)
         self.task.progressChanged.connect(lambda value: self._show_progress(names, value))
         self.task.done.connect(self._finished)
         self._set_running(True)
-        uiu.set_status(self.labelStatus, tr('Running {names}...').format(names=', '.join(names)))
-        self.progress = QProgressDialog('', tr('Cancel'), 0, 0, self)         # busy bar: one scenario takes long
-        self.progress.setWindowTitle(zd.app_name)
-        self.progress.setWindowModality(Qt.WindowModal)
-        self.progress.setMinimumDuration(0)
-        self.progress.canceled.connect(self._cancel)
+        uiu.report(tr('Running {names}...').format(names=', '.join(names)))
+        # # the progress bar only (no box): busy for one scenario, which takes long, else one step per scenario
+        self.progressBar.setRange(0, 0 if len(names) == 1 else 100)
         self._show_progress(names, 0)
-        self.progress.show()
         QgsApplication.taskManager().addTask(self.task)
 
     def _show_progress(self, names, value):
-        """Scenario running, from the progress of the task (one step per scenario)"""
-        if self.progress is not None:
-            index = min(int(round(value * len(names) / 100)), len(names) - 1)
-            self.progress.setLabelText(tr('Running {name} ({index}/{count})...').format(
-                name=names[index], index=index + 1, count=len(names)))
+        """Scenario running, from the progress of the task (one step per scenario), as the text of the progress bar"""
+        index = min(int(round(value * len(names) / 100)), len(names) - 1)
+        if len(names) > 1:
+            self.progressBar.setValue(int(value))
+        self.progressBar.setFormat(tr('Running {name} ({index}/{count})...').format(
+            name=names[index], index=index + 1, count=len(names)))
 
     def _cancel(self):
         """The runs stop after the scenario running"""
         if self.task is not None:
             self.task.cancel()
-            uiu.set_status(self.labelStatus, tr('Stopping after the scenario running...'), 'warning')
+            uiu.report(tr('Stopping after the scenario running...'), 'warning')
 
     def _set_running(self, running):
-        for widget in (self.groupSettings, self.pushRunCurrent, self.pushRunChecked, self._parent.scenario_list):
+        for widget in (self.groupStatic, self.groupDynamic, self.checkMultiple, self.pushRunStatic,
+                       self.pushRunDynamic, self.pushRunBoth, self._parent.scenario_list):
             widget.setEnabled(not running)
         self.pushCancel.setEnabled(running)
+        tabs = self._parent.dlg.tabAll                      # no edition of the scenarios while they run
+        for index in range(tabs.count()):
+            if tabs.widget(index) is not self._parent.dlg.tabRun:
+                tabs.setTabEnabled(index, not running)
+        self.progressBar.setRange(0, 100)
         self.progressBar.setValue(0)
+        self.progressBar.setFormat('%p%')
 
     def _finished(self, outcomes):
-        """Keeps the results in memory, reports the runs and shows the results tab"""
-        self.task = None
-        if self.progress is not None:
-            self.progress.canceled.disconnect(self._cancel)
-            self.progress.close()
-            self.progress = None
+        """Keeps the results in memory, reports the runs in the log console (the engine logs the clearance times and
+        its own errors) and in a message box (all good, or the warnings and errors); the Run tab stays shown"""
+        task, self.task = self.task, None
+        self.progressBar.setRange(0, 100)
+        outcomes = self._write(task, outcomes)             # the progress bar shows the writing
         self._set_running(False)
-        lines, failed, warned = [], False, False
+        errors, warnings = [], []
         for name, outcome in outcomes.items():
             if isinstance(outcome, Exception):
-                failed = True
-                lines.append(tr('{name}: failed ({error})').format(name=name, error=outcome))
+                message = tr('{name}: failed ({error})').format(name=name, error=outcome)
+                if not isinstance(outcome, QDynaFlowError):             # errors of the engine are already logged
+                    uiu.report(message, 'error')
+                errors.append(message)
                 continue
             self._parent.results[name] = outcome
             self._parent.routes[name] = outcome.routes
-            lines.append(tr('{name}: clearance time {time}').format(
-                name=name, time=uiu.format_time(outcome.dynamic.clearance_time)) if outcome.dynamic is not None else
-                tr('{name}: static assignment, max {people:,.0f} people on a section').format(
+            if outcome.dynamic is None:
+                uiu.report(tr('{name}: static assignment, max {people:,.0f} people on a section').format(
                     name=name, people=outcome.summary['static_max']))
             routes = outcome.routes
             if routes.not_assigned:
-                warned = True
-                lines.append(tr('{name}: {people:,.0f} people not assigned: {no_route} OD pairs without route, '
-                                '{same_od} with the same origin and destination (see the log)').format(
-                    name=name, people=routes.not_assigned, no_route=len(routes.no_route),
-                    same_od=len(routes.same_od)))
-        uiu.set_status(self.labelStatus, '\n'.join(lines) or tr('Cancelled.'),
-                       'error' if failed else 'warning' if warned else 'ok')
+                message = tr('{name}: {people:,.0f} people not assigned: {no_route} OD pairs without route, '
+                             '{same_od} with the same origin and destination (see the log)').format(
+                    name=name, people=routes.not_assigned, no_route=len(routes.no_route), same_od=len(routes.same_od))
+                uiu.report(message, 'warning')
+                warnings.append(message)
+            if outcome.dynamic is not None and outcome.dynamic.stuck:
+                message = tr('{name}: the network is blocked (opposite flows): the dynamic assignment stopped.').format(
+                    name=name)
+                uiu.report(message, 'warning')
+                warnings.append(message)
+        if not outcomes:
+            uiu.report(tr('Cancelled.'), 'warning')
+            warnings.append(tr('Cancelled.'))
         self._parent.update_all_tabs(exclude=self)
-        if outcomes and not failed:
-            self._parent.show_results(list(outcomes)[-1])
+        self._show_end(errors, warnings)
 
-    def _reset_ui(self):
-        self.listScenarios.clear()
+    def _show_end(self, errors, warnings):
+        """Message box at the end of the runs: all good, or the errors and warnings"""
+        if errors:
+            uiu.show_message(self, '\n\n'.join(errors + warnings), error=True)
+        elif warnings:
+            uiu.show_warning(self, tr('Done, with warnings:') + '\n\n' + '\n\n'.join(warnings))
+        else:
+            uiu.show_message(self, tr('All good, go to the Results tab.'))
+
+    def _write(self, task, outcomes):
+        """The results written in the main thread (PROJ is called by the writing: not from the task thread); a
+        scenario whose results cannot be written is reported as failed"""
+        written, count = {}, max(len(outcomes), 1)
+
+        def show(index, name, share):                       # progress bar: writing of scenario `index`
+            self.progressBar.setValue(int(100 * (index + share) / count))
+            self.progressBar.setFormat(tr('Writing the results of {name} ({index}/{count})...').format(
+                name=name, index=index + 1, count=count))
+            QApplication.processEvents()
+
+        for index, (name, outcome) in enumerate(outcomes.items()):
+            show(index, name, 0.0)
+            if not isinstance(outcome, Exception):
+                try:
+                    self.project.write_results(name, outcome, task.dynamic_layer, task.static_layers,
+                                               progress=lambda share, i=index, n=name: show(i, n, share))
+                except (OSError, ValueError) as error:
+                    outcome = error
+            written[name] = outcome
+        self.progressBar.setValue(100)
+        return written
+
+    @staticmethod
+    def _describe(scenario):
+        """Parameters of a scenario (those of its scenario.json) as logged at the start of its run"""
+        s = scenario.settings
+        algorithm = tr(cfg.ROUTE_ALGORITHMS.get(s.route_algorithm, s.route_algorithm))
+        if s.route_algorithm == 'shortest_path':
+            algorithm += f' ({tr(cfg.SHORTEST_BY[s.shortest_by])})'
+        elif s.route_algorithm == 'multi_paths':
+            algorithm += ' (' + ' / '.join(f'{c * 100:g} %' for c in s.split_coefficients) + ')'
+        return tr('{name}: route choice {algorithm}, time step {step:g} s, max simulation time {time}').format(
+            name=scenario.name, algorithm=algorithm, step=s.time_step, time=uiu.format_time(s.simulation_time))
 
     def refresh_ui(self):
-        """Shows the settings of the scenario and the list of the scenarios to run"""
+        """Shows the static and dynamic parameters of the scenario (an unavailable algorithm becomes the shortest
+        path)"""
         super().refresh_ui()
         if self.scenario is None:
             return
-        checked = set(self._checked()) or {self.scenario.name}
-        self.listScenarios.clear()
-        for name in uiu.sorted_names(self.project.scenarios):
-            item = QListWidgetItem(name)
-            item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
-            item.setCheckState(Qt.Checked if name in checked else Qt.Unchecked)
-            self.listScenarios.addItem(item)
-        s = self.scenario.settings
-        widgets = (self.spinTimeStep, self.spinSimulationTime, self.spinStuck, self.lineLos, self.checkDensity,
-                   self.checkSmooth, self.checkOffset, self.spinVehicleLength)
-        for widget in widgets:
-            widget.blockSignals(True)
-        self.spinTimeStep.setValue(s.time_step)
-        self.spinSimulationTime.setValue(s.simulation_time / 60)
-        self.spinStuck.setValue(s.stuck_steps)
-        self.lineLos.setText(', '.join(f'{v:g}' for v in s.los_steps))
-        self.checkDensity.setChecked(s.density_dependent)
-        self.checkSmooth.setChecked(s.smooth_profiles)
-        self.checkOffset.setChecked(s.offset_walk_time)
-        self.spinVehicleLength.setValue(s.vehicle_length)
-        for widget in widgets:
-            widget.blockSignals(False)
-        self.labelLos.setText(tr('Levels of service A to F ({unit}):').format(
-            unit=units.unit_text(cfg.f_density, self.scenario.type)))
-        for widget in (self.labelVehicleLength, self.spinVehicleLength):
-            widget.setVisible(units.base_type(self.scenario.type) == cfg.k_cars)
-        self.checkDensity.setEnabled(self.scenario.flow_density is not None or s.density_dependent)
+        if self.scenario.settings.route_algorithm in cfg.ROUTE_ALGORITHMS_UNAVAILABLE:
+            self._replace_settings(route_algorithm='shortest_path')
+        self._show_static()
+        self._show_dynamic()

@@ -201,27 +201,38 @@ results.
      with the same warnings as the Profiles tab: cells edited, copied
      (*Ctrl+C*), pasted (*Ctrl+V*) or set to 0 (*Delete*); undefined profiles in red; *Restore previous OD
      profiles* undoes the last changes (10 in the session). Help: `docs/help/od_profiles.md`.
-5. **Behaviour**: speed / density curves (route choice, per section type) and flow / density curves
-   (dynamic assignment, one table per section type).
-6. **Routes**: split coefficients (e.g. `0.5, 0.3, 0.2` for up to 3 paths per OD pair), manual paths
-   (via points typed as `x y; x y` or picked on the map with *Pick via points*). *Compute routes* runs
-   the route choice: the paths are listed and drawn in a temporary layer; selecting rows selects the
-   routes on the map. OD pairs without route (OD nodes not connected), and the demand from an OD node to
+5. **Advanced modules** (menu *Advanced modules*, for specific users): each entry shows its tab when ticked (and
+   hides it when unticked; the choice is kept in the plugin settings). They are hidden by default.
+   * **Static behaviour**: speed / density curves (route choice, per section type);
+   * **Dynamic behaviour**: flow / density curves (dynamic assignment, one table per section type);
+   * **Routes**: manual paths (via points typed as `x y; x y` or picked on the map with *Pick via points*), and
+     *Compute routes*, which runs the route choice with the algorithm chosen in the Run tab: the paths are
+     listed and drawn in a temporary layer; selecting rows selects the routes on the map. OD pairs without route (OD nodes not connected), and the demand from an OD node to
    itself (diagonal of the OD matrix), are not assigned: a warning gives their number and people (pairs
    listed in the log), the run goes on with the other pairs, and the results show *OD pairs without
    route*, *OD pairs with the same origin and destination* and *People not assigned*. It fails only when
    no pair has a route. The status messages can be selected and copied.
-7. **Stop and go**: sections periodically closed (traffic lights, gates). Each rule applies to the
-   sections with the given name, from *start* to *end* (minutes, `inf` = until the end): closed during
-   *stop* minutes then open during *go* minutes.
-8. **Run**: dynamic assignment settings of the current scenario (time step, maximum simulated time,
-   levels of service, density-dependent speeds, smoothed profiles, arrival profiles). *Run current
-   scenario* or *Run checked scenarios* runs in the background (QGIS task manager, *Cancel* stops
-   after the running scenario) and writes the results to the `results` folder of the scenario (previous
-   results of the scenario are replaced). *Static assignment only* runs the route choice alone (quick: to
-   check the routes and volumes before the dynamic assignment). The *dynamic layer* (the `_dynamic` table)
-   holds every cell at every time step: uncheck it for large networks if the time series are not needed.
-9. **Results**: the scenarios with results and their network indicators (paths, people, max static
+   * **Stop and go**: sections periodically closed (traffic lights, gates). Each rule applies to the
+     sections with the given name, from *start* to *end* (minutes, `inf` = until the end): closed during
+     *stop* minutes then open during *go* minutes.
+6. **Run**: the parameters of the current scenario, then the runs (help button: `docs/help/run.md`).
+   * **Static parameters**: *Route choice algorithm* (`config.ROUTE_ALGORITHMS`, help button on its row):
+     *Shortest path* (*by travel time* or *by distance*), *Multi-paths* (*Max number of paths per OD*, the table
+     following it, and the % of the demand on each path: the first x % on the shortest path, the second y % on the
+     next one...; the *Sum* column is green at 100 %, red otherwise, and the *100 %* button scales the shares) or
+     *Equilibrium* (not implemented yet: greyed in the list, `config.ROUTE_ALGORITHMS_UNAVAILABLE`).
+   * **Dynamic parameters**: *Simulation time step* (`mm:ss.zzz`) and *Max simulation time* (`HH:mm:ss`,
+     23:59:59 at most), and the settings button (gear, *Advanced simulation settings*): levels of service, blocked after (steps), speeds and flow rates
+     depending on the density, smoothing of the profiles, profiles given as arrivals, vehicle length (cars).
+   * **Runs**: *Run multiple scenarios?* gives the scenario list a tick box per scenario (the buttons then
+     run the ticked scenarios, else the current one, each with its own parameters, those of its
+     `scenario.json`). *Run static* writes the static assignment layers,
+     *Run dynamic* the dynamic layer (always created: the route choice is computed but its layers are not
+     written), *Run both* all of them. They run in the background (QGIS task manager, *Cancel* stops after
+     the running scenario) and write the results to the `results` folder of the scenario (previous results of
+     the scenario are replaced). The *dynamic layer* (the `_dynamic` table) holds every cell at every time
+     step. The Run tab stays shown at the end of the runs.
+7. **Results**: the scenarios with results and their network indicators (paths, people, max static
    assignment; after a dynamic assignment: clearance time, peak time, queues, share of the people × time
    at each level of service). *Load layers* adds:
    * the **static assignment** (people on each section, line width by class) and the **static assignment
@@ -235,8 +246,10 @@ results.
 
 ## Log
 
-Messages of the engine (layers read, clearance times, errors) are shown at the bottom of the dock widget
-and in the *Q Dyna Flow* tab of the QGIS *Log Messages* panel.
+The log console at the bottom of the dock widget (button at its top right to clear it) and the *Q Dyna Flow* tab
+of the QGIS *Log Messages* panel show the messages of the engine (layers read, clearance times, errors) and the
+feedback of the actions made in the tabs (cells pasted, profile added, links updated, runs started...), instead of
+messages in the frames; warnings are orange and errors red.
 
 ## Tips
 

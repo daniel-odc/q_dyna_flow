@@ -145,12 +145,10 @@ class ProfilesEditor(QtWidgets.QWidget):
         profiles, ids, changed = pf.with_asap_first(demand.profiles, demand.profile_ids)
         if changed:
             demand.profiles, demand.profile_ids = profiles, ids
-            uiu.set_status(self.labelInfo, tr('Profile 0 is the ASAP profile: one was inserted, the other profiles '
+            uiu.report(tr('Profile 0 is the ASAP profile: one was inserted, the other profiles '
                                               'moved to 1, 2... (OD profiles updated).'), 'warning')
             self.changed.emit()
             self.ids_changed.emit()
-        else:
-            uiu.set_status(self.labelInfo, '')
         self._show_options()
         self._fill()
 
@@ -282,7 +280,7 @@ class ProfilesEditor(QtWidgets.QWidget):
         try:
             columns = pf.grid(options)
         except InputDataError as error:
-            uiu.set_status(self.labelInfo, str(error), 'error')
+            uiu.report(str(error), 'error')
             self._show_options()
             return
         current = list(self._profiles.columns)
@@ -291,7 +289,7 @@ class ProfilesEditor(QtWidgets.QWidget):
         self.scenario.profile_options = options
         time_step = self.scenario.settings.time_step
         too_short = pf.seconds(options['step'], options['step_unit']) < time_step
-        uiu.set_status(self.labelInfo, tr('The time step of the profiles is shorter than the time step of the '
+        uiu.report(tr('The time step of the profiles is shorter than the time step of the '
                                           'simulation ({step:g} s).').format(step=time_step) if too_short else
                        tr('{count} intervals: profiles resampled.').format(count=len(columns)),
                        'warning' if too_short else 'ok')
@@ -307,7 +305,7 @@ class ProfilesEditor(QtWidgets.QWidget):
         try:
             share = parse_share(item.text())
         except ValueError:
-            uiu.set_status(self.labelInfo, tr('"{text}" is not a positive share or percentage.').format(
+            uiu.report(tr('"{text}" is not a positive share or percentage.').format(
                 text=item.text()), 'error')
             self._fill()
             return
@@ -317,7 +315,6 @@ class ProfilesEditor(QtWidgets.QWidget):
         self._filling = False
         self._fill_sum(row)
         self._plot()
-        uiu.set_status(self.labelInfo, '')
         self.changed.emit()
 
     def _add(self):
@@ -330,7 +327,7 @@ class ProfilesEditor(QtWidgets.QWidget):
             [profiles, pd.DataFrame([shares], columns=profiles.columns)], ignore_index=True)
         self._fill()
         self.table.scrollToBottom()
-        uiu.set_status(self.labelInfo, tr('Profile {id} ({type}) added.').format(
+        uiu.report(tr('Profile {id} ({type}) added.').format(
             id=len(profiles), type=self.comboType.currentText()), 'ok')
         self.changed.emit()
 
@@ -355,11 +352,11 @@ class ProfilesEditor(QtWidgets.QWidget):
         row = self._profiles.iloc[index].to_numpy(dtype=float)
         total = row.sum()
         if total <= 0:
-            uiu.set_status(self.labelInfo, tr('Profile {id} is empty: nothing to scale.').format(id=index), 'error')
+            uiu.report(tr('Profile {id} is empty: nothing to scale.').format(id=index), 'error')
             return
         self._profiles.iloc[index] = row / total
         self._fill()
-        uiu.set_status(self.labelInfo, tr('Profile {id} set to 100 % (from {total}).').format(
+        uiu.report(tr('Profile {id} set to 100 % (from {total}).').format(
             id=index, total=percent_text(total)), 'ok')
         self.changed.emit()
 
@@ -385,7 +382,7 @@ class ProfilesEditor(QtWidgets.QWidget):
         text = '\n'.join('\t'.join(f'{values[i, j - 1] * 100:.10g}' for j in range(left, right + 1))
                          for i in range(top, bottom + 1))
         QtWidgets.QApplication.clipboard().setText(text + '\n')
-        uiu.set_status(self.labelInfo, tr('{count} cells copied.').format(
+        uiu.report(tr('{count} cells copied.').format(
             count=(bottom - top + 1) * (right - left + 1)), 'ok')
 
     def paste(self):
@@ -406,7 +403,7 @@ class ProfilesEditor(QtWidgets.QWidget):
                 try:
                     values[(row, column - 1)] = parse_share(cell)
                 except ValueError:
-                    uiu.set_status(self.labelInfo, tr('Not pasted: "{text}" is not a positive percentage.').format(
+                    uiu.report(tr('Not pasted: "{text}" is not a positive percentage.').format(
                         text=cell), 'error')
                     return
         if not values:
@@ -414,7 +411,7 @@ class ProfilesEditor(QtWidgets.QWidget):
         for (row, column), share in values.items():
             self._profiles.iat[row, column] = share
         self._fill()
-        uiu.set_status(self.labelInfo, tr('{count} cells pasted.').format(count=len(values)), 'ok')
+        uiu.report(tr('{count} cells pasted.').format(count=len(values)), 'ok')
         self.changed.emit()
 
     def clear_cells(self):
@@ -433,7 +430,7 @@ class ProfilesEditor(QtWidgets.QWidget):
         demand = self.scenario.demand
         demand.profiles, demand.profile_ids = pf.move(demand.profiles, demand.profile_ids, index, offset)
         self._fill()
-        uiu.set_status(self.labelInfo, tr('Profile {old} is now profile {new} (OD profiles updated).').format(
+        uiu.report(tr('Profile {old} is now profile {new} (OD profiles updated).').format(
             old=index, new=index + offset), 'ok')
         self.changed.emit()
         self.ids_changed.emit()
@@ -450,6 +447,6 @@ class ProfilesEditor(QtWidgets.QWidget):
             return
         demand.profiles, demand.profile_ids = pf.delete(demand.profiles, demand.profile_ids, index)
         self._fill()
-        uiu.set_status(self.labelInfo, tr('Profile {id} deleted.').format(id=index), 'ok')
+        uiu.report(tr('Profile {id} deleted.').format(id=index), 'ok')
         self.changed.emit()
         self.ids_changed.emit()

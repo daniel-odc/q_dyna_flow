@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>TabBehaviour</class>
- <widget class="QWidget" name="TabBehaviour">
+ <class>TabDynamicBehaviour</class>
+ <widget class="QWidget" name="TabDynamicBehaviour">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -11,14 +11,6 @@
    </rect>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
-   <item>
-    <widget class="QGroupBox" name="groupSpeed">
-     <property name="title">
-      <string>Speed / density curves (route choice)</string>
-     </property>
-     <layout class="QVBoxLayout" name="layoutSpeed"/>
-    </widget>
-   </item>
    <item>
     <widget class="QGroupBox" name="groupFlow">
      <property name="title">

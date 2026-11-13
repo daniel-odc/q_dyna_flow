@@ -2,7 +2,7 @@
 """
 /***************************************************************************
  Q Dyna Flow
- UI Behaviour tab: speed / density and flow / density curves
+ UI Static and Dynamic behaviour tabs: speed / density and flow / density curves
                               -------------------
     Project     :   QDynaFlow
     Version     :   0.1
@@ -27,30 +27,62 @@ DEFAULT_FLOW_DENSITY = pd.DataFrame([[1.0, 1.0], [1.0, 1.0], [0.0, 0.0]], index=
 SPEED_TITLE = tr('Share of the free speed kept as a function of the static density (rows, {unit}), one column per '
                  'section type. Types without curve keep their speed.')
 FLOW_TITLE = tr('Factor applied to the flow and the speed as a function of the density (rows, {unit}) and of the '
-                'share of people walking in the direction (columns, 0 to 1). Used with "Speed function of density" '
-                '(Run tab).')
+                'share of people walking in the direction (columns, 0 to 1). Used with "Speeds and flow rates '
+                'depending on the density" (Run tab, dynamic settings).')
 
 
-class TabBehaviour(TabBase):
+class TabStaticBehaviour(TabBase):
     """
-    Behaviour tab
+    Static behaviour tab (advanced module): speed / density curves of the route choice
     :param parent: main UI logic (`UiLogic`)
     """
-    UI_FILE = 'tab_05_behaviour.ui'
+    UI_FILE = 'tab_05_static_behaviour.ui'
 
     def __init__(self, parent=None):
         super().__init__(parent)
 
         # # UI widgets:
         self.speed = TableEditor(title=SPEED_TITLE)
-        self.flow = TableEditor(title=FLOW_TITLE)
         self.layoutSpeed.addWidget(self.speed)
+
+        # # Connect to actions:
+        self.speed.changed.connect(self._update_speed)
+
+    def _update_speed(self):
+        table = self.speed.frame(float, int)
+        self.scenario.speed_curves = SpeedCurves(table) if not table.empty else None
+        self.save()
+
+    def _reset_ui(self):
+        self.speed.set_frame(None)
+
+    def refresh_ui(self):
+        """Shows the speed / density curves of the scenario"""
+        super().refresh_ui()
+        if self.scenario is None:
+            return
+        self.speed.labelTitle.setText(SPEED_TITLE.format(unit=units.unit_text(cfg.f_density, self.scenario.type)))
+        curves = self.scenario.speed_curves
+        self.speed.set_frame(curves.table.rename_axis(tr('density \\ type')) if curves is not None else None)
+
+
+class TabDynamicBehaviour(TabBase):
+    """
+    Dynamic behaviour tab (advanced module): flow / density curves of the dynamic assignment, one per section type
+    :param parent: main UI logic (`UiLogic`)
+    """
+    UI_FILE = 'tab_05_dynamic_behaviour.ui'
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        # # UI widgets:
+        self.flow = TableEditor(title=FLOW_TITLE)
         self.layoutFlow.addWidget(self.flow)
         self.pushAddType.setIcon(QIcon(zd.icons['add']))
         self.pushRemoveType.setIcon(QIcon(zd.icons['remove']))
 
         # # Connect to actions:
-        self.speed.changed.connect(self._update_speed)
         self.flow.changed.connect(self._update_flow)
         self.comboType.currentTextChanged.connect(self._show_flow_type)
         self.pushAddType.clicked.connect(self._add_type)
@@ -60,11 +92,6 @@ class TabBehaviour(TabBase):
     def _tables(self):
         curves = self.scenario.flow_density
         return curves.tables if curves is not None else {}
-
-    def _update_speed(self):
-        table = self.speed.frame(float, int)
-        self.scenario.speed_curves = SpeedCurves(table) if not table.empty else None
-        self.save()
 
     def _update_flow(self):
         section_type = self.comboType.currentText()
@@ -99,20 +126,15 @@ class TabBehaviour(TabBase):
             self.refresh_ui()
 
     def _reset_ui(self):
-        self.speed.set_frame(None)
         self.comboType.clear()
         self.flow.set_frame(None)
 
     def refresh_ui(self, select=None):
-        """Shows the curves of the scenario"""
+        """Shows the flow / density curves of the scenario"""
         super().refresh_ui()
         if self.scenario is None:
             return
-        unit = units.unit_text(cfg.f_density, self.scenario.type)
-        self.speed.labelTitle.setText(SPEED_TITLE.format(unit=unit))
-        self.flow.labelTitle.setText(FLOW_TITLE.format(unit=unit))
-        curves = self.scenario.speed_curves
-        self.speed.set_frame(curves.table.rename_axis(tr('density \\ type')) if curves is not None else None)
+        self.flow.labelTitle.setText(FLOW_TITLE.format(unit=units.unit_text(cfg.f_density, self.scenario.type)))
         current = select or self.comboType.currentText()
         self.comboType.blockSignals(True)
         self.comboType.clear()

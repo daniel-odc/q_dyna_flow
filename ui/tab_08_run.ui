@@ -6,215 +6,291 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>400</width>
-    <height>600</height>
+    <width>520</width>
+    <height>420</height>
    </rect>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QGroupBox" name="groupSettings">
-     <property name="title">
-      <string>Dynamic assignment settings (current scenario)</string>
-     </property>
-     <layout class="QFormLayout" name="layoutSettings">
-      <item row="0" column="0">
-       <widget class="QLabel" name="label_1">
-        <property name="text">
-         <string>Time step (s):</string>
-        </property>
-       </widget>
-      </item>
-      <item row="0" column="1">
-       <widget class="QDoubleSpinBox" name="spinTimeStep">
-        <property name="toolTip">
-         <string>Time resolution: cells are "free speed x time step" long</string>
-        </property>
-        <property name="decimals">
-         <number>1</number>
-        </property>
-        <property name="minimum">
-         <double>0.1</double>
-        </property>
-        <property name="maximum">
-         <double>60.0</double>
-        </property>
-       </widget>
-      </item>
-      <item row="1" column="0">
-       <widget class="QLabel" name="label_2">
-        <property name="text">
-         <string>Maximum simulation time (min):</string>
-        </property>
-       </widget>
-      </item>
-      <item row="1" column="1">
-       <widget class="QDoubleSpinBox" name="spinSimulationTime">
-        <property name="decimals">
-         <number>1</number>
-        </property>
-        <property name="minimum">
-         <double>1.0</double>
-        </property>
-        <property name="maximum">
-         <double>10000.0</double>
-        </property>
-       </widget>
-      </item>
-      <item row="2" column="0">
-       <widget class="QLabel" name="labelLos">
-        <property name="text">
-         <string>Levels of service A to F:</string>
-        </property>
-       </widget>
-      </item>
-      <item row="2" column="1">
-       <widget class="QLineEdit" name="lineLos">
-        <property name="toolTip">
-         <string>Upper densities of the levels of service A to F, separated by commas (beyond F: Q)</string>
-        </property>
-       </widget>
-      </item>
-      <item row="3" column="0">
-       <widget class="QLabel" name="label_4">
-        <property name="text">
-         <string>Blocked after (steps):</string>
-        </property>
-       </widget>
-      </item>
-      <item row="3" column="1">
-       <widget class="QSpinBox" name="spinStuck">
-        <property name="toolTip">
-         <string>Number of steps without any movement after which the network is considered blocked</string>
-        </property>
-        <property name="minimum">
-         <number>1</number>
-        </property>
-        <property name="maximum">
-         <number>100000</number>
-        </property>
-       </widget>
-      </item>
-      <item row="4" column="0" colspan="2">
-       <widget class="QCheckBox" name="checkDensity">
-        <property name="text">
-         <string>Speeds and flow rates depending on the density (flow / density curves)</string>
-        </property>
-       </widget>
-      </item>
-      <item row="5" column="0" colspan="2">
-       <widget class="QCheckBox" name="checkSmooth">
-        <property name="text">
-         <string>Smooth the demand profiles (linear within the intervals)</string>
-        </property>
-       </widget>
-      </item>
-      <item row="6" column="0" colspan="2">
-       <widget class="QCheckBox" name="checkOffset">
-        <property name="text">
-         <string>Profiles given as arrivals (departures offset by the walk time)</string>
-        </property>
-       </widget>
-      </item>
-      <item row="7" column="0">
-       <widget class="QLabel" name="labelVehicleLength">
-        <property name="text">
-         <string>Vehicle length (m):</string>
-        </property>
-       </widget>
-      </item>
-      <item row="7" column="1">
-       <widget class="QDoubleSpinBox" name="spinVehicleLength">
-        <property name="toolTip">
-         <string>Average length of a vehicle in a queue, gap included: one vehicle per lane every this length at the max density</string>
-        </property>
-        <property name="decimals">
-         <number>1</number>
-        </property>
-        <property name="minimum">
-         <double>2.0</double>
-        </property>
-        <property name="maximum">
-         <double>50.0</double>
-        </property>
-       </widget>
-      </item>
-     </layout>
-    </widget>
+    <layout class="QHBoxLayout" name="layoutTop">
+     <item>
+      <spacer name="spacerTop">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeType">
+        <enum>QSizePolicy::Expanding</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QToolButton" name="toolHelp">
+       <property name="toolTip">
+        <string>Help on the static and dynamic parameters</string>
+       </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
-    <widget class="QGroupBox" name="groupRun">
+    <widget class="QGroupBox" name="groupStatic">
      <property name="title">
-      <string>Runs</string>
+      <string>Static parameters</string>
      </property>
-     <layout class="QVBoxLayout" name="layoutRun">
+     <layout class="QVBoxLayout" name="layoutStatic">
       <item>
-       <widget class="QListWidget" name="listScenarios">
-        <property name="toolTip">
-         <string>Scenarios run by "Run checked scenarios"</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QCheckBox" name="checkStaticOnly">
-        <property name="text">
-         <string>Static assignment only (route choice, no dynamic assignment)</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QCheckBox" name="checkDynamicLayer">
-        <property name="text">
-         <string>Write the dynamic layer (animation, time series: can be large)</string>
-        </property>
-        <property name="checked">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <layout class="QHBoxLayout" name="layoutButtons">
+       <layout class="QHBoxLayout" name="layoutAlgorithm">
         <item>
-         <widget class="QPushButton" name="pushRunCurrent">
+         <widget class="QLabel" name="labelAlgorithm">
           <property name="text">
-           <string>Run current scenario</string>
+           <string>Route choice algorithm:</string>
           </property>
          </widget>
         </item>
         <item>
-         <widget class="QPushButton" name="pushRunChecked">
-          <property name="text">
-           <string>Run checked scenarios</string>
-          </property>
-         </widget>
+         <widget class="QComboBox" name="comboAlgorithm"/>
         </item>
         <item>
-         <widget class="QPushButton" name="pushCancel">
-          <property name="text">
-           <string>Cancel</string>
+         <spacer name="spacerAlgorithm">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
           </property>
-          <property name="enabled">
-           <bool>false</bool>
+          <property name="sizeType">
+           <enum>QSizePolicy::Expanding</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QToolButton" name="toolHelpAlgorithm">
+          <property name="toolTip">
+           <string>Help on the route choice</string>
+          </property>
+          <property name="autoRaise">
+           <bool>true</bool>
           </property>
          </widget>
         </item>
        </layout>
       </item>
       <item>
-       <widget class="QProgressBar" name="progressBar">
-        <property name="value">
-         <number>0</number>
+       <widget class="QWidget" name="widgetShortest">
+        <layout class="QHBoxLayout" name="layoutShortest">
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QRadioButton" name="radioTime">
+           <property name="text">
+            <string>by travel time</string>
+           </property>
+           <property name="toolTip">
+            <string>Shortest path in travel time (free speeds)</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QRadioButton" name="radioDistance">
+           <property name="text">
+            <string>by distance</string>
+           </property>
+           <property name="toolTip">
+            <string>Shortest path in length</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacerShortest">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeType">
+            <enum>QSizePolicy::Expanding</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QWidget" name="widgetPaths">
+        <layout class="QHBoxLayout" name="layoutPaths">
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="labelMaxPaths">
+           <property name="text">
+            <string>Max number of paths per OD:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="spinMaxPaths">
+           <property name="toolTip">
+            <string>Maximum number of paths of an OD pair</string>
+           </property>
+           <property name="minimum">
+            <number>1</number>
+           </property>
+           <property name="maximum">
+            <number>20</number>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QWidget" name="widgetSplit">
+           <layout class="QHBoxLayout" name="layoutSplit">
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
+            <item>
+             <widget class="QTableWidget" name="tableSplit">
+              <property name="toolTip">
+               <string>Share (%) of the demand of each OD pair on its 1st, 2nd... path (sum: 100 %)</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QToolButton" name="pushScaleSplit">
+              <property name="toolTip">
+               <string>Scale the shares to sum to 100 %, keeping their proportions</string>
+              </property>
+              <property name="text">
+               <string>100 %</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QToolButton" name="toolHelpSplit">
+              <property name="toolTip">
+               <string>Help on the split of the demand between the paths</string>
+              </property>
+              <property name="autoRaise">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacerPaths">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeType">
+            <enum>QSizePolicy::Expanding</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupDynamic">
+     <property name="title">
+      <string>Dynamic parameters</string>
+     </property>
+     <layout class="QHBoxLayout" name="layoutDynamic">
+      <item>
+       <widget class="QLabel" name="labelTimeStep">
+        <property name="text">
+         <string>Simulation time step:</string>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QLabel" name="labelStatus">
-        <property name="textInteractionFlags">
-         <set>Qt::TextSelectableByMouse</set>
+       <widget class="QTimeEdit" name="timeStep">
+        <property name="toolTip">
+         <string>Time resolution (minutes:seconds.milliseconds): cells are "free speed x time step" long</string>
         </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelMaxTime">
         <property name="text">
-         <string/>
+         <string>Max simulation time:</string>
         </property>
-        <property name="wordWrap">
+       </widget>
+      </item>
+      <item>
+       <widget class="QTimeEdit" name="timeMax">
+        <property name="toolTip">
+         <string>Maximum simulated time (hours:minutes:seconds, 23:59:59 at most)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="spacerDynamic">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeType">
+         <enum>QSizePolicy::Expanding</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>20</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QToolButton" name="pushSettings">
+        <property name="toolTip">
+         <string>Advanced simulation settings</string>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QToolButton" name="toolHelpDynamic">
+        <property name="toolTip">
+         <string>Help on the simulation time step and the max simulation time</string>
+        </property>
+        <property name="autoRaise">
          <bool>true</bool>
         </property>
        </widget>
@@ -223,9 +299,99 @@
     </widget>
    </item>
    <item>
+    <layout class="QHBoxLayout" name="layoutButtons">
+     <item>
+      <widget class="QCheckBox" name="checkMultiple">
+       <property name="text">
+        <string>Run multiple scenarios?</string>
+       </property>
+       <property name="toolTip">
+        <string>Tick the scenarios to run in the scenario list</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="spacerButtons">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeType">
+        <enum>QSizePolicy::Expanding</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>20</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushRunStatic">
+       <property name="text">
+        <string>Run static</string>
+       </property>
+       <property name="toolTip">
+        <string>Route choice and static assignment (static assignment layers)</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushRunDynamic">
+       <property name="text">
+        <string>Run dynamic</string>
+       </property>
+       <property name="toolTip">
+        <string>Route choice then dynamic assignment (dynamic layer: animation, time series)</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushRunBoth">
+       <property name="text">
+        <string>Run both</string>
+       </property>
+       <property name="toolTip">
+        <string>Static assignment layers and dynamic assignment</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="layoutProgress">
+     <item>
+      <widget class="QProgressBar" name="progressBar">
+       <property name="value">
+        <number>0</number>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushCancel">
+       <property name="text">
+        <string>Cancel</string>
+       </property>
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
     <spacer name="verticalSpacer">
      <property name="orientation">
       <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeType">
+      <enum>QSizePolicy::Expanding</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
      </property>
     </spacer>
    </item>

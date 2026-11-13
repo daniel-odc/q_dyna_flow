@@ -19,6 +19,10 @@ class NoRouteError(QDynaFlowError):
             pairs=', '.join(f'{o} -> {d}' for o, d in self.od_pairs)))
 
 
+class NotImplementedYetError(QDynaFlowError):
+    """A feature selected in the settings is not implemented yet (e.g. the equilibrium route choice)."""
+
+
 class SimulationTimeTooShortError(QDynaFlowError):
     """The network is not empty at the end of the simulation (``result`` holds the partial result)."""
 

@@ -1,8 +1,12 @@
 # Q Dyna Flow
 
 ## TO DO
+
 - Documentation as github doc
 - Make sure snapping is on when editing network
+- Add icon to UI
+- Change font of project path
+
 ------------------------------
 
 Macroscopic **dynamic assignment of pedestrian flows** on a GIS network, as a QGIS plugin.
@@ -23,15 +27,15 @@ SENSE outputs exactly is kept on the `legacy_checks` branch.
 
 ## Status
 
-| Part                                                                    | Status |
-|-------------------------------------------------------------------------|--------|
-| Engine (`engine/`)                                                      | ✅      |
-| Reading SENSE scenario folders                                          | ✅      |
-| Parquet outputs (GeoParquet layers, dynamic table)                      | ✅      |
-| Command line                                                            | ✅      |
-| Project folders (CRS, layers, scenarios with their inputs and results)  | ✅      |
-| Interface in English and French (others to come)                        | ✅      |
-| QGIS user interface (dock widget, one tab per step)                     | ✅      |
+| Part                                                                   | Status |
+|------------------------------------------------------------------------|--------|
+| Engine (`engine/`)                                                     | ✅      |
+| Reading SENSE scenario folders                                         | ✅      |
+| Parquet outputs (GeoParquet layers, dynamic table)                     | ✅      |
+| Command line                                                           | ✅      |
+| Project folders (CRS, layers, scenarios with their inputs and results) | ✅      |
+| Interface in English and French (others to come)                       | ✅      |
+| QGIS user interface (dock widget, one tab per step)                    | ✅      |
 
 ## Quick start
 

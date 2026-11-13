@@ -149,7 +149,6 @@ class MatrixEditor(QtWidgets.QWidget):
             self.marks = {}
             self.lineOrigins.clear()
             self.lineDestinations.clear()
-            uiu.set_status(self.labelInfo, '')
         if demand is not None and not demand.matrix.empty and \
                 any(dtype.kind != 'f' for dtype in demand.matrix.dtypes):
             demand.matrix = demand.matrix.astype(float)
@@ -207,9 +206,8 @@ class MatrixEditor(QtWidgets.QWidget):
             self.rows = choose_ids(matrix.index, self.lineOrigins.text(), rows)
             self.columns = choose_ids(matrix.columns, self.lineDestinations.text(), columns)
         except ValueError as error:
-            uiu.set_status(self.labelInfo, str(error), 'error')
+            uiu.report(str(error), 'error')
             return
-        uiu.set_status(self.labelInfo, '')
         self._fill()
         self.shown_changed.emit()
 
@@ -297,11 +295,10 @@ class MatrixEditor(QtWidgets.QWidget):
             if value < 0:
                 raise ValueError
         except ValueError:
-            uiu.set_status(self.labelInfo, tr('"{text}" is not a positive number.').format(text=item.text()),
+            uiu.report(tr('"{text}" is not a positive number.').format(text=item.text()),
                            'error')
             self._fill()
             return
-        uiu.set_status(self.labelInfo, '')
         if row == 0 or column == 0:                      # a total: its row or column scaled
             origin = self.rows[row - 1] if column == 0 else None
             destination = self.columns[column - 1] if row == 0 else None
@@ -344,7 +341,7 @@ class MatrixEditor(QtWidgets.QWidget):
 
     def _zoom(self, od_id):
         message = self.zoom_to(od_id) if self.zoom_to is not None else None
-        uiu.set_status(self.labelInfo, message or '', 'warning' if message else None)
+        uiu.report(message, 'warning')
 
     def _add(self, axis):
         """Row (origin) or column (destination) of a new OD id, of zeros"""
@@ -358,14 +355,14 @@ class MatrixEditor(QtWidgets.QWidget):
         if not ok:
             return
         if od_id in existing:
-            uiu.set_status(self.labelInfo, tr('OD id {id} is already in the matrix.').format(id=od_id), 'error')
+            uiu.report(tr('OD id {id} is already in the matrix.').format(id=od_id), 'error')
             return
         self.remember()
         self.demand.add_od(od_id, origin=axis == ORIGIN)
         if is_large(self._matrix):
             (self.rows if axis == ORIGIN else self.columns).append(od_id)
         self._shape_changed()
-        uiu.set_status(self.labelInfo, tr('Row {id} added.').format(id=od_id) if axis == ORIGIN else
+        uiu.report(tr('Row {id} added.').format(id=od_id) if axis == ORIGIN else
                        tr('Column {id} added.').format(id=od_id), 'ok')
 
     def _delete(self, axis, od_id):
@@ -382,7 +379,7 @@ class MatrixEditor(QtWidgets.QWidget):
         if od_id in shown:
             shown.remove(od_id)
         self._shape_changed()
-        uiu.set_status(self.labelInfo, tr('Row {id} deleted.').format(id=od_id) if axis == ORIGIN else
+        uiu.report(tr('Row {id} deleted.').format(id=od_id) if axis == ORIGIN else
                        tr('Column {id} deleted.').format(id=od_id), 'ok')
 
     # # History (Restore previous matrix) ----------------------------------------------------------
@@ -424,7 +421,7 @@ class MatrixEditor(QtWidgets.QWidget):
         self._fill()
         self.changed.emit()
         self.shape_changed.emit()
-        uiu.set_status(self.labelInfo, tr('Previous matrix restored ({origins} origins x {destinations} '
+        uiu.report(tr('Previous matrix restored ({origins} origins x {destinations} '
                                           'destinations).').format(origins=len(matrix.index),
                                                                     destinations=len(matrix.columns)), 'ok')
 
@@ -465,7 +462,7 @@ class MatrixEditor(QtWidgets.QWidget):
         self.set_demand(self.demand, self.scenario_type, reset=True)
         self.changed.emit()
         self.shape_changed.emit()
-        uiu.set_status(self.labelInfo, tr('{origins} origins x {destinations} destinations imported.').format(
+        uiu.report(tr('{origins} origins x {destinations} destinations imported.').format(
             origins=len(matrix.index), destinations=len(matrix.columns)), 'ok')
 
     # # Clipboard ------------------------------------------------------------------------------
@@ -496,7 +493,7 @@ class MatrixEditor(QtWidgets.QWidget):
         text = '\n'.join('\t'.join(f'{float(self._value(i, j)):.10g}' for j in range(left, right + 1))
                          for i in range(top, bottom + 1))
         QtWidgets.QApplication.clipboard().setText(text + '\n')
-        uiu.set_status(self.labelInfo, tr('{count} cells copied.').format(
+        uiu.report(tr('{count} cells copied.').format(
             count=(bottom - top + 1) * (right - left + 1)), 'ok')
 
     def paste(self):
@@ -520,7 +517,7 @@ class MatrixEditor(QtWidgets.QWidget):
                     if value < 0:
                         raise ValueError
                 except ValueError:
-                    uiu.set_status(self.labelInfo, tr('Not pasted: "{text}" is not a positive number.').format(
+                    uiu.report(tr('Not pasted: "{text}" is not a positive number.').format(
                         text=cell), 'error')
                     return
                 values[(self.rows[row - 1], self.columns[column - 1])] = value
@@ -531,7 +528,7 @@ class MatrixEditor(QtWidgets.QWidget):
             self._matrix.at[origin, destination] = value
         self._fill()
         self.changed.emit()
-        uiu.set_status(self.labelInfo, tr('{count} cells pasted.').format(count=len(values)), 'ok')
+        uiu.report(tr('{count} cells pasted.').format(count=len(values)), 'ok')
 
     def clear_cells(self):
         """Selected cells set to 0 (totals left out)"""

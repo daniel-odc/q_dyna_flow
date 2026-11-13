@@ -1,10 +1,11 @@
 """
 Route choice (static assignment).
 
-Each OD pair follows the shortest path in travel time. With several split coefficients (e.g. 0.5, 0.3,
-0.2) the assignment is repeated: after each iteration the speed of the loaded sections is reduced with
-the speed/density curves, so that the next iterations may find other routes; each iteration carries
-its share of the demand. Manual paths, forced through given points, then replace the paths of their
+The route choice algorithm is chosen in the settings (``route_algorithms.ALGORITHMS``): the shortest path in
+travel time or in distance, multi-paths (with several split coefficients, e.g. 0.5, 0.3, 0.2, the assignment is
+repeated: after each iteration the speed of the loaded sections is reduced with the speed/density curves, so
+that the next iterations may find other routes; each iteration carries its share of the demand) or the
+equilibrium (not implemented yet). Manual paths, forced through given points, then replace the paths of their
 OD pair. OD pairs without route, and the demand from an OD node to itself, are reported (warning,
 ``Routes.no_route``, ``Routes.same_od``) and not assigned; an error is raised only when no OD pair has a route.
 """
@@ -19,7 +20,7 @@ from scipy.spatial import cKDTree
 from . import config as cfg
 from .errors import NoRouteError
 from .translation import tr
-from . import units
+from . import route_algorithms
 
 log = logging.getLogger(__name__)
 
@@ -43,30 +44,22 @@ class Routes:
         self._complete()
 
     @classmethod
-    def compute(cls, network, demand, speed_curves=None, split_coefficients=(1.0,), manual_paths=None):
+    def compute(cls, network, demand, speed_curves=None, split_coefficients=(1.0,), manual_paths=None,
+                algorithm=None, by_distance=False, max_paths=3):
         """Route choice of ``demand`` on ``network`` (see module docstring).
 
         :param manual_paths: DataFrame ``cfg.f_origin, f_destination, f_share, f_profile, f_via``.
+        :param algorithm: key of ``cfg.ROUTE_ALGORITHMS`` (see :mod:`~q_dyna_flow.engine.route_algorithms`); default:
+            multi-paths if there are several split coefficients, else the shortest path.
+        :param by_distance: shortest path in length (else in travel time).
+        :param max_paths: equilibrium: max number of paths per OD pair.
         """
         s, pairs = network.sections, demand.od_pairs()
         node_of = {od: i for i, od in enumerate(demand.ids)}
         free_speed = s[cfg.f_speed].to_numpy(float)
-        speed, load = free_speed.copy(), s[cfg.f_pop_init].to_numpy(float).copy()
-        found, no_route = {}, []
-        for coefficient in split_coefficients:
-            trees, section_of = network.shortest_path_trees(speed, sorted({node_of[o] for o, _ in pairs.index}))
-            for (o, d), volume in pairs[cfg.f_demand].items():
-                route = network.path(trees[node_of[o]], section_of, node_of[o], node_of[d])
-                if route is None:
-                    no_route.append((o, d))
-                    continue
-                found.setdefault((o, d, tuple(route[1])), [route[0], 0.0])[1] += coefficient
-                np.add.at(load, route[1], coefficient * volume)
-            loaded = load > 0
-            if speed_curves is not None:
-                density = units.from_internal(load[loaded] / s[cfg.f_area].to_numpy()[loaded], cfg.f_density,
-                                              network.type)         # unit of the curves
-                speed[loaded] = free_speed[loaded] * speed_curves(density, s[cfg.f_type].to_numpy()[loaded])
+        algorithm = algorithm or ('multi_paths' if len(split_coefficients) > 1 else 'shortest_path')
+        found, no_route = route_algorithms.run(algorithm, network, pairs, node_of, speed_curves,
+                                               tuple(split_coefficients), by_distance, max_paths)
         columns = [cfg.f_origin, cfg.f_destination, cfg.f_demand, cfg.f_share, cfg.f_profile, cfg.f_nodes,
                    cfg.f_sections]
         paths = pd.DataFrame([[o, d, pairs.at[(o, d), cfg.f_demand], min(share, 1.0), pairs.at[(o, d), cfg.f_profile],

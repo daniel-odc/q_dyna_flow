@@ -11,7 +11,8 @@ import geopandas as gpd
 import pyogrio
 from shapely.geometry import LineString, Point
 
-from q_dyna_flow.engine import (Demand, InputDataError, Network, NoRouteError, Project, Scenario, Settings,
+from q_dyna_flow.engine import (Demand, InputDataError, Network, NoRouteError, NotImplementedYetError, Project,
+                                Scenario, Settings,
                                 SimulationTimeTooShortError, config as cfg)
 from q_dyna_flow.engine import checks, translation, units
 from q_dyna_flow.engine.network import check_crs, crs_name
@@ -139,6 +140,19 @@ class RoutesTest(unittest.TestCase):
         paths = two_routes((5.0, 5.0), one_way=['', '', 'Y']).route_choice().paths.set_index(cfg.f_origin)
         self.assertEqual(paths[cfg.f_sections][2], [1, 0])       # the straight section only goes eastwards
 
+    def test_route_choice_algorithms(self):
+        s = two_routes((5.0, 0.0))
+        s.network.sections.loc[2, cfg.f_speed] = 0.1                     # the straight section is slow
+        self.assertEqual(s.route_choice().paths[cfg.f_sections].tolist(), [[0, 1]])      # shortest in time
+        s.settings = s.settings.replace(shortest_by='distance')
+        self.assertEqual(s.route_choice().paths[cfg.f_sections].tolist(), [[2]])         # shortest in distance
+        s.settings = s.settings.replace(route_algorithm='equilibrium')
+        with self.assertRaises(NotImplementedYetError):                  # to be added in route_algorithms.ALGORITHMS
+            s.route_choice()
+        self.assertEqual(Settings.for_type('pedestrians', split_coefficients=(0.5, 0.5)).route_algorithm,
+                         'multi_paths')                                  # scenarios saved before the algorithms
+        self.assertEqual(Settings.for_type('pedestrians').route_algorithm, 'shortest_path')
+
     def test_manual_path(self):
         s = two_routes()
         s.manual_paths = pd.DataFrame({cfg.f_origin: [1], cfg.f_destination: [2], cfg.f_share: [1.0],
@@ -222,6 +236,19 @@ class ProjectTest(unittest.TestCase):
             self.assertNotIn(cfg.f_geometry, dynamic.columns)
             self.assertEqual(list(dynamic.columns[:2]), [cfg.f_cell, cfg.f_time])
             self.assertAlmostEqual(project.summary('corridor')['clearance_time'], 159.0, delta=1)
+
+    def test_compute_then_write(self):
+        """The task thread only computes (no PROJ); the results are written afterwards by the main thread"""
+        with tempfile.TemporaryDirectory() as folder:
+            project = Project(folder)
+            project.add(corridor())
+            results = project.compute_scenario('corridor')
+            self.assertFalse(project.results_folder('corridor').exists())          # nothing written yet
+            project.write_results('corridor', results)
+            self.assertAlmostEqual(project.summary('corridor')['clearance_time'], 159.0, delta=1)
+            self.assertTrue(project.result_path('corridor', cfg.l_dynamic).is_file())
+            project.write_results('corridor', project.compute_scenario('corridor', dynamic=False), static_layers=False)
+            self.assertEqual([k for k in cfg.RESULT_KINDS if project.result_path('corridor', k).is_file()], [])
 
     def test_static_assignment_only(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -88,11 +88,17 @@
          </attribute>
          <layout class="QVBoxLayout" name="layoutDemand"/>
         </widget>
-        <widget class="QWidget" name="tabBehaviour">
+        <widget class="QWidget" name="tabStaticBehaviour">
          <attribute name="title">
-          <string>Behaviour</string>
+          <string>Static behaviour</string>
          </attribute>
-         <layout class="QVBoxLayout" name="layoutBehaviour"/>
+         <layout class="QVBoxLayout" name="layoutStaticBehaviour"/>
+        </widget>
+        <widget class="QWidget" name="tabDynamicBehaviour">
+         <attribute name="title">
+          <string>Dynamic behaviour</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="layoutDynamicBehaviour"/>
         </widget>
         <widget class="QWidget" name="tabRoutes">
          <attribute name="title">
@@ -120,13 +126,41 @@
         </widget>
        </widget>
       </widget>
-      <widget class="QPlainTextEdit" name="textLog">
-       <property name="readOnly">
-        <bool>true</bool>
-       </property>
-       <property name="placeholderText">
-        <string>Messages</string>
-       </property>
+      <widget class="QWidget" name="widgetLog">
+       <layout class="QGridLayout" name="layoutLog">
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item row="0" column="0">
+         <widget class="QPlainTextEdit" name="textLog">
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+          <property name="placeholderText">
+           <string>Messages</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="0" alignment="Qt::AlignRight|Qt::AlignTop">
+         <widget class="QToolButton" name="pushClearLog">
+          <property name="toolTip">
+           <string>Clear the log console</string>
+          </property>
+          <property name="autoRaise">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
       </widget>
      </widget>
     </item>

@@ -2,6 +2,34 @@
 
 One section per working day, the latest first.
 
+## 13/11/2026
+
+- *Advanced modules* menu (hidden tabs, choice kept in the plugin settings): Static behaviour, Dynamic behaviour
+  (the Behaviour tab split in two: `TabStaticBehaviour`, `TabDynamicBehaviour`), Routes and Stop and go.
+- Run tab rebuilt: static parameters (route choice algorithm `config.ROUTE_ALGORITHMS`: shortest path by travel
+  time or by distance, multi-paths with the % of the demand on each path, equilibrium), dynamic parameters
+  (simulation time step and max simulation time as time edits, *Settings...* dialog `RunSettings`), help buttons
+  (`docs/help/run*.md`), *Run multiple scenarios?* (tick boxes in the scenario list), *Run static*, *Run
+  dynamic* (dynamic layer always written, static layers not) and *Run both*.
+- Engine: `engine/route_algorithms.py` (registry of the route choice algorithms, `NotImplementedYetError` for the
+  equilibrium, to be added), `Settings.route_algorithm`, `shortest_by`, `max_paths`, `Network.shortest_path_trees(by_distance=)`,
+  `Project.run_scenario(static_layers=)`. Scenarios saved with several split coefficients load as multi-paths.
+- The split coefficients are set in the Run tab (removed from the Routes tab, which shows the algorithm).
+- Run tab: help button on the route choice row (`docs/help/run_route_choice.md`), *Equilibrium* greyed
+  (`config.ROUTE_ALGORITHMS_UNAVAILABLE`), *Sum* column and *100 %* button of the multi-paths shares, table
+  resized as the max number of paths changes, settings button with the `settings` icon, each scenario run with its
+  own parameters (checked and logged at the start of its run), the Run tab stays shown after a run.
+- Crash fix (access violation in PROJ, reported on a dynamic run): the result files were written by the task
+  thread, where pyogrio / pyproj call PROJ while QGIS uses it in the main thread. The task thread now only computes
+  (`Project.compute_scenario`); the main thread writes the results (`Project.write_results`), shown in the progress
+  bar of the Run tab: no more progress box (the bar is busy while one scenario runs, one step per scenario for
+  several, with the scenario in its text); the other tabs are disabled while scenarios run.
+- Message box at the end of the runs: "All good, go to the Results tab.", or the warnings (people not assigned, blocked
+  network, cancelled) or the errors of the scenarios.
+- Feedback of the actions in the log console instead of in the frames (`ui_utils.report`): Network, Demand
+  (matrix, profiles, OD profiles), Scenario, Routes, Stop and go and Run tabs; warnings orange, errors red; button
+  with the `clear` icon to clear the console.
+
 ## 12/11/2026
 
 - Demand tab, OD matrix: `MatrixEditor` (`matrix_editor.py`) saved at each change (no export button).

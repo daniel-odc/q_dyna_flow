@@ -167,10 +167,12 @@ class Network:
         backward = forward[~s[cfg.f_one_way].to_numpy()].rename(columns={cfg.f_u: cfg.f_v, cfg.f_v: cfg.f_u})
         return pd.concat([forward, backward], ignore_index=True)
 
-    def shortest_path_trees(self, speed, origins):
-        """({origin: predecessor array}, {(u, v): section}) of the shortest paths in travel time."""
+    def shortest_path_trees(self, speed, origins, by_distance=False):
+        """({origin: predecessor array}, {(u, v): section}) of the shortest paths in travel time (``by_distance``: in
+        length)."""
         links = self.links
-        links[cfg.f_cost] = (self.sections[cfg.f_length] / speed).to_numpy()[links[cfg.f_section]]
+        cost = self.sections[cfg.f_length] if by_distance else self.sections[cfg.f_length] / speed
+        links[cfg.f_cost] = cost.to_numpy()[links[cfg.f_section]]
         links = links[np.isfinite(links[cfg.f_cost])]
         links = links.sort_values(cfg.f_cost).drop_duplicates([cfg.f_u, cfg.f_v])     # cheapest parallel section
         graph = csr_matrix((np.maximum(links[cfg.f_cost], 1e-9), (links[cfg.f_u], links[cfg.f_v])),

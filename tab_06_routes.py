@@ -49,28 +49,17 @@ class TabRoutes(TabBase):
         self.routes_layer = None
 
         # # Connect to actions:
-        self.lineSplit.editingFinished.connect(self._update_split)
         self.manual.changed.connect(self._update_manual)
         self.pushPick.toggled.connect(self._toggle_picker)
         self.pushCompute.clicked.connect(self._compute)
         self.tablePaths.itemSelectionChanged.connect(self._select_routes)
 
-    def _update_split(self):
-        try:
-            coefficients = tuple(float(v) for v in self.lineSplit.text().replace(';', ',').split(',') if v.strip())
-        except ValueError:
-            uiu.show_message(self, tr('Split coefficients: numbers separated by commas.'), error=True)
-            return
-        self.scenario.settings = self.scenario.settings.replace(split_coefficients=coefficients or (1.0,))
-        self.save()
-
     def _update_manual(self):
         try:
             frame = self.manual.frame()
         except ValueError as error:
-            self.manual.labelInfo.setText(tr('Invalid value: {error}').format(error=error))
+            uiu.report(tr('Invalid value: {error}').format(error=error), 'error')
             return
-        self.manual.labelInfo.setText('')
         self.scenario.manual_paths = frame if not frame.empty else None
         self.save()
 
@@ -123,7 +112,7 @@ class TabRoutes(TabBase):
                 self.routes_layer = None
 
     def _reset_ui(self):
-        self.lineSplit.clear()
+        self.labelAlgorithm.clear()
         self.manual.set_frame(None)
         self.tablePaths.setRowCount(0)
         self.labelInfo.setText('')
@@ -133,7 +122,14 @@ class TabRoutes(TabBase):
         super().refresh_ui()
         if self.scenario is None:
             return
-        self.lineSplit.setText(', '.join(f'{c:g}' for c in self.scenario.settings.split_coefficients))
+        s = self.scenario.settings
+        algorithm = tr(cfg.ROUTE_ALGORITHMS.get(s.route_algorithm, s.route_algorithm))
+        if s.route_algorithm == 'shortest_path':
+            algorithm += f' ({tr(cfg.SHORTEST_BY[s.shortest_by])})'
+        elif s.route_algorithm == 'multi_paths':
+            algorithm += ' (' + ' / '.join(f'{c * 100:g} %' for c in s.split_coefficients) + ')'
+        self.labelAlgorithm.setText(tr('Route choice algorithm: {algorithm} (parameters in the Run tab).').format(
+            algorithm=algorithm))
         self.manual.set_frame(self.scenario.manual_paths if self.scenario.manual_paths is not None
                               else pd.DataFrame(columns=MANUAL_COLUMNS))
         routes = self._parent.routes.get(self.scenario.name)

@@ -12,6 +12,7 @@ engine/
   network.py      Network: sections, nodes, shortest paths
   demand.py       Demand: OD nodes, matrix (totals, rows and columns), profiles (od_profiles: shape of the matrix)
   matrix_files_import.py  OD matrix files: one reader per format, "from, to, volume" or square layout
+  route_algorithms.py  route choice algorithms: ALGORITHMS (shortest path, multi-paths, equilibrium to be added)
   profiles.py     demand profiles: generators of the profile types, grid of the profile options, resampling
   curves.py       SpeedCurves, FlowDensityCurves
   routes.py       Routes: route choice, manual paths, static assignment
@@ -29,7 +30,10 @@ scenario_list.py        ScenarioList: add, copy (Scenario tab), rename, remove, 
 layer_choice.py         LayerChoice: network / OD-node layer of a new scenario (project layer, copy, import, new)
 import_layer_dialog.py  ImportLayerDialog: GIS file, layer, matching of its fields with the standard fields
 tab_00_base.py          TabBase: loads ui/<UI_FILE>, gives access to the project and current scenario
-tab_01_project.py ... tab_09_results.py   one class (and one ui/*.ui file) per tab
+tab_01_project.py ... tab_09_results.py   one class (and one ui/*.ui file) per tab (tab_05_behaviour.py: the
+                        Static and Dynamic behaviour tabs; Behaviour, Routes and Stop and go are advanced modules,
+                        shown from the *Advanced modules* menu: q_dyna_flow_code.ADVANCED_MODULES)
+run_settings.py         RunSettings: advanced settings of the dynamic assignment (dialog of the Run tab)
 table_editor.py         TableEditor: editable table bound to a DataFrame (grid or records), csv import/export
 matrix_editor.py        MatrixEditor (Demand tab): OD matrix, editable totals, header menus, import, copy / paste,
                         large-matrix subset
@@ -38,8 +42,10 @@ profiles_editor.py      ProfilesEditor (Demand tab): departures / arrivals, dura
 od_profiles_editor.py   OdProfilesEditor (Demand tab): profile of each OD pair, copy / paste, restore
 help_dialog.py          HelpDialog: Markdown help of a topic (docs/help/<topic>[_<language>].md), help_button()
 qgis_layers.py          layer sources, memory layers from GeoDataFrames, styles, temporal settings, point picker
-tasks.py                RunTask: runs of scenarios in the QGIS task manager
-ui_utils.py             dialogs, table filling, formatting
+tasks.py                RunTask: runs of scenarios in the QGIS task manager (the thread only computes: anything calling PROJ,
+                        i.e. pyproj / pyogrio.write_dataframe / CRS objects, must run in the main thread)
+ui_utils.py             dialogs, table filling, formatting; `report(text, level)`: feedback of an action in the log
+                        console (use it instead of a status label)
 zDeclarations.py        interface constants (icons, footer, file filters, colours, labels)
 translation.py          language of the interface: loads i18n/q_dyna_flow_<language>.qm, tr()
 plugin_settings.py      user settings (<QGIS profile>/q_dyna_flow/user_settings.json), Plugin settings dialog

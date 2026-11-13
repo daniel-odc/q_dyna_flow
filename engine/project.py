@@ -307,20 +307,38 @@ class Project:
         """Run scenarios (all by default); returns ``{name: Results or the error raised}``."""
         return {name: self.run_scenario(name, write, dynamic_layer, dynamic) for name in names or list(self.scenarios)}
 
-    def run_scenario(self, name, write=True, dynamic_layer=True, dynamic=True):
+    def run_scenario(self, name, write=True, dynamic_layer=True, dynamic=True, static_layers=True):
         """Run a scenario (static assignment only if not ``dynamic``) and write its results in its results folder,
-        replacing those of the previous run; returns its Results or the error raised."""
+        replacing those of the previous run (the static assignment layers only if ``static_layers``: the routes are
+        computed anyway); returns its Results or the error raised."""
+        results = self.compute_scenario(name, dynamic)
+        if write and not isinstance(results, Exception):
+            self.write_results(name, results, dynamic_layer, static_layers)
+        return results
+
+    def compute_scenario(self, name, dynamic=True):
+        """Run a scenario (static assignment only if not ``dynamic``) without writing anything: returns its Results or
+        the error raised (logged). Does not call PROJ (pyproj), so it can run in a background thread while the
+        main thread uses PROJ (QGIS): :meth:`write_results` must then be called from the main thread."""
         try:
-            results = self.scenarios[name].run(dynamic)
+            return self.scenarios[name].run(dynamic)
         except QDynaFlowError as error:
             log.error(tr('Scenario {name}: {error}').format(name=name, error=error))
             return error
-        if write:
-            if self.results_folder(name).exists():
-                shutil.rmtree(self.results_folder(name))
-            self.results_folder(name).mkdir(parents=True)
-            for kind, table in results.tables(dynamic_layer).items():       # GDAL: pyarrow is not usable in QGIS
-                pyogrio.write_dataframe(table, self.result_path(name, kind), driver='Parquet')
-            summary = {k: float(v) for k, v in results.summary.items()}
-            self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
-        return results
+
+    def write_results(self, name, results, dynamic_layer=True, static_layers=True, progress=None):
+        """Write the results of a run in the results folder of the scenario, replacing those of the previous run.
+        The result tables have a CRS: pyproj / PROJ are called (from the main thread only, with QGIS).
+        :param progress: function(share) called with the share (0 to 1) of the files written"""
+        if self.results_folder(name).exists():
+            shutil.rmtree(self.results_folder(name))
+        self.results_folder(name).mkdir(parents=True)
+        tables = results.tables(dynamic_layer, static_layers)
+        for i, (kind, table) in enumerate(tables.items()):             # GDAL: pyarrow is not usable in QGIS
+            pyogrio.write_dataframe(table, self.result_path(name, kind), driver='Parquet')
+            if progress is not None:
+                progress((i + 1) / (len(tables) + 1))
+        summary = {k: float(v) for k, v in results.summary.items()}
+        self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
+        if progress is not None:
+            progress(1.0)

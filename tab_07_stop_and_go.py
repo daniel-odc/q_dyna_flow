@@ -49,9 +49,8 @@ class TabStopAndGo(TabBase):
         try:
             rules = self.rules.frame()
         except ValueError as error:
-            self.rules.labelInfo.setText(tr('Invalid value: {error}').format(error=error))
+            uiu.report(tr('Invalid value: {error}').format(error=error), 'error')
             return
-        self.rules.labelInfo.setText('')
         rules[TIMES] *= 60
         self.scenario.stop_and_go = rules if not rules.empty else None
         self.save()

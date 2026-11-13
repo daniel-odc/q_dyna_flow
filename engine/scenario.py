@@ -96,8 +96,10 @@ class Scenario:
         """:class:`~q_dyna_flow.engine.routes.Routes` of the demand."""
         if self.network is None:
             self.load_sources()
-        return Routes.compute(self.network, self.demand, self.speed_curves, self.settings.split_coefficients,
-                              self.manual_paths)
+        s = self.settings
+        return Routes.compute(self.network, self.demand, self.speed_curves, s.split_coefficients, self.manual_paths,
+                              algorithm=s.route_algorithm, by_distance=s.shortest_by == 'distance',
+                              max_paths=s.max_paths)
 
     def run(self, dynamic=True):
         """Route choice then, if ``dynamic``, dynamic assignment; returns :class:`Results`."""
@@ -220,11 +222,12 @@ class Results:
         """Cells with their indicators."""
         return self.cells.cells.join(self.dynamic.cell_indicators()).rename_axis(cfg.f_cell).reset_index()
 
-    def tables(self, dynamic_table=True):
+    def tables(self, dynamic_table=True, static_tables=True):
         """``{kind: table}`` written as result files, with the fields and units of the scenario type:
-        ``cfg.l_sections``, ``l_routes`` and, after the dynamic assignment, ``l_cells`` (GeoDataFrames) and
-        ``l_dynamic`` (cells at each step, without geometry)."""
-        tables = {cfg.l_sections: self.routes.network.sections, cfg.l_routes: self.routes.to_layer()}
+        ``cfg.l_sections``, ``l_routes`` (static assignment, left out if not ``static_tables``) and, after the
+        dynamic assignment, ``l_cells`` (GeoDataFrames) and ``l_dynamic`` (cells at each step, without geometry)."""
+        tables = {cfg.l_sections: self.routes.network.sections, cfg.l_routes: self.routes.to_layer()} \
+            if static_tables else {}
         if self.dynamic is not None:
             tables[cfg.l_cells] = self.cells_layer()
             if dynamic_table:

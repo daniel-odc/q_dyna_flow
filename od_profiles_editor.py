@@ -125,7 +125,7 @@ class OdProfilesEditor(QtWidgets.QWidget):
         try:
             profile = self._parse(item.text())
         except ValueError:
-            uiu.set_status(self.labelInfo, tr('"{text}" is not a profile id (0, 1, 2...).').format(text=item.text()),
+            uiu.report(tr('"{text}" is not a profile id (0, 1, 2...).').format(text=item.text()),
                            'error')
             self._fill()
             return
@@ -135,7 +135,6 @@ class OdProfilesEditor(QtWidgets.QWidget):
         self.table.setItem(item.row(), item.column(), self._item(profile, len(self.demand.profiles)))
         self._filling = False
         self.update_warnings()
-        uiu.set_status(self.labelInfo, '')
         self.changed.emit()
 
     def copy(self):
@@ -149,7 +148,7 @@ class OdProfilesEditor(QtWidgets.QWidget):
         text = '\n'.join('\t'.join(str(int(ids.at[self.rows[i], self.columns[j]])) for j in range(left, right + 1))
                          for i in range(top, bottom + 1))
         QtWidgets.QApplication.clipboard().setText(text + '\n')
-        uiu.set_status(self.labelInfo, tr('{count} cells copied.').format(
+        uiu.report(tr('{count} cells copied.').format(
             count=(bottom - top + 1) * (right - left + 1)), 'ok')
 
     def paste(self):
@@ -169,7 +168,7 @@ class OdProfilesEditor(QtWidgets.QWidget):
                 try:
                     values[(self.rows[row], self.columns[column])] = self._parse(cell)
                 except ValueError:
-                    uiu.set_status(self.labelInfo, tr('Not pasted: "{text}" is not a profile id (0, 1, 2...).').format(
+                    uiu.report(tr('Not pasted: "{text}" is not a profile id (0, 1, 2...).').format(
                         text=cell), 'error')
                     return
         if not values:
@@ -178,7 +177,7 @@ class OdProfilesEditor(QtWidgets.QWidget):
         for (origin, destination), profile in values.items():
             self.demand.profile_ids.at[origin, destination] = profile
         self._fill()
-        uiu.set_status(self.labelInfo, tr('{count} cells pasted.').format(count=len(values)), 'ok')
+        uiu.report(tr('{count} cells pasted.').format(count=len(values)), 'ok')
         self.changed.emit()
 
     def clear_cells(self):
@@ -221,5 +220,5 @@ class OdProfilesEditor(QtWidgets.QWidget):
         self.demand.profile_ids = self.history.pop()
         self._update_restore()
         self._fill()
-        uiu.set_status(self.labelInfo, tr('Previous OD profiles restored.'), 'ok')
+        uiu.report(tr('Previous OD profiles restored.'), 'ok')
         self.changed.emit()

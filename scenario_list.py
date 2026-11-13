@@ -38,6 +38,8 @@ class ScenarioList(QtWidgets.QWidget):
 
         # # Attributes:
         self._parent = parent
+        self.multiple = False               # tick box per scenario (Run tab: run multiple scenarios)
+        self._checked = set()               # names ticked
 
         # # UI widgets:
         for button, icon in ((self.pushAdd, 'add'), (self.pushCopy, 'copy'), (self.pushRename, 'rename'),
@@ -50,6 +52,7 @@ class ScenarioList(QtWidgets.QWidget):
         self.pushRename.clicked.connect(self._rename)
         self.pushRemove.clicked.connect(self._remove)
         self.listScenarios.currentTextChanged.connect(self._select)
+        self.listScenarios.itemChanged.connect(self._item_ticked)
 
     @property
     def project(self):
@@ -92,6 +95,22 @@ class ScenarioList(QtWidgets.QWidget):
         if name and name != self._parent.current_name:
             self._parent.select_scenario(name)
 
+    def set_multiple(self, multiple):
+        """Tick box per scenario (the current scenario ticked at first) or not"""
+        self.multiple = multiple
+        if multiple and not self._checked:
+            self._checked = {self._parent.current_name} if self._parent.current_name else set()
+        self.refresh_ui()
+
+    def checked(self):
+        """Names of the scenarios ticked (in the list order)"""
+        names = (self.listScenarios.item(i) for i in range(self.listScenarios.count()))
+        return [item.text() for item in names if item.checkState() == Qt.Checked]
+
+    def _item_ticked(self, item):
+        if self.multiple:
+            (self._checked.add if item.checkState() == Qt.Checked else self._checked.discard)(item.text())
+
     def refresh_ui(self):
         """Refreshes the list from the project"""
         enabled = self.project is not None
@@ -101,6 +120,12 @@ class ScenarioList(QtWidgets.QWidget):
         self.listScenarios.clear()
         if enabled:
             self.listScenarios.addItems(uiu.sorted_names(self.project.scenarios))
+            self._checked &= set(self.project.scenarios)
+            for i in range(self.listScenarios.count()):
+                item = self.listScenarios.item(i)
+                if self.multiple:
+                    item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
+                    item.setCheckState(Qt.Checked if item.text() in self._checked else Qt.Unchecked)
             items = self.listScenarios.findItems(self._parent.current_name or '', Qt.MatchExactly)
             if items:
                 self.listScenarios.setCurrentItem(items[0])
@@ -111,6 +136,7 @@ class ScenarioList(QtWidgets.QWidget):
         """Maximum width: the longest scenario name, or the header if wider (the list is widened to it if shown)"""
         names = (self.listScenarios.item(i).text() for i in range(self.listScenarios.count()))
         text = max((self.listScenarios.fontMetrics().horizontalAdvance(name) for name in names), default=0)
+        text += 20 if self.multiple else 0                  # tick boxes
         margins = self.layout().contentsMargins()
         width = max(self.layoutHeader.minimumSize().width(),
                     text + NAME_PADDING + 2 * self.listScenarios.frameWidth()

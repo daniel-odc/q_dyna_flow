@@ -220,6 +220,18 @@ MATRIX_HISTORY = 10                # previous versions of the matrix kept (Resto
 # #     unit of the demand, by scenario type (translated when shown)
 DEMAND_UNITS = {k_ped: QT_TR_NOOP('pedestrians'), k_cars: QT_TR_NOOP('cars')}
 
+# # Route choice ---------------------------------------------------------------------------------
+# #     algorithms: {key: label} (implemented in engine/route_algorithms.py, ALGORITHMS, same keys); to add one: a
+# #     function there and its key here
+ROUTE_ALGORITHMS = {
+    'shortest_path': QT_TR_NOOP('Shortest path'),
+    'multi_paths': QT_TR_NOOP('Multi-paths'),
+    'equilibrium': QT_TR_NOOP('Equilibrium'),
+}
+ROUTE_ALGORITHMS_UNAVAILABLE = ('equilibrium',)       # not implemented yet: shown greyed in the Run tab
+SHORTEST_BY = {'time': QT_TR_NOOP('by travel time'), 'distance': QT_TR_NOOP('by distance')}
+MAX_PATHS = 20          # paths per OD pair at most (multi-paths, equilibrium)
+
 # # Demand profiles ------------------------------------------------------------------------------
 # #     types of the profiles added (generators: engine/profiles.py); 'asap' is profile 0, always
 PROFILE_TYPES = {
@@ -378,7 +390,11 @@ GPKG_START = '2000-01-01'  # date of time 0 in the QGIS temporal controller
 class Settings:
     """Run parameters of a scenario.
 
-    :param split_coefficients: demand shares assigned at each multi-path iteration (``(1,)`` = shortest path).
+    :param route_algorithm: key of ``ROUTE_ALGORITHMS``: shortest path, multi-paths or equilibrium.
+    :param shortest_by: shortest path: ``'time'`` or ``'distance'`` (key of ``SHORTEST_BY``).
+    :param split_coefficients: multi-paths: demand shares assigned at each iteration (the first to the shortest
+        path, the second to the next one...); their number is the max number of paths per OD pair.
+    :param max_paths: equilibrium: max number of paths per OD pair.
     :param node_tolerance: distance (m) under which section ends are the same node.
     :param simulation_time: maximum simulated time (s).
     :param time_step: time resolution (s); cells are ``free speed x time step`` long.
@@ -389,7 +405,10 @@ class Settings:
     :param stuck_steps: steps without any movement after which the network is considered stuck.
     :param vehicle_length: cars: average length (m) of a vehicle in a queue, giving the max density.
     """
+    route_algorithm: str = 'shortest_path'
+    shortest_by: str = 'time'
     split_coefficients: tuple = (1.0,)
+    max_paths: int = 3
     node_tolerance: float = 0.005
     simulation_time: float = 3600.0
     time_step: float = 1.0
@@ -403,6 +422,8 @@ class Settings:
     @classmethod
     def for_type(cls, scenario_type, **values):
         """Settings with the defaults of a scenario type (levels of service), then ``values``"""
+        if 'route_algorithm' not in values and len(values.get('split_coefficients', (1.0,))) > 1:
+            values['route_algorithm'] = 'multi_paths'          # saved before the algorithms: several coefficients
         return cls(**{**({'los_steps': CARS_LOS} if scenario_type == k_cars else {}), **values})
 
     @property

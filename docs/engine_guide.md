@@ -111,6 +111,14 @@ for kind, table in results.tables().items():
 | `network`            | `Network.from_layer(layer, od_nodes, fields)`                                                               |
 | `demand`             | `Demand(od_nodes, matrix, profiles, profile_ids)`; profiles numbered from 0, columns = interval start (min) |
 
+Route choice algorithms are chosen with `Settings.route_algorithm` (`shortest_path`, `multi_paths`,
+`equilibrium`), `shortest_by` (`time` or `distance`), `split_coefficients` (multi-paths: the shares of the demand
+on the 1st, 2nd... path) and `max_paths`. They are the functions of `engine/route_algorithms.ALGORITHMS`
+(`Routes.compute(..., algorithm=, by_distance=, max_paths=)`); the equilibrium one raises
+`NotImplementedYetError`. To add one: a function with the same arguments there and its label in
+`config.ROUTE_ALGORITHMS`. `Project.run_scenario(..., static_layers=False)` leaves out the static assignment
+layers.
+
 `Demand.profile_ids` always has the shape of `Demand.matrix` (new pairs: profile 0).
 `Demand.load_from_file(path, layout=None, columns=None)` reads a matrix file with `engine/matrix_files_import.py`
 (csv, xls, xlsx, dbf; a new format: a reader `path -> raw grid` in `READERS` and its extension in

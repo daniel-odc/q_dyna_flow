@@ -11,6 +11,7 @@
     Email       :   dmarin@open-dc.com
  ***************************************************************************/
 """
+import html
 import logging
 from os.path import join
 from pathlib import Path
@@ -21,6 +22,7 @@ from qgis.PyQt.QtGui import QDesktopServices, QIcon
 from qgis.PyQt.QtWidgets import QAction, QMenuBar
 
 from .engine import config as cfg, Project, QDynaFlowError
+from . import plugin_settings
 from .plugin_settings import PluginSettings
 from .simulation_settings import SimulationSettings
 from .symbology_settings import SymbologySettings
@@ -30,11 +32,12 @@ from .tab_01_project import TabProject
 from .tab_02_scenario import TabScenario
 from .tab_03_network import TabNetwork
 from .tab_04_demand import TabDemand
-from .tab_05_behaviour import TabBehaviour
+from .tab_05_behaviour import TabDynamicBehaviour, TabStaticBehaviour
 from .tab_06_routes import TabRoutes
 from .tab_07_stop_and_go import TabStopAndGo
 from .tab_08_run import TabRun
 from .tab_09_results import TabResults
+from .engine.translation import QT_TR_NOOP
 from .translation import tr
 from . import qgis_layers as ql
 from . import ui_utils as uiu
@@ -43,9 +46,16 @@ from . import zDeclarations as zd
 # # Tab classes and the layouts of the main dialog receiving them:
 TABS = {'project': (TabProject, 'layoutProject'), 'scenario': (TabScenario, 'layoutScenario'),
         'network': (TabNetwork, 'layoutNetwork'),
-        'demand': (TabDemand, 'layoutDemand'), 'behaviour': (TabBehaviour, 'layoutBehaviour'),
+        'demand': (TabDemand, 'layoutDemand'),
+        'static_behaviour': (TabStaticBehaviour, 'layoutStaticBehaviour'),
+        'dynamic_behaviour': (TabDynamicBehaviour, 'layoutDynamicBehaviour'),
         'routes': (TabRoutes, 'layoutRoutes'), 'stop_and_go': (TabStopAndGo, 'layoutStopGo'),
         'run': (TabRun, 'layoutRun'), 'results': (TabResults, 'layoutResults')}
+# # Advanced modules (menu and tabs hidden by default, for specific users): {key: (menu entry, tab of the dialog)}
+ADVANCED_MODULES = {'static_behaviour': (QT_TR_NOOP('Static behaviour'), 'tabStaticBehaviour'),
+                    'dynamic_behaviour': (QT_TR_NOOP('Dynamic behaviour'), 'tabDynamicBehaviour'),
+                    'routes': (QT_TR_NOOP('Routes'), 'tabRoutes'),
+                    'stop_and_go': (QT_TR_NOOP('Stop and go'), 'tabStopGo')}
 LEVELS = {logging.ERROR: Qgis.Critical, logging.WARNING: Qgis.Warning}
 
 
@@ -111,6 +121,7 @@ class UiLogic:
                               QgsApplication.getThemeIcon('/propertyicons/settings.svg')),
                              (tr('Symbology settings...'), self.menu_symbology_settings,
                               QgsApplication.getThemeIcon('/propertyicons/symbology.svg'))],
+            tr('Advanced modules'): [],
             tr('Help'): [(tr('User guide'), self.menu_help, 'help')],
         }
         for title, actions in menus.items():
@@ -121,10 +132,15 @@ class UiLogic:
                 menu.addAction(action)
             if title == tr('View'):
                 self.action_scenarios = menu.addAction(tr('Scenario list'))
+            if title == tr('Advanced modules'):
+                self._add_advanced_actions(menu)
         self.action_scenarios.setCheckable(True)
         self.action_scenarios.setChecked(True)
         self.action_scenarios.toggled.connect(self.show_scenarios)
         self.dlg.mainLayout.setMenuBar(menu_bar)
+
+        self.dlg.pushClearLog.setIcon(QIcon(zd.icons['clear']))
+        self.dlg.pushClearLog.clicked.connect(self.dlg.textLog.clear)
 
         # # Footer:
         self.dlg.footerVersion.setText(zd.footer['version'])
@@ -163,8 +179,15 @@ class UiLogic:
         self.action_scenarios.blockSignals(False)
 
     def _log(self, message, tag, level):
-        if tag == zd.log_tag:
+        """Messages of the plugin in the log console: warnings in orange, errors in red"""
+        if tag != zd.log_tag:
+            return
+        color = {Qgis.Warning: uiu.status_color('warning'), Qgis.Critical: uiu.status_color('error')}.get(level)
+        if color is None:
             self.dlg.textLog.appendPlainText(message)
+        else:
+            self.dlg.textLog.appendHtml(f'<span style="color:{color.name()}">'
+                                        f'{html.escape(message).replace(chr(10), "<br>")}</span>')
 
     # # Project ---------------------------------------------------------------
     def _set_project(self, load, message=None):
@@ -273,6 +296,31 @@ class UiLogic:
         self.refresh_ui()
 
     # # Menu ----------------------------------------------------------------------
+    def _add_advanced_actions(self, menu):
+        """One checkable entry per advanced module: its tab is shown when ticked (saved in the plugin settings)"""
+        self.advanced_actions = {}
+        shown = set(plugin_settings.get('advanced_modules') or [])
+        for key, (label, tab) in ADVANCED_MODULES.items():
+            action = menu.addAction(tr(label))
+            action.setCheckable(True)
+            action.setChecked(key in shown)
+            action.toggled.connect(lambda checked, key=key: self.show_advanced_module(key, checked))
+            self.advanced_actions[key] = action
+            self._set_tab_visible(tab, key in shown)
+
+    def _set_tab_visible(self, tab, visible):
+        tabs = self.dlg.tabAll
+        tabs.setTabVisible(tabs.indexOf(getattr(self.dlg, tab)), visible)
+
+    def show_advanced_module(self, key, shown):
+        """Shows (and selects) or hides the tab of an advanced module; the choice is saved"""
+        tab = ADVANCED_MODULES[key][1]
+        self._set_tab_visible(tab, shown)
+        if shown:
+            self.dlg.tabAll.setCurrentWidget(getattr(self.dlg, tab))
+        kept = [k for k, action in self.advanced_actions.items() if action.isChecked()]
+        plugin_settings.set('advanced_modules', kept)
+
     def menu_settings(self):
         PluginSettings(self).exec_()
 

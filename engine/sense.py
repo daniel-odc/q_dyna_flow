@@ -146,8 +146,9 @@ def read_sense_scenario(folder, search_dirs=()):
         if profile_ids.shape != matrix.shape:
             log.warning('OD profiles and OD matrix have different sizes: every OD pair uses profile 0.')
             profile_ids = None
+    split = tuple(float(v) for v in arg.get('pathsSplit_coeff', '1').split(',') if v) or (1.0,)
     settings = cfg.Settings(
-        split_coefficients=tuple(float(v) for v in arg.get('pathsSplit_coeff', '1').split(',') if v),
+        route_algorithm='multi_paths' if len(split) > 1 else 'shortest_path', split_coefficients=split,
         simulation_time=number('simulation_time', 3600), time_step=number('timeStep', 1),
         density_dependent=arg.get('assignmentMethod', '').lower() != 'constant speed',
         smooth_profiles=arg.get('smoothProfile') == 'yes', offset_walk_time=arg.get('offsetWalkTime') == 'yes',

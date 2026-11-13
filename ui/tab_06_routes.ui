@@ -12,22 +12,14 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <layout class="QFormLayout" name="layoutForm">
-     <item row="0" column="0">
-      <widget class="QLabel" name="label_1">
-       <property name="text">
-        <string>Split coefficients:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="0" column="1">
-      <widget class="QLineEdit" name="lineSplit">
-       <property name="toolTip">
-        <string>Shares of the demand assigned at each iteration, e.g. "0.5, 0.3, 0.2" for up to 3 paths per OD pair (speeds are reduced with the speed / density curves between iterations). "1" = shortest path only.</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
+    <widget class="QLabel" name="labelAlgorithm">
+     <property name="styleSheet">
+      <string notr="true">color: grey</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
    </item>
    <item>
     <widget class="QGroupBox" name="groupManual">
