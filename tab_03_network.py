@@ -69,12 +69,16 @@ class TabNetwork(TabBase):
                             if item.spacerItem())
 
         # # Connect to actions:
-        self.pushZoom.clicked.connect(self._zoom)
+        self.pushZoom.clicked.connect(lambda: self._zoom())
         self.pushApplyProperties.clicked.connect(self._apply_properties)
         self.checkDefaults.toggled.connect(self._defaults_toggled)
         self.pushApplyDefaults.clicked.connect(self._apply_defaults)
         self.attribute_buttons = QButtonGroup(self)                # radio buttons of the attributes on the map
         self.attribute_buttons.buttonClicked.connect(self._show_attributes)
+
+    def zoom_to_network(self):
+        """Map zoomed to the network of the scenario (selected in the list), without message if it has none"""
+        self._zoom(quiet=True)
 
     # # Network layer ---------------------------------------------------------------
     @property
@@ -117,11 +121,13 @@ class TabNetwork(TabBase):
             ql.tick_only(layer, ql.project_layers(folder, geometry))
         self.refresh_ui()
 
-    def _zoom(self):
-        """Only the network of the scenario ticked among the networks of the project, and zoomed to"""
-        layer = self._network_layer(load=True)
+    def _zoom(self, quiet=False):
+        """Only the network of the scenario ticked among the networks of the project, and zoomed to (`quiet`: no
+        message if the scenario has no network layer)"""
+        layer = self._network_layer(load=True) if self.scenario is not None else None
         if layer is None:
-            uiu.report(tr('The network layer of the scenario is not found.'), 'error')
+            if not quiet and self.scenario is not None:
+                uiu.report(tr('The network layer of the scenario is not found.'), 'error')
             return
         ql.show_only(layer, ql.network_layers(self.project.layers_folder), self.iface.mapCanvas())
         self.iface.setActiveLayer(layer)

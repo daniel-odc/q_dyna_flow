@@ -21,7 +21,9 @@ from qgis.core import (NULL, Qgis, QgsCategorizedSymbolRenderer, QgsClassificati
                        QgsVectorLayerSimpleLabeling, QgsProviderRegistry, QgsRendererRange, QgsStyle, QgsSymbol,
                        QgsTemporalNavigationObject, QgsUnitTypes, QgsVectorLayer, QgsVectorLayerTemporalProperties,
                        QgsWkbTypes, QgsLinearlyInterpolatedDiagramRenderer, QgsVectorLayerJoinInfo,
-                       QgsExpressionContextUtils)
+                       QgsExpressionContextUtils, QgsLineSymbol, QgsMarkerLineSymbolLayer, QgsMarkerSymbol,
+                       QgsRuleBasedLabeling, QgsSimpleLineSymbolLayer, QgsSimpleMarkerSymbolLayer,
+                       QgsSingleSymbolRenderer)
 from qgis.gui import QgsMapToolEmitPoint
 from qgis.PyQt.QtCore import QDateTime, Qt, QVariant
 from qgis.PyQt.QtGui import QColor
@@ -126,6 +128,11 @@ def tick_only(layer, others):
 def show_only(layer, others, canvas):
     """Ticks `layer` in the layers panel, unticks the `others` and zooms the canvas to `layer`"""
     tick_only(layer, others)
+    zoom_to(layer, canvas)
+
+
+def zoom_to(layer, canvas):
+    """Zooms the canvas to the extent of `layer` (which does not have to be in the project)"""
     transform = QgsCoordinateTransform(layer.crs(), canvas.mapSettings().destinationCrs(), QgsProject.instance())
     extent = transform.transformBoundingBox(layer.extent())
     extent.scale(1.05)
@@ -376,6 +383,65 @@ def apply_od_style(layer, style):
     layer.emitStyleChanged()
 
 
+def _limit_scale(settings, max_scale):
+    settings.scaleVisibility = True
+    settings.minimumScale, settings.maximumScale = float(max_scale), 0.0        # minimum: most zoomed out
+
+
+def set_label_expression(layer, expression=None, max_scale=None):
+    """Labels of the layer (simple, or by rules: those of a .qml) showing `expression` (None: as they are) only below the
+    scale 1:`max_scale` (None: as they are)"""
+    labeling = layer.labeling()
+    if isinstance(labeling, QgsVectorLayerSimpleLabeling):
+        settings = QgsPalLayerSettings(labeling.settings())
+        if expression:
+            settings.fieldName, settings.isExpression = expression, True
+        if max_scale:
+            _limit_scale(settings, max_scale)
+        layer.setLabeling(QgsVectorLayerSimpleLabeling(settings))
+    elif isinstance(labeling, QgsRuleBasedLabeling) and max_scale:
+        labeling = labeling.clone()
+        for rule in labeling.rootRule().children():
+            settings = QgsPalLayerSettings(rule.settings())
+            _limit_scale(settings, max_scale)
+            rule.setSettings(settings)
+        layer.setLabeling(labeling)
+
+
+def label_values(layer, expression, max_scale=None, merge_lines=False):
+    """Labels of `expression` as the network attributes have them (the label style of the Network tab), shown only below
+    the scale 1:`max_scale`; `merge_lines`: the connected lines with the same label (the cells of a section showing the
+    value of the section) get a single label"""
+    renderer = layer.renderer().clone()                 # (loading the labels of a .qml loads its symbology too)
+    message, ok = layer.loadNamedStyle(zd.attribute_styles[cfg.f_speed], QgsMapLayer.StyleCategory.Labeling)
+    layer.setRenderer(renderer)
+    if not ok:
+        raise OSError(message)
+    set_label_expression(layer, expression, max_scale)
+    if merge_lines and isinstance(layer.labeling(), QgsVectorLayerSimpleLabeling):      # one label per run of
+        settings = QgsPalLayerSettings(layer.labeling().settings())                        # connected lines of the same text
+        line_settings = settings.lineSettings()
+        line_settings.setMergeLines(True)
+        settings.setLineSettings(line_settings)
+        layer.setLabeling(QgsVectorLayerSimpleLabeling(settings))
+    layer.setLabelsEnabled(True)
+    layer.triggerRepaint()
+
+
+def style_routes(layer, color='#d62728', width=1.2, arrow=4.0):
+    """Red lines with an arrow head at their end (the geometry of a route goes from its origin to its destination)"""
+    line = QgsSimpleLineSymbolLayer(QColor(color), width)
+    line.setPenCapStyle(Qt.RoundCap)
+    line.setPenJoinStyle(Qt.RoundJoin)
+    head = QgsSimpleMarkerSymbolLayer(Qgis.MarkerShape.ArrowHeadFilled, arrow, 0, Qgis.ScaleMethod.ScaleDiameter,
+                                      QColor(color), QColor(color))
+    marker = QgsMarkerLineSymbolLayer(True)
+    marker.setPlacement(Qgis.MarkerLinePlacement.LastVertex)
+    marker.setSubSymbol(QgsMarkerSymbol([head]))
+    layer.setRenderer(QgsSingleSymbolRenderer(QgsLineSymbol([line, marker])))
+    layer.triggerRepaint()
+
+
 def apply_attribute_style(layer, style, field, labels=None, decimals=2, label_expression=None, max_scale=None):
     """
     Symbology and labels of a .qml file (other settings of the layer kept), on `field`:
@@ -389,13 +455,8 @@ def apply_attribute_style(layer, style, field, labels=None, decimals=2, label_ex
                                        QgsMapLayer.StyleCategory.Labeling)
     if not ok:
         raise OSError(message)
-    if label_expression and isinstance(layer.labeling(), QgsVectorLayerSimpleLabeling):
-        settings = QgsPalLayerSettings(layer.labeling().settings())
-        settings.fieldName, settings.isExpression = label_expression, True
-        if max_scale:
-            settings.scaleVisibility = True
-            settings.minimumScale, settings.maximumScale = float(max_scale), 0.0     # minimum: most zoomed out
-        layer.setLabeling(QgsVectorLayerSimpleLabeling(settings))
+    if label_expression:
+        set_label_expression(layer, label_expression, max_scale)
     renderer = layer.renderer()
     if isinstance(renderer, QgsGraduatedSymbolRenderer):
         renderer.setClassAttribute(field)

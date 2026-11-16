@@ -69,6 +69,12 @@ class Simulation:
         entering = np.flatnonzero((demand[:, None] * self.profiles).sum(axis=0) > 0)
         last_entry = entering[-1] if len(entering) else 0
 
+        key = c.cell * 2 + c.direction                      # entry -> (cell, direction) in a flattened (cells, 2) array
+        first_entries = np.flatnonzero(c.first)
+        first_paths = c.path[first_entries]
+        first_demand = demand[first_paths]
+        self._prepare()
+
         series = {cfg.f_pop: [c.per_direction(population)], cfg.f_flow: [np.zeros((len(c), 2))],
                   cfg.f_speed: [np.zeros((len(c), 2))], cfg.f_queue: [np.zeros(len(c))]}
         still, stuck = 0, False
@@ -76,11 +82,13 @@ class Simulation:
             before = series[cfg.f_pop][-1]
             # 1. offers capped by the cell capacities
             share = np.divide(capacity, before, out=np.ones_like(capacity), where=before > capacity)
-            offer = share[c.cell, c.direction] * population
+            offer = share.ravel()[key] * population
             # 2. inflows capped by the spare space
-            wanted = np.where(c.first, demand[c.path] * self.profiles[c.path, t], offer[c.previous])
+            wanted = offer[c.previous]                       # (the first entries of the paths: the demand of the step)
+            wanted[first_entries] = first_demand * self.profiles[first_paths, t]
             total_wanted = np.bincount(c.cell, wanted, len(c))
-            spare = np.clip(max_pop - before.sum(axis=1), 0, None)
+            before_total = before.sum(axis=1)
+            spare = np.clip(max_pop - before_total, 0, None)
             accepted = np.divide(spare, total_wanted, out=np.ones(len(c)), where=total_wanted > spare)
             inflow = np.where(c.first, wanted, accepted[c.cell] * wanted)
             # 3. populations
@@ -90,9 +98,10 @@ class Simulation:
             series[cfg.f_pop].append(after)
             series[cfg.f_flow].append(flow)
             series[cfg.f_speed].append(np.where(after.sum(axis=1, keepdims=True) > cfg.EMPTY, speed, 0.0))
-            series[cfg.f_queue].append(np.maximum(before.sum(axis=1) - flow.sum(axis=1), 0.0))
+            series[cfg.f_queue].append(np.maximum(before_total - flow.sum(axis=1), 0.0))
             # 4. capacities and speeds of the next step
-            capacity[inner], speed[inner] = self._capacities(after, self.open[:, t])[:, inner]
+            next_capacity, next_speed = self._capacities(after, self.open[:, t])
+            capacity[inner], speed[inner] = next_capacity[inner], next_speed[inner]
             # end: network empty, or nobody moving outside planned closures (opposite flows blocking)
             if t >= last_entry and after.sum() < cfg.EMPTY:
                 break
@@ -107,25 +116,46 @@ class Simulation:
                    'simulation time.').format(people=after.sum()), DynamicResult(c, self.settings, series, False))
         return DynamicResult(c, self.settings, series, stuck)
 
-    def _capacities(self, population, open_cells):
-        """Capacity and speed of each cell and direction for the next step: array (2, cells, 2)."""
+    def _prepare(self):
+        """Columns used at every step, and the capacities of an empty cell (the same at every step: only the cells with
+        people are computed again)"""
         c = self.cells
-        total = population.sum(axis=1)
-        share = np.divide(population, total[:, None], out=np.tile([1.0, 0.0], (len(c), 1)),
-                          where=total[:, None] > 1e-6)
+        self._capacity_1w, self._capacity_2w = c.column(cfg.f_capacity_1w), c.column(cfg.f_capacity_2w)
+        self._surface, self._types = c.column(cfg.f_surface), c.column(cfg.f_type)
+        self._free_speed = c.column(cfg.f_speed)[:, None]
+        n = len(c)
+        empty = np.zeros((n, 2))
+        self._empty_capacity, self._empty_factor = self._compute(empty, empty.sum(axis=1), np.tile([1.0, 0.0], (n, 1)),
+                                                                 np.ones(n), slice(None))
+
+    def _compute(self, population, total, share, open_cells, cells):
+        """Capacity and flow / speed factor (both (cells, 2)) of `cells` (index) from their population, total
+        population and direction shares"""
         if self.flow_density is None:
             factor = np.ones_like(share)
         else:
-            density = units.from_internal(total / c.column(cfg.f_surface), cfg.f_density, self.type)    # curves unit
-            types = c.column(cfg.f_type)
-            factor = np.column_stack([self.flow_density(density, share[:, k], types) for k in (0, 1)])
+            density = units.from_internal(total / self._surface[cells], cfg.f_density, self.type)    # curves unit
+            types = self._types[cells]
+            factor = self.flow_density.both_directions(density, share, types)
         factor *= open_cells[:, None]
         two_way = (share > cfg.TWO_WAY_SHARE).all(axis=1)
         main = np.column_stack([share[:, 0] > share[:, 1], share[:, 0] <= share[:, 1]])
-        rate = np.where(main & ~two_way[:, None], c.column(cfg.f_capacity_1w)[:, None],
-                        c.column(cfg.f_capacity_2w)[:, None]) * share
+        rate = np.where(main & ~two_way[:, None], self._capacity_1w[cells][:, None],
+                        self._capacity_2w[cells][:, None]) * share
         capacity = np.where(population > cfg.OCCUPIED, np.minimum(factor * population, rate), rate)
-        return np.stack([capacity, factor * c.column(cfg.f_speed)[:, None]])
+        return capacity, factor
+
+    def _capacities(self, population, open_cells):
+        """Capacity and speed of each cell and direction for the next step: two arrays (cells, 2). The cells with
+        (almost) no people keep the capacities of an empty cell."""
+        total = population.sum(axis=1)
+        active = np.flatnonzero(total > 1e-6)
+        capacity, factor = self._empty_capacity.copy(), self._empty_factor * open_cells[:, None]
+        if len(active):
+            share = population[active] / total[active, None]
+            capacity[active], factor[active] = self._compute(population[active], total[active], share,
+                                                             open_cells[active], active)
+        return capacity, factor * self._free_speed
 
 
 class DynamicResult:

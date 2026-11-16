@@ -54,12 +54,17 @@ class OdProfilesEditor(QtWidgets.QWidget):
         for keys, function in ((QKeySequence.Copy, self.copy), (QKeySequence.Paste, self.paste),
                                (QKeySequence.Delete, self.clear_cells)):
             QtWidgets.QShortcut(keys, self.table, function, context=Qt.WidgetShortcut)
+        for header in (self.table.verticalHeader(), self.table.horizontalHeader()):
+            header.setContextMenuPolicy(Qt.CustomContextMenu)
         self._update_restore()
 
         # # Connect to actions:
         self.pushRestore.clicked.connect(self.restore)
         self.toolHelp.clicked.connect(lambda: HelpDialog.show_topic(self, 'od_profiles', tr('OD profiles')))
         self.table.itemChanged.connect(self._item_changed)
+        self.table.verticalHeader().customContextMenuRequested.connect(lambda position: self._header_menu(True, position))
+        self.table.horizontalHeader().customContextMenuRequested.connect(
+            lambda position: self._header_menu(False, position))
 
     # # Demand -> table ---------------------------------------------------------------------------------
     def set_demand(self, demand, subset=None, note=''):
@@ -191,6 +196,38 @@ class OdProfilesEditor(QtWidgets.QWidget):
                 for j in range(r.leftColumn(), r.rightColumn() + 1):
                     self.demand.profile_ids.at[self.rows[i], self.columns[j]] = 0
         self._fill()
+        self.changed.emit()
+
+    def _header_menu(self, rows, position):
+        """Menu of an origin (`rows`) or destination header: apply a profile to the whole row or column"""
+        header = self.table.verticalHeader() if rows else self.table.horizontalHeader()
+        index = header.logicalIndexAt(position)
+        ids = self.rows if rows else self.columns
+        if self.demand is None or not 0 <= index < len(ids):
+            return
+        menu = QtWidgets.QMenu(self)
+        text = tr('Apply profile to all destinations...') if rows else tr('Apply profile to all origins...')
+        menu.addAction(text, lambda: self._apply_profile(rows, ids[index]))
+        menu.exec_(header.mapToGlobal(position))
+
+    def _apply_profile(self, row, od_id):
+        """The profile chosen in a list applied to the whole row of an origin (`row`) or column of a destination, even
+        beyond the OD ids shown"""
+        profiles = [str(i) for i in range(len(self.demand.profiles))]
+        label = tr('Profile for all the destinations of origin {id}:').format(id=od_id) if row else \
+            tr('Profile for all the origins of destination {id}:').format(id=od_id)
+        choice, ok = QtWidgets.QInputDialog.getItem(self, tr('Apply profile'), label, profiles, 0, False)
+        if not ok:
+            return
+        self.remember()
+        ids = self.demand.profile_ids
+        if row:
+            ids.loc[od_id, :] = int(choice)
+        else:
+            ids.loc[:, od_id] = int(choice)
+        self._fill()
+        uiu.report(tr('Profile {profile} applied to {count} OD pairs.').format(
+            profile=choice, count=ids.shape[1] if row else ids.shape[0]), 'ok')
         self.changed.emit()
 
     # # History ----------------------------------------------------------------------------------------

@@ -72,6 +72,7 @@ class CellNetwork:
         self.path = rows[cfg.f_path].to_numpy()[order]
         self.direction = rows[cfg.f_directions].to_numpy()[order] - 1
         self.first = previous[order] == -1
+        self._key = self.cell * 2 + self.direction          # cell and direction of each entry, for per_direction
         self.previous, self.next = relink(previous), relink(following)
 
     def __len__(self):
@@ -82,5 +83,4 @@ class CellNetwork:
 
     def per_direction(self, values):
         """Sum of entry values per cell and direction: array (cells, 2)."""
-        return np.column_stack([np.bincount(self.cell[self.direction == k], values[self.direction == k], len(self))
-                                for k in (0, 1)])
+        return np.bincount(self._key, values, 2 * len(self)).reshape(-1, 2)

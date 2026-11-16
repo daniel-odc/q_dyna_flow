@@ -12,6 +12,74 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
+    <widget class="QGroupBox" name="groupNodeAttributes">
+     <property name="title">
+      <string>Show nodes attributes</string>
+     </property>
+     <property name="toolTip">
+      <string>Style of the OD-node layer of the scenario on the map, from the totals of the matrix</string>
+     </property>
+     <layout class="QHBoxLayout" name="layoutNodeAttributes">
+      <item>
+       <widget class="QRadioButton" name="radioNodesRaw">
+        <property name="text">
+         <string>Raw style</string>
+        </property>
+        <property name="toolTip">
+         <string>Base style of the OD nodes</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QRadioButton" name="radioNodesTotals">
+        <property name="text">
+         <string>Emissions/Attractions</string>
+        </property>
+        <property name="toolTip">
+         <string>Circles sized by the total emitted + attracted by each node, pie of the emitted and attracted shares</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QRadioButton" name="radioNodesOrigins">
+        <property name="text">
+         <string>Origins</string>
+        </property>
+        <property name="toolTip">
+         <string>Nodes emitting a demand</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QRadioButton" name="radioNodesDestinations">
+        <property name="text">
+         <string>Destinations</string>
+        </property>
+        <property name="toolTip">
+         <string>Nodes attracting a demand</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="spacerNodeAttributes">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeType">
+         <enum>QSizePolicy::Expanding</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <widget class="QTabWidget" name="tabsDemand">
      <property name="currentIndex">
       <number>0</number>
@@ -21,74 +89,6 @@
        <string>OD matrix</string>
       </attribute>
       <layout class="QVBoxLayout" name="layoutMatrix">
-       <item>
-        <widget class="QGroupBox" name="groupNodeAttributes">
-         <property name="title">
-          <string>Show nodes attributes</string>
-         </property>
-         <property name="toolTip">
-          <string>Style of the OD-node layer of the scenario on the map, from the totals of the matrix</string>
-         </property>
-         <layout class="QHBoxLayout" name="layoutNodeAttributes">
-          <item>
-           <widget class="QRadioButton" name="radioNodesRaw">
-            <property name="text">
-             <string>Raw style</string>
-            </property>
-            <property name="toolTip">
-             <string>Base style of the OD nodes</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QRadioButton" name="radioNodesTotals">
-            <property name="text">
-             <string>Emissions/Attractions</string>
-            </property>
-            <property name="toolTip">
-             <string>Circles sized by the total emitted + attracted by each node, pie of the emitted and attracted shares</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QRadioButton" name="radioNodesOrigins">
-            <property name="text">
-             <string>Origins</string>
-            </property>
-            <property name="toolTip">
-             <string>Nodes emitting a demand</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QRadioButton" name="radioNodesDestinations">
-            <property name="text">
-             <string>Destinations</string>
-            </property>
-            <property name="toolTip">
-             <string>Nodes attracting a demand</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <spacer name="spacerNodeAttributes">
-            <property name="orientation">
-             <enum>Qt::Horizontal</enum>
-            </property>
-            <property name="sizeType">
-             <enum>QSizePolicy::Expanding</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-         </layout>
-        </widget>
-       </item>
       </layout>
      </widget>
      <widget class="QWidget" name="pageProfiles">

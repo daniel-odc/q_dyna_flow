@@ -11,13 +11,15 @@
     Email       :   dmarin@open-dc.com
  ***************************************************************************/
 """
+import time
+
 import numpy as np
 from qgis.core import QgsApplication
 from qgis.PyQt.QtCore import QTime, Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QSizePolicy, QTableWidgetItem
 
-from .engine import config as cfg, QDynaFlowError
+from .engine import config as cfg, QDynaFlowError, timing
 from .help_dialog import HelpDialog
 from .run_settings import RunSettings
 from .tab_00_base import TabBase
@@ -63,7 +65,7 @@ class TabRun(TabBase):
         self._filling = False
 
         # # UI widgets:
-        for button in (self.pushRunStatic, self.pushRunDynamic, self.pushRunBoth):
+        for button in (self.pushRunStatic, self.pushRunDynamic):
             button.setIcon(QIcon(zd.icons['run']))
         self.pushCancel.setIcon(QIcon(zd.icons['cancel']))
         for button in (self.toolHelp, self.toolHelpAlgorithm, self.toolHelpSplit, self.toolHelpDynamic):
@@ -109,9 +111,8 @@ class TabRun(TabBase):
         self.toolHelpDynamic.clicked.connect(lambda: HelpDialog.show_topic(self, 'run_dynamic_time',
                                                                            tr('Simulation time step and max time')))
         self.checkMultiple.toggled.connect(self._multiple_toggled)
-        self.pushRunStatic.clicked.connect(lambda: self._run(dynamic=False, static=True))
-        self.pushRunDynamic.clicked.connect(lambda: self._run(dynamic=True, static=False))
-        self.pushRunBoth.clicked.connect(lambda: self._run(dynamic=True, static=True))
+        self.pushRunStatic.clicked.connect(lambda: self._run(dynamic=False))
+        self.pushRunDynamic.clicked.connect(lambda: self._run(dynamic=True))
         self.pushCancel.clicked.connect(self._cancel)
 
     # # Static parameters ------------------------------------------------------------------------------
@@ -265,15 +266,16 @@ class TabRun(TabBase):
             return self._parent.scenario_list.checked()
         return [self.scenario.name]
 
-    def _run(self, dynamic, static):
-        """Runs the scenarios: `dynamic` the dynamic assignment (else static assignment only), `static` writes the
-        static assignment layers"""
+    def _run(self, dynamic):
+        """Runs the scenarios: the static assignment, then if `dynamic` the dynamic assignment (no dynamic results
+        without static ones: the layers of both are written)"""
         if self.scenario is None:
             return
         names = self._names()
         if not names:
             uiu.show_message(self, tr('Tick the scenarios to run in the scenario list.'), error=True)
             return
+        start = time.perf_counter()
         errors = self._refresh_sources(names)               # the last version of the inputs, before any check
         errors += [self._split_error(self.project.scenarios[name]) for name in names
                    if not any(name in e for e in errors)]
@@ -281,11 +283,12 @@ class TabRun(TabBase):
         if errors:
             uiu.show_message(self, '\n'.join(errors), error=True)
             return
+        uiu.report(tr('Inputs and layers read: {seconds:.2f} s').format(seconds=time.perf_counter() - start))
         for name in names:                  # the parameters of each scenario are its own (scenario.json)
             uiu.report(self._describe(self.project.scenarios[name]))
             for path in self.project.result_files(name):                # the result files are rewritten
                 ql.remove_file_layers(path)
-        self.task = RunTask(self.project, names, True, dynamic, static)
+        self.task = RunTask(self.project, names, True, dynamic, True)
         self.task.progressChanged.connect(lambda value: self._show_progress(names, value))
         self.task.done.connect(self._finished)
         self._set_running(True)
@@ -333,7 +336,7 @@ class TabRun(TabBase):
 
     def _set_running(self, running):
         for widget in (self.groupStatic, self.groupDynamic, self.checkMultiple, self.pushRunStatic,
-                       self.pushRunDynamic, self.pushRunBoth, self._parent.scenario_list):
+                       self.pushRunDynamic, self._parent.scenario_list):
             widget.setEnabled(not running)
         self.pushCancel.setEnabled(running)
         tabs = self._parent.dlg.tabAll                      # no edition of the scenarios while they run
@@ -358,22 +361,19 @@ class TabRun(TabBase):
                 if not isinstance(outcome, QDynaFlowError):             # errors of the engine are already logged
                     uiu.report(message, 'error')
                 errors.append(message)
+                self.project.add_warning(name, cfg.WARNING_BOTH, tr('The last run failed, the results are those of a '
+                                                                    'previous run: {error}').format(error=outcome))
                 continue
             self._parent.results[name] = outcome
             self._parent.routes[name] = outcome.routes
             if outcome.dynamic is None:
                 uiu.report(tr('{name}: static assignment, max {people:,.0f} people on a section').format(
                     name=name, people=outcome.summary['static_max']))
-            routes = outcome.routes
-            if routes.not_assigned:
-                message = tr('{name}: {people:,.0f} people not assigned: {no_route} OD pairs without route, '
-                             '{same_od} with the same origin and destination (see the log)').format(
-                    name=name, people=routes.not_assigned, no_route=len(routes.no_route), same_od=len(routes.same_od))
-                uiu.report(message, 'warning')
-                warnings.append(message)
-            if outcome.dynamic is not None and outcome.dynamic.stuck:
-                message = tr('{name}: the network is blocked (opposite flows): the dynamic assignment stopped.').format(
-                    name=name)
+            total = sum(seconds for label, seconds in outcome.timings.items() if not label.startswith(timing.INDENT))
+            uiu.report('\n'.join([tr('{name}: execution times (total {total:.1f} s)').format(name=name, total=total),
+                                  *(timing.INDENT + line for line in timing.report(outcome.timings))]))
+            for _, text in outcome.warnings():
+                message = f'{name}: {text}'
                 uiu.report(message, 'warning')
                 warnings.append(message)
         if not outcomes:

@@ -47,9 +47,9 @@ The demand profiles are used by the dynamic assignment only (*Profiles* and *OD 
   ticked scenarios one after the other (else the current scenario).
 - **Run static**: the route choice and the static assignment; the results are the static assignment layers
   (total and per direction) and the routes.
-- **Run dynamic**: the route choice (needed to know the paths, not written) then the dynamic assignment; the
-  results are the cells layer, which can be animated with the QGIS temporal controller, and the time series.
-- **Run both**: the static assignment layers and the dynamic assignment.
+- **Run dynamic**: the static assignment then the dynamic assignment (there are no dynamic results without static
+  ones); the results are the static assignment layers, the cells layer, which can be animated with the QGIS temporal
+  controller, and the time series.
 
 Each scenario runs with **its own parameters** (those saved in its `scenario.json`), not with the ones shown for
 the current scenario. The progress bar follows the scenarios; **Cancel** stops after the scenario running. The

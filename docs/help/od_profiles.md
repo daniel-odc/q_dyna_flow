@@ -21,6 +21,9 @@ The table always has the shape of the OD matrix: rows and columns are added or r
 - Type a profile ID in a cell (empty: 0).
 - *Ctrl+C* copies the selected cells (to paste them in a spreadsheet); *Ctrl+V* pastes a block copied from a
   spreadsheet from the current cell; *Delete* sets the selected cells to 0.
+- **Right-click on an origin (row) or destination (column) header** > *Apply profile to all destinations...* (origins
+  for a column): choose a profile in the list, it is set on the whole row (column), also the OD pairs not shown
+  when the table is a subset of a large matrix.
 - **Restore previous OD profiles**: the OD profiles as saved before the last change, one change back per click
   (the last 10 changes of the session).
 

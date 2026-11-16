@@ -4,6 +4,43 @@ One section per working day, the latest first.
 
 ## 16/11/2026
 
+- Results tab redesigned (the scenario is the one selected in the list): *Static outputs* (static assignment,
+  per direction, static clearance time, with the *Routes* frame: origin / destination search and previous / next
+  OD pair) and *Dynamic outputs* (tabs *Aggregated*: max density, max queue, peak time density, max flow rate or
+  throughput, clearance time; *Animated*: to be defined). One radio button per output restyles the result layer
+  (`q_dyna_flow/result` custom property identifies them). The summary table and the time series plot are removed.
+- New section field `static_clearance_time` (`Routes._complete`): static assignment / flow rate capacity (s).
+- Run: the *Run both* button is removed (*Run dynamic* runs the static assignment then the dynamic one and writes
+  all the layers). Simulation 1.8x faster with identical results (checked bit for bit on a real scenario): only the
+  cells with people get their capacities computed again (`Simulation._capacities`; empty cells keep the same
+  values), one flow / density interpolation for both directions (`FlowDensityCurves.both_directions`), flat indexing
+  of the entries per cell and direction (`CellNetwork.per_direction`) and of the demand of the first entries.
+- Selecting a scenario in the list zooms to its network (`TabNetwork.zoom_to_network`).
+- Run: the log gives the execution time of each routine of a run (`engine/timing.py`: `recording` / `timed`,
+  `Results.timings`: read of the inputs and layers, route choice, cells, simulation, result tables, each file written).
+  Writing the results no longer deletes the `results` folder (`Project._empty_folder`: its files are deleted, tried
+  again for 5 s if open), which Windows refused (WinError 32) when Dropbox or the Explorer had the folder open.
+- Results tab: *Zoom to results* button at the top (the layer of the output shown, else the extent of the result
+  layers, read without adding them to the map: `ql.zoom_to`). Network and Demand tabs: the *Show network attributes*
+  / *Show nodes attributes* frames moved to the top of the tab (the nodes one is out of the OD matrix page).
+  OD profiles: header context menu *Apply profile to all destinations / origins...* (`OdProfilesEditor._apply_profile`).
+- Results tab, third pass: *Run dynamic* now always writes the static layers (no dynamic results without static
+  ones; results of older runs without them show a message in the static frame). *Routes* is a radio button of the
+  static outputs that shows the *Routes* frame and hides the other outputs on the map; previous / next no longer
+  zoom. The cells labels show the max of the cells of their section (`maximum(field, group_by:=section)`, lines
+  with the same label merged: `ql.label_values(merge_lines=True)`), densities to 0.1, others to 0 decimals.
+- Results tab, second pass: frames enabled by their result files (results of a previous session included); warning
+  when the results are older than an input (`Project.results_outdated`, `Scenario.last_input_change`: files of the
+  scenario folder and of the network / OD-node layers); warnings of the last run stored in `<scenario>_summary.json`
+  (`warnings`: `[kind, message]`, kind `cfg.WARNING_STATIC|DYNAMIC|BOTH`; `Results.warnings()`, `Project.warnings`,
+  `Project.add_warning` for a run that failed) and shown in the frame concerned. Radios and Routes controls on one
+  row, help buttons (`docs/help/results_static.md`, `results_dynamic.md`) at the top right of the frames.
+  Routes: red lines with an arrow head at the destination (`ql.style_routes`; `Routes.to_layer` now merges the lines
+  with `directed=True` so that they go from the origin to the destination) and the people of each path as label.
+  All the result layers are labelled with their value and unit (`ql.label_values`: the label style of the Network
+  tab, `ql.set_label_expression`). Fix: the `static_per_direction.qml` rules drew nothing (filter on a decimal field
+  without `> 0`).
+
 - The input files of a scenario (`scenario.json`, OD matrix, OD profiles, profiles, speed curves, flow / density
   curves, manual paths, stop and go) edited outside the plugin are read again at run time
   (`Scenario.refresh_inputs`, `Project.refresh_scenario`; change detected from the modification time and size of the

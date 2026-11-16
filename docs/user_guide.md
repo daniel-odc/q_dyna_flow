@@ -226,23 +226,30 @@ results.
      depending on the density, smoothing of the profiles, profiles given as arrivals, vehicle length (cars).
    * **Runs**: *Run multiple scenarios?* gives the scenario list a tick box per scenario (the buttons then
      run the ticked scenarios, else the current one, each with its own parameters, those of its
-     `scenario.json`). *Run static* writes the static assignment layers,
-     *Run dynamic* the dynamic layer (always created: the route choice is computed but its layers are not
-     written), *Run both* all of them. They run in the background (QGIS task manager, *Cancel* stops after
+     `scenario.json`). *Run static* writes the static assignment layers, *Run dynamic* runs the static
+     assignment then the dynamic one and writes all the layers. They run in the background (QGIS task manager, *Cancel* stops after
      the running scenario) and write the results to the `results` folder of the scenario (previous results of
      the scenario are replaced). The *dynamic layer* (the `_dynamic` table) holds every cell at every time
      step. The Run tab stays shown at the end of the runs.
-7. **Results**: the scenarios with results and their network indicators (paths, people, max static
-   assignment; after a dynamic assignment: clearance time, peak time, queues, share of the people × time
-   at each level of service). *Load layers* adds:
-   * the **static assignment** (people on each section, line width by class) and the **static assignment
-     per direction** (one line on each side of the section, labelled with its volume);
-   * after a dynamic assignment, the **cells** layer, styled with the chosen indicator (densities with the level of service colours).
+7. **Results**: the results of the scenario selected in the scenario list. Choosing an output loads its
+   layer on the map (if not loaded yet), styles it and shows it alone among the result layers:
+   * **Static outputs**: *Static assignment* (people on each section, line width by class), *Static per
+     direction* (one line on each side of the section, labelled with its volume) and *Static clearance time*
+     (time to clear the people assigned to a section at its flow rate capacity, in classes). The **Routes**
+     frame (shown by the *Routes* radio button, which hides the other outputs) shows the routes of one OD pair (search its origin and destination, or browse the OD pairs one by
+     one with the previous / next buttons): red lines with an arrow head at the destination, labelled with
+     the people taking each path;
+   * **Dynamic outputs** (after a dynamic assignment), tab *Aggregated*: *Max density* and *Peak time
+     density* (level of service colours), *Max queue*, *Max flow rate* (*Max throughput* for cars) and
+     *Clearance time*, by cell. The *Animated* tab is to be defined.
 
-   The loading of the results (one by one, animation of the dynamic table) is being redesigned.
+   The result layers are labelled with the value shown, below the scale of the Network tab labels (symbology
+   settings). Each frame has a help button (top right) explaining its outputs.
 
-   Select cells on the map (cells layer), then *Plot selected cells* for their population, density or
-   queue over time.
+   The frames are greyed only when the scenario has no static or dynamic results. Results written in a previous
+   session are shown; if an input (a file of the scenario or one of its layers) was modified after them, a
+   warning says they may be out of date. The warnings of the last run (OD pairs without route, network blocked by
+   opposite flows, run failed: the results are those of the run before) are shown in the frame concerned.
 
 ## Log
 

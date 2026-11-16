@@ -19,6 +19,7 @@ from scipy.spatial import cKDTree
 
 from . import config as cfg
 from .errors import InputDataError, NoRouteError
+from .timing import timed
 from .translation import tr
 from . import route_algorithms
 
@@ -63,8 +64,9 @@ class Routes:
                 (f' (+{len(unknown) - cls.MAX_PAIRS})' if len(unknown) > cls.MAX_PAIRS else '')))
         free_speed = s[cfg.f_speed].to_numpy(float)
         algorithm = algorithm or ('multi_paths' if len(split_coefficients) > 1 else 'shortest_path')
-        found, no_route = route_algorithms.run(algorithm, network, pairs, node_of, speed_curves,
-                                               tuple(split_coefficients), by_distance, max_paths)
+        with timed(tr('paths search')):
+            found, no_route = route_algorithms.run(algorithm, network, pairs, node_of, speed_curves,
+                                                   tuple(split_coefficients), by_distance, max_paths)
         columns = [cfg.f_origin, cfg.f_destination, cfg.f_demand, cfg.f_share, cfg.f_profile, cfg.f_nodes,
                    cfg.f_sections]
         paths = pd.DataFrame([[o, d, pairs.at[(o, d), cfg.f_demand], min(share, 1.0), pairs.at[(o, d), cfg.f_profile],
@@ -83,7 +85,8 @@ class Routes:
             log.warning(tr('{count} OD pairs with the same origin and destination, {people:,.0f} people not '
                            'assigned: {pairs}').format(count=len(same_od), people=sum(same_od.values()),
                                                        pairs=cls._listed(same_od)))
-        return cls(network, paths, no_route, same_od)
+        with timed(tr('static volumes')):
+            return cls(network, paths, no_route, same_od)
 
     @classmethod
     def _listed(cls, pairs):
@@ -137,6 +140,14 @@ class Routes:
         s[cfg.f_static_d1] = static.get(1, pd.Series(dtype=float)).reindex(s.index).fillna(0.0).to_numpy()
         s[cfg.f_static_d2] = static.get(2, pd.Series(dtype=float)).reindex(s.index).fillna(0.0).to_numpy()
         s[cfg.f_static] = s[cfg.f_static_d1] + s[cfg.f_static_d2]
+        # #     clearance time of the static assignment: people / flow rate capacity (bi-directional when the minor
+        # #     direction carries more than cfg.TWO_WAY_SHARE of the people, as in the simulation); connectors: none
+        minor = np.minimum(s[cfg.f_static_d1], s[cfg.f_static_d2])
+        two_way = (minor > cfg.TWO_WAY_SHARE * s[cfg.f_static]).to_numpy()
+        capacity = (np.where(two_way, s[cfg.f_fr_2w], s[cfg.f_fr_1w]) * s[cfg.f_size]).astype(float)
+        capacity[self.network.is_connector()] = 0.0
+        s[cfg.f_static_clearance_time] = np.divide(s[cfg.f_static].to_numpy(), capacity, out=np.zeros(len(s)),
+                                                   where=capacity > 0)
         u_turns = [i for i, route in enumerate(paths[cfg.f_sections]) if any(a == b for a, b in zip(route, route[1:]))]
         if u_turns:
             log.warning(tr('Paths {paths} go back on the same section (check the manual paths).').format(
@@ -155,7 +166,7 @@ class Routes:
         """GeoDataFrame with one line per path."""
         geometry = self.network.sections.geometry.to_numpy()
         lines = [shapely.line_merge(shapely.MultiLineString(
-            [geometry[s] if d == 1 else geometry[s].reverse() for s, d in zip(route, directions)]))
+            [geometry[s] if d == 1 else geometry[s].reverse() for s, d in zip(route, directions)]), directed=True)
             for route, directions in zip(self.paths[cfg.f_sections], self.paths[cfg.f_directions])]
         paths = self.paths.drop(columns=[cfg.f_nodes, cfg.f_sections, cfg.f_directions])
         return gpd.GeoDataFrame(paths.rename_axis(cfg.f_path).reset_index(), geometry=lines, crs=self.network.sections.crs)

@@ -33,6 +33,17 @@
     </layout>
    </item>
    <item>
+    <widget class="QGroupBox" name="groupAttributes">
+     <property name="title">
+      <string>Show network attributes</string>
+     </property>
+     <property name="toolTip">
+      <string>Style of the network of the scenario on the map: one attribute (classes computed from its values) or the raw style</string>
+     </property>
+     <layout class="QGridLayout" name="layoutAttributes"/>
+    </widget>
+   </item>
+   <item>
     <widget class="QGroupBox" name="groupProperties">
      <property name="sizePolicy">
       <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
@@ -174,17 +185,6 @@
        </layout>
       </item>
      </layout>
-    </widget>
-   </item>
-   <item>
-    <widget class="QGroupBox" name="groupAttributes">
-     <property name="title">
-      <string>Show network attributes</string>
-     </property>
-     <property name="toolTip">
-      <string>Style of the network of the scenario on the map: one attribute (classes computed from its values) or the raw style</string>
-     </property>
-     <layout class="QGridLayout" name="layoutAttributes"/>
     </widget>
    </item>
    <item>

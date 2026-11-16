@@ -146,8 +146,8 @@
   </elevation>
   <renderer-v2 forceraster="0" enableorderby="0" type="RuleRenderer" symbollevels="0" referencescale="-1">
     <rules key="{e72fbdc4-f128-47ed-a275-e15cb5f2aabf}">
-      <rule key="{d41241a3-1364-46d2-94de-7a7425bcd99c}" label="Flow direction 1" filter=" &quot;static_d1&quot; " symbol="0"/>
-      <rule key="{6f64784f-b0aa-4cad-a43a-db61c272f9a8}" label="Flow direction 2" filter=" &quot;static_d2&quot; " symbol="1"/>
+      <rule key="{d41241a3-1364-46d2-94de-7a7425bcd99c}" label="Flow direction 1" filter=" &quot;static_d1&quot; &gt; 0 " symbol="0"/>
+      <rule key="{6f64784f-b0aa-4cad-a43a-db61c272f9a8}" label="Flow direction 2" filter=" &quot;static_d2&quot; &gt; 0 " symbol="1"/>
     </rules>
     <symbols>
       <symbol alpha="1" type="line" name="0" force_rhr="0" frame_rate="10" clip_to_extent="1" is_animated="0">

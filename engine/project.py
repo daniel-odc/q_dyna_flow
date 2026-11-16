@@ -17,6 +17,7 @@ import itertools
 import json
 import logging
 import shutil
+import time
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
@@ -27,6 +28,7 @@ from . import config as cfg
 from .errors import InputDataError, QDynaFlowError
 from .network import crs_name, find_column, layer_geometry, read_layer
 from .scenario import Scenario
+from .timing import Timings, recording, timed
 from .translation import tr
 from . import units
 
@@ -258,6 +260,27 @@ class Project:
         path = self.summary_path(name)
         return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else None
 
+    def warnings(self, name):
+        """Warnings of the last run of the scenario: [(cfg.WARNING_*, message)] (empty if none, or not run)."""
+        summary = self.summary(name) or {}
+        return [tuple(warning) for warning in summary.get('warnings', [])]
+
+    def add_warning(self, name, kind, message):
+        """Warning added to those of the last run (e.g. a later run that failed: the results are from the one before);
+        nothing if the scenario has no results."""
+        summary = self.summary(name)
+        if summary is not None:
+            summary['warnings'] = [*summary.get('warnings', []), [kind, message]]
+            self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
+
+    def results_outdated(self, name):
+        """The results of the scenario are older than the latest change of an input (files of the scenario, layers):
+        they may not be those of the inputs now (False if no results)."""
+        written = [path.stat().st_mtime_ns for path in self.result_files(name) if path.is_file()]
+        scenario = self.scenarios.get(name)
+        return bool(written) and scenario is not None and min(written) < scenario.last_input_change(
+            self.scenario_folder(name))
+
     def check_name(self, name):
         """Raise :class:`InputDataError` if ``name`` cannot be the name of a new scenario (it names its folder)."""
         if name in self.scenarios:
@@ -326,8 +349,13 @@ class Project:
         the error raised (logged). The last version of its input files is read first. Does not call PROJ (pyproj), so it can run in a background thread while the
         main thread uses PROJ (QGIS): :meth:`write_results` must then be called from the main thread."""
         try:
-            self.refresh_scenario(name)
-            return self.scenarios[name].run(dynamic)
+            timings = Timings()
+            with recording(timings):
+                with timed(tr('read the input files')):
+                    self.refresh_scenario(name)
+                results = self.scenarios[name].run(dynamic)
+            results.timings = timings
+            return results
         except QDynaFlowError as error:
             log.error(tr('Scenario {name}: {error}').format(name=name, error=error))
             return error
@@ -336,15 +364,35 @@ class Project:
         """Write the results of a run in the results folder of the scenario, replacing those of the previous run.
         The result tables have a CRS: pyproj / PROJ are called (from the main thread only, with QGIS).
         :param progress: function(share) called with the share (0 to 1) of the files written"""
-        if self.results_folder(name).exists():
-            shutil.rmtree(self.results_folder(name))
-        self.results_folder(name).mkdir(parents=True)
-        tables = results.tables(dynamic_layer, static_layers)
-        for i, (kind, table) in enumerate(tables.items()):             # GDAL: pyarrow is not usable in QGIS
-            pyogrio.write_dataframe(table, self.result_path(name, kind), driver='Parquet')
-            if progress is not None:
-                progress((i + 1) / (len(tables) + 1))
-        summary = {k: float(v) for k, v in results.summary.items()}
-        self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
+        with recording(results.timings):
+            with timed(tr('write the results')):
+                with timed(tr('empty the results folder')):
+                    self._empty_folder(self.results_folder(name))
+                with timed(tr('result tables')):
+                    tables = results.tables(dynamic_layer, static_layers)
+                for i, (kind, table) in enumerate(tables.items()):         # GDAL: pyarrow is not usable in QGIS
+                    with timed(tr('write {kind}').format(kind=kind)):
+                        pyogrio.write_dataframe(table, self.result_path(name, kind), driver='Parquet')
+                    if progress is not None:
+                        progress((i + 1) / (len(tables) + 1))
+                summary = {k: float(v) for k, v in results.summary.items()}
+                summary['warnings'] = [list(warning) for warning in results.warnings()]
+                self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
         if progress is not None:
             progress(1.0)
+
+    @staticmethod
+    def _empty_folder(folder, tries=20, delay=0.25):
+        """Results folder created if needed, emptied: the folder itself is kept (Windows refuses to delete a folder
+        opened by Dropbox, the Explorer or an indexer: WinError 32), a file still open (a layer being closed) is tried
+        again for a few seconds"""
+        folder.mkdir(parents=True, exist_ok=True)
+        for path in folder.iterdir():
+            for attempt in range(tries):
+                try:
+                    shutil.rmtree(path) if path.is_dir() else path.unlink()
+                    break
+                except OSError:
+                    if attempt == tries - 1:
+                        raise
+                    time.sleep(delay)

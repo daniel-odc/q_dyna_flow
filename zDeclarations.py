@@ -78,6 +78,8 @@ path_icons = {
     'remove': join(dir_icons, 'remove-48.png'),
     'rename': join(dir_icons, 'fix-50.png'),
     'run': join(dir_icons, 'next-50.png'),
+    'next': join(dir_icons, 'next-50.png'),
+    'previous': join(dir_icons, 'previous-50.png'),
     'update': join(dir_icons, 'update-50.png'),
     'zoom_in': join(dir_icons, 'zoom-in-50.png'),
     'zoom_in': join(dir_icons, 'zoom-in-50.png'),

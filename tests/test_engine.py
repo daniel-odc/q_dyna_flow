@@ -340,6 +340,49 @@ class ProjectTest(unittest.TestCase):
             project.write_results('corridor', project.compute_scenario('corridor', dynamic=False), static_layers=False)
             self.assertEqual([k for k in cfg.RESULT_KINDS if project.result_path('corridor', k).is_file()], [])
 
+    def test_static_clearance_time(self):
+        """People of a section / its flow rate capacity (seconds); none on the connectors"""
+        sections = corridor(people=60).route_choice().network.sections
+        inner = sections[sections[cfg.f_type] != cfg.CONNECTOR_TYPE]
+        expected = inner[cfg.f_static] / (inner[cfg.f_fr_1w] * inner[cfg.f_size])        # one direction only
+        self.assertTrue((inner[cfg.f_static] > 0).any())
+        np.testing.assert_allclose(sections.loc[inner.index, cfg.f_static_clearance_time], expected)
+        self.assertTrue((sections.loc[sections[cfg.f_type] == cfg.CONNECTOR_TYPE, cfg.f_static_clearance_time] == 0).all())
+
+    def test_warnings_and_outdated_results(self):
+        """The warnings of the last run are kept with its results; results older than an input are outdated"""
+        with tempfile.TemporaryDirectory() as folder:
+            project = Project(folder)
+            project.add(corridor())
+            self.assertFalse(project.results_outdated('corridor'))                  # not run
+            project.run()
+            self.assertEqual(project.warnings('corridor'), [])
+            self.assertFalse(project.results_outdated('corridor'))
+            project.add_warning('corridor', cfg.WARNING_DYNAMIC, 'late')
+            self.assertEqual(project.warnings('corridor'), [(cfg.WARNING_DYNAMIC, 'late')])
+            time.sleep(0.05)
+            (project.scenario_folder('corridor') / cfg.SCENARIO_FILE).touch()       # an input modified after the run
+            self.assertTrue(project.results_outdated('corridor'))
+            project.run()                                                           # warnings of the new run only
+            self.assertFalse(project.results_outdated('corridor'))
+            self.assertEqual(project.warnings('corridor'), [])
+
+    def test_timings_and_results_folder_emptied(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Project(folder)
+            project.add(corridor())
+            results = project.run()['corridor']
+            labels = [label.strip() for label in results.timings]
+            for label in ('read the input files', 'route choice', 'paths search', 'dynamic assignment', 'simulation',
+                          'write the results', 'write sections'):
+                self.assertIn(label, labels)
+            self.assertTrue(all(seconds >= 0 for seconds in results.timings.values()))
+            stray = project.results_folder('corridor') / 'old.txt'
+            stray.write_text('x')
+            project.run()                                                   # the folder is emptied, not deleted
+            self.assertFalse(stray.exists())
+            self.assertTrue(project.result_path('corridor', cfg.l_sections).is_file())
+
     def test_static_assignment_only(self):
         with tempfile.TemporaryDirectory() as folder:
             project = Project(folder)
@@ -347,7 +390,8 @@ class ProjectTest(unittest.TestCase):
             project.run()
             results = project.run_scenario('corridor', dynamic=False)      # replaces the dynamic results
             self.assertIsNone(results.dynamic)
-            self.assertEqual(project.summary('corridor'), {'paths': 1.0, 'people': 60.0, 'static_max': 60.0})
+            self.assertEqual(project.summary('corridor'),
+                             {'paths': 1.0, 'people': 60.0, 'static_max': 60.0, 'warnings': []})
             written = [kind for kind in cfg.RESULT_KINDS if project.result_path('corridor', kind).is_file()]
             self.assertEqual(written, [cfg.l_sections, cfg.l_routes])
 

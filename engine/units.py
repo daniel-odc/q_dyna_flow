@@ -27,7 +27,7 @@ QUANTITIES = {
     **dict.fromkeys((cfg.f_speed_d1, cfg.f_speed_d2), cfg.f_speed),
     **dict.fromkeys((cfg.f_pop_d1, cfg.f_pop_d2, cfg.f_pop_max, cfg.f_pop_peak, cfg.f_queue, cfg.f_queue_max,
                      cfg.f_static, cfg.f_static_d1, cfg.f_static_d2), cfg.f_pop),
-    **dict.fromkeys((cfg.f_clearance_time, cfg.f_pop_max_time, cfg.f_density_max_time, cfg.f_queue_time,
+    **dict.fromkeys((cfg.f_clearance_time, cfg.f_static_clearance_time, cfg.f_pop_max_time, cfg.f_density_max_time, cfg.f_queue_time,
                      cfg.f_travel_time), cfg.f_time),
 }
 # # Engine columns renamed in the result files, and engine columns without meaning for the type

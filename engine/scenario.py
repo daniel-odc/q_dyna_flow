@@ -20,6 +20,7 @@ from .errors import InputDataError
 from .network import Network, check_crs, read_layer
 from .routes import Routes
 from .simulation import Simulation
+from .timing import timed
 from .translation import tr
 from . import units
 
@@ -134,6 +135,14 @@ class Scenario:
                 stamp.append((name, None, None))
         return tuple(stamp)
 
+    def last_input_change(self, folder):
+        """Modification time (ns) of the latest changed input: the files of the scenario folder and those of its network
+        and OD-node layers (0 if none)"""
+        times = [time for _, time, _ in self._inputs_stamp_of(folder) if time]
+        if self.has_sources:
+            times += [time for path, time, _ in self._sources_stamp()[0] if time and not path.endswith('-shm')]
+        return max(times, default=0)
+
     def inputs_changed(self, folder):
         """The input files of the scenario folder changed since they were read or written (outside the plugin)"""
         folder = Path(folder)
@@ -189,12 +198,13 @@ class Scenario:
         """:class:`~q_dyna_flow.engine.routes.Routes` of the demand, on the current layers: the network is built again
         if they changed since (outside the plugin too). A run in a background thread must call
         :meth:`refresh_sources` from the main thread first (reading the layers calls PROJ)."""
-        if not self.refresh_sources() and self.network is None:
-            self.load_sources()                 # no sources: error
-        s = self.settings
-        return Routes.compute(self.network, self.demand, self.speed_curves, s.split_coefficients, self.manual_paths,
-                              algorithm=s.route_algorithm, by_distance=s.shortest_by == 'distance',
-                              max_paths=s.max_paths)
+        with timed(tr('route choice')):
+            if not self.refresh_sources() and self.network is None:
+                self.load_sources()                 # no sources: error
+            s = self.settings
+            return Routes.compute(self.network, self.demand, self.speed_curves, s.split_coefficients,
+                                  self.manual_paths, algorithm=s.route_algorithm,
+                                  by_distance=s.shortest_by == 'distance', max_paths=s.max_paths)
 
     def run(self, dynamic=True):
         """Route choice then, if ``dynamic``, dynamic assignment; returns :class:`Results`."""
@@ -285,21 +295,44 @@ class Results:
     routes: Routes
     cells: CellNetwork = None
     dynamic: object = None
+    timings: dict = field(default_factory=dict, repr=False)     # {routine: seconds} of the run (see engine.timing)
 
     def run_dynamic(self):
         s, paths = self.scenario.settings, self.routes.paths
         if paths[cfg.f_profile].max() >= len(self.scenario.demand.profiles):
             raise InputDataError(tr('Profile {profile} is not in the profile list.').format(
                 profile=paths[cfg.f_profile].max()))
-        profiles = self.scenario.demand.per_step(s.time_step, s.n_steps, s.smooth_profiles)[paths[cfg.f_profile]]
-        if s.offset_walk_time:
-            profiles = self.scenario.demand.offset_by_walk_time(profiles, paths[cfg.f_travel_time], s.time_step)
-        self.cells = CellNetwork(self.routes, s.time_step)
-        flow_density = self.scenario.flow_density if s.density_dependent else None
-        self.dynamic = Simulation(self.cells, profiles, s, flow_density, self.scenario.stop_and_go).run()
+        with timed(tr('dynamic assignment')):
+            with timed(tr('demand profiles')):
+                profiles = self.scenario.demand.per_step(s.time_step, s.n_steps, s.smooth_profiles)[
+                    paths[cfg.f_profile]]
+                if s.offset_walk_time:
+                    profiles = self.scenario.demand.offset_by_walk_time(profiles, paths[cfg.f_travel_time], s.time_step)
+            with timed(tr('cells')):
+                self.cells = CellNetwork(self.routes, s.time_step)
+            flow_density = self.scenario.flow_density if s.density_dependent else None
+            with timed(tr('simulation')):
+                self.dynamic = Simulation(self.cells, profiles, s, flow_density, self.scenario.stop_and_go).run()
         log.info(tr('{name}: clearance time {time:.0f} s').format(name=self.scenario.name,
                                                                  time=self.dynamic.clearance_time))
         return self.dynamic
+
+    def warnings(self):
+        """What went wrong without stopping the run, as [(cfg.WARNING_*, message)]: demand not assigned (OD pairs
+        without route or from a node to itself), network blocked by opposite flows"""
+        found = []
+        if self.routes.no_route:
+            found.append((cfg.WARNING_STATIC, tr('{count} OD pairs without route, {people:,.0f} people not assigned: '
+                          '{pairs}').format(count=len(self.routes.no_route), people=sum(self.routes.no_route.values()),
+                                            pairs=self.routes._listed(self.routes.no_route))))
+        if self.routes.same_od:
+            found.append((cfg.WARNING_STATIC, tr('{count} OD pairs with the same origin and destination, {people:,.0f} '
+                          'people not assigned: {pairs}').format(count=len(self.routes.same_od),
+                          people=sum(self.routes.same_od.values()), pairs=self.routes._listed(self.routes.same_od))))
+        if self.dynamic is not None and self.dynamic.stuck:
+            found.append((cfg.WARNING_DYNAMIC, tr('The network is blocked (opposite flows): the dynamic assignment '
+                                                  'stopped.')))
+        return found
 
     @property
     def summary(self):

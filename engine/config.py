@@ -34,6 +34,7 @@ SCENARIOS_DIR = 'scenarios'  # one folder per scenario
 RESULTS_DIR = 'results'  # in the scenario folder
 RESULT_FILE = '{}_{}.parquet'  # scenario, result kind
 SUMMARY_FILE = '{}_summary.json'  # scenario
+WARNING_STATIC, WARNING_DYNAMIC, WARNING_BOTH = 'static', 'dynamic', 'both'  # what a warning of a run is about
 SCENARIO_FILE = 'scenario.json'
 MATRIX_FILE = 'od_matrix.csv'
 PROFILE_IDS_FILE = 'od_profiles.csv'
@@ -71,6 +72,7 @@ f_node_to = 'node_to'
 f_static = 'static'  # static assignment (people), both directions
 f_static_d1 = 'static_d1'  # ... in the drawing direction
 f_static_d2 = 'static_d2'  # ... in the opposite direction
+f_static_clearance_time = 'static_clearance_time'  # time to clear the static assignment at the flow rate capacity
 
 # # OD nodes fields
 f_od_id = 'od_id'  # OD id (field of the OD-node layers)
@@ -135,6 +137,9 @@ FIELD_ALIASES = {
     f_static_d2: {
         k_short: QT_TR_NOOP('Static 2'),
         k_full: QT_TR_NOOP('Static assignment, opposite direction')},
+    f_static_clearance_time: {
+        k_short: QT_TR_NOOP('Static clearance time'),
+        k_full: QT_TR_NOOP('Time to clear the static assignment of the section at its flow rate capacity')},
     f_od_id: {
         k_short: QT_TR_NOOP('OD id'),
         k_full: QT_TR_NOOP('Id of the OD node (ids of the OD matrix)')},

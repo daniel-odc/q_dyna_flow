@@ -44,3 +44,18 @@ class FlowDensityCurves:
             factors[mask] = interpolate(np.column_stack([np.clip(density[mask], d0, d1),
                                                          np.clip(share[mask], s0, s1)]))
         return factors
+
+    def both_directions(self, density, share, section_type):
+        """Factors of the two directions at once: ``share`` (n, 2) -> array (n, 2), the same values as calling the
+        curves for each direction, with one interpolation per section type"""
+        factors = np.ones(share.shape)
+        for value, interpolate in self._interpolators.items():
+            mask = section_type == value
+            count = int(mask.sum())
+            if not count:
+                continue
+            (d0, d1), (s0, s1) = ((axis[0], axis[-1]) for axis in interpolate.grid)
+            points = np.column_stack([np.tile(np.clip(density[mask], d0, d1), 2),
+                                      np.clip(share[mask].T.ravel(), s0, s1)])
+            factors[mask] = interpolate(points).reshape(2, count).T
+        return factors

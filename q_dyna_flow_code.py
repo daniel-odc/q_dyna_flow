@@ -272,6 +272,7 @@ class UiLogic:
         self.current_name = name
         self.tabs['network'].load_layers()
         self.refresh_ui()
+        self.tabs['network'].zoom_to_network()
 
     def show_results(self, name):
         self.tabs['results'].select(name)

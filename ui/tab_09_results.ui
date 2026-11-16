@@ -6,92 +6,307 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>400</width>
-    <height>700</height>
+    <width>460</width>
+    <height>560</height>
    </rect>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <layout class="QFormLayout" name="layoutForm">
-     <item row="0" column="0">
-      <widget class="QLabel" name="label_1">
+    <layout class="QHBoxLayout" name="layoutZoom">
+     <item>
+      <widget class="QPushButton" name="pushZoom">
        <property name="text">
-        <string>Scenario:</string>
+        <string>Zoom to results</string>
        </property>
-      </widget>
-     </item>
-     <item row="0" column="1">
-      <layout class="QHBoxLayout" name="layoutScenario">
-       <item>
-        <widget class="QComboBox" name="comboScenario">
-         <property name="toolTip">
-          <string>Scenarios with results (results folder of the project)</string>
-         </property>
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QPushButton" name="pushLoad">
-         <property name="text">
-          <string>Load layers</string>
-         </property>
-         <property name="toolTip">
-          <string>Load the static assignment layers and, after a dynamic assignment, the cells layer (indicators) and the dynamic layer (animated with the QGIS temporal controller)</string>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </item>
-     <item row="1" column="0">
-      <widget class="QLabel" name="label_2">
-       <property name="text">
-        <string>Cells indicator:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="1" column="1">
-      <widget class="QComboBox" name="comboIndicator">
        <property name="toolTip">
-        <string>Indicator shown by the cells layer (densities with the levels of service colours)</string>
+        <string>Zooms to the results of the scenario (the output shown, else the whole result layer)</string>
        </property>
       </widget>
+     </item>
+     <item>
+      <spacer name="spacerZoom">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+      </spacer>
      </item>
     </layout>
    </item>
    <item>
-    <widget class="QTableWidget" name="tableSummary">
-     <property name="toolTip">
-      <string>Network indicators (boundary sections excluded)</string>
+    <widget class="QLabel" name="labelState">
+     <property name="wordWrap">
+      <bool>true</bool>
      </property>
     </widget>
    </item>
    <item>
-    <widget class="QGroupBox" name="groupPlot">
+    <widget class="QGroupBox" name="groupStatic">
      <property name="title">
-      <string>Time series of the cells selected on the map</string>
+      <string>Static outputs</string>
      </property>
-     <layout class="QVBoxLayout" name="layoutPlot">
+     <property name="toolTip">
+      <string>Result layers of the static assignment, shown on the map (written by Run static or Run dynamic)</string>
+     </property>
+     <layout class="QVBoxLayout" name="layoutStatic">
       <item>
-       <layout class="QHBoxLayout" name="layoutSeries">
+       <widget class="QLabel" name="labelStaticWarning">
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="layoutStaticOutputs">
         <item>
-         <widget class="QComboBox" name="comboSeries"/>
-        </item>
-        <item>
-         <widget class="QPushButton" name="pushPlot">
-          <property name="text">
-           <string>Plot selected cells</string>
+         <widget class="QRadioButton" name="radioStatic">
+          <property name="toolTip">
+           <string>People assigned to each section by the route choice, both directions</string>
           </property>
          </widget>
         </item>
+        <item>
+         <widget class="QRadioButton" name="radioStaticDirection">
+          <property name="toolTip">
+           <string>People assigned to each section in each direction</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QRadioButton" name="radioStaticClearance">
+          <property name="toolTip">
+           <string>Time needed to clear the people assigned to each section at its flow rate capacity</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QRadioButton" name="radioRoutes">
+          <property name="toolTip">
+           <string>Routes of an OD pair, one at a time</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="spacerStatic">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>10</width>
+            <height>10</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
        </layout>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="groupRoutes">
+        <property name="title">
+         <string>Routes</string>
+        </property>
+        <property name="toolTip">
+         <string>Routes of an OD pair on the map: search its origin and destination, or browse the OD pairs one by one</string>
+        </property>
+        <layout class="QVBoxLayout" name="layoutRoutes">
+         <item>
+          <layout class="QHBoxLayout" name="layoutPair">
+           <item>
+            <widget class="QLabel" name="labelOrigin">
+             <property name="text">
+              <string>Origin:</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="comboOrigin">
+             <property name="minimumSize">
+              <size>
+               <width>90</width>
+               <height>0</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>120</width>
+               <height>16777215</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Origin of the OD pair (type to search)</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="labelDestination">
+             <property name="text">
+              <string>Destination:</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="comboDestination">
+             <property name="minimumSize">
+              <size>
+               <width>90</width>
+               <height>0</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>120</width>
+               <height>16777215</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Destination of the OD pair (type to search)</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QToolButton" name="pushPrevious">
+             <property name="toolTip">
+              <string>Previous OD pair</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QToolButton" name="pushNext">
+             <property name="toolTip">
+              <string>Next OD pair</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="spacerPair">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>10</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QLabel" name="labelPair"/>
+         </item>
+        </layout>
+       </widget>
       </item>
      </layout>
     </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupDynamic">
+     <property name="title">
+      <string>Dynamic outputs</string>
+     </property>
+     <property name="toolTip">
+      <string>Result layers of the dynamic assignment, shown on the map (written by Run dynamic)</string>
+     </property>
+     <layout class="QVBoxLayout" name="layoutDynamic">
+      <item>
+       <widget class="QLabel" name="labelDynamicWarning">
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QTabWidget" name="tabsDynamic">
+        <property name="currentIndex">
+         <number>0</number>
+        </property>
+        <widget class="QWidget" name="tabAggregated">
+         <attribute name="title">
+          <string>Aggregated</string>
+         </attribute>
+         <attribute name="toolTip">
+          <string>Indicators of the whole simulation, by cell</string>
+         </attribute>
+         <layout class="QGridLayout" name="layoutAggregated">
+          <item row="0" column="0">
+           <widget class="QRadioButton" name="radioDensityMax"/>
+          </item>
+          <item row="0" column="1">
+           <widget class="QRadioButton" name="radioQueueMax"/>
+          </item>
+          <item row="1" column="0">
+           <widget class="QRadioButton" name="radioDensityPeak"/>
+          </item>
+          <item row="1" column="1">
+           <widget class="QRadioButton" name="radioFlowRateMax"/>
+          </item>
+          <item row="2" column="0">
+           <widget class="QRadioButton" name="radioClearanceTime"/>
+          </item>
+          <item row="3" column="0">
+           <spacer name="spacerAggregated">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>10</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="tabAnimated">
+         <attribute name="title">
+          <string>Animated</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="layoutAnimated">
+          <item>
+           <widget class="QLabel" name="labelAnimated">
+            <property name="text">
+             <string>To be defined.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="spacerAnimated">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>10</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </widget>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeType">
+      <enum>QSizePolicy::Expanding</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
    </item>
   </layout>
  </widget>

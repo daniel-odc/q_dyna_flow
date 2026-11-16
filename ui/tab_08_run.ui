@@ -342,17 +342,7 @@
         <string>Run dynamic</string>
        </property>
        <property name="toolTip">
-        <string>Route choice then dynamic assignment (dynamic layer: animation, time series)</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushRunBoth">
-       <property name="text">
-        <string>Run both</string>
-       </property>
-       <property name="toolTip">
-        <string>Static assignment layers and dynamic assignment</string>
+        <string>Static assignment (its layers) then dynamic assignment (dynamic layer: animation, time series)</string>
        </property>
       </widget>
      </item>

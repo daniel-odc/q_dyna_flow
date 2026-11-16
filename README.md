@@ -6,6 +6,10 @@
 - Make sure snapping is on when editing network
 - Add icon to UI
 - Change font of project path
+- Pro version:
+  - Routes selection, stop and go and batch export
+  - custom styles per scenario
+  - 
 
 ------------------------------
 
