@@ -2,6 +2,14 @@
 
 One section per working day, the latest first.
 
+## 16/11/2026
+
+- The input files of a scenario (`scenario.json`, OD matrix, OD profiles, profiles, speed curves, flow / density
+  curves, manual paths, stop and go) edited outside the plugin are read again at run time
+  (`Scenario.refresh_inputs`, `Project.refresh_scenario`; change detected from the modification time and size of the
+  files, the plugin's own saves do not count). The Run and Routes tabs do it before running, refresh the tabs and log it;
+  unreadable files give a clear error. The network is kept (the layers are watched by `refresh_sources`).
+
 ## 13/11/2026
 
 - *Advanced modules* menu (hidden tabs, choice kept in the plugin settings): Static behaviour, Dynamic behaviour
@@ -26,6 +34,15 @@ One section per working day, the latest first.
   several, with the scenario in its text); the other tabs are disabled while scenarios run.
 - Message box at the end of the runs: "All good, go to the Results tab.", or the warnings (people not assigned, blocked
   network, cancelled) or the errors of the scenarios.
+- Sources changed outside the plugin are read again at each route choice (`Scenario.refresh_sources`,
+  `sources_changed`: modification time and size of the files of the two layers, whatever their format: the file, its
+  write-ahead log / journal (GeoPackage, SQLite open in QGIS), the .shx / .dbf / .prj... of a shapefile
+  (`config.SOURCE_SUFFIXES`, `SOURCE_EXTENSIONS`), every file of a directory (file geodatabase); and the node tolerance,
+  vehicle length, fields and type), not at each run if nothing changed. Tested with GeoPackage, shapefile, GeoJSON
+  and GeoParquet layers edited outside. The Run tab
+  does it in the main thread before starting the task (reading the layers calls PROJ), with the error of a scenario
+  which cannot be built; scenarios given with a network and no sources keep it; OD ids with demand missing from the
+  OD-node layer give an `InputDataError` listing them (was a `KeyError`). Test with files edited outside.
 - Feedback of the actions in the log console instead of in the frames (`ui_utils.report`): Network, Demand
   (matrix, profiles, OD profiles), Scenario, Routes, Stop and go and Run tabs; warnings orange, errors red; button
   with the `clear` icon to clear the console.

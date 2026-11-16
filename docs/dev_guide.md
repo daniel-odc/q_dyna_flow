@@ -43,6 +43,8 @@ od_profiles_editor.py   OdProfilesEditor (Demand tab): profile of each OD pair, 
 help_dialog.py          HelpDialog: Markdown help of a topic (docs/help/<topic>[_<language>].md), help_button()
 qgis_layers.py          layer sources, memory layers from GeoDataFrames, styles, temporal settings, point picker
 tasks.py                RunTask: runs of scenarios in the QGIS task manager (the thread only computes: anything calling PROJ,
+                        e.g. `Scenario.refresh_sources`, which reads the layers, is called before the task by the Run tab,
+                        with `Project.refresh_scenario` (input csv / json files edited outside the plugin);
                         i.e. pyproj / pyogrio.write_dataframe / CRS objects, must run in the main thread)
 ui_utils.py             dialogs, table filling, formatting; `report(text, level)`: feedback of an action in the log
                         console (use it instead of a status label)

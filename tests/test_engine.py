@@ -1,6 +1,8 @@
 """Unit tests on small in-memory networks."""
 import json
+import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -152,6 +154,94 @@ class RoutesTest(unittest.TestCase):
         self.assertEqual(Settings.for_type('pedestrians', split_coefficients=(0.5, 0.5)).route_algorithm,
                          'multi_paths')                                  # scenarios saved before the algorithms
         self.assertEqual(Settings.for_type('pedestrians').route_algorithm, 'shortest_path')
+
+    def test_sources_changed_outside_are_read_again(self):
+        """Layers of any format (GeoPackage, shapefile, GeoJSON, GeoParquet) edited outside are read again"""
+        points = [Point(0, 0), Point(10, 0)]
+        lines = [LineString([(0, 0), (5, 4)]), LineString([(5, 4), (10, 0)]), LineString([(0, 0), (10, 0)])]
+        matrix = pd.DataFrame([[0.0, 5.0], [0.0, 0.0]], index=[1, 2], columns=[1, 2])
+
+        def write(layer, path):
+            if path.suffix == '.parquet':
+                pyogrio.write_dataframe(layer, path, driver='Parquet')
+            else:
+                layer.to_file(path)
+
+        for extension in ('.gpkg', '.shp', '.geojson', '.parquet'):
+            with self.subTest(extension), tempfile.TemporaryDirectory() as folder:
+                folder = Path(folder)
+                max_density = 'max_densit' if extension == '.shp' else 'max_density'        # shapefile: 10 characters
+                sections = gpd.GeoDataFrame({'id': [0, 1, 2], 'type': [2, 2, 2], 'width': 1.0, max_density: 4.0,
+                                             'fr_1w': 60.0, 'fr_2w': 40.0, 'speed': [1.0, 1.0, 0.1], 'one_way': '',
+                                             'name': ''}, geometry=lines)
+                write(sections, folder / f'net{extension}')
+                write(gpd.GeoDataFrame({'od_id': [1, 2]}, geometry=points), folder / f'od{extension}')
+                scenario = Scenario('files', layers_folder=folder, demand=Demand(
+                    None, matrix, pd.DataFrame([[1.0]], columns=[0.0])),
+                    sources={cfg.k_network: f'net{extension}', cfg.k_od_nodes: f'od{extension}',
+                             cfg.k_fields: {cfg.f_max_density: max_density}})
+                self.assertEqual(scenario.route_choice().paths[cfg.f_sections].tolist(), [[0, 1]])   # slow line
+                network = scenario.network
+                scenario.route_choice()
+                self.assertIs(scenario.network, network)                 # layers unchanged: not read again
+                sections.loc[2, 'speed'] = 5.0                           # layer edited outside: fast straight line
+                time.sleep(0.05)
+                write(sections, folder / f'net{extension}')
+                self.assertTrue(scenario.sources_changed())
+                self.assertEqual(scenario.route_choice().paths[cfg.f_sections].tolist(), [[2]])
+                self.assertIsNot(scenario.network, network)
+                if extension == '.shp':                                  # only the .dbf (attributes) changed
+                    time.sleep(0.05)
+                    os.utime(folder / 'net.dbf')
+                    self.assertTrue(scenario.sources_changed())
+                    scenario.route_choice()
+                    self.assertFalse(scenario.sources_changed())
+                scenario.settings = scenario.settings.replace(node_tolerance=0.5)    # settings shaping the network
+                self.assertTrue(scenario.sources_changed())
+                scenario.route_choice()
+                self.assertFalse(scenario.sources_changed())
+                time.sleep(0.05)                                         # a node of the matrix deleted outside
+                write(gpd.GeoDataFrame({'od_id': [2]}, geometry=points[1:]), folder / f'od{extension}')
+                with self.assertRaises(InputDataError) as error:
+                    scenario.route_choice()
+                self.assertIn('1', str(error.exception))
+        built = two_routes()                                             # given network, no sources: kept
+        network = built.network
+        self.assertFalse(built.refresh_sources())
+        built.route_choice()
+        self.assertIs(built.network, network)
+        with self.assertRaises(InputDataError):
+            Scenario('nothing', demand=built.demand).route_choice()
+
+    def test_input_files_changed_outside_are_read_again(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Project(folder)
+            project.add(corridor(people=60))
+            project.save()
+            scenario, path = project.scenarios['corridor'], project.scenario_folder('corridor')
+            self.assertFalse(project.refresh_scenario('corridor'))              # our own writing is not a change
+            self.assertEqual(project.compute_scenario('corridor', dynamic=False).summary['people'], 60.0)
+            time.sleep(0.05)                                                    # files edited outside
+            pd.DataFrame([[0.0, 90.0], [0.0, 0.0]], index=[1, 2], columns=[1, 2]).to_csv(path / cfg.MATRIX_FILE)
+            pd.DataFrame([[0.5, 0.5], [1.0, 0.0]], columns=[0, 15]).to_csv(path / cfg.PROFILES_FILE)
+            data = json.loads((path / cfg.SCENARIO_FILE).read_text(encoding='utf-8'))
+            data[cfg.k_settings]['time_step'] = 2.0
+            (path / cfg.SCENARIO_FILE).write_text(json.dumps(data), encoding='utf-8')
+            self.assertTrue(scenario.inputs_changed(path))
+            results = project.compute_scenario('corridor', dynamic=False)       # read at run time
+            self.assertEqual(results.summary['people'], 90.0)
+            self.assertEqual(scenario.settings.time_step, 2.0)
+            self.assertEqual(len(scenario.demand.profiles), 2)
+            self.assertEqual(scenario.demand.profile_ids.shape, (2, 2))
+            self.assertIsNotNone(scenario.network)                              # the network is kept
+            self.assertFalse(project.refresh_scenario('corridor'))              # read: not again
+            time.sleep(0.05)
+            (path / cfg.SCENARIO_FILE).write_text('{not json', encoding='utf-8')
+            self.assertIsInstance(project.compute_scenario('corridor', dynamic=False), InputDataError)
+        saved = project.scenarios.get('corridor')                               # a scenario never saved keeps its values
+        new = Project(tempfile.mkdtemp())
+        new.add(corridor(people=60))
+        self.assertFalse(new.refresh_scenario('corridor'))
 
     def test_manual_path(self):
         s = two_routes()

@@ -316,11 +316,17 @@ class Project:
             self.write_results(name, results, dynamic_layer, static_layers)
         return results
 
+    def refresh_scenario(self, name):
+        """The input files of a scenario (OD matrix, profiles, curves, settings...) read again if they changed outside
+        the plugin: True if they did (the tabs must then be refreshed)"""
+        return self.scenarios[name].refresh_inputs(self.scenario_folder(name))
+
     def compute_scenario(self, name, dynamic=True):
         """Run a scenario (static assignment only if not ``dynamic``) without writing anything: returns its Results or
-        the error raised (logged). Does not call PROJ (pyproj), so it can run in a background thread while the
+        the error raised (logged). The last version of its input files is read first. Does not call PROJ (pyproj), so it can run in a background thread while the
         main thread uses PROJ (QGIS): :meth:`write_results` must then be called from the main thread."""
         try:
+            self.refresh_scenario(name)
             return self.scenarios[name].run(dynamic)
         except QDynaFlowError as error:
             log.error(tr('Scenario {name}: {error}').format(name=name, error=error))

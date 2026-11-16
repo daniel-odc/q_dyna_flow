@@ -274,7 +274,9 @@ class TabRun(TabBase):
         if not names:
             uiu.show_message(self, tr('Tick the scenarios to run in the scenario list.'), error=True)
             return
-        errors = [self._split_error(self.project.scenarios[name]) for name in names]
+        errors = self._refresh_sources(names)               # the last version of the inputs, before any check
+        errors += [self._split_error(self.project.scenarios[name]) for name in names
+                   if not any(name in e for e in errors)]
         errors = [error for error in errors if error]
         if errors:
             uiu.show_message(self, '\n'.join(errors), error=True)
@@ -292,6 +294,28 @@ class TabRun(TabBase):
         self.progressBar.setRange(0, 0 if len(names) == 1 else 100)
         self._show_progress(names, 0)
         QgsApplication.taskManager().addTask(self.task)
+
+    def _refresh_sources(self, names):
+        """The input files (OD matrix, profiles, curves, settings...) and the network and OD-node layers of the
+        scenarios read again if they changed (outside the plugin too): done here, in the main thread, as reading the
+        layers calls PROJ; the tabs are refreshed with the new values; messages of the scenarios which cannot be read"""
+        errors, changed = [], False
+        with uiu.busy(self, tr('Reading the inputs...')):
+            for name in names:
+                scenario = self.project.scenarios[name]
+                try:
+                    if self.project.refresh_scenario(name):
+                        changed = True
+                        uiu.report(tr('Scenario {name}: the input files changed, read again.').format(name=name))
+                    built = scenario.network is not None
+                    if scenario.refresh_sources():
+                        uiu.report((tr('Scenario {name}: the layers changed, network built again.') if built else
+                                    tr('Scenario {name}: network built from the layers.')).format(name=name))
+                except (QDynaFlowError, OSError, KeyError, ValueError) as error:
+                    errors.append(tr('Scenario {name}: {error}').format(name=name, error=error))
+        if changed:
+            self._parent.update_all_tabs()
+        return errors
 
     def _show_progress(self, names, value):
         """Scenario running, from the progress of the task (one step per scenario), as the text of the progress bar"""

@@ -60,6 +60,8 @@ class Scenario:
     profile_options: dict = None
     layers_folder: Path = field(default=None, repr=False)
     crs: str = field(default='', repr=False)
+    _stamp: tuple = field(default=None, repr=False, compare=False)        # of the sources when the network was built
+    _inputs_stamp: tuple = field(default=None, repr=False, compare=False)  # of the input files when read or written
 
     def __post_init__(self):
         if self.type not in cfg.SCENARIO_TYPES:
@@ -71,6 +73,95 @@ class Scenario:
             self.link_defaults = copy.deepcopy(cfg.DEFAULT_VALUES[units.base_type(self.type)])
         if self.demand is None:
             self.demand = Demand(None, pd.DataFrame(), pd.DataFrame([[1.0]], columns=[0.0]))
+        if self.network is not None and self.has_sources:       # given with its sources (e.g. read from SENSE files,
+            self._stamp = self._sources_stamp()                 # converted): not read again until the files change
+
+    @property
+    def has_sources(self):
+        """The network and the OD-node layers are defined (else the network of the scenario is the one given)"""
+        return bool(self.sources.get(cfg.k_network) and self.sources.get(cfg.k_od_nodes))
+
+    @staticmethod
+    def _layer_files(path):
+        """Files making a layer, whatever its format: the file, its companions (``cfg.SOURCE_SUFFIXES``: write-ahead log
+        of a GeoPackage; ``SOURCE_EXTENSIONS``: the .shx, .dbf, .prj... of a shapefile) or, for a directory (file
+        geodatabase), every file it holds"""
+        files = {path} | {path.with_name(path.name + suffix) for suffix in cfg.SOURCE_SUFFIXES}
+        files |= {path.with_suffix(extension) for extension in cfg.SOURCE_EXTENSIONS}
+        if path.is_dir():
+            files |= {p for p in path.rglob('*') if p.is_file()}
+        return sorted(files)
+
+    def _sources_stamp(self, layers_folder=None):
+        """What the network was built from: the files of the two layers (modification time and size) and the settings
+        shaping it"""
+        folder = Path(layers_folder or self.layers_folder or '.')
+        files = []
+        for key in (cfg.k_network, cfg.k_od_nodes):
+            for candidate in self._layer_files(folder / self.sources.get(key, '').partition('|')[0]):
+                try:
+                    stat = candidate.stat()
+                    files.append((str(candidate), stat.st_mtime_ns, stat.st_size))
+                except OSError:                     # not there (yet)
+                    files.append((str(candidate), None, None))
+        s = self.settings
+        return (tuple(files), s.node_tolerance, s.vehicle_length, self.type, repr(self.sources.get(cfg.k_fields)),
+                self.sources.get(cfg.k_od_id_field))
+
+    def sources_changed(self):
+        """The layers (or the settings shaping the network) changed since the network was built (or it was not)"""
+        return self.network is None or self._stamp != self._sources_stamp()
+
+    def refresh_sources(self):
+        """Builds the network again if the layers changed (outside the plugin too): True if it was. Scenarios
+        without sources keep their network. Reads the layers (PROJ): call it from the main thread."""
+        if self.has_sources and self.sources_changed():
+            self.load_sources()
+            return True
+        return False
+
+    @staticmethod
+    def _inputs_stamp_of(folder):
+        """The input files of a scenario folder (scenario.json and the csv tables) as (name, modification time, size)"""
+        folder = Path(folder)
+        names = [*cfg.INPUT_FILES, *sorted(p.name for p in folder.glob(cfg.FLOW_DENSITY_FILE.format('*')))]
+        stamp = []
+        for name in names:
+            try:
+                stat = (folder / name).stat()
+                stamp.append((name, stat.st_mtime_ns, stat.st_size))
+            except OSError:                         # not there
+                stamp.append((name, None, None))
+        return tuple(stamp)
+
+    def inputs_changed(self, folder):
+        """The input files of the scenario folder changed since they were read or written (outside the plugin)"""
+        folder = Path(folder)
+        return (self._inputs_stamp is not None and (folder / cfg.SCENARIO_FILE).is_file()
+                and self._inputs_stamp != self._inputs_stamp_of(folder))
+
+    def refresh_inputs(self, folder):
+        """Reads the input files of the scenario folder again if they changed outside the plugin (the OD matrix, OD
+        profiles, profiles, curves, manual paths, stop and go and scenario.json: settings, defaults, layers): True if
+        they did. The network and the OD nodes are kept (the layers are watched by :meth:`refresh_sources`). A scenario
+        never read or written keeps what it holds.
+        :raise InputDataError: files that cannot be read"""
+        folder = Path(folder)
+        if not self.inputs_changed(folder):
+            return False
+        try:
+            fresh = Scenario.load(folder, build_network=False)
+        except (OSError, ValueError, KeyError) as error:             # incl. unreadable json and csv
+            raise InputDataError(tr('Scenario {name}: input files not read: {error}').format(
+                name=self.name, error=error)) from error
+        for attribute in ('speed_curves', 'flow_density', 'manual_paths', 'stop_and_go', 'settings', 'link_defaults',
+                          'profile_options', 'sources'):
+            setattr(self, attribute, getattr(fresh, attribute))
+        self.demand.matrix = fresh.demand.matrix
+        self.demand.profiles = fresh.demand.profiles
+        self.demand.profile_ids = fresh.demand.profile_ids
+        self._inputs_stamp = fresh._inputs_stamp
+        return True
 
     def load_sources(self, layers_folder=None, crs=None):
         """(Re)build the network and the OD nodes from the layers in ``sources`` (files in ``layers_folder``),
@@ -78,9 +169,10 @@ class Scenario:
         Defaults: the layers folder and CRS of the project of the scenario."""
         layers_folder = layers_folder or self.layers_folder or '.'
         crs = self.crs if crs is None else crs
-        if not self.sources.get(cfg.k_network) or not self.sources.get(cfg.k_od_nodes):
+        if not self.has_sources:
             raise InputDataError(tr('Scenario {name}: the network and OD-node layers are not defined.').format(
                 name=self.name))
+        stamp = self._sources_stamp(layers_folder)
         layers = {self.sources[key]: read_layer(Path(layers_folder) / self.sources[key])
                   for key in (cfg.k_network, cfg.k_od_nodes)}
         check_crs(layers, crs)
@@ -90,12 +182,15 @@ class Scenario:
                                           self.sources.get(cfg.k_fields), self.settings.node_tolerance,
                                           self.type, self.settings.vehicle_length)
         self.demand.od_nodes = od_nodes
+        self._stamp = stamp
         return self.network
 
     def route_choice(self):
-        """:class:`~q_dyna_flow.engine.routes.Routes` of the demand."""
-        if self.network is None:
-            self.load_sources()
+        """:class:`~q_dyna_flow.engine.routes.Routes` of the demand, on the current layers: the network is built again
+        if they changed since (outside the plugin too). A run in a background thread must call
+        :meth:`refresh_sources` from the main thread first (reading the layers calls PROJ)."""
+        if not self.refresh_sources() and self.network is None:
+            self.load_sources()                 # no sources: error
         s = self.settings
         return Routes.compute(self.network, self.demand, self.speed_curves, s.split_coefficients, self.manual_paths,
                               algorithm=s.route_algorithm, by_distance=s.shortest_by == 'distance',
@@ -136,12 +231,14 @@ class Scenario:
                 table.to_csv(folder / name, index=name not in (cfg.MANUAL_PATHS_FILE, cfg.STOP_AND_GO_FILE))
             elif (folder / name).exists():
                 (folder / name).unlink()
+        self._inputs_stamp = self._inputs_stamp_of(folder)          # our own writing is not an outside change
 
     @classmethod
     def load(cls, folder, layers_folder='.', build_network=True, crs=''):
         """Scenario saved with :meth:`save` (layers read from ``layers_folder`` now if ``build_network``, in the
         project CRS ``crs``)."""
         folder = Path(folder)
+        stamp = cls._inputs_stamp_of(folder)                    # before reading: a change during it is seen later
         data = json.loads((folder / cfg.SCENARIO_FILE).read_text(encoding='utf-8'))
         read = lambda name, **options: pd.read_csv(folder / name, **options) if (folder / name).is_file() else None
         grid = lambda name, index_type, column_type: _typed(read(name, index_col=0), index_type, column_type)
@@ -167,6 +264,7 @@ class Scenario:
                        link_defaults={int(t): values for t, values in data[cfg.k_link_defaults].items()}
                        if cfg.k_link_defaults in data else None,          # json keys: strings
                        profile_options=data.get(cfg.k_profile_options))
+        scenario._inputs_stamp = stamp
         if build_network and scenario.sources.get(cfg.k_network):
             scenario.load_sources(layers_folder, crs)
         return scenario

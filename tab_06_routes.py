@@ -89,10 +89,14 @@ class TabRoutes(TabBase):
         """Route choice of the scenario: routes shown in the table and on the map"""
         try:
             with uiu.busy(self, tr('Computing the routes...')):
+                changed = self.project.refresh_scenario(self.scenario.name)        # the last version of the inputs
                 routes = self.scenario.route_choice()
         except (QDynaFlowError, KeyError, ValueError, OSError) as error:
             uiu.show_message(self, tr('Route choice failed: {error}').format(error=error), error=True)
             return
+        if changed:
+            uiu.report(tr('Scenario {name}: the input files changed, read again.').format(name=self.scenario.name))
+            self._parent.update_all_tabs(exclude=self)
         self._parent.routes[self.scenario.name] = routes
         self.routes_layer = ql.frame_to_memory_layer(routes.to_layer(), tr('{name} - routes').format(
             name=self.scenario.name), replace=True)

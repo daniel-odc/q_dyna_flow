@@ -42,6 +42,10 @@ SPEED_CURVES_FILE = 'speed_curves.csv'
 FLOW_DENSITY_FILE = 'flow_density_type_{}.csv'
 MANUAL_PATHS_FILE = 'manual_paths.csv'
 STOP_AND_GO_FILE = 'stop_and_go.csv'
+# #     input files of a scenario folder (read again at run time if they changed outside the plugin; the flow / density
+# #     curves: FLOW_DENSITY_FILE, one per section type)
+INPUT_FILES = (SCENARIO_FILE, MATRIX_FILE, PROFILE_IDS_FILE, PROFILES_FILE, SPEED_CURVES_FILE, MANUAL_PATHS_FILE,
+               STOP_AND_GO_FILE)
 
 # # Sections (network) ---------------------------------------------------------------------------
 f_id = 'id'
@@ -219,6 +223,13 @@ MATRIX_SUBSET = (100, 100)         # rows, columns of the window
 MATRIX_HISTORY = 10                # previous versions of the matrix kept (Restore previous matrix, per session)
 # #     unit of the demand, by scenario type (translated when shown)
 DEMAND_UNITS = {k_ped: QT_TR_NOOP('pedestrians'), k_cars: QT_TR_NOOP('cars')}
+
+# # Layer files of the scenarios (any GIS format read by GDAL) ---------------------------------------------------
+# #     files other than the layer file which make a layer, watched to know if a layer changed: suffixes added to its
+# #     name (write-ahead log / journal of a GeoPackage or SQLite open in QGIS) and extensions replacing its own (the
+# #     files of a shapefile, a shapefile read instead of a csv); a directory (file geodatabase): all its files
+SOURCE_SUFFIXES = ('-wal', '-journal')
+SOURCE_EXTENSIONS = ('.shp', '.shx', '.dbf', '.prj', '.cpg', '.qpj')
 
 # # Route choice ---------------------------------------------------------------------------------
 # #     algorithms: {key: label} (implemented in engine/route_algorithms.py, ALGORITHMS, same keys); to add one: a

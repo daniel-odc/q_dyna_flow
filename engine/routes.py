@@ -18,7 +18,7 @@ import shapely
 from scipy.spatial import cKDTree
 
 from . import config as cfg
-from .errors import NoRouteError
+from .errors import InputDataError, NoRouteError
 from .translation import tr
 from . import route_algorithms
 
@@ -56,6 +56,11 @@ class Routes:
         """
         s, pairs = network.sections, demand.od_pairs()
         node_of = {od: i for i, od in enumerate(demand.ids)}
+        unknown = sorted({od for pair in pairs.index for od in pair} - set(node_of))
+        if unknown:                         # e.g. nodes deleted from the layer outside the plugin
+            raise InputDataError(tr('{count} OD ids with demand are not in the OD-node layer: {ids}.').format(
+                count=len(unknown), ids=', '.join(map(str, unknown[:cls.MAX_PAIRS])) +
+                (f' (+{len(unknown) - cls.MAX_PAIRS})' if len(unknown) > cls.MAX_PAIRS else '')))
         free_speed = s[cfg.f_speed].to_numpy(float)
         algorithm = algorithm or ('multi_paths' if len(split_coefficients) > 1 else 'shortest_path')
         found, no_route = route_algorithms.run(algorithm, network, pairs, node_of, speed_curves,
