@@ -50,6 +50,7 @@ INPUT_FILES = (SCENARIO_FILE, MATRIX_FILE, PROFILE_IDS_FILE, PROFILES_FILE, SPEE
 
 # # Sections (network) ---------------------------------------------------------------------------
 f_id = 'id'
+f_fid = 'fid'  # feature id of the section in the network layer (identifies it in QGIS; not editable)
 f_name = 'name'
 f_status = 'status'  # non-empty: section ignored
 f_type = 'type'  # CONNECTOR_TYPE: connector between an OD node and the network

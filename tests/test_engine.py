@@ -25,12 +25,14 @@ def od_nodes(points):
                                                        geometry=[Point(p) for p in points]))
 
 
-def network(lines, points, types=None, fr_1w=60.0, one_way=None, names=None):
+def network(lines, points, types=None, fr_1w=60.0, one_way=None, names=None, fids=None):
     n = len(lines)
     layer = gpd.GeoDataFrame({'id': range(n), 'type': types or [2] * n, 'width': 1.0, 'max_density': 4.0,
                               'fr_1w': fr_1w, 'fr_2w': 40.0, 'speed': 1.0,
                               'one_way': one_way or [''] * n, 'name': names or [''] * n},
                              geometry=[LineString(line) for line in lines])
+    if fids:
+        layer[cfg.f_fid] = fids
     return Network.from_layer(layer, od_nodes(points))
 
 
@@ -291,6 +293,23 @@ class DynamicTest(unittest.TestCase):
         self.assertLessEqual(cells[cfg.f_flow_rate_max].max(), 60.0 + 1e-9)
         self.assertEqual(results.summary['clearance_time'], results.dynamic.clearance_time)
 
+    def test_blocked_network_names_sections_and_ods(self):
+        lines = [[(0, 0), (1, 0)], [(1, 0), (21, 0)], [(21, 0), (22, 0)]]
+        points = [(0, 0), (22, 0)]
+        net = network(lines, points, types=[0, 2, 0], names=['', 'Hall', ''], fids=[10, 11, 12])
+        demand = Demand(od_nodes(points), pd.DataFrame([[0.0, 50.0], [50.0, 0.0]], index=[1, 2], columns=[1, 2]),
+                        pd.DataFrame([[1.0, 0.0]], columns=[0.0, 15.0]))
+        results = Scenario('blocked', network=net, demand=demand, settings=Settings(simulation_time=1200)).run()
+        self.assertTrue(results.dynamic.stuck)
+        sections, ods = results.dynamic.blockage()
+        self.assertEqual(list(sections.index), [11])      # fid of the layer, not the position of the section  # fid
+        self.assertEqual(set(ods.index), {(1, 2), (2, 1)})
+        message = dict(results.warnings())[cfg.WARNING_DYNAMIC]
+        self.assertIn('11 (Hall)', message)
+        self.assertIn('1 -> 2', message)
+        self.assertIn('2 -> 1', message)
+        self.assertIsNone(corridor().run().dynamic.blockage())
+
     def test_simulation_time_too_short(self):
         with self.assertRaises(SimulationTimeTooShortError):
             corridor(simulation_time=60).run()
@@ -382,6 +401,20 @@ class ProjectTest(unittest.TestCase):
             project.run()                                                   # the folder is emptied, not deleted
             self.assertFalse(stray.exists())
             self.assertTrue(project.result_path('corridor', cfg.l_sections).is_file())
+
+    def test_cells_and_dynamic_tables_keep_ids_and_outputs_only(self):
+        tables = corridor().run().tables()
+        cells, dynamic = tables[cfg.l_cells], tables[cfg.l_dynamic]
+        for table in (cells, dynamic):
+            self.assertTrue({cfg.f_cell, cfg.f_section} <= set(table.columns))
+            self.assertFalse({cfg.f_type, cfg.f_max_density, cfg.f_fr_1w, cfg.f_length, cfg.f_node_from}
+                             & set(table.columns))
+        self.assertEqual([c for c in dynamic.columns if c != cfg.f_name], [
+            cfg.f_cell, cfg.f_time, cfg.f_section, cfg.f_pop, cfg.f_pop_d1, cfg.f_pop_d2, cfg.f_density, cfg.f_queue,
+            cfg.f_flow_rate, cfg.f_flow_rate_d1, cfg.f_flow_rate_d2, cfg.f_speed, cfg.f_speed_d1, cfg.f_speed_d2])
+        self.assertFalse({cfg.f_pop_max, cfg.f_pop_max_time, cfg.f_density_max, cfg.f_clearance_time} & set(dynamic.columns))
+        self.assertTrue({cfg.f_density_max, cfg.f_clearance_time} <= set(cells.columns))
+        self.assertNotIn(cfg.f_speed, cells.columns)
 
     def test_static_assignment_only(self):
         with tempfile.TemporaryDirectory() as folder:

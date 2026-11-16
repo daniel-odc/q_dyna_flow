@@ -241,7 +241,8 @@ results.
      the people taking each path;
    * **Dynamic outputs** (after a dynamic assignment), tab *Aggregated*: *Max density* and *Peak time
      density* (level of service colours), *Max queue*, *Max flow rate* (*Max throughput* for cars) and
-     *Clearance time*, by cell. The *Animated* tab is to be defined.
+     *Clearance time*, by cell. The *Animated* tab plays the density along the simulation on the map (*Video*) and
+     plots the outputs of the cells selected on the map along the simulation (*Time series*).
 
    The result layers are labelled with the value shown, below the scale of the Network tab labels (symbology
    settings). Each frame has a help button (top right) explaining its outputs.

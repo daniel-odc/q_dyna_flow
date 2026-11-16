@@ -77,8 +77,8 @@ class LayerChoice(QtWidgets.QWidget):
             combo.addItems(names)
             if layer in names:
                 combo.setCurrentText(layer)
-        for widget in (self.radioProject, self.comboProject, self.radioCopy, self.comboCopy):
-            widget.setEnabled(bool(names))
+        uiu.set_enabled((self.radioProject, self.comboProject, self.radioCopy, self.comboCopy), bool(names),
+                        tr('The project has no layer of this kind.'))
         for line in (self.lineCopyName, self.lineImportName, self.lineNewName):
             line.clear()
         self.set_stem(stem)

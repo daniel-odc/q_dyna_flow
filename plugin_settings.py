@@ -33,6 +33,9 @@ DEFAULTS = {
     'last_dir': '',         # last folder of the file dialogs
     'advanced_modules': [],     # advanced module tabs shown (keys of the Advanced modules menu)
     'max_zoom_labels': 10000,   # labels of the network attributes shown below the scale 1:max_zoom_labels
+    'video_speed': 10.0,        # video of the dynamic results: time steps shown per second
+    'video_start_time': 0,      # simulation time 0 of the video label (s since 00:00:00)
+    'video_label_position': 'top-right',    # position of the time label on the map (results_widgets.LABEL_POSITIONS)
 }
 OLD_SETTINGS_GROUP = 'Q Dyna Flow'      # QGIS user settings group used before this file (moved to it)
 

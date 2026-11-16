@@ -49,7 +49,8 @@ class RunSettings(QtWidgets.QDialog):
             unit=units.unit_text(cfg.f_density, scenario.type)))
         self.spinStuck.setValue(s.stuck_steps)
         self.checkDensity.setChecked(s.density_dependent)
-        self.checkDensity.setEnabled(scenario.flow_density is not None or s.density_dependent)
+        uiu.set_enabled([self.checkDensity], scenario.flow_density is not None or s.density_dependent,
+                        tr('The scenario has no flow / density curves.'))
         self.checkSmooth.setChecked(s.smooth_profiles)
         self.checkOffset.setChecked(s.offset_walk_time)
         self.spinVehicleLength.setValue(s.vehicle_length)

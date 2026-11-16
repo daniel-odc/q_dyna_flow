@@ -215,6 +215,17 @@ def set_status(label, text, level=None):
     label.setText(text)
 
 
+def set_enabled(widgets, enabled, reason=''):
+    """Widgets enabled or greyed; a greyed widget gets the reason in its tooltip, above the tooltip it has otherwise"""
+    for widget in widgets:
+        base = widget.property('base_tooltip')
+        if base is None:
+            base = widget.toolTip()
+            widget.setProperty('base_tooltip', base)
+        widget.setEnabled(enabled)
+        widget.setToolTip(base if enabled or not reason else f'{reason}\n{base}' if base else reason)
+
+
 def read_only(item):
     item.setFlags(item.flags() & ~Qt.ItemIsEditable)
     return item

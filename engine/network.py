@@ -22,8 +22,9 @@ from . import units
 MAX_IDS = 20               # ids listed in an error message
 
 
-def read_layer(source):
+def read_layer(source, fid=False):
     """GIS layer from a file or a QGIS source (``file.gpkg|layername=name``), or legacy SENSE csv (WKT first column).
+    :param fid: add the column ``cfg.f_fid`` with the feature ids of the layer (the row numbers of a legacy csv)
 
     The shapefile of a legacy csv is read when there is one.
     """
@@ -32,10 +33,17 @@ def read_layer(source):
     if path.suffix.lower() == '.csv' and path.with_suffix('.shp').is_file():
         path = path.with_suffix('.shp')
     if path.suffix.lower() != '.csv':
-        return gpd.read_file(path, layer=layer.split('|')[0] or None)
+        if not fid:
+            return gpd.read_file(path, layer=layer.split('|')[0] or None)
+        frame = pyogrio.read_dataframe(path, layer=layer.split('|')[0] or None, fid_as_index=True)
+        frame.insert(0, cfg.f_fid, frame.index.to_numpy())
+        return frame.reset_index(drop=True)
     table = pd.read_csv(path, sep=';', dtype=str, encoding='latin-1')
     table = table.loc[:, ~table.columns.str.startswith('Unnamed')]
-    return gpd.GeoDataFrame(table.iloc[:, 1:], geometry=gpd.GeoSeries.from_wkt(table.iloc[:, 0]))
+    frame = gpd.GeoDataFrame(table.iloc[:, 1:], geometry=gpd.GeoSeries.from_wkt(table.iloc[:, 0]))
+    if fid:
+        frame.insert(0, cfg.f_fid, np.arange(len(frame)))
+    return frame
 
 
 def layer_geometry(source):
@@ -116,6 +124,7 @@ class Network:
         text = s[texts].fillna('').astype(str).apply(lambda c: c.str.strip())
         s[cfg.f_id] = pd.to_numeric(text[cfg.f_id], errors='coerce').fillna(pd.Series(range(len(s)))).astype(int)
         s[cfg.f_name] = text[cfg.f_name]
+        s[cfg.f_fid] = layer[cfg.f_fid].to_numpy() if cfg.f_fid in layer.columns else layer.index.to_numpy()
         if cfg.f_one_way in fields:
             s[cfg.f_one_way] = text[cfg.f_one_way] != ''
         numeric = [c for c in cfg.NUMERIC_FIELDS if c in fields]

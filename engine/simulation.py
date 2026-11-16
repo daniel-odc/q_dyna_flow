@@ -77,7 +77,7 @@ class Simulation:
 
         series = {cfg.f_pop: [c.per_direction(population)], cfg.f_flow: [np.zeros((len(c), 2))],
                   cfg.f_speed: [np.zeros((len(c), 2))], cfg.f_queue: [np.zeros(len(c))]}
-        still, stuck = 0, False
+        still, stuck, left = 0, False, None
         for t in range(1, n_steps):
             before = series[cfg.f_pop][-1]
             # 1. offers capped by the cell capacities
@@ -108,13 +108,13 @@ class Simulation:
             blocked = t > last_entry and flow.sum() < cfg.EMPTY and self.open[:, t].all()
             still = still + 1 if blocked else 0
             if still >= self.settings.stuck_steps:
-                stuck = True
+                stuck, left = True, population
                 break
         else:
             raise SimulationTimeTooShortError(
                 tr('{people:.0f} people are still in the network at the end of the simulation: increase the '
                    'simulation time.').format(people=after.sum()), DynamicResult(c, self.settings, series, False))
-        return DynamicResult(c, self.settings, series, stuck)
+        return DynamicResult(c, self.settings, series, stuck, left)
 
     def _prepare(self):
         """Columns used at every step, and the capacities of an empty cell (the same at every step: only the cells with
@@ -166,15 +166,46 @@ class DynamicResult:
     (steps, cells, 2 directions); ``queue``: people unable to leave their cell (steps, cells).
     """
 
-    def __init__(self, cells, settings, series, stuck):
+    def __init__(self, cells, settings, series, stuck, left=None):
         self.cells = cells
         self.settings = settings
         self.time_step = settings.time_step
         self.population, self.flow = np.stack(series[cfg.f_pop]), np.stack(series[cfg.f_flow])
         self.speed, self.queue = np.stack(series[cfg.f_speed]), np.stack(series[cfg.f_queue])
         self.stuck = stuck
+        self.left = left                    # people of each entry of the cells when the network got stuck
         self.type = cells.routes.network.type
         self.inner = ~cells.column(cfg.f_connector)
+
+    @property
+    def stop_time(self):
+        """Time of the last step simulated (s)"""
+        return (len(self.population) - 1) * self.time_step
+
+    def blockage(self):
+        """
+        Where and by whom a stuck network is blocked (None if it is not): the people left in the network when the
+        simulation stopped, in the cells where both directions are occupied (opposite flows facing each other; if
+        there is none, in every cell with people)
+        :return: (sections, ods): DataFrame (index ``cfg.f_fid``, the feature id in the network layer, columns ``cfg.f_name`` if the network has names,
+            'people', sorted by people) and Series of the people of each OD pair (index (origin, destination), sorted)
+        """
+        if not self.stuck or self.left is None:
+            return None
+        c, people = self.cells, self.left
+        per_direction = c.per_direction(people)
+        blocked = (per_direction > cfg.EMPTY).all(axis=1) & self.inner
+        if not blocked.any():
+            blocked = (per_direction.sum(axis=1) > cfg.EMPTY) & self.inner
+        entries = blocked[c.cell] & (people > cfg.EMPTY)
+        sections = pd.DataFrame({cfg.f_fid: c.column(cfg.f_fid)[blocked], 'people': per_direction.sum(axis=1)[blocked]})
+        if cfg.f_name in c.cells.columns:
+            sections[cfg.f_name] = c.column(cfg.f_name)[blocked]
+        sections = sections.groupby(cfg.f_fid).agg({'people': 'sum', **({cfg.f_name: 'first'}
+                                                    if cfg.f_name in sections.columns else {})})
+        paths = c.routes.paths[[cfg.f_origin, cfg.f_destination]].to_numpy()[c.path[entries]]
+        ods = pd.Series(people[entries]).groupby([paths[:, 0], paths[:, 1]]).sum()
+        return sections.sort_values('people', ascending=False), ods.sort_values(ascending=False)
 
     @property
     def density(self):
@@ -235,12 +266,20 @@ class DynamicResult:
         return summary
 
     def to_table(self):
-        """Cells (``cfg.f_cell`` ids of the cells layer) at every step with people or flows, ``cfg.f_time`` in s,
-        without geometry."""
+        """State of the network at every step: the cells (``cfg.f_cell`` ids of the cells layer) with people or flows,
+        ``cfg.f_time`` in s, the section id and name of the cell, then the instantaneous outputs: population, density,
+        queue, flow rate and speed (total and in each direction; the speed of the cell is the mean of the directions
+        weighted by their population). No indicator over the simulation (max, time of the max...: cells layer).
+        Without geometry."""
         steps, cells = np.nonzero((self.population.sum(axis=2) > cfg.EMPTY) | (self.flow.sum(axis=2) > cfg.EMPTY))
         population, rate, speed = self.population[steps, cells], self.flow_rate[steps, cells], self.speed[steps, cells]
+        names = {cfg.f_name: self.cells.column(cfg.f_name)[cells]} if cfg.f_name in self.cells.cells.columns else {}
+        total = population.sum(axis=1)
+        mean_speed = np.divide((speed * population).sum(axis=1), total, out=np.zeros(len(total)), where=total > 0)
         return pd.DataFrame({
-            cfg.f_cell: cells, cfg.f_time: steps * self.time_step,
-            cfg.f_pop: population.sum(axis=1), cfg.f_pop_d1: population[:, 0], cfg.f_pop_d2: population[:, 1],
-            cfg.f_density: self.density[steps, cells], cfg.f_flow_rate_d1: rate[:, 0], cfg.f_flow_rate_d2: rate[:, 1],
-            cfg.f_speed_d1: speed[:, 0], cfg.f_speed_d2: speed[:, 1], cfg.f_queue: self.queue[steps, cells]})
+            cfg.f_cell: cells, cfg.f_time: steps * self.time_step, cfg.f_section: self.cells.column(cfg.f_section)[cells],
+            **names,
+            cfg.f_pop: total, cfg.f_pop_d1: population[:, 0], cfg.f_pop_d2: population[:, 1],
+            cfg.f_density: self.density[steps, cells], cfg.f_queue: self.queue[steps, cells],
+            cfg.f_flow_rate: rate.sum(axis=1), cfg.f_flow_rate_d1: rate[:, 0], cfg.f_flow_rate_d2: rate[:, 1],
+            cfg.f_speed: mean_speed, cfg.f_speed_d1: speed[:, 0], cfg.f_speed_d2: speed[:, 1]})

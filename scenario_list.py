@@ -114,8 +114,8 @@ class ScenarioList(QtWidgets.QWidget):
     def refresh_ui(self):
         """Refreshes the list from the project"""
         enabled = self.project is not None
-        for button in (self.pushAdd, self.pushCopy, self.pushRename, self.pushRemove):
-            button.setEnabled(enabled)
+        uiu.set_enabled((self.pushAdd, self.pushCopy, self.pushRename, self.pushRemove), enabled,
+                        tr('No project open: create or open one (Project tab).'))
         self.listScenarios.blockSignals(True)
         self.listScenarios.clear()
         if enabled:

@@ -266,24 +266,156 @@
          </attribute>
          <layout class="QVBoxLayout" name="layoutAnimated">
           <item>
-           <widget class="QLabel" name="labelAnimated">
-            <property name="text">
-             <string>To be defined.</string>
+           <widget class="QGroupBox" name="groupVideo">
+            <property name="title">
+             <string>Video</string>
             </property>
+            <layout class="QVBoxLayout" name="layoutVideo">
+             <item>
+              <layout class="QGridLayout" name="layoutVideoButtons">
+               <item row="0" column="1">
+                <layout class="QHBoxLayout" name="layoutVideoControls">
+                 <item>
+                  <widget class="QToolButton" name="pushVideoPrevious">
+                   <property name="toolTip">
+                    <string>Previous time step</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="pushVideoPlay">
+                   <property name="toolTip">
+                    <string>Plays the evolution of the density with time on the map (stop: the same button)</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="pushVideoNext">
+                   <property name="toolTip">
+                    <string>Next time step</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="pushVideoRestart">
+                   <property name="toolTip">
+                    <string>Restarts the video from the first time step</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item row="0" column="2">
+                <layout class="QHBoxLayout" name="layoutVideoRight">
+                 <item>
+                  <spacer name="spacerVideo">
+                   <property name="orientation">
+                    <enum>Qt::Horizontal</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>20</width>
+                     <height>10</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="toolVideoClear">
+                   <property name="toolTip">
+                    <string>Clears the time label on the map</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="toolVideoSettings">
+                   <property name="toolTip">
+                    <string>Video settings</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="layoutVideoSlider">
+               <item>
+                <widget class="QSlider" name="sliderVideo">
+                 <property name="toolTip">
+                  <string>Time step shown on the map (follows the video)</string>
+                 </property>
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="labelVideoTime">
+                 <property name="minimumSize">
+                  <size>
+                   <width>60</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="text">
+                  <string>00:00:00</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
            </widget>
           </item>
           <item>
-           <spacer name="spacerAnimated">
-            <property name="orientation">
-             <enum>Qt::Vertical</enum>
+           <widget class="QGroupBox" name="groupSeries">
+            <property name="title">
+             <string>Time series</string>
             </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>20</width>
-              <height>10</height>
-             </size>
+            <property name="toolTip">
+             <string>Outputs of the cells selected on the map, along the simulation</string>
             </property>
-           </spacer>
+            <layout class="QHBoxLayout" name="layoutSeries">
+             <item>
+              <widget class="QListWidget" name="listSeriesOutputs">
+               <property name="maximumSize">
+                <size>
+                 <width>210</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Outputs plotted (several: two Y axes by unit)</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QWidget" name="widgetChart" native="true">
+               <property name="minimumSize">
+                <size>
+                 <width>200</width>
+                 <height>240</height>
+                </size>
+               </property>
+               <layout class="QVBoxLayout" name="layoutChart">
+                <property name="leftMargin">
+                 <number>0</number>
+                </property>
+                <property name="topMargin">
+                 <number>0</number>
+                </property>
+                <property name="rightMargin">
+                 <number>0</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>0</number>
+                </property>
+               </layout>
+              </widget>
+             </item>
+            </layout>
+           </widget>
           </item>
          </layout>
         </widget>

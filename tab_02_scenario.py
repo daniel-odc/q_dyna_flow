@@ -80,7 +80,7 @@ class IssuesPanel(QWidget):
         self.text.setPlainText('\n'.join((tr('Error: {message}') if level == checks.ERROR else
                                           tr('Warning: {message}')).format(message=message)
                                          for level, message in issues))
-        self.header.setEnabled(bool(issues))
+        uiu.set_enabled([self.header], bool(issues), tr('The checks found no issue.'))
         self.header.setChecked(bool(errors))
         self._fold(bool(errors))
 
@@ -173,8 +173,7 @@ class TabScenario(TabBase):
         self.comboSource.addItems(names)
         self.comboSource.setCurrentText(source or self._parent.current_name or '')
         self.comboSource.blockSignals(False)
-        for widget in (self.radioCopy, self.comboSource):
-            widget.setEnabled(bool(names))
+        uiu.set_enabled((self.radioCopy, self.comboSource), bool(names), tr('The project has no scenario to copy.'))
         self.type_buttons[cfg.SCENARIO_TYPES[0]].setChecked(True)
         self.lineName.setText(tr('{name} - copy').format(name=source) if source else '')
         self.radioCopy.blockSignals(True)
@@ -193,8 +192,8 @@ class TabScenario(TabBase):
         source = self._source
         if source is not None:
             self.type_buttons[source.type].setChecked(True)
-        for button in self.type_buttons.values():
-            button.setEnabled(source is None)
+        uiu.set_enabled(self.type_buttons.values(), source is None,
+                        tr('A copy has the type of the scenario it is copied from.'))
         for choice, key in ((self.network, cfg.k_network), (self.od_nodes, cfg.k_od_nodes)):
             choice.reset(self.project, self._type, f'{self._stem()}_{key}',
                          source.sources.get(key) if source is not None else None)
@@ -348,7 +347,7 @@ class TabScenario(TabBase):
     # # Scenario information ------------------------------------------------------
     def refresh_ui(self):
         """Information of the current scenario (the New scenario frame stays open while used)"""
-        self.setEnabled(self.project is not None)
+        uiu.set_enabled([self], self.project is not None, tr('No project open: create or open one (Project tab).'))
         if self.project is None or self.project is not self._new_project:
             self.groupNew.hide()
         creating = not self.groupNew.isHidden()

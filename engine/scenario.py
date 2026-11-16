@@ -182,7 +182,7 @@ class Scenario:
             raise InputDataError(tr('Scenario {name}: the network and OD-node layers are not defined.').format(
                 name=self.name))
         stamp = self._sources_stamp(layers_folder)
-        layers = {self.sources[key]: read_layer(Path(layers_folder) / self.sources[key])
+        layers = {self.sources[key]: read_layer(Path(layers_folder) / self.sources[key], fid=key == cfg.k_network)
                   for key in (cfg.k_network, cfg.k_od_nodes)}
         check_crs(layers, crs)
         od_nodes = Demand.od_nodes_from_layer(layers[self.sources[cfg.k_od_nodes]],
@@ -330,9 +330,29 @@ class Results:
                           'people not assigned: {pairs}').format(count=len(self.routes.same_od),
                           people=sum(self.routes.same_od.values()), pairs=self.routes._listed(self.routes.same_od))))
         if self.dynamic is not None and self.dynamic.stuck:
-            found.append((cfg.WARNING_DYNAMIC, tr('The network is blocked (opposite flows): the dynamic assignment '
-                                                  'stopped.')))
+            found.append((cfg.WARNING_DYNAMIC, self._blocked_message()))
         return found
+
+    def _blocked_message(self):
+        """The network is blocked: the sections where the opposite flows block each other and the OD pairs of the
+        people stuck there"""
+        message = tr('The network is blocked by opposite flows at {time:.0f} s: the dynamic assignment stopped.').format(
+            time=self.dynamic.stop_time)
+        blockage = self.dynamic.blockage()
+        if blockage is None:
+            return message
+        sections, ods = blockage
+        most = Routes.MAX_PAIRS
+        names = sections[cfg.f_name] if cfg.f_name in sections.columns else None
+        listed = [f'{section}' + (f' ({names[section]})' if names is not None and str(names[section]).strip() else '')
+                  for section in sections.index[:most]]
+        more = lambda count: f' (+{count - most})' if count > most else ''
+        message += '\n' + tr('Blocked sections (fid): {sections}.').format(
+            sections=', '.join(listed) + more(len(sections)))
+        message += '\n' + tr('OD pairs of the people stuck there: {pairs}.').format(
+            pairs=', '.join(f'{o} -> {d} ({people:,.0f} people)' for (o, d), people in ods.iloc[:most].items())
+            + more(len(ods)))
+        return message
 
     @property
     def summary(self):
@@ -350,8 +370,12 @@ class Results:
         return {**summary, **(self.dynamic.summary() if self.dynamic is not None else {})}
 
     def cells_layer(self):
-        """Cells with their indicators."""
-        return self.cells.cells.join(self.dynamic.cell_indicators()).rename_axis(cfg.f_cell).reset_index()
+        """Cells with their indicators: only the cell id, its section id and name (to bring the information of the
+        section back) and the indicators, no other attribute of the section."""
+        cells = self.cells.cells
+        keep = [column for column in (cfg.f_section, cfg.f_name) if column in cells.columns]
+        return cells[[*keep, cells.geometry.name]].join(self.dynamic.cell_indicators()).rename_axis(
+            cfg.f_cell).reset_index()
 
     def tables(self, dynamic_table=True, static_tables=True):
         """``{kind: table}`` written as result files, with the fields and units of the scenario type:

@@ -2,14 +2,16 @@
 
 ## TO DO
 
+- Indicate on which section the opposite flows block the network
 - Documentation as github doc
 - Make sure snapping is on when editing network
 - Add icon to UI
 - Change font of project path
+- Create dedicate folder on QGIS layer panel for QDynaFlow inputs and outputs and only load layers to these folders
 - Pro version:
   - Routes selection, stop and go and batch export
   - custom styles per scenario
-  - 
+  - create a dynamic style with dots moving
 
 ------------------------------
 

@@ -134,7 +134,7 @@ class ProfilesEditor(QtWidgets.QWidget):
     def set_scenario(self, scenario):
         """Shows the profiles of a scenario (None: empty); a profile 0 which is not ASAP gets one inserted before"""
         self.scenario = scenario
-        self.setEnabled(scenario is not None)
+        uiu.set_enabled([self], scenario is not None, tr('No scenario selected.'))
         if scenario is None:
             self.table.clear()
             self.table.setRowCount(0)

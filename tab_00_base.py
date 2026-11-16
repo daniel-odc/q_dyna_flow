@@ -15,6 +15,8 @@ from os.path import join
 
 from qgis.PyQt import uic, QtWidgets
 
+from .translation import tr
+from . import ui_utils as uiu
 from . import zDeclarations as zd
 
 
@@ -54,6 +56,6 @@ class TabBase(QtWidgets.QWidget):
 
     def refresh_ui(self):
         """Refreshes the UI once the project / scenario has been updated externally"""
-        self.setEnabled(self.scenario is not None)
+        uiu.set_enabled([self], self.scenario is not None, tr('No scenario selected: create or select one in the list.'))
         if self.scenario is None:
             self._reset_ui()

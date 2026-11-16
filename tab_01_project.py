@@ -91,8 +91,8 @@ class TabProject(TabBase):
 
     def refresh_ui(self):
         """Refreshes the UI once the project has been updated externally"""
-        for widget in (self.lineName, self.lineClient, self.textDescription):
-            widget.setEnabled(self.project is not None)
+        uiu.set_enabled((self.lineName, self.lineClient, self.textDescription), self.project is not None,
+                        tr('No project open: create or open one (Project tab).'))
         if self.project is None:
             self._reset_ui()
             return

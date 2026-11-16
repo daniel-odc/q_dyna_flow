@@ -335,14 +335,15 @@ class TabRun(TabBase):
             uiu.report(tr('Stopping after the scenario running...'), 'warning')
 
     def _set_running(self, running):
-        for widget in (self.groupStatic, self.groupDynamic, self.checkMultiple, self.pushRunStatic,
-                       self.pushRunDynamic, self._parent.scenario_list):
-            widget.setEnabled(not running)
-        self.pushCancel.setEnabled(running)
+        uiu.set_enabled((self.groupStatic, self.groupDynamic, self.checkMultiple, self.pushRunStatic,
+                         self.pushRunDynamic, self._parent.scenario_list), not running,
+                        tr('Scenarios are running: wait for the end or cancel.'))
+        uiu.set_enabled([self.pushCancel], running, tr('No scenario is running.'))
         tabs = self._parent.dlg.tabAll                      # no edition of the scenarios while they run
         for index in range(tabs.count()):
             if tabs.widget(index) is not self._parent.dlg.tabRun:
                 tabs.setTabEnabled(index, not running)
+                tabs.setTabToolTip(index, tr('Scenarios are running: wait for the end or cancel.') if running else '')
         self.progressBar.setRange(0, 100)
         self.progressBar.setValue(0)
         self.progressBar.setFormat('%p%')

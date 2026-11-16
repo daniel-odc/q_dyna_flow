@@ -11,16 +11,19 @@
     Email       :   dmarin@open-dc.com
  ***************************************************************************/
 """
+import numpy as np
 import pandas as pd
 import pyogrio
 from qgis.core import QgsExpression, QgsProject, QgsVectorLayer
-from qgis.PyQt.QtCore import QEvent, QPoint, QSize, Qt
+from qgis.PyQt.QtCore import QEvent, QPoint, QSize, Qt, QTimer
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QButtonGroup, QComboBox, QCompleter, QToolButton
+from qgis.PyQt.QtWidgets import (QApplication, QButtonGroup, QComboBox, QCompleter, QListWidgetItem, QToolButton)
 
 from .engine import config as cfg, units
 from .help_dialog import HelpDialog
+from .results_widgets import VIDEO_FRAME, DynamicTable, MapTimeLabel, SeriesChart
 from .tab_00_base import TabBase
+from .video_settings import VideoSettings
 from .translation import tr
 from . import plugin_settings
 from . import qgis_layers as ql
@@ -29,6 +32,26 @@ from . import zDeclarations as zd
 
 LAYER_PROPERTY = 'q_dyna_flow/result'       # custom property of the result layers: '<scenario>|<result kind>'
 STYLED_PROPERTY = 'q_dyna_flow/routes_styled'
+VIDEO_KIND = 'video'                        # kind of the layer of the video (the cells layer with its own style)
+VIDEO_EXPRESSION = f'qdf_video_level("{cfg.f_cell}")'    # level of service of the cell at the time shown (results_widgets)
+ALL_KINDS = (cfg.l_sections, cfg.l_cells, cfg.l_routes, VIDEO_KIND)     # layers shown one output at a time
+# # Outputs of the time series: (field of the dynamic table, label, field giving its unit)
+SERIES_OUTPUTS = ((cfg.f_density, 'Density', cfg.f_density), (cfg.f_queue, 'Queue', cfg.f_queue),
+                  (cfg.f_pop, 'Population', cfg.f_pop),
+                  (cfg.f_pop_d1, 'Population, direction 1', cfg.f_pop), (cfg.f_pop_d2, 'Population, direction 2', cfg.f_pop),
+                  (cfg.f_flow_rate, 'Flow rate', cfg.f_flow_rate),
+                  (cfg.f_flow_rate_d1, 'Flow rate, direction 1', cfg.f_flow_rate),
+                  (cfg.f_flow_rate_d2, 'Flow rate, direction 2', cfg.f_flow_rate),
+                  (cfg.f_speed, 'Speed', cfg.f_speed),
+                  (cfg.f_speed_d1, 'Speed, direction 1', cfg.f_speed), (cfg.f_speed_d2, 'Speed, direction 2', cfg.f_speed))
+
+
+def series_label(label, cars):
+    """Label of an output of the time series ('Flow rate' is the throughput of a cars scenario)"""
+    if cars and label.startswith('Flow rate'):
+        return {'Flow rate': tr('Throughput'), 'Flow rate, direction 1': tr('Throughput, direction 1'),
+                'Flow rate, direction 2': tr('Throughput, direction 2')}[label]
+    return tr(label)
 # # Outputs: radio button -> output (static: style of the sections layer; dynamic: field of the cells layer)
 ROUTES_OUTPUT = 'radioRoutes'               # radio button of the routes of an OD pair
 STATIC_OUTPUTS = {'radioStatic': 'static', 'radioStaticDirection': 'static_per_direction',
@@ -61,6 +84,12 @@ class TabResults(TabBase):
         self._pair_paths = {}                   # {(origin, destination): number of paths}
         self._pair_volume = {}                  # {(origin, destination): people of the OD pair}
         self._helps = {}                        # {group box: its help button}
+        self._table = None                      # DynamicTable of the scenario (read when first needed)
+        self._table_of = None                   # (scenario name, modification time) of the table
+        self._step = None                       # time step shown by the video
+        self._video_shown = False               # the video layer is the output shown on the map
+        self._watched = set()                   # ids of the layers whose selection updates the chart
+        self._series_for = None                 # scenario type of the outputs list
         self._pairs_of = None                   # (scenario name, modification time of its routes) of the pairs
         self._pair = None                       # OD pair shown on the map
 
@@ -68,6 +97,23 @@ class TabResults(TabBase):
         self.pushPrevious.setIcon(QIcon(zd.icons['previous']))
         self.pushNext.setIcon(QIcon(zd.icons['next']))
         self.pushZoom.setIcon(QIcon(zd.icons['zoom_in']))
+        self.pushVideoPrevious.setIcon(QIcon(zd.icons['previous']))
+        self.pushVideoNext.setIcon(QIcon(zd.icons['next']))
+        self.pushVideoRestart.setIcon(QIcon(zd.icons['restart']))
+        self.toolVideoClear.setIcon(QIcon(zd.icons['clear']))
+        self.layoutVideoButtons.setColumnStretch(0, 1)       # the controls stay at the centre
+        self.layoutVideoButtons.setColumnStretch(2, 1)
+        self.sliderVideo.setRange(0, 0)
+        self.pushVideoPlay.setIcon(QIcon(zd.icons['play']))
+        self.toolVideoSettings.setIcon(QIcon(zd.icons['settings']))
+        for button in (self.pushVideoPrevious, self.pushVideoPlay, self.pushVideoNext, self.pushVideoRestart,
+                       self.toolVideoClear, self.toolVideoSettings):
+            button.setIconSize(QSize(24, 24))
+            button.setAutoRaise(True)
+        self.timer = QTimer(self)               # next time step of the video
+        self.time_label = MapTimeLabel(self.iface.mapCanvas())
+        self.chart = SeriesChart(self.widgetChart)
+        self.layoutChart.addWidget(self.chart)
         for button in (self.pushPrevious, self.pushNext):
             button.setIconSize(QSize(24, 24))
             button.setAutoRaise(True)
@@ -90,6 +136,18 @@ class TabResults(TabBase):
 
         # # Connect to actions:
         self.pushZoom.clicked.connect(self._zoom)
+        self.timer.timeout.connect(self._advance)
+        self.pushVideoPlay.clicked.connect(self._play_stop)
+        self.pushVideoPrevious.clicked.connect(lambda: self._step_by(-1))
+        self.pushVideoNext.clicked.connect(lambda: self._step_by(1))
+        self.pushVideoRestart.clicked.connect(self._restart)
+        self.toolVideoClear.clicked.connect(self.time_label.hide)
+        self.sliderVideo.valueChanged.connect(self._slider_moved)
+        self.tabsDynamic.tabBar().moveTab(1, 0)                  # Animated first
+        self.tabsDynamic.setCurrentIndex(0)
+        self.tabsDynamic.currentChanged.connect(lambda _: self._sync_slider())
+        self.toolVideoSettings.clicked.connect(self._video_settings)
+        self.listSeriesOutputs.itemChanged.connect(lambda _: self._update_chart())
         self.outputs.buttonClicked.connect(self._show_output)
         self.comboOrigin.activated.connect(self._origin_chosen)
         self.comboDestination.activated.connect(self._destination_chosen)
@@ -141,7 +199,8 @@ class TabResults(TabBase):
         """Result layer of a kind of the current scenario in the QGIS project (loaded if `load`), None if not there"""
         name = self.scenario.name
         path = self.project.result_path(name, kind)
-        layer = ql.find_layer(str(path)) if path.is_file() else None      # by file: a style loaded may reset properties
+        layer = next((found for found in ql.find_layers(str(path)) if not self._is_video(found)), None) \
+            if path.is_file() else None                          # by file: a style loaded may reset properties
         if layer is None and load and self._has(kind):
             layer = QgsVectorLayer(str(self.project.result_path(name, kind)),
                                    tr('{name} - {kind}').format(name=name, kind=self._layer_titles()[kind]), 'ogr')
@@ -150,7 +209,13 @@ class TabResults(TabBase):
             QgsProject.instance().addMapLayer(layer)
         if layer is not None:
             layer.setCustomProperty(LAYER_PROPERTY, f'{name}|{kind}')
+            if kind == cfg.l_cells:
+                self._watch(layer)
         return layer
+
+    @staticmethod
+    def _is_video(layer):
+        return str(layer.customProperty(LAYER_PROPERTY) or '').endswith(f'|{VIDEO_KIND}')
 
     @staticmethod
     def _layer_titles():
@@ -179,10 +244,234 @@ class TabResults(TabBase):
             return
         ql.zoom_to(layer, self.iface.mapCanvas())
 
+    # # Video: the density at each time step on the map ---------------------------------------------------
+    def _dynamic_table(self):
+        """Dynamic table of the scenario, read when first needed (and again if the scenario was run again)"""
+        if self.scenario is None or not self._has(cfg.l_dynamic):
+            return None
+        path = self.project.result_path(self.scenario.name, cfg.l_dynamic)
+        stamp = (self.scenario.name, path.stat().st_mtime_ns)
+        if self._table is None or self._table_of != stamp:
+            QApplication.setOverrideCursor(Qt.WaitCursor)
+            try:
+                self._table = DynamicTable(path, self.scenario.settings.time_step)
+                self._table.connectors = self._connector_cells()
+                self._table_of = stamp
+            except (pyogrio.errors.DataSourceError, pyogrio.errors.DataLayerError, ValueError, KeyError) as error:
+                uiu.report(tr('Dynamic results not read: {error}').format(error=error), 'error')
+                self._table = None
+            finally:
+                QApplication.restoreOverrideCursor()
+        return self._table
+
+    def _connector_cells(self):
+        """Ids of the cells of the connector sections (no density to show: they stand for the outside)"""
+        network = self.scenario.network
+        if network is None:
+            return np.zeros(0, dtype=int)
+        try:
+            cells = pyogrio.read_dataframe(self.project.result_path(self.scenario.name, cfg.l_cells),
+                                           read_geometry=False, columns=[cfg.f_cell, cfg.f_section])
+        except (pyogrio.errors.DataSourceError, pyogrio.errors.DataLayerError, ValueError):
+            return np.zeros(0, dtype=int)
+        sections = network.sections.index[network.is_connector()]
+        return cells[cfg.f_cell].to_numpy()[np.isin(cells[cfg.f_section].to_numpy(), sections)].astype(int)
+
+    def _video_layer(self, load=False):
+        """Layer of the video (the cells of the scenario with the style of the density at the time shown)"""
+        key = f'{self.scenario.name}|{VIDEO_KIND}'
+        layer = next((layer for layer in QgsProject.instance().mapLayers().values()
+                      if isinstance(layer, QgsVectorLayer) and layer.customProperty(LAYER_PROPERTY) == key), None)
+        if layer is None and load and self._has(cfg.l_cells):
+            layer = QgsVectorLayer(str(self.project.result_path(self.scenario.name, cfg.l_cells)),
+                                   tr('{name} - video').format(name=self.scenario.name), 'ogr')
+            if not layer.isValid():
+                return None
+            QgsProject.instance().addMapLayer(layer)
+            ql.style_los_or_empty(layer, VIDEO_EXPRESSION, self.scenario.settings.los_steps,
+                                  units.unit_text(cfg.f_density, self.scenario.type))
+            layer.setLabelsEnabled(False)
+            layer.setCustomProperty(LAYER_PROPERTY, key)
+        if layer is not None:
+            self._watch(layer)
+        return layer
+
+    def _video_ready(self):
+        """(table, layer) of the video, the layer being the output shown on the map; None (with a message) if the
+        scenario has no dynamic results"""
+        table = self._dynamic_table()
+        layer = self._video_layer(load=True) if table is not None else None
+        if layer is None:
+            uiu.report(tr('No dynamic results to play: run the dynamic assignment first.'), 'warning')
+            return None
+        if not self._video_shown:
+            self._reset_outputs()
+            self._tick(layer, ALL_KINDS)
+            self._video_shown = True
+        return table, layer
+
+    def _show_step(self, step):
+        """Density at a time step on the map, the simulation time at the top right of the map"""
+        ready = self._video_ready()
+        if ready is None:
+            return False
+        table, layer = ready
+        step = min(max(step, 0), table.n_steps - 1)
+        cells, values = table.at_step(step, cfg.f_density)
+        density = np.full(max(layer.featureCount(), int(table.cells.max()) + 1 if len(table.cells) else 0), np.nan)
+        _, population = table.at_step(step, cfg.f_pop)
+        steps = units.to_internal(self.scenario.settings.los_steps, cfg.f_density, self.scenario.type)
+        density[cells] = np.where((values > cfg.EMPTY) & (population > cfg.EMPTY),
+                                  np.digitize(values, steps), np.nan)     # under the accuracy: nobody
+        density[table.connectors[table.connectors < len(density)]] = np.nan
+        VIDEO_FRAME['values'] = density
+        layer.triggerRepaint()
+        self._step = step
+        self.time_label.show_time(step * table.time_step)
+        self._sync_slider()
+        return True
+
+    def _sync_slider(self):
+        """The slider follows the time steps (its range is the number of steps of the dynamic table, read when the
+        Animated tab is shown)"""
+        if self.scenario is None or not self._has(cfg.l_dynamic) or \
+                (self._table is None and self.tabsDynamic.currentWidget() is not self.tabAnimated):
+            return
+        table = self._dynamic_table()
+        if table is None:
+            return
+        self.sliderVideo.blockSignals(True)
+        self.sliderVideo.setRange(0, table.n_steps - 1)
+        self.sliderVideo.setValue(self._step or 0)
+        self.sliderVideo.blockSignals(False)
+        self._show_slider_time(self._step or 0)
+
+    def _show_slider_time(self, step):
+        seconds = step * self.scenario.settings.time_step + int(plugin_settings.get('video_start_time'))
+        self.labelVideoTime.setText(uiu.format_time(seconds))
+
+    def _slider_moved(self, step):
+        """Time step chosen on the slider shown on the map"""
+        self._show_slider_time(step)
+        self._show_step(step)
+
+    def _restart(self):
+        """Video started again from the first time step (playing, if it was)"""
+        self._show_step(0)
+
+    def _step_by(self, delta):
+        """Previous / next time step (the first one if the video was not shown yet)"""
+        self._set_playing(False)
+        self._show_step(0 if self._step is None else self._step + delta)
+
+    def _play_stop(self):
+        if self.timer.isActive():
+            self._set_playing(False)
+            return
+        table = self._dynamic_table()
+        if table is None:
+            uiu.report(tr('No dynamic results to play: run the dynamic assignment first.'), 'warning')
+            return
+        start = 0 if self._step is None or self._step >= table.n_steps - 1 else self._step
+        if self._show_step(start):
+            self._set_playing(True)
+
+    def _advance(self):
+        """Next time step of the video (stops at the last one)"""
+        if self._table is None or self._step is None or self._step + 1 >= self._table.n_steps:
+            self._set_playing(False)
+            return
+        if self.iface.mapCanvas().isDrawing():                  # big model: wait for the map to be drawn (else never completed)
+            return
+        self._show_step(self._step + 1)
+
+    def _set_playing(self, playing):
+        """Timer started (a time step every 1 / video speed seconds) or stopped; the play button shows the other action"""
+        if playing:
+            self.timer.start(max(int(1000 / float(plugin_settings.get('video_speed'))), 1))
+        else:
+            self.timer.stop()
+        self.pushVideoPlay.setIcon(QIcon(zd.icons['stop' if playing else 'play']))
+
+    def _video_hide(self):
+        """Video stopped and its time label hidden (another output is shown)"""
+        self._set_playing(False)
+        self._video_shown = False
+        self.time_label.hide()
+
+    def _video_settings(self):
+        VideoSettings(self).exec_()
+        if self.timer.isActive():
+            self._set_playing(True)             # new speed
+        self.time_label.refresh()               # new start time and position
+        if self.scenario is not None and self._has(cfg.l_dynamic) and self._table is not None:
+            self._show_slider_time(self._step or 0)
+
+    # # Time series of the cells selected on the map -------------------------------------------------------
+    def _watch(self, layer):
+        """The chart follows the selection of the cells in the layer"""
+        if layer.id() not in self._watched:
+            self._watched.add(layer.id())
+            layer.selectionChanged.connect(self._update_chart)
+
+    def _selected_cells(self):
+        """Ids of the cells selected in the cells layers of the scenario on the map"""
+        cells = set()
+        for (name, kind), layer in self._result_layers().items():
+            if name == self.scenario.name and kind in (cfg.l_cells, VIDEO_KIND):
+                cells |= {int(feature[cfg.f_cell]) for feature in layer.selectedFeatures()}
+        return sorted(cells)
+
+    def _fill_series_outputs(self):
+        """One tick box per output of the dynamic table, with its unit for the scenario type (density ticked)"""
+        scenario_type = self.scenario.type if self.scenario is not None else cfg.SCENARIO_TYPES[0]
+        if self._series_for == scenario_type and self.listSeriesOutputs.count():
+            return
+        cars = units.base_type(scenario_type) == cfg.k_cars
+        checked = {self.listSeriesOutputs.item(i).data(Qt.UserRole) for i in range(self.listSeriesOutputs.count())
+                   if self.listSeriesOutputs.item(i).checkState() == Qt.Checked} or {cfg.f_density}
+        self.listSeriesOutputs.blockSignals(True)
+        self.listSeriesOutputs.clear()
+        for field, label, unit_field in SERIES_OUTPUTS:
+            item = QListWidgetItem(units.label(series_label(label, cars), unit_field, scenario_type))
+            item.setData(Qt.UserRole, field)
+            item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
+            item.setCheckState(Qt.Checked if field in checked else Qt.Unchecked)
+            self.listSeriesOutputs.addItem(item)
+        self.listSeriesOutputs.blockSignals(False)
+        self._series_for = scenario_type
+
+    def _checked_outputs(self):
+        """[(field, label, unit)] of the outputs ticked"""
+        scenario_type = self.scenario.type
+        found = []
+        for index, (field, label, unit_field) in enumerate(SERIES_OUTPUTS):
+            item = self.listSeriesOutputs.item(index)
+            if item is not None and item.checkState() == Qt.Checked:
+                found.append((field, item.text().rpartition(' (')[0] or item.text(),
+                              units.unit_text(unit_field, scenario_type) or tr('no unit')))
+        return found
+
+    def _update_chart(self, *_):
+        """Chart of the outputs ticked for the cells selected on the map"""
+        if self.scenario is None or not self._has(cfg.l_dynamic):
+            self.chart.message(tr('Run the dynamic assignment to plot its outputs.'))
+            return
+        outputs, cells = self._checked_outputs(), self._selected_cells()
+        if not outputs:
+            self.chart.message(tr('Tick an output.'))
+        elif not cells:
+            self.chart.message(tr('Select cells on the map (show an output of the Aggregated tab or the video).'))
+        else:
+            table = self._dynamic_table()
+            if table is not None:
+                self.chart.plot(table, cells, outputs)
+
     # # Outputs ------------------------------------------------------------------------------------
     def _show_output(self, button):
         """Layer of the output chosen loaded (if not yet), styled and shown alone among the sections and cells"""
         output = button.property('output')
+        self._video_hide()
         self.groupRoutes.setVisible(button.objectName() == ROUTES_OUTPUT)
         if button.objectName() == ROUTES_OUTPUT:
             self._show_routes()
@@ -201,7 +490,7 @@ class TabResults(TabBase):
             uiu.report(str(error), 'error')
             return
         layer.setCustomProperty(LAYER_PROPERTY, f'{self.scenario.name}|{cfg.l_sections if static else cfg.l_cells}')
-        self._tick(layer, (cfg.l_sections, cfg.l_cells, cfg.l_routes))      # (a style loaded reset the properties)
+        self._tick(layer, ALL_KINDS)                                    # (a style loaded reset the properties)
         uiu.report(tr('Layer {layer} shown.').format(layer=layer.name()), 'ok')
 
     def _label_expression(self, field, connectors, per_section=False):
@@ -363,7 +652,8 @@ class TabResults(TabBase):
         layer.setSubsetString(f'"{cfg.f_origin}" = {pair[0]} AND "{cfg.f_destination}" = {pair[1]}')
         layer.updateExtents()
         self._pair = pair
-        self._tick(layer, (cfg.l_sections, cfg.l_cells, cfg.l_routes))      # the zoom is left as it is
+        self._tick(layer, ALL_KINDS)                                    # the zoom is left as it is
+        self._video_hide()
         unit = units.unit_text(cfg.f_static, self.scenario.type)
         self.labelPair.setText(tr('OD pair {index} of {count}: {people:,.0f} {unit}, {paths} path(s)').format(
             index=self._pairs.index(pair) + 1, count=len(self._pairs), people=self._pair_volume[pair], unit=unit,
@@ -410,21 +700,35 @@ class TabResults(TabBase):
         name = self.scenario.name
         self._fill_labels()
         static, cells, routes = self._has(cfg.l_sections), self._has(cfg.l_cells), self._has(cfg.l_routes)
-        self.groupStatic.setEnabled(static or routes)
-        for name in (*STATIC_OUTPUTS, ):
-            getattr(self, name).setEnabled(static)
-        self.radioRoutes.setEnabled(routes)
-        self.groupRoutes.setEnabled(routes)
-        self.groupDynamic.setEnabled(cells)
+        dynamic = self._has(cfg.l_dynamic)
+        run_static = tr('No static results: run the static or the dynamic assignment (Run tab).')
+        run_dynamic = tr('No dynamic results: run the dynamic assignment (Run tab).')
+        uiu.set_enabled([self.groupStatic], static or routes, run_static)
+        uiu.set_enabled([getattr(self, radio) for radio in STATIC_OUTPUTS], static,
+                        tr('No static layers: run the static or the dynamic assignment (Run tab).'))
+        uiu.set_enabled([self.radioRoutes, self.groupRoutes], routes,
+                        tr('No routes: run the static or the dynamic assignment (Run tab).'))
+        uiu.set_enabled([self.groupDynamic, self.tabsDynamic, *(getattr(self, radio) for radio in DYNAMIC_OUTPUTS)],
+                        cells, run_dynamic)
+        uiu.set_enabled([self.pushVideoPrevious, self.pushVideoPlay, self.pushVideoNext, self.pushVideoRestart,
+                         self.sliderVideo], cells and dynamic, run_dynamic)
+        uiu.set_enabled([self.groupSeries, self.listSeriesOutputs], dynamic, run_dynamic)
         self._show_warnings()
         if not static and not cells:
             self.labelState.setText(tr('Scenario {name}: no results, run it first (Run tab).').format(name=name))
         else:
             self.labelState.setText(tr('Results of scenario {name}:').format(name=name))
         if self._shown_for != name:             # another scenario: no output chosen yet
-            self._shown_for, self._pair = name, None
+            self._shown_for, self._pair, self._step, self._table = name, None, None, None
+            self._video_hide()
             self._reset_outputs()
             self.labelPair.clear()
+        if self._step is not None and self._video_layer() is None:     # video layer gone (scenario run again)
+            self._step = None
+            self._video_hide()
+        self._fill_series_outputs()
+        self._sync_slider()
+        self._update_chart()
         shown = self.outputs.checkedButton()
         if shown is not None:                   # layer gone (removed from the map or the scenario run again)
             kind = cfg.l_routes if shown.objectName() == ROUTES_OUTPUT else \
@@ -444,8 +748,7 @@ class TabResults(TabBase):
             self.comboDestination.blockSignals(True)
             self.comboDestination.setCurrentIndex(self.comboDestination.findData(self._pair[1]))
             self.comboDestination.blockSignals(False)
-        self.pushPrevious.setEnabled(bool(self._pairs))
-        self.pushNext.setEnabled(bool(self._pairs))
+        uiu.set_enabled([self.pushPrevious, self.pushNext], bool(self._pairs), tr('No OD pair with a route.'))
 
     def select(self, name):
         """Shows the outputs of the current scenario (after a run)"""

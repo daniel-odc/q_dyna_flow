@@ -4,12 +4,37 @@ One section per working day, the latest first.
 
 ## 16/11/2026
 
+- Blocked network: the blocked sections are identified by the `fid` of the network layer (not by the position of the
+  section in the network). The `fid` field of the network layer loaded by the plugin is read-only (attribute table
+  and forms). French translation of the texts and of the help pages (Results and Run tabs) up to date.
+- Video: a cell whose population or density is under the accuracy of the simulation (`EMPTY`) has no colour, only the
+  thin grey line of the network (rule-based style, `Nobody` in the legend).
 - Results tab redesigned (the scenario is the one selected in the list): *Static outputs* (static assignment,
   per direction, static clearance time, with the *Routes* frame: origin / destination search and previous / next
   OD pair) and *Dynamic outputs* (tabs *Aggregated*: max density, max queue, peak time density, max flow rate or
   throughput, clearance time; *Animated*: to be defined). One radio button per output restyles the result layer
   (`q_dyna_flow/result` custom property identifies them). The summary table and the time series plot are removed.
 - New section field `static_clearance_time` (`Routes._complete`): static assignment / flow rate capacity (s).
+- Results tab, video: controls centred, restart button, slider following the time steps (and choosing one), clear
+  button for the time label, settings *Start time* (`video_start_time`: offset of the label) and *Time label position*
+  (`video_label_position`, 8 positions). Time series x axis in MM:SS (HH:MM:SS above one hour). Outputs of the time
+  series: flow rate and speed totals added.
+- The dynamic table (`DynamicResult.to_table`) holds only the state of the network at each step: `cell`, `time`,
+  `section`, `name`, population, density, queue, flow rate and speed (each with `_d1`, `_d2` except density and queue;
+  the speed of the cell is the population-weighted mean of the directions); the indicators over the simulation (max,
+  time of the max, time in each level of service) stay in the cells layer only.
+- Every greyed widget explains why in its tooltip (`ui_utils.set_enabled`: no project, no scenario, no results, run in
+  progress, no flow / density curves...). Fix: the Results tab reset its outputs at every refresh (a loop variable hid
+  the scenario name).
+- Results tab, *Animated* tab: *Video* (previous / play-stop / next, settings dialog `VideoSettings` with the video
+  speed in time steps per second, simulation time label at the top right of the map: `MapTimeLabel`) and *Time series*
+  (tick list of the dynamic outputs and matplotlib chart `SeriesChart` of the cells selected on the map, two Y axes
+  by unit, legend with the section name else the cell id). The video layer is a second layer of the cells file whose
+  density style calls the expression function `qdf_video_level(cell)` (`results_widgets.py`), fed with the frame
+  shown (a layer variable cannot hold a list). The dynamic table is read once (`DynamicTable`).
+  The cells layer and the dynamic table no longer repeat the attributes of the network sections: cell id, section id,
+  section name (and `time` and the outputs for the dynamic table) only; the `connector` field is gone from the cells
+  layer, so the cells of the connectors are now labelled like the others.
 - Run: the *Run both* button is removed (*Run dynamic* runs the static assignment then the dynamic one and writes
   all the layers). Simulation 1.8x faster with identical results (checked bit for bit on a real scenario): only the
   cells with people get their capacities computed again (`Simulation._capacities`; empty cells keep the same

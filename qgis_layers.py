@@ -23,7 +23,7 @@ from qgis.core import (NULL, Qgis, QgsCategorizedSymbolRenderer, QgsClassificati
                        QgsWkbTypes, QgsLinearlyInterpolatedDiagramRenderer, QgsVectorLayerJoinInfo,
                        QgsExpressionContextUtils, QgsLineSymbol, QgsMarkerLineSymbolLayer, QgsMarkerSymbol,
                        QgsRuleBasedLabeling, QgsSimpleLineSymbolLayer, QgsSimpleMarkerSymbolLayer,
-                       QgsSingleSymbolRenderer)
+                       QgsRendererCategory, QgsSingleSymbolRenderer)
 from qgis.gui import QgsMapToolEmitPoint
 from qgis.PyQt.QtCore import QDateTime, Qt, QVariant
 from qgis.PyQt.QtGui import QColor
@@ -34,6 +34,8 @@ from .translation import tr
 from . import zDeclarations as zd
 
 LINE_WIDTH = 1.2        # mm
+EMPTY_LINE_WIDTH = 0.3  # mm, line of a cell without people (video)
+EMPTY_LINE_COLOR = '#8c8c8c'
 
 
 # # Sources ---------------------------------------------------------------------
@@ -58,16 +60,33 @@ def absolute_source(source, root):
     return f'{(Path(root) / path).resolve().as_posix()}{bar}{layer}'
 
 
-def find_layer(source):
-    """Layer of the QGIS project reading the source (None if not loaded)"""
+def find_layers(source):
+    """Layers of the QGIS project reading the source (empty if not loaded)"""
     path, _, layer = source.partition('|')
+    found = []
     for candidate in QgsProject.instance().mapLayers().values():
         if isinstance(candidate, QgsVectorLayer) and candidate.providerType() == 'ogr':
             parts = _decode(candidate.source())
             if Path(parts['path']).resolve() == Path(path).resolve() and \
                     (not layer or parts.get('layerName') == layer.partition('=')[2]):
-                return candidate
-    return None
+                found.append(candidate)
+    return found
+
+
+def find_layer(source):
+    """Layer of the QGIS project reading the source (None if not loaded)"""
+    return next(iter(find_layers(source)), None)
+
+
+def lock_fid(layer):
+    """The feature id field of a layer (primary key, `fid` of a GeoPackage) not editable: in the attribute table and
+    in the forms, the section keeps the id the messages of the plugin refer to"""
+    fields = layer.fields()
+    indexes = {*layer.primaryKeyAttributes(), fields.lookupField(cfg.f_fid)} - {-1}
+    form = layer.editFormConfig()
+    for index in indexes:
+        form.setReadOnly(index, True)
+    layer.setEditFormConfig(form)
 
 
 def load_layer(source, style=None):
@@ -84,6 +103,7 @@ def load_layer(source, style=None):
             return None
         if style and not layer.loadDefaultStyle()[1]:
             layer.loadNamedStyle(style)
+        lock_fid(layer)
         QgsProject.instance().addMapLayer(layer)
     return layer
 
@@ -293,10 +313,30 @@ def style_los(layer, field, los_steps, unit):
     layer.triggerRepaint()
 
 
+def style_los_or_empty(layer, expression, los_steps, unit):
+    """
+    Level of service (index 0 = A...) expression (video): a cell without value (NULL: nobody, or a population or a
+    density under the accuracy of the simulation, a connector) has no colour, only the thin line of the network
+    """
+    bounds = [0.0, *los_steps, max(100.0, los_steps[-1] * 2)]
+    categories = []
+    for index, (label, color, low, high) in enumerate(zip(cfg.LOS_LABELS, zd.los_colors, bounds[:-1], bounds[1:])):
+        symbol = _line_symbol(layer)
+        symbol.setColor(QColor(color))
+        categories.append(QgsRendererCategory(index, symbol, f'{label} ({low:g} - {high:g} {unit})'))
+    raw = QgsSymbol.defaultSymbol(layer.geometryType())
+    raw.setWidth(EMPTY_LINE_WIDTH)
+    raw.setColor(QColor(EMPTY_LINE_COLOR))
+    categories.append(QgsRendererCategory('', raw, tr('Nobody')))           # all the other values (NULL)
+    layer.setRenderer(QgsCategorizedSymbolRenderer(expression, categories))
+    layer.triggerRepaint()
+
+
 def apply_base_style(layer, style):
     """Base style of the layer: its own default style (.qml next to the file, GeoPackage style), else `style`"""
     if not layer.loadDefaultStyle()[1]:
         layer.loadNamedStyle(style)
+    lock_fid(layer)
     layer.triggerRepaint()
     layer.emitStyleChanged()
 
