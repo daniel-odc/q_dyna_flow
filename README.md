@@ -2,7 +2,7 @@
 
 ## TO DO
 
-- Indicate on which section the opposite flows block the network
+- Bug sc Triangle de Bellesmes QGIS 3.44
 - Documentation as github doc
 - Make sure snapping is on when editing network
 - Add icon to UI
