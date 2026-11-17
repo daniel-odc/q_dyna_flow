@@ -3,6 +3,7 @@
 ## TO DO
 
 - Bug sc Triangle de Bellesmes QGIS 3.44
+- Add button `create oppsite direction link` for car links
 - Documentation as github doc
 - Make sure snapping is on when editing network
 - Add icon to UI
