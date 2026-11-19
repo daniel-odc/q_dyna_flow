@@ -18,34 +18,86 @@
      </property>
      <layout class="QVBoxLayout" name="layoutFlow">
       <item>
+       <layout class="QHBoxLayout" name="layoutButtons">
+        <item>
+         <widget class="QPushButton" name="pushDefault">
+          <property name="text">
+           <string>Default</string>
+          </property>
+          <property name="toolTip">
+           <string>Replaces the curves of all the section types with the default curves of the scenario type (templates/curves)</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pushImport">
+          <property name="text">
+           <string>Import...</string>
+          </property>
+          <property name="toolTip">
+           <string>Replaces the curve of the section type shown with a csv file (densities in rows, shares of the direction in columns)</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pushExport">
+          <property name="text">
+           <string>Export...</string>
+          </property>
+          <property name="toolTip">
+           <string>Saves the curve of the section type shown as a csv file (shares of the direction in columns)</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="spacerButtons">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QToolButton" name="toolHelp">
+          <property name="toolTip">
+           <string>Help on the flow / density curves</string>
+          </property>
+          <property name="autoRaise">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelWarning">
+        <property name="styleSheet">
+         <string notr="true">color: #c77700</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
        <layout class="QHBoxLayout" name="layoutTypes">
         <item>
          <widget class="QLabel" name="label_1">
           <property name="text">
            <string>Section type:</string>
           </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QComboBox" name="comboType">
-          <property name="toolTip">
-           <string>Section type (TYPE field) of the curve</string>
+          <property name="alignment">
+           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
           </property>
          </widget>
         </item>
         <item>
-         <widget class="QToolButton" name="pushAddType">
-          <property name="toolTip">
-           <string>Add a curve for a section type</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QToolButton" name="pushRemoveType">
-          <property name="toolTip">
-           <string>Remove the curve of this section type</string>
-          </property>
-         </widget>
+         <layout class="QGridLayout" name="layoutTypeButtons"/>
         </item>
         <item>
          <spacer name="horizontalSpacer">
@@ -61,6 +113,12 @@
          </spacer>
         </item>
        </layout>
+      </item>
+      <item>
+       <layout class="QVBoxLayout" name="layoutChart"/>
+      </item>
+      <item>
+       <layout class="QVBoxLayout" name="layoutTable"/>
       </item>
      </layout>
     </widget>

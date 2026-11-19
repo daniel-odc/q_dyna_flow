@@ -177,6 +177,9 @@ class QDynaFlow:
 
         #print "** UNLOAD QDynaFlow"
 
+        if self.dlg is not None:                    # the panel closed: the time label of the video leaves the map
+            self.dlg.close()
+
         for action in self.actions:
             self.iface.removePluginMenu(
                 tr(u'&Q Dyna Flow'),

@@ -41,12 +41,13 @@ PROFILE_IDS_FILE = 'od_profiles.csv'
 PROFILES_FILE = 'profiles.csv'
 SPEED_CURVES_FILE = 'speed_curves.csv'
 FLOW_DENSITY_FILE = 'flow_density_type_{}.csv'
+FLOW_DENSITY_CARS_FILE = 'flow_density.csv'     # cars: one file, one column per road type (no opposite flow)
 MANUAL_PATHS_FILE = 'manual_paths.csv'
 STOP_AND_GO_FILE = 'stop_and_go.csv'
 # #     input files of a scenario folder (read again at run time if they changed outside the plugin; the flow / density
-# #     curves: FLOW_DENSITY_FILE, one per section type)
-INPUT_FILES = (SCENARIO_FILE, MATRIX_FILE, PROFILE_IDS_FILE, PROFILES_FILE, SPEED_CURVES_FILE, MANUAL_PATHS_FILE,
-               STOP_AND_GO_FILE)
+# #     curves: FLOW_DENSITY_FILE, one per section type, or FLOW_DENSITY_CARS_FILE for the cars)
+INPUT_FILES = (SCENARIO_FILE, MATRIX_FILE, PROFILE_IDS_FILE, PROFILES_FILE, SPEED_CURVES_FILE, FLOW_DENSITY_CARS_FILE,
+               MANUAL_PATHS_FILE, STOP_AND_GO_FILE)
 
 # # Sections (network) ---------------------------------------------------------------------------
 f_id = 'id'
@@ -396,6 +397,7 @@ FRUIN_LOS = (0.31, 0.43, 0.72, 1.08, 2.17, 4.0)  # upper densities (ppl/m2) of l
 CARS_LOS = (7.0, 11.0, 16.0, 22.0, 28.0, 143.0)  # veh/km/lane, A to E as in the HCM (motorways), F up to jam
 LOS_LABELS = 'ABCDEFQ'  # Q = beyond F
 MIN_DEMAND = 1e-5  # OD demand below this is ignored
+FULL_SHARE = 0.9  # share of its max population above which a cell is full (blocked network: gridlock of cars)
 EMPTY = 1e-3  # people under which a cell or the network is empty
 OCCUPIED = 0.1  # people above which a cell counts as occupied / queuing in indicators
 TWO_WAY_SHARE = 0.02  # share of the minor direction above which the bi-directional capacity applies

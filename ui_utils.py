@@ -264,6 +264,13 @@ def select_file(parent, caption, filters, save=False):
     return _remember(dialog(parent, caption, _last_dir(), filters)[0])
 
 
+def select_files(parent, caption, filters):
+    """Paths of the files chosen (several)"""
+    paths = QFileDialog.getOpenFileNames(parent, caption, _last_dir(), filters)[0]
+    _remember(paths[0] if paths else '')
+    return paths
+
+
 def select_folder(parent, caption):
     return _remember(QFileDialog.getExistingDirectory(parent, caption, _last_dir()))
 

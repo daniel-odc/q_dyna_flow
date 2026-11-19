@@ -53,3 +53,67 @@ arrivals rather than departures.
   clearance time, maximum queue and time with a queue (people unable to leave during a step), time
   at each Fruin level of service.
 * Network: share of the person-time spent at each level of service, maximum queue, time with queues.
+
+## Cars: density curves
+
+The behaviour curves of the pedestrians (`Static behaviour` and `Dynamic behaviour` tabs) are replaced, for the cars
+scenarios, by curves of the fundamental diagram of traffic. They are set per road type (link types 1 to 4: local road,
+urban road, main road, highway; the connectors, type 0, have no curve) in veh/km/lane, from the free speed `v`
+(km/h), the capacity `q` (veh/h/lane, the *throughput*) and the vehicle length `L` (m, 7 m by default, gap included).
+The files are in `templates/curves/cars/static` and `templates/curves/cars/dynamic` (copy them in the folder of a
+scenario, or use the *Default* button of the Static and Dynamic behaviour tabs), written by `engine/curves.py` (`write_cars_curve_files`; a test checks that they are the generated ones).
+
+**Dynamic assignment** (`flow_density.csv`, *Dynamic behaviour* tab, to be used with *Speeds and flow rates depending
+on the density*): the factor `f(k) = speed / free speed` applied to the speed and to the flow of a cell of density `k`
+(the flow is `f x k x v`, so `f` is the speed-density relation of the diagram). The links are one way: there is no
+opposite flow between cars, so the factor depends on the density only and the file has **one column per road type**
+(like the static curves; the engine reads the same factor for both shares of the direction, which a pedestrian curve
+has as columns).
+
+* **Triangular diagram** (default; Newell 1993, Daganzo 1994, the diagram of the cell transmission model): free flow up
+  to the critical density `kc = q / v`, then the flow falls linearly to zero at the jam density `kj = 1000 / L`
+  veh/km/lane: `f(k) = min(1, w (kj - k) / (v k))`, with `w = q / (kj - kc)` the speed of the backward waves.
+  The capacity is reached at `kc` and the vehicles stop at `kj` (the cells are full: the same maximum density as the
+  cells of the model).
+* **Greenshields** (1935; `templates/curves/cars/dynamic/`): `f(k) = 1 - k / kj`, the speed falls linearly with the
+  density (the capacity of the diagram, `v kj / 4`, is above the throughput of the links, which then caps the flow).
+
+| Type | Road | `v` (km/h) | `q` (veh/h/lane) | `kc` (veh/km/lane) | `w` (km/h) |
+|------|------|-----------:|-----------------:|-------------------:|-----------:|
+| 1 | Local road | 30 | 800 | 26.7 | 6.9 |
+| 2 | Urban road | 50 | 1200 | 24.0 | 10.1 |
+| 3 | Main road | 70 | 1800 | 25.7 | 15.4 |
+| 4 | Highway | 130 | 2100 | 16.2 | 16.6 |
+
+With the default vehicle length, `kj` = 142.9 veh/km/lane. The default capacities and free speeds are those of the
+link types (`DEFAULT_VALUES` of `engine/config.py`): the waves of the local and urban roads are slow because their
+capacity is low compared with `v kj`; they are the first values to calibrate. The *Default* button of the *Dynamic behaviour* tab of a cars scenario loads
+these curves.
+
+**Route choice** (`speed_curves.csv`, *Static behaviour* tab): share of the free speed kept as a function of the
+**static density**, the vehicles assigned to the section by the route choice per km and lane, as if the whole demand
+were in the network at once (the same definition as for the pedestrians; it is not a flow).
+
+* **BPR** (default; Bureau of Public Roads 1964): the travel time function `t = t0 (1 + 0.15 (x / c)^4)` gives the
+  share `1 / (1 + 0.15 (k / kc)^4)`, with the flow of free flow `k v` for `x`, so that `x / c = k / kc`.
+* **Triangular** (`templates/curves/cars/static/speed_curves_triangular.csv`): the factor of the dynamic curve.
+
+Both are never below 0.1 of the free speed (the route choice needs a positive speed). The BPR parameters (0.15 and 4)
+are those of the manual; the function was fitted on freeway speed-flow data, and it should be calibrated on the
+network studied. The levels of service of the cars results (`CARS_LOS`: 7, 11, 16, 22, 28 veh/km/lane) follow the
+density thresholds of the Highway Capacity Manual for freeways (11, 18, 26, 35, 45 pc/mi/ln).
+
+### References
+
+* Greenshields, B. D. (1935). A study of traffic capacity. *Proceedings of the Highway Research Board*, 14, 448-477.
+* Lighthill, M. J. and Whitham, G. B. (1955). On kinematic waves II: a theory of traffic flow on long crowded roads.
+  *Proceedings of the Royal Society of London A*, 229, 317-345.
+* Bureau of Public Roads (1964). *Traffic Assignment Manual*. U.S. Department of Commerce, Washington, D.C.
+* Newell, G. F. (1993). A simplified theory of kinematic waves in highway traffic, parts I-III. *Transportation Research
+  Part B*, 27(4), 281-313.
+* Daganzo, C. F. (1994). The cell transmission model: a dynamic representation of highway traffic consistent with the
+  hydrodynamic theory. *Transportation Research Part B*, 28(4), 269-287.
+* Spiess, H. (1990). Conical volume-delay functions. *Transportation Science*, 24(2), 153-158 (on the BPR function and
+  its alternatives).
+* Transportation Research Board (2016). *Highway Capacity Manual, 6th edition: a guide for multimodal mobility
+  analysis*. National Academies Press, Washington, D.C. (freeway levels of service by density, capacity by free speed).

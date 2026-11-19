@@ -3,6 +3,12 @@
 ## TO DO
 
 - Bug sc Triangle de Bellesmes QGIS 3.44
+- check if the curves are not inverted (speeds drops more for highway than local)
+- Warning inputs might have changed when they did not...
+- reorder scenarios in sider
+- what does take so long when selecting the `sc04_cars_small` scenario on the UI?
+- only number of paths in UI (force % in advanced settings)
+- compute automatically time step and simulation time (force it in advanced settings)
 - Create base models examples in France and UK
 - Documentation as github doc
 - Make sure snapping is on when editing network

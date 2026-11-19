@@ -4,6 +4,31 @@ One section per working day, the latest first.
 
 ## 19/11/2026
 
+- Cars, dynamic curves: one file `flow_density.csv` with one column per road type (no opposite flow between cars), instead
+  one file per type with two identical columns. The Dynamic behaviour tab of a cars scenario looks like the static one
+  (chart with one curve per road type, table with one column per type, no section type buttons). Scenarios saved with
+  the older files (`flow_density_type_<type>.csv`) are read and written again in the new format. Templates:
+  `templates/curves/cars/dynamic/flow_density.csv` (and `flow_density_greenshields.csv`). Pedestrians unchanged.
+- Static / Dynamic behaviour: the tables are locked (the values can be edited, copied and pasted; no more add / remove row,
+  column or curve): the curves are loaded with *Default* and *Import...* (several files at once for the dynamic ones, the
+  section type being read in the name `flow_density_type_<type>.csv`). A click on the first cell selects the table. The
+  section types are radio buttons (those of the network and of the curves; greyed without curve). Cars: no opposite flow,
+  so one *Factor* column and one curve (the files keep two identical share columns, 0 and 1).
+- Closing the plugin panel (or unloading the plugin) stops the video and removes its time label from the map canvas.
+- Templates of the curves in `templates/curves/<cars|pedestrians>/<static|dynamic>` (the pedestrian ones: those of the
+  `Triangle de Bellesmes` test project).
+- Static and Dynamic behaviour tabs redone: *Default* (template of the scenario type), *Import...*, *Export...* and help
+  buttons; a warning for the section types of the network without curve; a chart (one curve per section type; per
+  share of opposite flow, from yellow to purple, for the type shown); the editable table, now with copy / paste
+  (Ctrl+C / Ctrl+V, also in the other tables of the plugin). The columns of the dynamic table are shown as the % of
+  opposite flow (100 x (1 - share of the direction)); the files keep the share of the direction.
+- Cars: density curves of the road types 1 to 4 (local, urban, main road, highway), from their free speed, capacity and
+  the vehicle length: dynamic (flow / density, triangular diagram of Newell and Daganzo; Greenshields as alternative) and
+  static (speed / density, BPR; triangular as alternative). The CSV files are in `templates/curves/cars/` (`engine/curves.py`),
+  the formulas and the sources in `docs/model.md` (*Cars: density curves*).
+- Blocked network, cars: the warning no longer speaks of opposite flows (the links are one way): *The network is gridlocked
+  at ... s (the vehicles block each other...)*, the blocked sections are the cells full of vehicles (`FULL_SHARE`, 90 % of
+  their max population; else every cell with vehicles) and the OD pairs are listed in vehicles.
 - Raw style of the network of the cars scenarios (`styles/network_cars.qml`, used instead of `network.qml`): the direction
   of a link is a plain half arrow (2.5 mm) on its right-hand side, at its end, and the link is drawn 0.5 mm to the right of
   its geometry, so the two links of a two-way road are side by side. Same half arrow (in grey) on the connectors, and on

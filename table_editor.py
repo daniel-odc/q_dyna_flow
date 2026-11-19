@@ -15,8 +15,8 @@ from os.path import join
 
 import pandas as pd
 from qgis.PyQt import uic, QtWidgets
-from qgis.PyQt.QtCore import pyqtSignal
-from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtCore import pyqtSignal, QEvent, Qt
+from qgis.PyQt.QtGui import QIcon, QKeySequence
 
 from . import zDeclarations as zd
 from .translation import tr
@@ -36,10 +36,12 @@ class TableEditor(QtWidgets.QWidget):
     :param grid: grid mode (else records mode)
     :param converters: records mode: {column: function converting the cell text}
     :param resizable_columns: show the buttons adding / removing columns
+    :param locked: grid mode: the values can be edited (and copied, pasted), not the labels nor the number of rows and
+        columns (no button to add or remove them)
     """
     changed = pyqtSignal()
 
-    def __init__(self, parent=None, title='', grid=True, converters=None, resizable_columns=True):
+    def __init__(self, parent=None, title='', grid=True, converters=None, resizable_columns=True, locked=False):
         super().__init__(parent)
         uic.loadUi(UI_PATH, self)
 
@@ -47,6 +49,7 @@ class TableEditor(QtWidgets.QWidget):
         self.grid = grid
         self.converters = converters or {}
         self.columns = []           # records mode: column names
+        self.locked = locked and grid
         self._filling = False
 
         # # UI widgets:
@@ -56,8 +59,10 @@ class TableEditor(QtWidgets.QWidget):
         for button, icon in ((self.pushAddRow, 'add'), (self.pushRemoveRow, 'remove'), (self.pushImport, 'import'),
                              (self.pushExport, 'export')):
             button.setIcon(QIcon(zd.icons[icon]))
-        self.pushAddColumn.setVisible(grid and resizable_columns)
-        self.pushRemoveColumn.setVisible(grid and resizable_columns)
+        self.pushAddColumn.setVisible(grid and resizable_columns and not self.locked)
+        self.pushRemoveColumn.setVisible(grid and resizable_columns and not self.locked)
+        for button in (self.pushAddRow, self.pushRemoveRow):
+            button.setVisible(not self.locked)
 
         # # Connect to actions:
         self.pushAddRow.clicked.connect(self.add_row)
@@ -67,6 +72,8 @@ class TableEditor(QtWidgets.QWidget):
         self.pushImport.clicked.connect(self._import_csv)
         self.pushExport.clicked.connect(self._export_csv)
         self.table.itemChanged.connect(self._item_changed)
+        self.table.installEventFilter(self)                     # Ctrl+C / Ctrl+V
+        self.table.cellClicked.connect(self._cell_clicked)
 
     # # DataFrame <-> table -------------------------------------------------
     def set_frame(self, frame):
@@ -84,9 +91,9 @@ class TableEditor(QtWidgets.QWidget):
             self.table.verticalHeader().setVisible(False)
             self.set_cell(0, 0, frame.index.name or '', editable=False)
             for j, column in enumerate(frame.columns):
-                self.set_cell(0, j + 1, column, header=True)
+                self.set_cell(0, j + 1, column, header=True, editable=not self.locked)
             for i, (label, row) in enumerate(frame.iterrows()):
-                self.set_cell(i + 1, 0, label, header=True)
+                self.set_cell(i + 1, 0, label, header=True, editable=not self.locked)
                 for j, value in enumerate(row):
                     self.set_cell(i + 1, j + 1, value)
         else:
@@ -137,6 +144,65 @@ class TableEditor(QtWidgets.QWidget):
         return item.text().strip() if item is not None else ''
 
     # # Actions ---------------------------------------------------------------
+    def _cell_clicked(self, row, column):
+        """A click on the first cell (the corner of the labels) selects the whole table"""
+        if self.grid and row == 0 and column == 0:
+            self.table.selectAll()
+
+    # # Clipboard -----------------------------------------------------------------
+    def eventFilter(self, source, event):
+        """Ctrl+C: the selected cells to the clipboard; Ctrl+V: the clipboard pasted from the current cell"""
+        if source is self.table and event.type() == QEvent.KeyPress:
+            if event.matches(QKeySequence.Copy):
+                self.copy()
+                return True
+            if event.matches(QKeySequence.Paste):
+                self.paste()
+                return True
+        return super().eventFilter(source, event)
+
+    def copy(self):
+        """Selected cells to the clipboard, tab-separated (pasted as cells in a spreadsheet)"""
+        cells = self.table.selectedIndexes()
+        if not cells:
+            return
+        top, bottom = min(c.row() for c in cells), max(c.row() for c in cells)
+        left, right = min(c.column() for c in cells), max(c.column() for c in cells)
+        text = '\n'.join('\t'.join(self._text(i, j) for j in range(left, right + 1)) for i in range(top, bottom + 1))
+        QtWidgets.QApplication.clipboard().setText(text + '\n')
+        uiu.report(tr('{count} cells copied.').format(count=(bottom - top + 1) * (right - left + 1)), 'ok')
+
+    def paste(self):
+        """Block of the clipboard (tab-separated, e.g. copied from a spreadsheet) pasted from the current cell; the
+        grid grows (rows, columns) to hold it, the first row and column holding the labels"""
+        text = QtWidgets.QApplication.clipboard().text().rstrip('\r\n')
+        if not text:
+            return
+        lines = [line.split('\t') for line in text.replace('\r\n', '\n').split('\n')]
+        top, left = max(self.table.currentRow(), 0), max(self.table.currentColumn(), 0)
+        if self.grid and self.locked:                           # the values only, inside the table
+            top, left = max(top, 1), max(left, 1)
+        elif self.grid:
+            self.table.setRowCount(max(self.table.rowCount(), top + len(lines)))
+            self.table.setColumnCount(max(self.table.columnCount(), left + max(len(line) for line in lines)))
+        self._filling = True
+        count = 0
+        for i, line in enumerate(lines):
+            for j, cell in enumerate(line):
+                row, column = top + i, left + j
+                if row >= self.table.rowCount() or column >= self.table.columnCount():
+                    continue
+                cell = cell.strip().replace('\xa0', '').replace(' ', '').replace(',', '.')
+                item = self.table.item(row, column)
+                if item is not None and not (item.flags() & Qt.ItemIsEditable):
+                    continue
+                self.set_cell(row, column, cell, header=self.grid and (row == 0 or column == 0))
+                count += 1
+        self._filling = False
+        self.table.resizeColumnsToContents()
+        self.changed.emit()
+        uiu.report(tr('{count} cells pasted.').format(count=count), 'ok')
+
     def _item_changed(self, item):
         if not self._filling:
             self.changed.emit()

@@ -395,6 +395,10 @@ class TabResults(TabBase):
             self.timer.stop()
         self.pushVideoPlay.setIcon(QIcon(zd.icons['stop' if playing else 'play']))
 
+    def shutdown(self):
+        """The plugin is closed: the video stopped, its time label removed from the map canvas"""
+        self._video_hide()
+
     def _video_hide(self):
         """Video stopped and its time label hidden (another output is shown)"""
         self._set_playing(False)

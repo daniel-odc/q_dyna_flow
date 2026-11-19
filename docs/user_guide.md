@@ -216,6 +216,8 @@ results.
    hides it when unticked; the choice is kept in the plugin settings). They are hidden by default.
    * **Static behaviour**: speed / density curves (route choice, per section type);
    * **Dynamic behaviour**: flow / density curves (dynamic assignment, one table per section type);
+     for the cars scenarios, ready-made curves (speed / density and flow / density, with their sources) are in
+     `templates/curves/` (`cars` and `pedestrians`, each with `static` and `dynamic`): see *Cars: density curves* in `docs/model.md`;
    * **Routes**: manual paths (via points typed as `x y; x y` or picked on the map with *Pick via points*), and
      *Compute routes*, which runs the route choice with the algorithm chosen in the Run tab: the paths are
      listed and drawn in a temporary layer; selecting rows selects the routes on the map. OD pairs without route (OD nodes not connected), and the demand from an OD node to

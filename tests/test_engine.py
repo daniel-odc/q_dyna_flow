@@ -310,6 +310,118 @@ class DynamicTest(unittest.TestCase):
         self.assertIn('2 -> 1', message)
         self.assertIsNone(corridor().run().dynamic.blockage())
 
+    def test_blocked_cars_are_gridlocked_not_opposite_flows(self):
+        lines = [[(0, 0), (1, 0)], [(1, 0), (201, 0)], [(201, 0), (202, 0)]]
+        points = [(0, 0), (202, 0)]
+        layer = gpd.GeoDataFrame({'id': range(3), 'type': [0, 2, 0], 'nb_lanes': 1, 'throughput': 0.1, 'speed': 36.0,
+                                  'name': ['', 'Ring road', ''], 'pop_init': [0.0, 10.0, 0.0]},
+                                 geometry=[LineString(line) for line in lines])
+        net = Network.from_layer(layer, od_nodes(points), scenario_type=cfg.k_cars)
+        demand = Demand(od_nodes(points), pd.DataFrame([[0.0, 5.0], [0.0, 0.0]], index=[1, 2], columns=[1, 2]),
+                        pd.DataFrame([[1.0]], columns=[0.0]))
+        scenario = Scenario('gridlock', type=cfg.k_cars, network=net, demand=demand,
+                            settings=Settings.for_type(cfg.k_cars, simulation_time=600, time_step=1.0))
+        results = scenario.run()                      # the vehicles of the road cannot move (flow 0.1 veh/h)
+        self.assertTrue(results.dynamic.stuck)
+        message = dict(results.warnings())[cfg.WARNING_DYNAMIC]
+        self.assertIn('gridlocked', message)
+        self.assertNotIn('opposite', message)
+        self.assertIn('1 (Ring road)', message)
+        self.assertIn('vehicles stuck', message)
+        self.assertIn('veh)', message)
+
+    def test_cars_curves(self):
+        from q_dyna_flow.engine import curves
+        speed, capacity = 50.0, 1200.0
+        jam, critical = curves.cars_jam_density(), curves.cars_critical_density(speed, capacity)
+        table = curves.cars_flow_density(speed, capacity)
+        k, factor = table.index.to_numpy(), table[1.0].to_numpy()
+        self.assertEqual(jam, 1000 / cfg.VEHICLE_LENGTH)
+        self.assertTrue((factor[k <= critical] == 1.0).all())
+        self.assertEqual(factor[-1], 0.0)                       # stopped at the jam density
+        flow = factor * speed * k                               # veh/h/lane = speed x density x factor
+        self.assertAlmostEqual(flow.max(), capacity, delta=1)   # the capacity, at the critical density
+        self.assertTrue((np.diff(factor[k >= critical]) < 0).all())
+        self.assertTrue((table[0.0] == table[1.0]).all())       # one way links: the share of the direction is the same
+        bpr = curves.cars_speed_curve(speed, capacity)
+        self.assertAlmostEqual(bpr[critical], 1 / 1.15, places=3)      # BPR: 1 / (1 + 0.15 (v / c)^4) at v / c = 1
+        self.assertTrue((bpr >= curves.CARS_STATIC_FLOOR).all() and (bpr.diff().dropna() <= 0).all())
+        green = curves.cars_flow_density(speed, capacity, model='greenshields')
+        self.assertAlmostEqual(np.interp(jam / 2, green.index, green[1.0]), 0.5, places=3)
+        with self.assertRaises(ValueError):
+            curves.cars_wave_speed(10.0, 5000.0)                # more than the free speed x the jam density
+
+    def test_cars_curve_templates_are_the_generated_curves(self):
+        import tempfile
+        from q_dyna_flow.engine import curves
+        folder = curves.TEMPLATES_DIR / 'cars'
+        with tempfile.TemporaryDirectory() as tmp:
+            curves.write_cars_curve_files(tmp)
+            names = {p.relative_to(tmp).as_posix() for p in Path(tmp).rglob('*.csv')}
+            self.assertEqual(names, {p.relative_to(folder).as_posix() for p in folder.rglob('*.csv')})
+            for name in names:
+                self.assertEqual((folder / name).read_text(), (Path(tmp) / name).read_text(), name)
+        dynamic = curves.default_flow_density_tables(cfg.k_cars)
+        speed = curves.default_speed_table(cfg.k_cars)
+        self.assertEqual(set(dynamic), {1, 2, 3, 4})
+        self.assertEqual(set(speed.columns), {1, 2, 3, 4})
+        pedestrians, abstracts = curves.default_speed_table(cfg.k_ped), curves.default_speed_table(cfg.k_abstract)
+        self.assertTrue(pedestrians.equals(abstracts))             # abstracts: as pedestrians
+        self.assertEqual(set(curves.default_flow_density_tables(cfg.k_ped)), {2, 3})
+        shown = curves.to_opposite_flows(curves.default_flow_density_tables(cfg.k_ped)[2])
+        self.assertEqual(list(shown.columns), [0.0, 50.0, 100.0])  # shares 1, 0.5, 0 of the direction
+        self.assertTrue(curves.from_opposite_flows(shown).equals(curves.default_flow_density_tables(cfg.k_ped)[2]))
+        self.assertEqual(curves.FlowDensityCurves(dynamic)(np.array([30.0]), np.array([1.0]), np.array([2]))[0].round(3),
+                         curves.cars_flow_density(50.0, 1200.0).loc[30.0, 1.0].round(3))
+
+    def test_cars_curves_one_column_per_road_type(self):
+        import tempfile
+        from q_dyna_flow.engine import curves
+        table = curves.cars_flow_density_table()
+        self.assertEqual(list(table.columns), [1, 2, 3, 4])
+        tables = curves.cars_columns_to_tables(table)
+        self.assertEqual(list(tables[2].columns), list(curves.CARS_SHARES))       # the engine reads the two shares
+        self.assertTrue((tables[2][0.0] == tables[2][1.0]).all())
+        back = curves.cars_tables_to_columns(tables)
+        np.testing.assert_allclose(back.to_numpy(), table.to_numpy(), atol=1e-9)
+        # the curve of a type on the rows of the table is the curve of the type itself
+        own = curves.cars_flow_density(50.0, 1200.0)
+        np.testing.assert_allclose(np.interp(own.index, table.index, table[2]), own[1.0].to_numpy(), atol=1e-4)
+        with tempfile.TemporaryDirectory() as tmp:                                # one file per scenario, not per type
+            scenario = corridor()
+            scenario.type = cfg.k_cars
+            scenario.flow_density = curves.FlowDensityCurves(tables)
+            scenario.save(tmp)
+            self.assertTrue((Path(tmp) / cfg.FLOW_DENSITY_CARS_FILE).is_file())
+            self.assertEqual(list(Path(tmp).glob(cfg.FLOW_DENSITY_FILE.format('*'))), [])
+            loaded = Scenario.load(tmp, build_network=False)
+            self.assertEqual(sorted(loaded.flow_density.tables), [1, 2, 3, 4])
+            np.testing.assert_allclose(loaded.flow_density.tables[3][1.0].to_numpy(), tables[3][1.0].to_numpy(), atol=1e-9)
+            old = Path(tmp) / cfg.FLOW_DENSITY_FILE.format(2)                      # an older scenario: one file per type
+            tables[2].to_csv(old)
+            (Path(tmp) / cfg.FLOW_DENSITY_CARS_FILE).unlink()
+            self.assertEqual(sorted(Scenario.load(tmp, build_network=False).flow_density.tables), [2])
+
+    def test_cars_run_with_density_curves(self):
+        from q_dyna_flow.engine import curves
+        lines = [[(0, 0), (1, 0)], [(1, 0), (501, 0)], [(501, 0), (502, 0)]]
+        points = [(0, 0), (502, 0)]
+        layer = gpd.GeoDataFrame({'id': range(3), 'type': [0, 2, 0], 'nb_lanes': 1, 'throughput': 1200.0, 'speed': 50.0},
+                                 geometry=[LineString(line) for line in lines])
+        net = Network.from_layer(layer, od_nodes(points), scenario_type=cfg.k_cars)
+        demand = Demand(od_nodes(points), pd.DataFrame([[0.0, 100.0], [0.0, 0.0]], index=[1, 2], columns=[1, 2]),
+                        pd.DataFrame([[1.0]], columns=[0.0]))
+        times = {}
+        for dependent in (False, True):
+            scenario = Scenario('cars', type=cfg.k_cars, network=net, demand=demand,
+                                flow_density=curves.FlowDensityCurves({2: curves.cars_flow_density(50.0, 1200.0)}),
+                                settings=Settings.for_type(cfg.k_cars, simulation_time=3600, time_step=1.0,
+                                                           density_dependent=dependent))
+            results = scenario.run()
+            self.assertFalse(results.dynamic.stuck)
+            times[dependent] = results.dynamic.clearance_time
+        self.assertGreaterEqual(times[True], times[False])      # the congestion slows the vehicles, never speeds them up
+
     def test_simulation_time_too_short(self):
         with self.assertRaises(SimulationTimeTooShortError):
             corridor(simulation_time=60).run()

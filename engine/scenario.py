@@ -14,7 +14,7 @@ import pandas as pd
 
 from . import config as cfg
 from .cells import CellNetwork
-from .curves import FlowDensityCurves, SpeedCurves
+from .curves import FlowDensityCurves, SpeedCurves, cars_columns_to_tables, cars_tables_to_columns
 from .demand import Demand
 from .errors import InputDataError
 from .network import Network, check_crs, read_layer
@@ -233,7 +233,13 @@ class Scenario:
             tables[cfg.MANUAL_PATHS_FILE] = self.manual_paths.assign(
                 **{cfg.f_via: self.manual_paths[cfg.f_via].map(lambda via: json.dumps([list(p) for p in via]))})
         if self.flow_density is not None:
-            tables.update({cfg.FLOW_DENSITY_FILE.format(t): table for t, table in self.flow_density.tables.items()})
+            if units.base_type(self.type) == cfg.k_cars:            # no opposite flow: one column per road type
+                tables[cfg.FLOW_DENSITY_CARS_FILE] = cars_tables_to_columns(self.flow_density.tables)
+            else:
+                tables.update({cfg.FLOW_DENSITY_FILE.format(t): table
+                               for t, table in self.flow_density.tables.items()})
+        else:
+            tables[cfg.FLOW_DENSITY_CARS_FILE] = None
         for old in folder.glob(cfg.FLOW_DENSITY_FILE.format('*')):
             old.unlink()
         for name, table in tables.items():
@@ -257,6 +263,10 @@ class Scenario:
             manual[cfg.f_via] = manual[cfg.f_via].map(lambda text: [tuple(p) for p in json.loads(text)])
         flow_density = {int(p.stem.rsplit('_', 1)[1]): grid(p.name, float, float)
                         for p in folder.glob(cfg.FLOW_DENSITY_FILE.format('*'))}
+        cars_columns = grid(cfg.FLOW_DENSITY_CARS_FILE, float, int)
+        if cars_columns is not None and units.base_type(data.get(cfg.k_type, cfg.SCENARIO_TYPES[0])) == cfg.k_cars:
+            # cars: one column per road type
+            flow_density = cars_columns_to_tables(cars_columns)
         speed_curves = grid(cfg.SPEED_CURVES_FILE, float, int)
         settings = {k: tuple(v) if isinstance(v, list) else v for k, v in data.get(cfg.k_settings, {}).items()}
         scenario_type = data.get(cfg.k_type, cfg.SCENARIO_TYPES[0])
@@ -334,14 +344,21 @@ class Results:
         return found
 
     def _blocked_message(self):
-        """The network is blocked: the sections where the opposite flows block each other and the OD pairs of the
-        people stuck there"""
-        message = tr('The network is blocked by opposite flows at {time:.0f} s: the dynamic assignment stopped.').format(
-            time=self.dynamic.stop_time)
+        """The network is blocked: the sections where the flows block each other (pedestrians: opposite flows; cars: a
+        gridlock, the links being one way) and the OD pairs of the people or vehicles stuck there"""
+        cars = self.dynamic.cars
+        if cars:
+            message = tr('The network is gridlocked at {time:.0f} s (the vehicles block each other and cannot move any '
+                         'more): the dynamic assignment stopped.').format(time=self.dynamic.stop_time)
+        else:
+            message = tr('The network is blocked by opposite flows at {time:.0f} s: the dynamic assignment '
+                         'stopped.').format(time=self.dynamic.stop_time)
         blockage = self.dynamic.blockage()
         if blockage is None:
             return message
         sections, ods = blockage
+        if sections.empty:                  # (all the people are on the connectors)
+            return message
         most = Routes.MAX_PAIRS
         names = sections[cfg.f_name] if cfg.f_name in sections.columns else None
         listed = [f'{section}' + (f' ({names[section]})' if names is not None and str(names[section]).strip() else '')
@@ -349,9 +366,10 @@ class Results:
         more = lambda count: f' (+{count - most})' if count > most else ''
         message += '\n' + tr('Blocked sections (fid): {sections}.').format(
             sections=', '.join(listed) + more(len(sections)))
-        message += '\n' + tr('OD pairs of the people stuck there: {pairs}.').format(
-            pairs=', '.join(f'{o} -> {d} ({people:,.0f} people)' for (o, d), people in ods.iloc[:most].items())
-            + more(len(ods)))
+        count = tr('{count:,.0f} veh') if cars else tr('{count:,.0f} people')
+        pairs = ', '.join(f'{o} -> {d} ({count.format(count=people)})' for (o, d), people in ods.iloc[:most].items())
+        message += '\n' + (tr('OD pairs of the vehicles stuck there: {pairs}.') if cars
+                           else tr('OD pairs of the people stuck there: {pairs}.')).format(pairs=pairs + more(len(ods)))
         return message
 
     @property

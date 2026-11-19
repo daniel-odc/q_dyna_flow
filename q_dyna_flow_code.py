@@ -164,7 +164,14 @@ class UiLogic:
         if zd.run_tests:
             self._startup_tests()
 
+        self.dlg.closingPlugin.connect(self.shutdown)
         return self.dlg
+
+    def shutdown(self):
+        """The plugin panel is closed: what the tabs put on the map canvas (the time label of the video) is removed"""
+        for tab in self.tabs.values():
+            if hasattr(tab, 'shutdown'):
+                tab.shutdown()
 
     def show_scenarios(self, visible):
         """Shows the scenario list with its maximum width (longest name), or collapses it"""

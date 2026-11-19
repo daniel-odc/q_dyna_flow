@@ -178,6 +178,11 @@ class DynamicResult:
         self.inner = ~cells.column(cfg.f_connector)
 
     @property
+    def cars(self):
+        """Cars scenario: one way links, vehicles"""
+        return units.base_type(self.type) == cfg.k_cars
+
+    @property
     def stop_time(self):
         """Time of the last step simulated (s)"""
         return (len(self.population) - 1) * self.time_step
@@ -185,8 +190,12 @@ class DynamicResult:
     def blockage(self):
         """
         Where and by whom a stuck network is blocked (None if it is not): the people left in the network when the
-        simulation stopped, in the cells where both directions are occupied (opposite flows facing each other; if
-        there is none, in every cell with people)
+        simulation stopped,
+        * pedestrians: in the cells where both directions are occupied (opposite flows facing each other; if there is
+          none, in every cell with people);
+        * cars (one way, no opposite flows): in the cells full of vehicles (``cfg.FULL_SHARE`` of their max
+          population: a gridlock, every vehicle waiting for the space of another); if there is none, in every cell
+          with vehicles.
         :return: (sections, ods): DataFrame (index ``cfg.f_fid``, the feature id in the network layer, columns ``cfg.f_name`` if the network has names,
             'people', sorted by people) and Series of the people of each OD pair (index (origin, destination), sorted)
         """
@@ -194,9 +203,13 @@ class DynamicResult:
             return None
         c, people = self.cells, self.left
         per_direction = c.per_direction(people)
-        blocked = (per_direction > cfg.EMPTY).all(axis=1) & self.inner
+        occupied = (per_direction.sum(axis=1) > cfg.EMPTY) & self.inner
+        if self.cars:
+            blocked = occupied & (per_direction.sum(axis=1) >= cfg.FULL_SHARE * c.column(cfg.f_max_pop))
+        else:
+            blocked = (per_direction > cfg.EMPTY).all(axis=1) & self.inner
         if not blocked.any():
-            blocked = (per_direction.sum(axis=1) > cfg.EMPTY) & self.inner
+            blocked = occupied
         entries = blocked[c.cell] & (people > cfg.EMPTY)
         sections = pd.DataFrame({cfg.f_fid: c.column(cfg.f_fid)[blocked], 'people': per_direction.sum(axis=1)[blocked]})
         if cfg.f_name in c.cells.columns:
