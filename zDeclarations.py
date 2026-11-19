@@ -45,7 +45,8 @@ log_tag = 'Q Dyna Flow'     # tab of the QGIS log messages panel
 
 # # Default styles of the scenario layers (used when the layer has no .qml of its own) ----:
 dir_styles = join(path_plugin, 'styles')
-styles = {'network': join(dir_styles, 'network.qml'), 'od_nodes': join(dir_styles, 'od_nodes.qml'),
+styles = {'network': join(dir_styles, 'network.qml'), 'network_cars': join(dir_styles, 'network_cars.qml'),
+          'od_nodes': join(dir_styles, 'od_nodes.qml'),
           'static': join(dir_styles, 'static.qml'), 'static_per_direction': join(dir_styles, 'static_per_direction.qml')}
 # #     network attributes shown on the map (Network tab): symbology only, classes computed from the layer values
 attribute_styles = {field: join(dir_styles, f'network_{field}.qml')

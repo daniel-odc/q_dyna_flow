@@ -104,7 +104,14 @@ class TabNetwork(TabBase):
         if not source:
             return None
         source = ql.absolute_source(source, self.project.layers_folder)
-        return ql.load_layer(source, zd.styles['network']) if load else ql.find_layer(source)
+        return ql.load_layer(source, self._network_style) if load else ql.find_layer(source)
+
+    @property
+    def _network_style(self):
+        """Raw style of the network of the scenario: the direction of the links is a half arrow on the right-hand side
+        for cars (all the links are one way, a two-way road is two links), an arrow head for pedestrians"""
+        cars = units.base_type(self.scenario.type) == cfg.k_cars
+        return zd.styles['network_cars' if cars else 'network']
 
     def load_layers(self):
         """Adds the network and OD-node layers of the scenario to the map (with their style); among the network and
@@ -112,7 +119,7 @@ class TabNetwork(TabBase):
         if self.scenario is None:
             return
         folder = self.project.layers_folder
-        for key, style, geometry in ((cfg.k_network, zd.styles['network'], QgsWkbTypes.LineGeometry),
+        for key, style, geometry in ((cfg.k_network, self._network_style, QgsWkbTypes.LineGeometry),
                                      (cfg.k_od_nodes, zd.styles['od_nodes'], QgsWkbTypes.PointGeometry)):
             source = self.scenario.sources.get(key)
             layer = ql.load_layer(ql.absolute_source(source, folder), style) if source else None
@@ -379,7 +386,7 @@ class TabNetwork(TabBase):
                 uiu.report(tr('The network layer of the scenario is not found.'), 'error')
             return
         if field == RAW_STYLE:
-            ql.apply_base_style(layer, zd.styles['network'])
+            ql.apply_base_style(layer, self._network_style)
             message = ''
         else:
             labels = zd.link_types(self.scenario.type) if field == cfg.f_type else None

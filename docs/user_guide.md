@@ -141,7 +141,10 @@ results.
      the next free one (left empty if the source link has none);
    * *Show network attributes*: the network of the scenario on the map styled by one attribute (line width
      for the width, lanes and throughput, colours for the others, categories for the type; classes computed
-     from the values of the layer, again after each change) or its *Raw style*. Each link is labelled with
+     from the values of the layer, again after each change) or its *Raw style* (an arrow head at the end of each
+     link; for cars, `styles/network_cars.qml`: a plain half arrow on the right-hand side of the direction of the link (also on the connectors and
+     the links ignored by their status), and
+     the link drawn slightly to the right so that the two links of a two-way road are side by side). Each link is labelled with
      its value and unit (the name of its type), when zoomed in beyond the scale set in *Settings >
      Symbology settings* (1:10000 by default). The styles are the `styles/network_<field>.qml` files (their
      renderer, colours or sizes and number of classes, and the look of their labels, are used).

@@ -4,6 +4,10 @@ One section per working day, the latest first.
 
 ## 19/11/2026
 
+- Raw style of the network of the cars scenarios (`styles/network_cars.qml`, used instead of `network.qml`): the direction
+  of a link is a plain half arrow (2.5 mm) on its right-hand side, at its end, and the link is drawn 0.5 mm to the right of
+  its geometry, so the two links of a two-way road are side by side. Same half arrow (in grey) on the connectors, and on
+  the links ignored by their status; the *One way ignored (status)* category is removed (all the links are one way).
 - Layers loaded by the plugin go to a group of the layers panel (`QDynaFlow`, setting *Layers group* of the plugin
   settings), created if it is not in the project, with the subgroups `inputs` (network, OD nodes) and `results`
   (result layers, video, routes).
