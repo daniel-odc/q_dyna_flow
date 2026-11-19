@@ -2,6 +2,12 @@
 
 One section per working day, the latest first.
 
+## 19/11/2026
+
+- Video of the cars scenarios: all the links were coloured Q. The dynamic table is written in the units of the type
+  (veh/km/lane) and was compared with the levels of service and the accuracy of the simulation in internal units
+  (veh/m/lane): both now use the units of the table.
+
 ## 16/11/2026
 
 - Blocked network: the blocked sections are identified by the `fid` of the network layer (not by the position of the

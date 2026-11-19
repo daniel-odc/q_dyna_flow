@@ -320,9 +320,11 @@ class TabResults(TabBase):
         cells, values = table.at_step(step, cfg.f_density)
         density = np.full(max(layer.featureCount(), int(table.cells.max()) + 1 if len(table.cells) else 0), np.nan)
         _, population = table.at_step(step, cfg.f_pop)
-        steps = units.to_internal(self.scenario.settings.los_steps, cfg.f_density, self.scenario.type)
-        density[cells] = np.where((values > cfg.EMPTY) & (population > cfg.EMPTY),
-                                  np.digitize(values, steps), np.nan)     # under the accuracy: nobody
+        # the dynamic table is written in the units of the scenario type (veh/km/lane...): the levels of service and
+        # the accuracy of the simulation (internal units) are compared with it in those units
+        empty = float(units.from_internal(cfg.EMPTY, cfg.f_density, self.scenario.type))
+        density[cells] = np.where((values > empty) & (population > cfg.EMPTY),
+                                  np.digitize(values, self.scenario.settings.los_steps), np.nan)   # under: nobody
         density[table.connectors[table.connectors < len(density)]] = np.nan
         VIDEO_FRAME['values'] = density
         layer.triggerRepaint()
