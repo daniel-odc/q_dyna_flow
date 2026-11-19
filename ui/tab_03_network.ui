@@ -96,6 +96,41 @@
     </widget>
    </item>
    <item>
+    <widget class="QGroupBox" name="groupOpposite">
+     <property name="title">
+      <string>Opposite direction</string>
+     </property>
+     <property name="toolTip">
+      <string>The links of a cars scenario are all one way: a two-way road is two links</string>
+     </property>
+     <layout class="QHBoxLayout" name="layoutOpposite">
+      <item>
+       <widget class="QPushButton" name="pushOppositeLinks">
+        <property name="text">
+         <string>Generate opposite direction for selected links</string>
+        </property>
+        <property name="toolTip">
+         <string>Adds, for each link selected on the map, a link with the same attribute values and all its vertices reversed (its id is the next free one); the links that already have their opposite get none</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="spacerOpposite">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <layout class="QHBoxLayout" name="layoutCheckDefaults">
      <item>
       <widget class="QCheckBox" name="checkDefaults">

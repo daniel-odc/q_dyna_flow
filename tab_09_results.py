@@ -206,7 +206,7 @@ class TabResults(TabBase):
                                    tr('{name} - {kind}').format(name=name, kind=self._layer_titles()[kind]), 'ogr')
             if not layer.isValid():
                 return None
-            QgsProject.instance().addMapLayer(layer)
+            ql.add_layer(layer, ql.RESULTS)
         if layer is not None:
             layer.setCustomProperty(LAYER_PROPERTY, f'{name}|{kind}')
             if kind == cfg.l_cells:
@@ -287,7 +287,7 @@ class TabResults(TabBase):
                                    tr('{name} - video').format(name=self.scenario.name), 'ogr')
             if not layer.isValid():
                 return None
-            QgsProject.instance().addMapLayer(layer)
+            ql.add_layer(layer, ql.RESULTS)
             ql.style_los_or_empty(layer, VIDEO_EXPRESSION, self.scenario.settings.los_steps,
                                   units.unit_text(cfg.f_density, self.scenario.type))
             layer.setLabelsEnabled(False)

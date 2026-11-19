@@ -15,7 +15,11 @@ the [model](model.md) and the [engine guide](engine_guide.md).
   its own theme), applied at once;
 * **Language**: *Same as QGIS* (default: the language of *QGIS Settings > Options > General > Locale* if the
   plugin is translated in it, else English), *English* or *Français*. Applied at the next start of the
-  plugin (QGIS restart, or *Plugin Reloader*).
+  plugin (QGIS restart, or *Plugin Reloader*);
+* **Layers group**: the group of the QGIS layers panel where the plugin loads its layers (`QDynaFlow` by default),
+  created if it is not in the project. It has two subgroups, also created when needed: `inputs` (the network and
+  OD-node layers) and `results` (the result layers, the video layer, the routes). Applies to the layers loaded from
+  now on; those already on the map stay where they are.
 
 The settings are kept in `q_dyna_flow/user_settings.json` of the QGIS profile folder (e.g.
 `%APPDATA%\QGIS\QGIS3\profiles\default\q_dyna_flow\user_settings.json`), with the last folder of the file
@@ -131,6 +135,10 @@ results.
      every missing value of the network, by link type. Next to it, the number of links with a missing value
      in a mandatory field (`REQUIRED_FIELDS` of `engine/config.py`; links ignored by their status left out),
      green when there is none, red otherwise;
+   * *Opposite direction* (cars scenarios only, whose links are all one way): *Generate opposite direction for
+     selected links* adds, for each link selected on the map, a link with the same attribute values and all its
+     vertices reversed (the layer is saved). A link that already has its opposite gets none; the id of a new link is
+     the next free one (left empty if the source link has none);
    * *Show network attributes*: the network of the scenario on the map styled by one attribute (line width
      for the width, lanes and throughput, colours for the others, categories for the type; classes computed
      from the values of the layer, again after each change) or its *Raw style*. Each link is labelled with

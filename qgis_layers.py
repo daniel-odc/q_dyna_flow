@@ -23,7 +23,7 @@ from qgis.core import (NULL, Qgis, QgsCategorizedSymbolRenderer, QgsClassificati
                        QgsWkbTypes, QgsLinearlyInterpolatedDiagramRenderer, QgsVectorLayerJoinInfo,
                        QgsExpressionContextUtils, QgsLineSymbol, QgsMarkerLineSymbolLayer, QgsMarkerSymbol,
                        QgsRuleBasedLabeling, QgsSimpleLineSymbolLayer, QgsSimpleMarkerSymbolLayer,
-                       QgsRendererCategory, QgsSingleSymbolRenderer)
+                       QgsRendererCategory, QgsSingleSymbolRenderer, QgsLayerTreeGroup)
 from qgis.gui import QgsMapToolEmitPoint
 from qgis.PyQt.QtCore import QDateTime, Qt, QVariant
 from qgis.PyQt.QtGui import QColor
@@ -31,6 +31,7 @@ from qgis.PyQt.QtGui import QColor
 from .engine import config as cfg
 from .engine.network import find_column
 from .translation import tr
+from . import plugin_settings
 from . import zDeclarations as zd
 
 LINE_WIDTH = 1.2        # mm
@@ -89,6 +90,29 @@ def lock_fid(layer):
     layer.setEditFormConfig(form)
 
 
+INPUTS, RESULTS = 'inputs', 'results'      # subgroups of the layer group of the plugin
+
+
+def _group(parent, name):
+    """Direct child group `name` of a layer tree group (created on top, ticked, if it is not there)"""
+    group = next((node for node in parent.children() if isinstance(node, QgsLayerTreeGroup) and node.name() == name),
+                 None)
+    if group is None:
+        group = parent.insertGroup(0, name)
+    return group
+
+
+def add_layer(layer, kind):
+    """Layer added to the QGIS project, in the subgroup `kind` (INPUTS or RESULTS) of the layer group of the plugin
+    (setting `layer_group`, 'QDynaFlow' by default): the groups are created if they are not in the project"""
+    project = QgsProject.instance()
+    project.addMapLayer(layer, False)
+    name = str(plugin_settings.get('layer_group')).strip() or plugin_settings.DEFAULTS['layer_group']
+    group = _group(_group(project.layerTreeRoot(), name), kind)
+    group.insertLayer(0, layer)
+    return layer
+
+
 def load_layer(source, style=None):
     """
     Layer reading the source (named after its file or GeoPackage layer), added to the QGIS project if not loaded
@@ -104,7 +128,7 @@ def load_layer(source, style=None):
         if style and not layer.loadDefaultStyle()[1]:
             layer.loadNamedStyle(style)
         lock_fid(layer)
-        QgsProject.instance().addMapLayer(layer)
+        add_layer(layer, INPUTS)
     return layer
 
 
@@ -204,6 +228,63 @@ def set_values(layer, feature_ids, values):
     return _commit(layer, edit)
 
 
+def _reversed_geometry(geometry):
+    """Copy of a line geometry with all its vertices reversed (multi-part: the parts too)"""
+    if geometry.isMultipart():
+        parts = [_reversed_geometry(QgsGeometry(part.clone())) for part in geometry.constGet()]
+        return QgsGeometry.collectGeometry(parts[::-1])
+    return QgsGeometry(geometry.constGet().reversed())
+
+
+def _vertices(geometry):
+    return tuple((round(p.x(), 9), round(p.y(), 9)) for p in geometry.vertices())
+
+
+def add_opposite_links(layer, feature_ids, id_field=cfg.f_id):
+    """
+    A link in the opposite direction added for each of the features `feature_ids` of a line layer (saved): same
+    attribute values, all the vertices reversed. The links that already have their opposite (a link with the reversed
+    vertices) get none. The id (numeric, if the link has one) of a new link is the next free one, so that the ids stay unique.
+    :return: (number of links added, number of links that already had their opposite)
+    """
+    def edit():
+        features = {feature.id(): feature for feature in layer.getFeatures()}
+        existing = {_vertices(feature.geometry()) for feature in features.values() if feature.hasGeometry()}
+        id_index = layer.fields().lookupField(find_column([f.name() for f in layer.fields()], id_field) or '')
+        used = []
+        if id_index >= 0:
+            for feature in features.values():
+                try:
+                    used.append(int(feature[id_index]))
+                except (TypeError, ValueError):
+                    pass
+        next_id = max(used, default=-1) + 1
+        skipped, new = 0, []
+        for fid in feature_ids:
+            source = features.get(fid)
+            if source is None or not source.hasGeometry():
+                continue
+            geometry = _reversed_geometry(source.geometry())
+            if _vertices(geometry) in existing:
+                skipped += 1
+                continue
+            existing.add(_vertices(geometry))
+            feature = QgsFeature(layer.fields())
+            attributes = list(source.attributes())
+            for index in layer.primaryKeyAttributes():
+                attributes[index] = NULL            # new feature id
+            if id_index >= 0 and id_index not in layer.primaryKeyAttributes() and not _missing(attributes[id_index]):
+                attributes[id_index] = next_id
+                next_id += 1
+            feature.setAttributes(attributes)
+            feature.setGeometry(geometry)
+            new.append(feature)
+        if new and not layer.addFeatures(new):
+            raise OSError(tr('The opposite links could not be added.'))
+        return len(new), skipped
+    return _commit(layer, edit)
+
+
 def _missing(value):
     return value is None or value == NULL or (isinstance(value, str) and not value.strip())
 
@@ -290,7 +371,7 @@ def frame_to_memory_layer(frame, name, replace=False):
         features.append(feature)
     layer.dataProvider().addFeatures(features)
     layer.updateExtents()
-    QgsProject.instance().addMapLayer(layer)
+    add_layer(layer, RESULTS)
     return layer
 
 

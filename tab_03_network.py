@@ -71,6 +71,7 @@ class TabNetwork(TabBase):
         # # Connect to actions:
         self.pushZoom.clicked.connect(lambda: self._zoom())
         self.pushApplyProperties.clicked.connect(self._apply_properties)
+        self.pushOppositeLinks.clicked.connect(self._add_opposite_links)
         self.checkDefaults.toggled.connect(self._defaults_toggled)
         self.pushApplyDefaults.clicked.connect(self._apply_defaults)
         self.attribute_buttons = QButtonGroup(self)                # radio buttons of the attributes on the map
@@ -235,6 +236,27 @@ class TabNetwork(TabBase):
             uiu.report(str(error), 'error')
             return
         self._edited(tr('{count} links updated.').format(count=count))
+
+    # # Opposite direction (cars: all the links are one way) -----------------------------------
+    def _add_opposite_links(self):
+        """A link in the opposite direction added for each selected link, once confirmed"""
+        layer, ids = self._selected_links()
+        if layer is None:
+            return
+        question = tr('Add a link in the opposite direction (same attributes, vertices reversed) for each of the {count} '
+                      'selected links of {network}?').format(count=len(ids), network=layer.name())
+        if not uiu.ask_yes_no(self, question):
+            return
+        try:
+            with uiu.busy(self, tr('Adding the opposite links...')):
+                added, skipped = ql.add_opposite_links(layer, ids, self._layer_field(cfg.f_id))
+        except OSError as error:
+            uiu.report(str(error), 'error')
+            return
+        message = tr('{count} opposite links added.').format(count=added)
+        if skipped:
+            message += ' ' + tr('{count} selected links already had their opposite.').format(count=skipped)
+        self._edited(message)
 
     # # Defaults of the missing values ------------------------------------------------------
     def _fill_defaults(self):
@@ -404,6 +426,7 @@ class TabNetwork(TabBase):
         if self.scenario is None:
             self._tables_for = None
             return
+        self.groupOpposite.setVisible(units.base_type(self.scenario.type) == cfg.k_cars)     # cars: one way links
         if self._tables_for != (self.scenario.name, self.scenario.type):
             self._tables_for = (self.scenario.name, self.scenario.type)
             self._fill_properties()

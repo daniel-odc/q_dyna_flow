@@ -4,6 +4,13 @@ One section per working day, the latest first.
 
 ## 19/11/2026
 
+- Layers loaded by the plugin go to a group of the layers panel (`QDynaFlow`, setting *Layers group* of the plugin
+  settings), created if it is not in the project, with the subgroups `inputs` (network, OD nodes) and `results`
+  (result layers, video, routes).
+- Network tab (cars scenarios only): *Opposite direction* frame with the button *Generate opposite direction for selected
+  links*: for each selected link, a link with the same attribute values and all its vertices reversed is added to the
+  network layer (saved). A link that already has its opposite gets none; the id of a new link is the next free one
+  (left empty if the source link has none).
 - Video of the cars scenarios: all the links were coloured Q. The dynamic table is written in the units of the type
   (veh/km/lane) and was compared with the levels of service and the accuracy of the simulation in internal units
   (veh/m/lane): both now use the units of the table.

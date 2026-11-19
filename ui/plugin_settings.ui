@@ -44,6 +44,20 @@
        </property>
       </widget>
      </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="labelLayerGroup">
+       <property name="text">
+        <string>Layers group:</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QLineEdit" name="lineLayerGroup">
+       <property name="toolTip">
+        <string>Group of the layers panel where the layers are loaded, in the subgroups inputs and results (created if it is not in the project); applies to the layers loaded from now on</string>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
    <item>

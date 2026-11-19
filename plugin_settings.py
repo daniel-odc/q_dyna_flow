@@ -32,6 +32,7 @@ DEFAULTS = {
     'language': '',         # language code ('': same as QGIS)
     'last_dir': '',         # last folder of the file dialogs
     'advanced_modules': [],     # advanced module tabs shown (keys of the Advanced modules menu)
+    'layer_group': 'QDynaFlow',     # group of the layers panel of the layers loaded by the plugin (subgroups inputs, results)
     'max_zoom_labels': 10000,   # labels of the network attributes shown below the scale 1:max_zoom_labels
     'video_speed': 10.0,        # video of the dynamic results: time steps shown per second
     'video_start_time': 0,      # simulation time 0 of the video label (s since 00:00:00)
@@ -128,6 +129,7 @@ class PluginSettings(QtWidgets.QDialog):
             self.comboLanguage.addItem(name, code)
         self.comboTheme.setCurrentIndex(max(self.comboTheme.findData(get('theme')), 0))
         self.comboLanguage.setCurrentIndex(max(self.comboLanguage.findData(get('language')), 0))
+        self.lineLayerGroup.setText(str(get('layer_group')))
         self.labelPath.setText(tr('Saved in:') + f'\n{settings_path()}')
 
     def accept(self):
@@ -136,6 +138,7 @@ class PluginSettings(QtWidgets.QDialog):
         changed_language = language != get('language')
         set('theme', self.comboTheme.currentData())
         set('language', language)
+        set('layer_group', self.lineLayerGroup.text().strip() or DEFAULTS['layer_group'])
         self._parent.apply_theme()
         super().accept()
         if changed_language:
