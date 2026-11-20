@@ -33,6 +33,7 @@ LAYERS_DIR = 'layers'  # GIS layers of the project (one GeoPackage per layer)
 SCENARIOS_DIR = 'scenarios'  # one folder per scenario
 RESULTS_DIR = 'results'  # in the scenario folder
 RESULT_FILE = '{}_{}.parquet'  # scenario, result kind
+RESULT_FILE_FALLBACK = '{}_{}.gpkg'  # the result layers when GDAL cannot write them as GeoParquet (project.write_results)
 SUMMARY_FILE = '{}_summary.json'  # scenario
 WARNING_STATIC, WARNING_DYNAMIC, WARNING_BOTH = 'static', 'dynamic', 'both'  # what a warning of a run is about
 SCENARIO_FILE = 'scenario.json'

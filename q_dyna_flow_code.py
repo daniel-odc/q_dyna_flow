@@ -212,7 +212,7 @@ class UiLogic:
         return True
 
     def _first_scenario(self):
-        return next(iter(uiu.sorted_names(self.project.scenarios)), None)
+        return next(iter(self.project.ordered_names()), None)
 
     def new_project(self):
         """Closes the current project (cleared from the tabs) and opens the "New project" frame of the Project tab"""

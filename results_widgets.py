@@ -54,11 +54,18 @@ class DynamicTable:
     :param time_step: time step of the simulation (s)
     """
 
+    BASE_FIELDS = (cfg.f_cell, cfg.f_time, cfg.f_density, cfg.f_pop)      # read at once: those of the video
+
     def __init__(self, path, time_step):
-        frame = pyogrio.read_dataframe(path, read_geometry=False)
+        # (the GDAL driver reads about 0.3 s per column of 450 000 rows: the other columns are read when asked)
+        self.path = path
+        self.fields = [field['name'] if isinstance(field, dict) else str(field)
+                       for field in pyogrio.read_info(path)['fields']]
+        frame = pyogrio.read_dataframe(path, read_geometry=False, columns=list(self.BASE_FIELDS))
         self.time_step = time_step
         steps = np.rint(frame[cfg.f_time].to_numpy() / time_step).astype(int)
         order = np.argsort(steps, kind='stable')
+        self._order = order
         self.frame = frame.iloc[order].reset_index(drop=True)
         self.steps = steps[order]
         self.cells = self.frame[cfg.f_cell].to_numpy()
@@ -67,24 +74,31 @@ class DynamicTable:
         self.stamp = path.stat().st_mtime_ns
         self.connectors = np.zeros(0, dtype=int)         # cells of the connectors (not shown by the video)
 
+    def column(self, field):
+        """Values of a field of the table, read when first asked (in the order of the table)"""
+        if field not in self.frame.columns:
+            read = pyogrio.read_dataframe(self.path, read_geometry=False, columns=[field])[field]
+            self.frame[field] = read.to_numpy()[self._order]
+        return self.frame[field]
+
     def at_step(self, step, field):
         """Cells with a value at a time step and their values of `field` (the other cells: 0)"""
         low, high = self._bounds[step], self._bounds[step + 1]
-        return self.cells[low:high], self.frame[field].to_numpy()[low:high]
+        return self.cells[low:high], self.column(field).to_numpy()[low:high]
 
     def series(self, cell, field):
         """Values of `field` of a cell at every time step (0 where the table has no row: nobody, no flow)"""
         rows = np.flatnonzero(self.cells == cell)
         values = np.zeros(self.n_steps)
-        values[self.steps[rows]] = self.frame[field].to_numpy()[rows]
+        values[self.steps[rows]] = self.column(field).to_numpy()[rows]
         return values
 
     def name_of(self, cell):
         """Name of the section of a cell if it has one, else the id of the cell"""
-        if cfg.f_name in self.frame.columns:
+        if cfg.f_name in self.fields:
             rows = np.flatnonzero(self.cells == cell)
             if len(rows):
-                name = self.frame[cfg.f_name].iloc[rows[0]]
+                name = self.column(cfg.f_name).iloc[rows[0]]
                 if isinstance(name, str) and name.strip():
                     return name
         return str(cell)

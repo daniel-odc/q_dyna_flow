@@ -63,7 +63,9 @@ space or a dot.
 
 ## Scenario list
 
-Scenarios are sorted by name (numbers in order: `sc_2` before `sc_10`). *Add* and *Copy* open the
+Scenarios are sorted by name (numbers in order: `sc_2` before `sc_10`) until you move one: right-click a scenario
+and choose *Move up* or *Move down*; the order is saved in the project file (`order`), new scenarios come last and a
+copy right after its source. *Add* and *Copy* open the
 *New scenario* frame of the Scenario tab; *Rename*, *Remove* scenarios; the selected scenario is the one
 edited by the tabs. Operations taking time (loading a project or a scenario, importing, building the
 network, computing routes, loading results) show a wait box; runs show a progress box with *Cancel* (the

@@ -165,7 +165,10 @@ class RoutesTest(unittest.TestCase):
 
         def write(layer, path):
             if path.suffix == '.parquet':
-                pyogrio.write_dataframe(layer, path, driver='Parquet')
+                try:
+                    pyogrio.write_dataframe(layer, path, driver='Parquet')
+                except pyogrio.errors.DataSourceError as error:         # (QGIS 3.44.15 for Windows: see Project)
+                    self.skipTest(f'this GDAL cannot write Parquet files: {error}')
             else:
                 layer.to_file(path)
 
@@ -329,6 +332,29 @@ class DynamicTest(unittest.TestCase):
         self.assertIn('1 (Ring road)', message)
         self.assertIn('vehicles stuck', message)
         self.assertIn('veh)', message)
+
+    def test_scenarios_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Project.create(Path(tmp) / 'p')
+            for name in ('sc_10', 'sc_2', 'sc_1'):
+                project.add(Scenario(name))
+            project.save()
+            self.assertEqual(project.ordered_names(), ['sc_1', 'sc_2', 'sc_10'])        # natural order by default
+            project.move('sc_10', -2)
+            self.assertEqual(project.ordered_names(), ['sc_10', 'sc_1', 'sc_2'])
+            project.move('sc_10', 1)
+            self.assertEqual(project.ordered_names(), ['sc_1', 'sc_10', 'sc_2'])
+            project.move('sc_2', 5)                                                       # stays in the list
+            project.move('sc_1', -1)
+            self.assertEqual(project.ordered_names(), ['sc_1', 'sc_10', 'sc_2'])
+            self.assertEqual(Project.load(Path(tmp) / 'p').ordered_names(), ['sc_1', 'sc_10', 'sc_2'])   # saved
+            project.add(Scenario('a new one'))
+            self.assertEqual(project.ordered_names(), ['sc_1', 'sc_10', 'sc_2', 'a new one'])
+            project.copy('sc_10', 'copy')
+            self.assertEqual(project.ordered_names(), ['sc_1', 'sc_10', 'copy', 'sc_2', 'a new one'])
+            project.rename('sc_10', 'renamed')
+            project.remove('sc_1')
+            self.assertEqual(project.ordered_names(), ['renamed', 'copy', 'sc_2', 'a new one'])
 
     def test_cars_curves(self):
         from q_dyna_flow.engine import curves
@@ -514,6 +540,51 @@ class ProjectTest(unittest.TestCase):
             self.assertFalse(stray.exists())
             self.assertTrue(project.result_path('corridor', cfg.l_sections).is_file())
 
+    def test_results_written_as_geopackage_when_gdal_cannot_write_parquet(self):
+        from unittest import mock
+        from q_dyna_flow.engine import project as project_module
+        real = pyogrio.write_dataframe
+
+        def broken(frame, path, driver=None, **options):                # (a build of GDAL that cannot write Parquet)
+            if driver == 'Parquet':
+                raise pyogrio.errors.DataSourceError("FileWriter::Close() failed with Couldn't serialize thrift")
+            return real(frame, path, driver=driver, **options)
+
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(pyogrio, 'write_dataframe', broken),                 mock.patch.dict(project_module._PARQUET, {'works': None}):
+            project = Project(folder)
+            project.add(corridor())
+            results = project.run()['corridor']
+            for kind in cfg.RESULT_KINDS:
+                path = project.result_path('corridor', kind)
+                self.assertEqual(path.suffix, '.gpkg', kind)
+                self.assertTrue(path.is_file())
+            dynamic = pyogrio.read_dataframe(project.result_path('corridor', cfg.l_dynamic), read_geometry=False)
+            self.assertAlmostEqual(dynamic[cfg.f_pop].max(), 60.0)
+            cells = pyogrio.read_dataframe(project.result_path('corridor', cfg.l_cells))
+            self.assertEqual(len(cells), len(results.cells))
+            self.assertEqual(project.dynamic_steps('corridor'), results.summary['n_steps'])
+            project.rename('corridor', 'renamed')                       # the files follow
+            self.assertTrue(all(project.result_path('renamed', kind).suffix == '.gpkg' and
+                                project.result_path('renamed', kind).is_file() for kind in cfg.RESULT_KINDS))
+            self.assertTrue(project.summary_path('renamed').is_file())
+            self.assertFalse(project.results_outdated('renamed'))
+
+    def test_steps_of_the_dynamic_table(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Project(folder)
+            project.add(corridor())
+            results = project.run()['corridor']
+            table = pyogrio.read_dataframe(project.result_path('corridor', cfg.l_dynamic), read_geometry=False)
+            steps = int(round(table[cfg.f_time].max() / results.scenario.settings.time_step)) + 1
+            self.assertEqual(results.summary['n_steps'], steps)
+            self.assertEqual(project.dynamic_steps('corridor'), steps)               # from the summary
+            summary = project.summary('corridor')
+            summary.pop('n_steps')                                                   # results of an older run
+            project.summary_path('corridor').write_text(json.dumps(summary), encoding='utf-8')
+            self.assertEqual(project.dynamic_steps('corridor'), steps)               # read from the table...
+            self.assertEqual(project.summary('corridor')['n_steps'], steps)          # ... and kept
+            self.assertIsNone(project.dynamic_steps('unknown') if 'unknown' in project.scenarios else None)
+
     def test_cells_and_dynamic_tables_keep_ids_and_outputs_only(self):
         tables = corridor().run().tables()
         cells, dynamic = tables[cfg.l_cells], tables[cfg.l_dynamic]
@@ -545,7 +616,7 @@ class ProjectTest(unittest.TestCase):
             Project.create(folder, 'study')
             path = Path(folder) / cfg.PROJECT_FILE
             data = json.loads(path.read_text(encoding='utf-8'))
-            self.assertEqual(data, {'name': 'study', 'crs': cfg.DEFAULT_CRS, 'client': '', 'description': ''})
+            self.assertEqual(data, {'name': 'study', 'crs': cfg.DEFAULT_CRS, 'client': '', 'description': '', 'order': []})
             self.assertTrue((Path(folder) / cfg.LAYERS_DIR).is_dir())
             path.write_text(json.dumps({**data, 'type': 'cars'}), encoding='utf-8')   # older file: key ignored
             project = Project.load(folder)

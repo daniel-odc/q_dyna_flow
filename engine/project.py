@@ -16,6 +16,7 @@ import copy
 import itertools
 import json
 import logging
+import re
 import shutil
 import time
 from dataclasses import dataclass, field, fields
@@ -37,6 +38,7 @@ log = logging.getLogger(__name__)
 NOT_SAVED = {'saved': False}        # metadata of the attributes not written in the project file
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / 'templates'
 GEOMETRIES = {cfg.k_network: 'LineString', cfg.k_od_nodes: 'Point'}     # geometry of the layers of each kind
+_PARQUET = {'works': None}          # GDAL writes Parquet files (None: not tried yet), see Project._write_result
 
 
 @dataclass(eq=False)
@@ -49,6 +51,7 @@ class Project:
     :param name: defaults to the folder name.
     :param crs: CRS of the project layers (``EPSG:<code>``), chosen at creation.
     :param scenarios: ``{name: Scenario}``, saved in their own folders.
+    :param order: names of the scenarios in the order chosen by the user (those missing follow, in natural order)
     """
     folder: Path = field(metadata=NOT_SAVED)
     name: str = ''
@@ -56,6 +59,7 @@ class Project:
     client: str = ''
     description: str = ''
     scenarios: dict = field(default_factory=dict, metadata=NOT_SAVED)
+    order: list = field(default_factory=list)
 
     def __post_init__(self):
         self.folder = Path(self.folder)
@@ -65,6 +69,23 @@ class Project:
     @classmethod
     def saved_attributes(cls):
         return [f.name for f in fields(cls) if f.metadata.get('saved', True)]
+
+    def ordered_names(self):
+        """Names of the scenarios in the order of the list: the order chosen by the user (``order``), then the other
+        scenarios in natural order (numbers in names sorted as numbers)"""
+        known = [name for name in dict.fromkeys(self.order) if name in self.scenarios]
+        rest = sorted((name for name in self.scenarios if name not in known),
+                      key=lambda name: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', name.casefold())])
+        return known + rest
+
+    def move(self, name, step):
+        """Scenario moved up (``step`` < 0) or down (> 0) in the list by that many places, within the list; the order is
+        saved in the project file"""
+        names = self.ordered_names()
+        index = names.index(name)
+        names.insert(min(max(index + step, 0), len(names) - 1), names.pop(index))
+        self.order = names
+        self.save(names=[])
 
     @property
     def layers_folder(self):
@@ -246,19 +267,42 @@ class Project:
         return self.scenario_folder(name) / cfg.RESULTS_DIR
 
     def result_path(self, name, kind):
-        """Result file of a scenario; ``kind`` in ``cfg.RESULT_KINDS``."""
-        return self.results_folder(name) / cfg.RESULT_FILE.format(name, kind)
+        """Result file of a scenario; ``kind`` in ``cfg.RESULT_KINDS``: the Parquet file, or the GeoPackage that was
+        written instead when GDAL cannot write GeoParquet (see :meth:`write_results`)."""
+        folder = self.results_folder(name)
+        parquet, geopackage = (folder / pattern.format(name, kind) for pattern in
+                               (cfg.RESULT_FILE, cfg.RESULT_FILE_FALLBACK))
+        return geopackage if not parquet.is_file() and geopackage.is_file() else parquet
 
     def summary_path(self, name):
         return self.results_folder(name) / cfg.SUMMARY_FILE.format(name)
 
     def result_files(self, name):
-        return [*(self.result_path(name, kind) for kind in cfg.RESULT_KINDS), self.summary_path(name)]
+        """The files the results of a scenario can be in (those that exist are the results)"""
+        folder = self.results_folder(name)
+        return [*(folder / pattern.format(name, kind) for kind in cfg.RESULT_KINDS
+                  for pattern in (cfg.RESULT_FILE, cfg.RESULT_FILE_FALLBACK)), self.summary_path(name)]
 
     def summary(self, name):
         """Network indicators of the last run of the scenario (``None`` if not run)."""
         path = self.summary_path(name)
         return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else None
+
+    def dynamic_steps(self, name):
+        """Number of time steps of the dynamic table of the scenario (None if it has none): from the summary of the
+        run, else (results of an older run) from the time column of the table, and kept in the summary"""
+        path, summary = self.result_path(name, cfg.l_dynamic), self.summary(name)
+        if not path.is_file() or summary is None:
+            return None
+        if 'n_steps' not in summary:
+            try:
+                times = pyogrio.read_dataframe(path, read_geometry=False, columns=[cfg.f_time])[cfg.f_time].to_numpy()
+                step = self.scenarios[name].settings.time_step
+                summary['n_steps'] = int(round(times.max() / step)) + 1 if len(times) else 1
+                self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
+            except (pyogrio.errors.DataSourceError, pyogrio.errors.DataLayerError, ValueError, KeyError, OSError):
+                return None
+        return int(summary['n_steps'])
 
     def warnings(self, name):
         """Warnings of the last run of the scenario: [(cfg.WARNING_*, message)] (empty if none, or not run)."""
@@ -305,7 +349,12 @@ class Project:
         """New scenario copied from ``name`` (without its results)."""
         scenario = copy.deepcopy(self.scenarios[name])
         scenario.name = new_name
-        return self.add(scenario)
+        names = self.ordered_names()
+        self.add(scenario)
+        if self.order:                                  # (an order chosen by the user) next to the scenario copied
+            names.insert(names.index(name) + 1, new_name)
+            self.order = names
+        return scenario
 
     def rename(self, name, new_name):
         """Rename the scenario, its folder and its result files."""
@@ -313,16 +362,18 @@ class Project:
         scenario = self.scenarios.pop(name)
         scenario.name = new_name
         self.scenarios[new_name] = scenario
+        self.order = [new_name if n == name else n for n in self.order]
         if self.scenario_folder(name).exists():
             self.scenario_folder(name).rename(self.scenario_folder(new_name))
-            for old, new in zip(self.result_files(name), self.result_files(new_name)):
-                if (new.parent / old.name).exists():
-                    (new.parent / old.name).rename(new)
+            results = self.results_folder(new_name)
+            for old in (results.glob(f'{name}_*') if results.is_dir() else ()):       # <scenario>_<kind>.*, summary
+                old.rename(results / f'{new_name}{old.name[len(name):]}')
         return scenario
 
     def remove(self, name):
         """Delete the scenario with its folder (inputs and results)."""
         self.scenarios.pop(name)
+        self.order = [n for n in self.order if n != name]
         shutil.rmtree(self.scenario_folder(name), ignore_errors=True)
 
     # # Runs -----------------------------------------------------------------------------------------
@@ -372,7 +423,7 @@ class Project:
                     tables = results.tables(dynamic_layer, static_layers)
                 for i, (kind, table) in enumerate(tables.items()):         # GDAL: pyarrow is not usable in QGIS
                     with timed(tr('write {kind}').format(kind=kind)):
-                        pyogrio.write_dataframe(table, self.result_path(name, kind), driver='Parquet')
+                        self._write_result(name, kind, table)
                     if progress is not None:
                         progress((i + 1) / (len(tables) + 1))
                 summary = {k: float(v) for k, v in results.summary.items()}
@@ -380,6 +431,26 @@ class Project:
                 self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
         if progress is not None:
             progress(1.0)
+
+    def _write_result(self, name, kind, table):
+        """Result table written as a Parquet file. Some builds of GDAL cannot write Parquet files (the QGIS 3.44.15
+        package for Windows: "Couldn't serialize thrift: Internal buffer size overflow", with ogr2ogr too, as soon as the
+        file has about a dozen columns): the tables are then written as GeoPackage files (``cfg.RESULT_FILE_FALLBACK``),
+        and the next ones directly."""
+        folder = self.results_folder(name)
+        parquet, geopackage = (folder / pattern.format(name, kind) for pattern in
+                               (cfg.RESULT_FILE, cfg.RESULT_FILE_FALLBACK))
+        if _PARQUET['works'] is not False:
+            try:
+                pyogrio.write_dataframe(table, parquet, driver='Parquet')
+                _PARQUET['works'] = True
+                return
+            except (pyogrio.errors.DataSourceError, pyogrio.errors.DataLayerError, OSError) as error:
+                parquet.unlink(missing_ok=True)
+                _PARQUET['works'] = False
+                log.warning(tr('This version of GDAL cannot write Parquet files ({error}): the results are written as '
+                               'GeoPackage files.').format(error=error))
+        pyogrio.write_dataframe(table, geopackage, driver='GPKG', layer=f'{name}_{kind}')
 
     @staticmethod
     def _empty_folder(folder, tries=20, delay=0.25):

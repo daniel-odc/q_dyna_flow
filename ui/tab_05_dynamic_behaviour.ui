@@ -35,7 +35,7 @@
            <string>Import...</string>
           </property>
           <property name="toolTip">
-           <string>Replaces the curve of the section type shown with a csv file (densities in rows, shares of the direction in columns)</string>
+           <string>Replaces the curves with csv files (several at once). Pedestrians: one file per section type (flow_density_type_&lt;type&gt;.csv: densities in rows, shares of the direction in columns); cars: one file, one column per road type</string>
           </property>
          </widget>
         </item>
@@ -45,7 +45,7 @@
            <string>Export...</string>
           </property>
           <property name="toolTip">
-           <string>Saves the curve of the section type shown as a csv file (shares of the direction in columns)</string>
+           <string>Saves the curves as a csv file (pedestrians: the curve of the section type shown, shares of the direction in columns; cars: all the curves)</string>
           </property>
          </widget>
         </item>

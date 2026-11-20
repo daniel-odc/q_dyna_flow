@@ -2,6 +2,21 @@
 
 One section per working day, the latest first.
 
+## 20/11/2026
+
+- Selecting a scenario with results (Results tab on *Animated*) took about 4 s: the dynamic table (450 000 rows) was read
+  whole by GDAL (3.4 s). Now the slider range comes from the summary of the run (`n_steps`, added to the summary; read
+  once from the table for older results), the video reads the columns it needs (cell, time, density, population: 1 s, when
+  the video is used) and the other columns (the chart) when asked.
+- The dynamic table is not read when a scenario is selected (nor when a project is loaded): only by an action of the *Animated*
+  tab (play, previous / next, slider, chart); it is released from the memory when another scenario is selected.
+- QGIS 3.44.15 (Windows): GDAL cannot write Parquet files ("Couldn't serialize thrift", also with `ogr2ogr`). The results are
+  then written as GeoPackage files (`<scenario>_<kind>.gpkg`), the plugin reads either. Plugin tested on 3.34.12 (engine),
+  3.40.4 and 3.44.15 (README, *QGIS versions*); `qgisMinimumVersion` is 3.34.
+- Scenario list: right-click a scenario to *Move up* / *Move down* in the list; the order is saved in the project file
+  (`order`, new scenarios last, a copy next to its source). By default the list is still sorted by name. The right
+  button does not select the scenario (the current one stays).
+
 ## 19/11/2026
 
 - Cars, dynamic curves: one file `flow_density.csv` with one column per road type (no opposite flow between cars), instead

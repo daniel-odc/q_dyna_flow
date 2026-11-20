@@ -85,6 +85,7 @@ class TabResults(TabBase):
         self._pair_volume = {}                  # {(origin, destination): people of the OD pair}
         self._helps = {}                        # {group box: its help button}
         self._table = None                      # DynamicTable of the scenario (read when first needed)
+        self._steps_of = None                   # ((scenario, stamp of its dynamic table), number of steps)
         self._table_of = None                   # (scenario name, modification time) of the table
         self._step = None                       # time step shown by the video
         self._video_shown = False               # the video layer is the output shown on the map
@@ -333,17 +334,26 @@ class TabResults(TabBase):
         self._sync_slider()
         return True
 
+    def _steps_count(self):
+        """Number of time steps of the dynamic table, without reading it (the summary of the run)"""
+        path = self.project.result_path(self.scenario.name, cfg.l_dynamic)
+        stamp = (self.scenario.name, path.stat().st_mtime_ns)
+        if self._table is not None and self._table_of == stamp:
+            return self._table.n_steps
+        if self._steps_of is None or self._steps_of[0] != stamp:
+            self._steps_of = (stamp, self.project.dynamic_steps(self.scenario.name))
+        return self._steps_of[1]
+
     def _sync_slider(self):
-        """The slider follows the time steps (its range is the number of steps of the dynamic table, read when the
-        Animated tab is shown)"""
-        if self.scenario is None or not self._has(cfg.l_dynamic) or \
-                (self._table is None and self.tabsDynamic.currentWidget() is not self.tabAnimated):
+        """The slider follows the time steps (its range is the number of steps of the dynamic table, from the summary
+        of the run: the table is read when the video is played)"""
+        if self.scenario is None or not self._has(cfg.l_dynamic):
             return
-        table = self._dynamic_table()
-        if table is None:
+        n_steps = self._steps_count()
+        if n_steps is None:
             return
         self.sliderVideo.blockSignals(True)
-        self.sliderVideo.setRange(0, table.n_steps - 1)
+        self.sliderVideo.setRange(0, n_steps - 1)
         self.sliderVideo.setValue(self._step or 0)
         self.sliderVideo.blockSignals(False)
         self._show_slider_time(self._step or 0)
@@ -673,7 +683,14 @@ class TabResults(TabBase):
         self.outputs.setExclusive(True)
         self.groupRoutes.hide()
 
+    def _unload_table(self):
+        """Dynamic table (and the frame of the video) released from the memory: it is read again when an action of the
+        Animated tab needs it"""
+        self._table, self._table_of, self._steps_of = None, None, None
+        VIDEO_FRAME['values'] = np.zeros(0)
+
     def _reset_ui(self):
+        self._unload_table()
         self._shown_for, self._pair, self._pairs_of = None, None, None
         self._pairs, self._pair_paths, self._pair_volume = [], {}, {}
         self._reset_outputs()
@@ -725,7 +742,8 @@ class TabResults(TabBase):
         else:
             self.labelState.setText(tr('Results of scenario {name}:').format(name=name))
         if self._shown_for != name:             # another scenario: no output chosen yet
-            self._shown_for, self._pair, self._step, self._table = name, None, None, None
+            self._shown_for, self._pair, self._step = name, None, None
+            self._unload_table()
             self._video_hide()
             self._reset_outputs()
             self.labelPair.clear()

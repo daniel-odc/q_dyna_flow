@@ -14,7 +14,7 @@
 from os.path import join
 
 from qgis.PyQt import uic, QtWidgets
-from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtCore import QEvent, Qt
 from qgis.PyQt.QtGui import QIcon
 
 from . import zDeclarations as zd
@@ -52,6 +52,8 @@ class ScenarioList(QtWidgets.QWidget):
         self.pushRename.clicked.connect(self._rename)
         self.pushRemove.clicked.connect(self._remove)
         self.listScenarios.currentTextChanged.connect(self._select)
+        self.listScenarios.setContextMenuPolicy(Qt.PreventContextMenu)     # the right button opens the menu below,
+        self.listScenarios.viewport().installEventFilter(self)              # without selecting the scenario
         self.listScenarios.itemChanged.connect(self._item_ticked)
 
     @property
@@ -91,6 +93,39 @@ class ScenarioList(QtWidgets.QWidget):
             self.project.remove(current)
             self._parent.update_project(names=[], current=None)
 
+    def eventFilter(self, source, event):
+        """Right-click on a scenario: its menu, without the selection of the scenario (the current one stays)"""
+        if source is self.listScenarios.viewport() and hasattr(event, 'button') and event.button() == Qt.RightButton                 and event.type() in (QEvent.MouseButtonPress, QEvent.MouseButtonRelease, QEvent.MouseButtonDblClick):
+            if event.type() == QEvent.MouseButtonPress:
+                self._menu(event.pos())
+            return True
+        return super().eventFilter(source, event)
+
+    def _menu(self, position):
+        """Right-click on a scenario: move it up or down in the list"""
+        item = self.listScenarios.itemAt(position)
+        if item is None or self.project is None:
+            return
+        names = self.project.ordered_names()
+        index = names.index(item.text()) if item.text() in names else -1
+        menu = QtWidgets.QMenu(self)
+        up = menu.addAction(self.style().standardIcon(QtWidgets.QStyle.SP_ArrowUp), tr('Move up'))
+        down = menu.addAction(self.style().standardIcon(QtWidgets.QStyle.SP_ArrowDown), tr('Move down'))
+        up.setEnabled(index > 0)
+        down.setEnabled(0 <= index < len(names) - 1)
+        chosen = menu.exec_(self.listScenarios.viewport().mapToGlobal(position))
+        if chosen is not None:
+            self.move(item.text(), -1 if chosen is up else 1)
+
+    def move(self, name, step):
+        """Scenario moved up (-1) or down (1) in the list (the order is saved in the project)"""
+        try:
+            self.project.move(name, step)
+        except OSError as error:
+            uiu.show_message(self, tr('Order not saved: {error}').format(error=error), error=True)
+        self.refresh_ui()
+        self.listScenarios.scrollToItem(self.listScenarios.currentItem())
+
     def _select(self, name):
         if name and name != self._parent.current_name:
             self._parent.select_scenario(name)
@@ -119,7 +154,7 @@ class ScenarioList(QtWidgets.QWidget):
         self.listScenarios.blockSignals(True)
         self.listScenarios.clear()
         if enabled:
-            self.listScenarios.addItems(uiu.sorted_names(self.project.scenarios))
+            self.listScenarios.addItems(self.project.ordered_names())
             self._checked &= set(self.project.scenarios)
             for i in range(self.listScenarios.count()):
                 item = self.listScenarios.item(i)

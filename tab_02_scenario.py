@@ -167,7 +167,7 @@ class TabScenario(TabBase):
 
     def show_new(self, source=None):
         """Opens the "New scenario" frame: empty pedestrian scenario, or copy of the scenario `source`"""
-        names = uiu.sorted_names(self.project.scenarios)
+        names = self.project.ordered_names()
         self.comboSource.blockSignals(True)
         self.comboSource.clear()
         self.comboSource.addItems(names)

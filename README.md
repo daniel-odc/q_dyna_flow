@@ -2,19 +2,15 @@
 
 ## TO DO
 
-- Bug sc Triangle de Bellesmes QGIS 3.44
 - check if the curves are not inverted (speeds drops more for highway than local)
 - Warning inputs might have changed when they did not...
-- reorder scenarios in sider
-- what does take so long when selecting the `sc04_cars_small` scenario on the UI?
 - only number of paths in UI (force % in advanced settings)
 - compute automatically time step and simulation time (force it in advanced settings)
 - Create base models examples in France and UK
-- Documentation as github doc
+- Documentation as github doc: help buttons open webpages
 - Make sure snapping is on when editing network
 - Add icon to UI
 - Change font of project path
-- Create dedicate folder on QGIS layer panel for QDynaFlow inputs and outputs and only load layers to these folders
 - Pro version:
   - Routes selection, stop and go and batch export
   - custom styles per scenario
@@ -49,6 +45,27 @@ SENSE outputs exactly is kept on the `legacy_checks` branch.
 | Project folders (CRS, layers, scenarios with their inputs and results) | ✅      |
 | Interface in English and French (others to come)                       | ✅      |
 | QGIS user interface (dock widget, one tab per step)                    | ✅      |
+
+## QGIS versions
+
+Tested on Windows 11 (QGIS standalone installers), 20/11/2026:
+
+| QGIS                   | Python / main libraries                               | Result |
+|------------------------|--------------------------------------------------------|--------|
+| 3.40.4 LTR             | 3.12, pandas 2.2, pyogrio 0.9, GDAL 3.10               | ✅ full: engine tests (43), interface checked, developed on this version |
+| 3.44.15 LTR            | 3.12, pandas 3.0, numpy 2.4, pyogrio 0.13, GDAL 3.13   | ✅ engine tests (43) and interface checked (headless), with the limit below |
+| 3.34.12                | 3.12, pandas 2.2, pyogrio 0.9                          | ✅ engine tests (43) and interface checked (headless) |
+| 3.28.11 and older      | pyogrio is not in the QGIS package                     | ❌ not supported: `pyogrio` is required |
+
+**QGIS 3.44.15 for Windows: GDAL cannot write Parquet files.** Writing a Parquet file with more than a few columns fails in
+this package ("Couldn't serialize thrift: Internal buffer size overflow", with `ogr2ogr` too: it is a defect of the
+package, not of the plugin). When it happens, the plugin writes the results as **GeoPackage files**
+(`<scenario>_sections.gpkg`...) instead of GeoParquet ones (`<scenario>_sections.parquet`...): same fields, same
+styles, a warning in the log. The results of the other versions are unchanged. The tests that write a Parquet input
+file are skipped there.
+
+The plugin needs `pandas`, `geopandas`, `pyogrio`, `shapely`, `scipy` and `matplotlib` (all in the QGIS packages of the
+versions above, see `requirements.txt`).
 
 ## Quick start
 

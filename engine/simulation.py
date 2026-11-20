@@ -237,6 +237,12 @@ class DynamicResult:
         return occupied[-1] * self.time_step if len(occupied) and not self.stuck else 0.0
 
     @property
+    def n_steps(self):
+        """Number of time steps of the dynamic table (``to_table``): the last step with people or flows, plus one"""
+        used = np.flatnonzero(((self.population.sum(axis=2) > cfg.EMPTY) | (self.flow.sum(axis=2) > cfg.EMPTY)).any(axis=1))
+        return int(used[-1]) + 1 if len(used) else 1
+
+    @property
     def peak_step(self):
         """Step with the largest population in the network (connectors excluded)."""
         return int(self.population[:, self.inner].sum(axis=(1, 2)).argmax())
@@ -270,7 +276,8 @@ class DynamicResult:
         queue = self.queue[:, self.inner].sum(axis=1)
         los = self.level_of_service()[:, self.inner]
         person_time = np.array([population[los == index].sum() for index in range(len(cfg.LOS_LABELS))])
-        summary = {'clearance_time': self.clearance_time, 'stuck': self.stuck, 'peak_time': self.peak_step * dt,
+        summary = {'n_steps': self.n_steps, 'clearance_time': self.clearance_time, 'stuck': self.stuck,
+                   'peak_time': self.peak_step * dt,
                    'peak_population': population.sum(axis=1).max(), 'max_queue': queue.max(),
                    'time_with_queue': (queue > cfg.OCCUPIED).sum() * dt}
         total = person_time.sum()

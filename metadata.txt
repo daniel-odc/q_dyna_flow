@@ -4,7 +4,7 @@
 
 [general]
 name=Q Dyna Flow
-qgisMinimumVersion=3.0
+qgisMinimumVersion=3.34
 description=Pedestrian and traffic dynamic modeling
 version=0.1
 author=OpenDC

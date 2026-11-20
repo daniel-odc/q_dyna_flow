@@ -40,8 +40,8 @@ if user != 'dmarin':
     run_tests = False
 
 author = "OpenDC"
-app_name = 'Q Dyna Flow'
-log_tag = 'Q Dyna Flow'     # tab of the QGIS log messages panel
+app_name = 'QDynaFlow'
+log_tag = 'QDynaFlow'     # tab of the QGIS log messages panel
 
 # # Default styles of the scenario layers (used when the layer has no .qml of its own) ----:
 dir_styles = join(path_plugin, 'styles')
@@ -85,7 +85,6 @@ path_icons = {
     'stop': join(dir_icons, 'stop-50.png'),
     'previous': join(dir_icons, 'previous-50.png'),
     'update': join(dir_icons, 'update-50.png'),
-    'zoom_in': join(dir_icons, 'zoom-in-50.png'),
     'zoom_in': join(dir_icons, 'zoom-in-50.png'),
 }
 icons = {}
