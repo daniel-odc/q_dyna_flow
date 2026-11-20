@@ -203,8 +203,19 @@ class Scenario:
                 self.load_sources()                 # no sources: error
             s = self.settings
             return Routes.compute(self.network, self.demand, self.speed_curves, s.split_coefficients,
-                                  self.manual_paths, algorithm=s.route_algorithm,
+                                  self.manual_paths if s.use_forced_routes else None, algorithm=s.route_algorithm,
                                   by_distance=s.shortest_by == 'distance', max_paths=s.max_paths)
+
+    def manual_routes(self):
+        """Routes of the manual paths (``Routes.manual_routes``: ``(nodes, sections)`` per row, ``None`` without route),
+        and the network they are on (built if needed); ([], None) without manual paths"""
+        if self.manual_paths is None or self.manual_paths.empty:
+            return [], None
+        if not self.refresh_sources() and self.network is None:
+            self.load_sources()
+        node_of = {od: i for i, od in enumerate(self.demand.ids)}
+        return Routes.manual_routes(self.network, node_of, self.network.sections[cfg.f_speed].to_numpy(float),
+                                    self.manual_paths), self.network
 
     def run(self, dynamic=True):
         """Route choice then, if ``dynamic``, dynamic assignment; returns :class:`Results`."""
@@ -261,6 +272,8 @@ class Scenario:
         manual = read(cfg.MANUAL_PATHS_FILE)
         if manual is not None:
             manual[cfg.f_via] = manual[cfg.f_via].map(lambda text: [tuple(p) for p in json.loads(text)])
+            manual[cfg.f_complete] = manual[cfg.f_complete].fillna(False).astype(bool) \
+                if cfg.f_complete in manual.columns else False
         flow_density = {int(p.stem.rsplit('_', 1)[1]): grid(p.name, float, float)
                         for p in folder.glob(cfg.FLOW_DENSITY_FILE.format('*'))}
         cars_columns = grid(cfg.FLOW_DENSITY_CARS_FILE, float, int)

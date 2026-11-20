@@ -25,7 +25,7 @@ from qgis.core import (NULL, Qgis, QgsCategorizedSymbolRenderer, QgsClassificati
                        QgsRuleBasedLabeling, QgsSimpleLineSymbolLayer, QgsSimpleMarkerSymbolLayer,
                        QgsRendererCategory, QgsSingleSymbolRenderer, QgsLayerTreeGroup)
 from qgis.gui import QgsMapToolEmitPoint
-from qgis.PyQt.QtCore import QDateTime, Qt, QVariant
+from qgis.PyQt.QtCore import QDateTime, pyqtSignal, Qt, QVariant
 from qgis.PyQt.QtGui import QColor
 
 from .engine import config as cfg
@@ -109,7 +109,11 @@ def add_layer(layer, kind):
     project.addMapLayer(layer, False)
     name = str(plugin_settings.get('layer_group')).strip() or plugin_settings.DEFAULTS['layer_group']
     group = _group(_group(project.layerTreeRoot(), name), kind)
-    group.insertLayer(0, layer)
+    node = group.insertLayer(0, layer)
+    parent = node                                       # the layer is ticked, with its groups: it is added to be seen
+    while parent is not None and parent is not project.layerTreeRoot():
+        parent.setItemVisibilityChecked(True)
+        parent = parent.parent()
     return layer
 
 
@@ -157,16 +161,30 @@ def network_layers(folder):
     return project_layers(folder, QgsWkbTypes.LineGeometry)
 
 
+def make_visible(layer):
+    """A layer of the project ticked in the layers panel, with its groups: what an action of the plugin shows on the map
+    is always in view (a layer not in the project is added to it, in the group of the plugin)"""
+    if layer is None:
+        return
+    root = QgsProject.instance().layerTreeRoot()
+    node = root.findLayer(layer.id())
+    if node is None:
+        add_layer(layer, INPUTS)
+        node = root.findLayer(layer.id())
+    parent = node
+    while parent is not None and parent is not root:
+        parent.setItemVisibilityChecked(True)
+        parent = parent.parent()
+
+
 def tick_only(layer, others):
-    """Ticks `layer` (if any) in the layers panel and unticks the `others`"""
+    """Ticks `layer` (if any) in the layers panel, with its groups, and unticks the `others`"""
     root = QgsProject.instance().layerTreeRoot()
     for other in others:
         node = root.findLayer(other.id())
         if node is not None and (layer is None or other.id() != layer.id()):
             node.setItemVisibilityChecked(False)
-    node = root.findLayer(layer.id()) if layer is not None else None
-    if node is not None:
-        node.setItemVisibilityChecked(True)
+    make_visible(layer)
 
 
 def show_only(layer, others, canvas):
@@ -652,8 +670,10 @@ def set_temporal(layer, canvas, time_step, duration):
 class PointPicker(QgsMapToolEmitPoint):
     """
     Map tool calling `callback(x, y)` with the clicked point in the given CRS (map CRS if None).
-    `deactivated` is emitted when another map tool is selected.
+    `deactivated` is emitted when another map tool is selected; `finished(True)` when the right button is clicked (the
+    user is done), `finished(False)` when Escape is pressed (cancelled).
     """
+    finished = pyqtSignal(bool)
 
     def __init__(self, canvas, crs, callback):
         super().__init__(canvas)
@@ -664,5 +684,15 @@ class PointPicker(QgsMapToolEmitPoint):
         self.canvasClicked.connect(self._clicked)
 
     def _clicked(self, point, button):
+        if button == Qt.RightButton:
+            self.finished.emit(True)
+            return
         point = self.transform.transform(point)
         self.callback(point.x(), point.y())
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key_Escape:
+            event.accept()
+            self.finished.emit(False)
+        else:
+            super().keyPressEvent(event)

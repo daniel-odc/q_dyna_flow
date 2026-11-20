@@ -46,6 +46,7 @@ log_tag = 'QDynaFlow'     # tab of the QGIS log messages panel
 # # Default styles of the scenario layers (used when the layer has no .qml of its own) ----:
 dir_styles = join(path_plugin, 'styles')
 styles = {'network': join(dir_styles, 'network.qml'), 'network_cars': join(dir_styles, 'network_cars.qml'),
+          'manual_path': join(dir_styles, 'manual_path.qml'), 'manual_route': join(dir_styles, 'manual_route.qml'),
           'od_nodes': join(dir_styles, 'od_nodes.qml'),
           'static': join(dir_styles, 'static.qml'), 'static_per_direction': join(dir_styles, 'static_per_direction.qml')}
 # #     network attributes shown on the map (Network tab): symbology only, classes computed from the layer values
@@ -78,7 +79,9 @@ path_icons = {
     'settings': join(dir_icons, 'settings-50.png'),
     'remove': join(dir_icons, 'remove-48.png'),
     'rename': join(dir_icons, 'fix-50.png'),
-    'run': join(dir_icons, 'next-50.png'),
+    'run': join(dir_icons, 'run-50.png'),
+    'stormy': join(dir_icons, 'odc-stormy-favicon.png'),
+    'move_up': join(dir_icons, 'move-up-row-50.png'),
     'next': join(dir_icons, 'next-50.png'),
     'play': join(dir_icons, 'play-50.png'),
     'restart': join(dir_icons, 'restart-50.png'),

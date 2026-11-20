@@ -6,44 +6,134 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>400</width>
-    <height>600</height>
+    <width>420</width>
+    <height>700</height>
    </rect>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QLabel" name="labelAlgorithm">
-     <property name="styleSheet">
-      <string notr="true">color: grey</string>
-     </property>
-     <property name="wordWrap">
-      <bool>true</bool>
-     </property>
-    </widget>
+    <layout class="QHBoxLayout" name="layoutTop">
+     <item>
+      <widget class="QLabel" name="labelAlgorithm">
+       <property name="styleSheet">
+        <string notr="true">color: grey</string>
+       </property>
+       <property name="wordWrap">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QToolButton" name="toolHelp">
+       <property name="toolTip">
+        <string>Help on the routes</string>
+       </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
-    <widget class="QGroupBox" name="groupManual">
+    <widget class="QGroupBox" name="groupCurrent">
      <property name="title">
-      <string>Manual paths</string>
+      <string>Current routes</string>
      </property>
-     <layout class="QVBoxLayout" name="layoutManual">
+     <property name="toolTip">
+      <string>The routes of the route choice: compute them, then browse the OD pairs on the map</string>
+     </property>
+     <layout class="QVBoxLayout" name="layoutCurrent">
       <item>
-       <layout class="QHBoxLayout" name="layoutPick">
+       <layout class="QHBoxLayout" name="layoutCompute">
         <item>
-         <widget class="QPushButton" name="pushPick">
+         <widget class="QPushButton" name="pushCompute">
           <property name="text">
-           <string>Pick via points on the map</string>
-          </property>
-          <property name="checkable">
-           <bool>true</bool>
+           <string>Compute routes</string>
           </property>
           <property name="toolTip">
-           <string>Click on the map to add points the selected manual path goes through</string>
+           <string>Run the route choice and show the routes on the map</string>
           </property>
          </widget>
         </item>
         <item>
-         <spacer name="horizontalSpacer">
+         <widget class="QLabel" name="labelInfo">
+          <property name="textInteractionFlags">
+           <set>Qt::TextSelectableByMouse</set>
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QVBoxLayout" name="layoutPairs"/>
+      </item>
+      <item>
+       <widget class="QTableWidget" name="tablePaths">
+        <property name="toolTip">
+         <string>Paths of the route choice: select a row to show the routes of its OD pair on the map</string>
+        </property>
+        <property name="selectionBehavior">
+         <enum>QAbstractItemView::SelectRows</enum>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>160</height>
+         </size>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupForced">
+     <property name="title">
+      <string>Forced routes</string>
+     </property>
+     <property name="toolTip">
+      <string>Paths forced through points: they replace the paths of the algorithm for their OD pair</string>
+     </property>
+     <layout class="QVBoxLayout" name="layoutForced">
+      <item>
+       <layout class="QHBoxLayout" name="layoutForcedButtons">
+        <item>
+         <widget class="QToolButton" name="pushAdd">
+          <property name="toolTip">
+           <string>Add a forced path (for the OD pair shown above, else for the first OD pair)</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QToolButton" name="pushRemove">
+          <property name="toolTip">
+           <string>Remove the selected forced path</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QToolButton" name="pushPrevious">
+          <property name="toolTip">
+           <string>Previous forced path</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QToolButton" name="pushNext">
+          <property name="toolTip">
+           <string>Next forced path</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelForced"/>
+        </item>
+        <item>
+         <spacer name="spacerForced">
           <property name="orientation">
            <enum>Qt::Horizontal</enum>
           </property>
@@ -57,41 +147,23 @@
         </item>
        </layout>
       </item>
+      <item>
+       <layout class="QVBoxLayout" name="layoutTable"/>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelHint">
+        <property name="styleSheet">
+         <string notr="true">color: #1f77b4</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QVBoxLayout" name="layoutWarnings"/>
+      </item>
      </layout>
-    </widget>
-   </item>
-   <item>
-    <layout class="QHBoxLayout" name="layoutCompute">
-     <item>
-      <widget class="QPushButton" name="pushCompute">
-       <property name="text">
-        <string>Compute routes</string>
-       </property>
-       <property name="toolTip">
-        <string>Run the route choice and show the routes on the map</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLabel" name="labelInfo">
-       <property name="textInteractionFlags">
-        <set>Qt::TextSelectableByMouse</set>
-       </property>
-       <property name="text">
-        <string/>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item>
-    <widget class="QTableWidget" name="tablePaths">
-     <property name="toolTip">
-      <string>Paths of the route choice: select rows to select the routes on the map</string>
-     </property>
-     <property name="selectionBehavior">
-      <enum>QAbstractItemView::SelectRows</enum>
-     </property>
     </widget>
    </item>
   </layout>

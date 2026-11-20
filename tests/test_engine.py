@@ -17,6 +17,7 @@ from q_dyna_flow.engine import (Demand, InputDataError, Network, NoRouteError, N
                                 Scenario, Settings,
                                 SimulationTimeTooShortError, config as cfg)
 from q_dyna_flow.engine import checks, translation, units
+from q_dyna_flow.engine.routes import Routes
 from q_dyna_flow.engine.network import check_crs, crs_name
 
 
@@ -253,6 +254,62 @@ class RoutesTest(unittest.TestCase):
         s.manual_paths = pd.DataFrame({cfg.f_origin: [1], cfg.f_destination: [2], cfg.f_share: [1.0],
                                        cfg.f_profile: [0], cfg.f_via: [[(5.0, 4.0)]]})
         self.assertEqual(s.route_choice().paths[cfg.f_sections][0], [0, 1])
+
+    def test_manual_path_complete_share_and_routes(self):
+        s = two_routes()
+        manual = pd.DataFrame({cfg.f_origin: [1], cfg.f_destination: [2], cfg.f_share: [0.6], cfg.f_profile: [0],
+                               cfg.f_via: [[(5.0, 4.0)]], cfg.f_complete: [False]})
+        s.manual_paths = manual
+        paths = s.route_choice().paths                                    # the manual path replaces the paths of the pair
+        self.assertEqual([(p[cfg.f_sections], round(p[cfg.f_share], 3)) for _, p in paths.iterrows()], [([0, 1], 0.6)])
+        s.manual_paths = manual.assign(**{cfg.f_complete: [True]})        # the missing 40 % take the path of the algorithm
+        paths = s.route_choice().paths.sort_values(cfg.f_share, ignore_index=True)
+        self.assertEqual([(p[cfg.f_sections], round(p[cfg.f_share], 3)) for _, p in paths.iterrows()],
+                         [([2], 0.4), ([0, 1], 0.6)])
+        self.assertAlmostEqual(paths[cfg.f_share].sum(), 1.0)
+        routes, network_ = s.manual_routes()
+        self.assertEqual(routes[0][1], [0, 1])
+        line = Routes.route_line(network_, *routes[0])
+        self.assertEqual(list(line.coords), [(0.0, 0.0), (5.0, 4.0), (10.0, 0.0)])
+        # a path with the origin and the destination swapped goes the other way along the same sections
+        back = s.manual_paths.assign(**{cfg.f_origin: [2], cfg.f_destination: [1]})
+        node_of = {1: 0, 2: 1}
+        reverse = Routes.manual_routes(network_, node_of, network_.sections[cfg.f_speed].to_numpy(float), back)
+        self.assertEqual(reverse[0][1], [1, 0])
+        with tempfile.TemporaryDirectory() as tmp:                       # saved and read again, with the column
+            s.save(tmp)
+            self.assertTrue(Scenario.load(tmp, build_network=False).manual_paths[cfg.f_complete].iloc[0])
+            old = pd.read_csv(Path(tmp) / cfg.MANUAL_PATHS_FILE).drop(columns=cfg.f_complete)       # an older file
+            old.to_csv(Path(tmp) / cfg.MANUAL_PATHS_FILE, index=False)
+            self.assertFalse(Scenario.load(tmp, build_network=False).manual_paths[cfg.f_complete].iloc[0])
+
+    def test_use_forced_routes_setting_and_u_turns(self):
+        s = two_routes()
+        s.manual_paths = pd.DataFrame({cfg.f_origin: [1], cfg.f_destination: [2], cfg.f_share: [1.0],
+                                       cfg.f_profile: [0], cfg.f_via: [[(5.0, 4.0)]]})
+        self.assertEqual(s.settings.use_forced_routes, True)                       # the default: as before
+        self.assertEqual(s.route_choice().paths[cfg.f_sections][0], [0, 1])
+        s.settings = s.settings.replace(use_forced_routes=False)                  # the algorithm only
+        self.assertEqual(s.route_choice().paths[cfg.f_sections][0], [2])
+        with tempfile.TemporaryDirectory() as tmp:                                # saved with the scenario
+            s.save(tmp)
+            self.assertFalse(Scenario.load(tmp, build_network=False).settings.use_forced_routes)
+        self.assertEqual(Routes.repeated_sections([3, 5, 3, 7, 5]), [3, 5])         # a U-turn: a section twice
+        self.assertEqual(Routes.repeated_sections([1, 2, 3]), [])
+
+    def test_manual_path_without_route(self):
+        lines, points = [[(0, 0), (10, 0)], [(20, 0), (30, 0)]], [(0, 0), (10, 0), (30, 0)]
+        matrix = pd.DataFrame([[0.0, 1.0, 0.0], [0, 0, 0], [0, 0, 0]], index=[1, 2, 3], columns=[1, 2, 3])
+        s = Scenario('gap', network=network(lines, points), demand=Demand(od_nodes(points), matrix,
+                                                                         pd.DataFrame([[1.0]], columns=[0.0])))
+        s.manual_paths = pd.DataFrame({cfg.f_origin: [1, 1, 9], cfg.f_destination: [2, 3, 2], cfg.f_share: [1.0] * 3,
+                                       cfg.f_profile: [0] * 3, cfg.f_via: [[], [], []]})
+        routes, _ = s.manual_routes()
+        self.assertIsNotNone(routes[0])
+        self.assertIsNone(routes[1])                                      # OD 3 is not connected
+        self.assertIsNone(routes[2])                                      # OD 9 is not an OD node
+        with self.assertRaises(NoRouteError):
+            s.route_choice()
 
     def test_no_route(self):
         lines, points = [[(0, 0), (10, 0)], [(20, 0), (30, 0)]], [(0, 0), (10, 0), (30, 0)]

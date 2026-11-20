@@ -226,6 +226,14 @@ def set_enabled(widgets, enabled, reason=''):
         widget.setToolTip(base if enabled or not reason else f'{reason}\n{base}' if base else reason)
 
 
+def shrink_buttons(widget):
+    """The push buttons of a widget as narrow as their text (and icon) needs, not stretched by their layout"""
+    for button in widget.findChildren(QtWidgets.QPushButton):
+        policy = button.sizePolicy()
+        policy.setHorizontalPolicy(QtWidgets.QSizePolicy.Maximum)
+        button.setSizePolicy(policy)
+
+
 def read_only(item):
     item.setFlags(item.flags() & ~Qt.ItemIsEditable)
     return item

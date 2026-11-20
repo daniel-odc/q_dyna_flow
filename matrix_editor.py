@@ -93,6 +93,7 @@ class MatrixEditor(QtWidgets.QWidget):
     def __init__(self, parent=None, zoom_to=None):
         super().__init__(parent)
         uic.loadUi(UI_PATH, self)
+        uiu.shrink_buttons(self)
 
         # # Attributes:
         self.demand, self.scenario_type = None, cfg.k_ped

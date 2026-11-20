@@ -385,6 +385,7 @@ class TabNetwork(TabBase):
             if not quiet:
                 uiu.report(tr('The network layer of the scenario is not found.'), 'error')
             return
+        ql.make_visible(layer)
         if field == RAW_STYLE:
             ql.apply_base_style(layer, self._network_style)
             message = ''

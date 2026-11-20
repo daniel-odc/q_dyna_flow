@@ -31,6 +31,7 @@ class TabBase(QtWidgets.QWidget):
     def __init__(self, parent=None):
         super().__init__()
         uic.loadUi(join(zd.path_ui, self.UI_FILE), self)
+        uiu.shrink_buttons(self)
         self._parent = parent
 
     @property

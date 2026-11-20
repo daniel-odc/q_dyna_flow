@@ -91,6 +91,7 @@ class TabDemand(TabBase):
             if not quiet:
                 uiu.report(tr('The OD-node layer of the scenario is not found.'), 'error')
             return
+        ql.make_visible(layer)
         kind = button.property('kind')
         try:
             if kind == RAW_STYLE:
@@ -207,6 +208,7 @@ class TabDemand(TabBase):
         layer = ql.load_layer(source, zd.styles['od_nodes']) if source else None
         if layer is None:
             return tr('The OD-node layer of the scenario is not found.')
+        ql.make_visible(layer)
         field = self.scenario.sources.get(cfg.k_od_id_field) or cfg.f_od_id
         request = QgsFeatureRequest().setFilterExpression(f'{QgsExpression.quotedColumnRef(field)} = {int(od_id)}')
         feature = next(layer.getFeatures(request), None)

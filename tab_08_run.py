@@ -100,6 +100,7 @@ class TabRun(TabBase):
         self.spinMaxPaths.valueChanged.connect(self._max_paths_changed)
         self.tableSplit.itemChanged.connect(self._split_changed)
         self.pushScaleSplit.clicked.connect(self._scale_split)
+        self.checkForced.toggled.connect(self._forced_toggled)
         self.timeStep.editingFinished.connect(self._update_dynamic)
         self.timeMax.editingFinished.connect(self._update_dynamic)
         self.pushSettings.clicked.connect(self._open_settings)
@@ -119,6 +120,9 @@ class TabRun(TabBase):
     def _replace_settings(self, **changes):
         self.scenario.settings = self.scenario.settings.replace(**changes)
         self.save()
+        routes = self._parent.tabs.get('routes')
+        if routes is not None:                  # the Routes tab shows the route choice algorithm
+            routes.show_algorithm()
 
     def _algorithm_changed(self):
         """Route choice algorithm: the options of the algorithm shown; multi-paths: at least 2 paths"""
@@ -189,10 +193,19 @@ class TabRun(TabBase):
                       ).format(name=scenario.name, total=f'{sum(s.split_coefficients) * 100:.2f}'.rstrip('0').rstrip('.'))
         return None
 
+    def _forced_toggled(self, checked):
+        """Forced routes used by the assignment or not"""
+        if self._filling or self.scenario is None:
+            return
+        self._replace_settings(use_forced_routes=checked)
+
     def _show_static(self):
         """Static parameters of the scenario: options of the algorithm chosen"""
         s = self.scenario.settings
         self._filling = True
+        forced = self.scenario.manual_paths is not None and len(self.scenario.manual_paths) > 0
+        self.checkForced.setVisible(forced)                         # only if forced routes are defined (Routes tab)
+        self.checkForced.setChecked(s.use_forced_routes)
         self.comboAlgorithm.setCurrentIndex(max(self.comboAlgorithm.findData(s.route_algorithm), 0))
         (self.radioDistance if s.shortest_by == 'distance' else self.radioTime).setChecked(True)
         multi = s.route_algorithm == 'multi_paths'

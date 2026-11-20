@@ -100,26 +100,87 @@ class Routes:
         return sum(self.no_route.values()) + sum(self.same_od.values())
 
     @staticmethod
-    def _manual(paths, manual_paths, network, node_of, free_speed, pairs):
-        """Replace the paths of the OD pairs having a manual path (legs follow free-speed shortest paths)."""
+    def manual_routes(network, node_of, free_speed, manual_paths):
+        """
+        Routes forced through points: for each row of ``manual_paths`` (``cfg.f_origin``, ``f_destination``, ``f_via``),
+        ``(nodes, sections)`` of the path from its origin to its destination through the via points (each taken to the
+        nearest node of the network); the legs follow free-speed shortest paths. ``None`` for a row without route (an OD
+        id that is not an OD node, a leg that cannot be travelled).
+        """
         nearest = cKDTree(shapely.get_coordinates(network.nodes.geometry.values))
-        rows = []
+        chains = []
         for manual in manual_paths.to_dict('records'):
             o, d = manual[cfg.f_origin], manual[cfg.f_destination]
-            chain = [node_of[o], *nearest.query(np.reshape(manual[cfg.f_via], (-1, 2)))[1], node_of[d]]
-            trees, section_of = network.shortest_path_trees(free_speed, sorted(set(chain[:-1])))
-            nodes, route = [chain[0]], []
-            for start, end in zip(chain, chain[1:]):
+            if o not in node_of or d not in node_of:
+                chains.append(None)
+                continue
+            via = np.reshape(manual[cfg.f_via], (-1, 2))
+            chains.append([node_of[o], *(nearest.query(via)[1] if len(via) else []), node_of[d]])
+        starts = sorted({node for chain in chains if chain for node in chain[:-1]})
+        trees, section_of = network.shortest_path_trees(free_speed, starts) if starts else ({}, {})
+        routes = []
+        for chain in chains:
+            nodes, route = (chain[:1] if chain else []), []
+            for start, end in zip(chain or [], (chain or [])[1:]):
                 leg = network.path(trees[start], section_of, start, end)
                 if leg is None:
-                    raise NoRouteError([(o, d)])
+                    nodes = None
+                    break
                 nodes, route = nodes + leg[0][1:], route + leg[1]
-            demand = pairs[cfg.f_demand].get((o, d), 0.0)
-            rows.append({cfg.f_origin: o, cfg.f_destination: d, cfg.f_demand: demand, cfg.f_share: manual[cfg.f_share],
-                         cfg.f_profile: manual[cfg.f_profile], cfg.f_nodes: nodes, cfg.f_sections: route})
-        replaced = pd.MultiIndex.from_frame(paths[[cfg.f_origin, cfg.f_destination]]).isin(
-            list(zip(manual_paths[cfg.f_origin], manual_paths[cfg.f_destination])))
-        return pd.concat([paths[~replaced], pd.DataFrame(rows)], ignore_index=True)
+            routes.append((nodes, route) if chain and nodes is not None else None)
+        return routes
+
+    @staticmethod
+    def repeated_sections(sections):
+        """Sections a path goes through more than once (a U-turn, a loop): the paths may not (the simulation tracks a path
+        once in each cell)"""
+        seen, repeated = set(), []
+        for section in sections:
+            if section in seen and section not in repeated:
+                repeated.append(section)
+            seen.add(section)
+        return repeated
+
+    @staticmethod
+    def route_line(network, nodes, sections):
+        """Line of a route (nodes, sections), from its first node to its last one"""
+        geometry = network.sections.geometry.to_numpy()
+        node_from = network.sections[cfg.f_node_from].to_numpy()
+        directions = np.where(node_from[sections] == np.asarray(nodes[:-1]), 1, 2)
+        return shapely.line_merge(shapely.MultiLineString(
+            [geometry[s] if d == 1 else geometry[s].reverse() for s, d in zip(sections, directions)]), directed=True)
+
+    @staticmethod
+    def _manual(paths, manual_paths, network, node_of, free_speed, pairs):
+        """
+        Replace the paths of the OD pairs having a manual path (legs follow free-speed shortest paths). With the column
+        ``cfg.f_complete`` ticked for an OD pair, the share its manual paths leave to 100 % (the sum of their shares may
+        be smaller) is taken by the paths of the algorithm of the pair, in the proportions of their own shares.
+        """
+        routes = Routes.manual_routes(network, node_of, free_speed, manual_paths)
+        missing = [(o, d) for (o, d), route in zip(zip(manual_paths[cfg.f_origin], manual_paths[cfg.f_destination]), routes)
+                   if route is None]
+        if missing:
+            raise NoRouteError(list(dict.fromkeys(missing)))
+        rows = []
+        for manual, (nodes, route) in zip(manual_paths.to_dict('records'), routes):
+            o, d = manual[cfg.f_origin], manual[cfg.f_destination]
+            rows.append({cfg.f_origin: o, cfg.f_destination: d, cfg.f_demand: pairs[cfg.f_demand].get((o, d), 0.0),
+                         cfg.f_share: manual[cfg.f_share], cfg.f_profile: manual[cfg.f_profile],
+                         cfg.f_nodes: nodes, cfg.f_sections: route})
+        key = pd.MultiIndex.from_frame(paths[[cfg.f_origin, cfg.f_destination]])
+        forced = list(zip(manual_paths[cfg.f_origin], manual_paths[cfg.f_destination]))
+        replaced = key.isin(forced)
+        completed = []
+        if cfg.f_complete in manual_paths.columns:
+            ticked = manual_paths[manual_paths[cfg.f_complete].fillna(False).astype(bool)]
+            shares = manual_paths.groupby([cfg.f_origin, cfg.f_destination])[cfg.f_share].sum()
+            for pair in dict.fromkeys(zip(ticked[cfg.f_origin], ticked[cfg.f_destination])):
+                left = 1.0 - float(shares[pair])
+                algorithm = paths[key.isin([pair])]
+                if left > 1e-9 and len(algorithm):
+                    completed.append(algorithm.assign(**{cfg.f_share: algorithm[cfg.f_share] * left}))
+        return pd.concat([paths[~replaced], *completed, pd.DataFrame(rows)], ignore_index=True)
 
     def _complete(self):
         """Directions, lengths and travel times of the paths; static assignment of the sections."""

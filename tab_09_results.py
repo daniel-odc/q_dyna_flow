@@ -21,6 +21,7 @@ from qgis.PyQt.QtWidgets import (QApplication, QButtonGroup, QComboBox, QComplet
 
 from .engine import config as cfg, units
 from .help_dialog import HelpDialog
+from .pair_browser import PairBrowser, show_pair_routes
 from .results_widgets import VIDEO_FRAME, DynamicTable, MapTimeLabel, SeriesChart
 from .tab_00_base import TabBase
 from .video_settings import VideoSettings
@@ -80,7 +81,6 @@ class TabResults(TabBase):
 
         # # Attributes:
         self._shown_for = None                  # scenario of the outputs shown
-        self._pairs = []                        # sorted (origin, destination) of the routes of the scenario
         self._pair_paths = {}                   # {(origin, destination): number of paths}
         self._pair_volume = {}                  # {(origin, destination): people of the OD pair}
         self._helps = {}                        # {group box: its help button}
@@ -92,11 +92,8 @@ class TabResults(TabBase):
         self._watched = set()                   # ids of the layers whose selection updates the chart
         self._series_for = None                 # scenario type of the outputs list
         self._pairs_of = None                   # (scenario name, modification time of its routes) of the pairs
-        self._pair = None                       # OD pair shown on the map
 
         # # UI widgets:
-        self.pushPrevious.setIcon(QIcon(zd.icons['previous']))
-        self.pushNext.setIcon(QIcon(zd.icons['next']))
         self.pushZoom.setIcon(QIcon(zd.icons['zoom_in']))
         self.pushVideoPrevious.setIcon(QIcon(zd.icons['previous']))
         self.pushVideoNext.setIcon(QIcon(zd.icons['next']))
@@ -115,9 +112,6 @@ class TabResults(TabBase):
         self.time_label = MapTimeLabel(self.iface.mapCanvas())
         self.chart = SeriesChart(self.widgetChart)
         self.layoutChart.addWidget(self.chart)
-        for button in (self.pushPrevious, self.pushNext):
-            button.setIconSize(QSize(24, 24))
-            button.setAutoRaise(True)
         self._add_help(self.groupStatic, 'results_static', tr('Static outputs'),
                        tr('Help on the static outputs'))
         self._add_help(self.groupDynamic, 'results_dynamic', tr('Dynamic outputs'),
@@ -128,12 +122,8 @@ class TabResults(TabBase):
             radio.setProperty('output', output)
             self.outputs.addButton(radio)
         self.groupRoutes.hide()                 # shown with the Routes output
-        for combo in (self.comboOrigin, self.comboDestination):      # searchable lists
-            combo.setEditable(True)
-            combo.setInsertPolicy(QComboBox.NoInsert)
-            combo.completer().setFilterMode(Qt.MatchContains)
-            combo.completer().setCompletionMode(QCompleter.PopupCompletion)
-            combo.lineEdit().setPlaceholderText(tr('Search...'))
+        self.pairs = PairBrowser()              # routes of an OD pair: search, previous / next
+        self.layoutRoutes.addWidget(self.pairs)
 
         # # Connect to actions:
         self.pushZoom.clicked.connect(self._zoom)
@@ -150,10 +140,7 @@ class TabResults(TabBase):
         self.toolVideoSettings.clicked.connect(self._video_settings)
         self.listSeriesOutputs.itemChanged.connect(lambda _: self._update_chart())
         self.outputs.buttonClicked.connect(self._show_output)
-        self.comboOrigin.activated.connect(self._origin_chosen)
-        self.comboDestination.activated.connect(self._destination_chosen)
-        self.pushPrevious.clicked.connect(lambda: self._browse(-1))
-        self.pushNext.clicked.connect(lambda: self._browse(1))
+        self.pairs.chosen.connect(lambda origin, destination: self._show_pair((origin, destination)))
 
     # # Help buttons (top right of the frames, enabled even if the frame is not) -------------------------------------
     def _add_help(self, group, topic, title, tooltip):
@@ -569,7 +556,7 @@ class TabResults(TabBase):
         """OD pairs of the routes of the current scenario (read again when the file changed)"""
         path = self.project.result_path(self.scenario.name, cfg.l_routes) if self.scenario is not None else None
         if path is None or not path.is_file():
-            self._pairs, self._pair_paths, self._pair_volume, self._pairs_of = [], {}, {}, None
+            self._pair_paths, self._pair_volume, self._pairs_of = {}, {}, None
             return
         stamp = (self.scenario.name, path.stat().st_mtime_ns)
         if self._pairs_of == stamp:
@@ -579,73 +566,21 @@ class TabResults(TabBase):
                 cfg.f_origin, cfg.f_destination, cfg.f_demand, cfg.f_share])
         except (pyogrio.errors.DataSourceError, pyogrio.errors.DataLayerError, ValueError) as error:
             uiu.report(tr('Routes not read: {error}').format(error=error), 'error')
-            self._pairs, self._pair_paths, self._pair_volume, self._pairs_of = [], {}, {}, None
+            self._pair_paths, self._pair_volume, self._pairs_of = {}, {}, None
             return
         frame['volume'] = frame[cfg.f_demand] * frame[cfg.f_share]
         grouped = frame.groupby([cfg.f_origin, cfg.f_destination])
         counts, volumes = grouped.size(), grouped['volume'].sum()
         self._pair_paths = {(int(o), int(d)): int(n) for (o, d), n in counts.items()}
         self._pair_volume = {(int(o), int(d)): float(v) for (o, d), v in volumes.items()}
-        self._pairs = sorted(self._pair_paths)
         self._pairs_of = stamp
-
-    def _fill_origins(self):
-        origins = sorted({origin for origin, _ in self._pairs})
-        self.comboOrigin.blockSignals(True)
-        self.comboOrigin.clear()
-        for origin in origins:
-            self.comboOrigin.addItem(str(origin), origin)
-        self.comboOrigin.setCurrentIndex(-1)
-        self.comboOrigin.blockSignals(False)
-        self._fill_destinations(None)
-
-    def _fill_destinations(self, origin):
-        """Destinations of the OD pairs of an origin (none if no origin)"""
-        self.comboDestination.blockSignals(True)
-        self.comboDestination.clear()
-        for destination in sorted({d for o, d in self._pairs if o == origin}):
-            self.comboDestination.addItem(str(destination), destination)
-        self.comboDestination.setCurrentIndex(-1)
-        self.comboDestination.blockSignals(False)
-
-    def _origin_chosen(self, *_):
-        """Origin chosen: its first destination shown"""
-        origin = self.comboOrigin.currentData()
-        if origin is None:
-            return
-        self._fill_destinations(origin)
-        self.comboDestination.setCurrentIndex(0)
-        self._show_pair((origin, self.comboDestination.currentData()))
-
-    def _destination_chosen(self, *_):
-        origin, destination = self.comboOrigin.currentData(), self.comboDestination.currentData()
-        if origin is not None and destination is not None:
-            self._show_pair((origin, destination))
-
-    def _browse(self, step):
-        """Previous / next OD pair (cyclic)"""
-        if not self._pairs:
-            return
-        index = self._pairs.index(self._pair) + step if self._pair in self._pairs else 0 if step > 0 else -1
-        self._select_pair(self._pairs[index % len(self._pairs)])
-
-    def _select_pair(self, pair):
-        """Origin and destination shown in the search boxes, routes of the pair on the map"""
-        self.comboOrigin.blockSignals(True)
-        self.comboOrigin.setCurrentIndex(self.comboOrigin.findData(pair[0]))
-        self.comboOrigin.blockSignals(False)
-        self._fill_destinations(pair[0])
-        self.comboDestination.blockSignals(True)
-        self.comboDestination.setCurrentIndex(self.comboDestination.findData(pair[1]))
-        self.comboDestination.blockSignals(False)
-        self._show_pair(pair)
 
     def _show_routes(self):
         """Routes output: the routes of the OD pair shown (the first one if none yet) alone on the map"""
-        if self._pair is None and self._pairs:
-            self._select_pair(self._pairs[0])
-        elif self._pair is not None:
-            self._select_pair(self._pair)
+        if self.pairs.pair is None and self.pairs.pairs:
+            self.pairs.select(self.pairs.pairs[0])
+        elif self.pairs.pair is not None:
+            self.pairs.select(self.pairs.pair)
 
     def _show_pair(self, pair):
         """Routes of an OD pair alone on the map, zoomed to"""
@@ -657,23 +592,15 @@ class TabResults(TabBase):
         if layer is None:
             uiu.report(tr('The routes layer of the scenario is not found: run the scenario.'), 'error')
             return
-        if not layer.customProperty(STYLED_PROPERTY):          # red arrows, the people of each path as label
-            unit = units.unit_text(cfg.f_static, self.scenario.type)
-            volume = f'format_number({QgsExpression.quotedColumnRef(cfg.f_demand)} * ' \
-                     f'{QgsExpression.quotedColumnRef(cfg.f_share)}, 0)'
-            ql.style_routes(layer)
-            ql.label_values(layer, volume + (f' || {QgsExpression.quotedString(" " + unit)}' if unit else ''))
-            layer.setCustomProperty(STYLED_PROPERTY, True)
-            layer.setCustomProperty(LAYER_PROPERTY, f'{self.scenario.name}|{cfg.l_routes}')
-        layer.setSubsetString(f'"{cfg.f_origin}" = {pair[0]} AND "{cfg.f_destination}" = {pair[1]}')
-        layer.updateExtents()
-        self._pair = pair
+        show_pair_routes(layer, pair, self.scenario.type)               # red arrows, the people of each path as label
+        layer.setCustomProperty(LAYER_PROPERTY, f'{self.scenario.name}|{cfg.l_routes}')
+        self.pairs.pair = pair
         self._tick(layer, ALL_KINDS)                                    # the zoom is left as it is
         self._video_hide()
         unit = units.unit_text(cfg.f_static, self.scenario.type)
-        self.labelPair.setText(tr('OD pair {index} of {count}: {people:,.0f} {unit}, {paths} path(s)').format(
-            index=self._pairs.index(pair) + 1, count=len(self._pairs), people=self._pair_volume[pair], unit=unit,
-            paths=self._pair_paths[pair]))
+        self.pairs.set_text(tr('OD pair {index} of {count}: {people:,.0f} {unit}, {paths} path(s)').format(
+            index=self.pairs.pairs.index(pair) + 1, count=len(self.pairs.pairs), people=self._pair_volume[pair],
+            unit=unit, paths=self._pair_paths[pair]))
 
     # # Refresh -----------------------------------------------------------------------
     def _reset_outputs(self):
@@ -691,11 +618,10 @@ class TabResults(TabBase):
 
     def _reset_ui(self):
         self._unload_table()
-        self._shown_for, self._pair, self._pairs_of = None, None, None
-        self._pairs, self._pair_paths, self._pair_volume = [], {}, {}
+        self._shown_for, self._pairs_of = None, None
+        self._pair_paths, self._pair_volume = {}, {}
         self._reset_outputs()
-        self._fill_origins()
-        self.labelPair.clear()
+        self.pairs.reset()
         self.labelState.clear()
         for label in (self.labelStaticWarning, self.labelDynamicWarning):
             label.hide()
@@ -742,11 +668,12 @@ class TabResults(TabBase):
         else:
             self.labelState.setText(tr('Results of scenario {name}:').format(name=name))
         if self._shown_for != name:             # another scenario: no output chosen yet
-            self._shown_for, self._pair, self._step = name, None, None
+            self._shown_for, self._step = name, None
+            self.pairs.pair = None
             self._unload_table()
             self._video_hide()
             self._reset_outputs()
-            self.labelPair.clear()
+            self.pairs.set_text('')
         if self._step is not None and self._video_layer() is None:     # video layer gone (scenario run again)
             self._step = None
             self._video_hide()
@@ -760,19 +687,10 @@ class TabResults(TabBase):
             if self._layer(kind) is None:
                 self._reset_outputs()
         self._read_pairs()
-        if self._pair not in self._pair_paths or self._layer(cfg.l_routes) is None:
-            self._pair = None
-            self.labelPair.clear()
-        self._fill_origins()
-        if self._pair is not None:
-            self.comboOrigin.blockSignals(True)
-            self.comboOrigin.setCurrentIndex(self.comboOrigin.findData(self._pair[0]))
-            self.comboOrigin.blockSignals(False)
-            self._fill_destinations(self._pair[0])
-            self.comboDestination.blockSignals(True)
-            self.comboDestination.setCurrentIndex(self.comboDestination.findData(self._pair[1]))
-            self.comboDestination.blockSignals(False)
-        uiu.set_enabled([self.pushPrevious, self.pushNext], bool(self._pairs), tr('No OD pair with a route.'))
+        if self.pairs.pair not in self._pair_paths or self._layer(cfg.l_routes) is None:
+            self.pairs.pair = None
+            self.pairs.set_text('')
+        self.pairs.set_pairs(self._pair_paths)
 
     def select(self, name):
         """Shows the outputs of the current scenario (after a run)"""

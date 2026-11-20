@@ -220,9 +220,14 @@ results.
    * **Dynamic behaviour**: flow / density curves (dynamic assignment, one table per section type);
      for the cars scenarios, ready-made curves (speed / density and flow / density, with their sources) are in
      `templates/curves/` (`cars` and `pedestrians`, each with `static` and `dynamic`): see *Cars: density curves* in `docs/model.md`;
-   * **Routes**: manual paths (via points typed as `x y; x y` or picked on the map with *Pick via points*), and
-     *Compute routes*, which runs the route choice with the algorithm chosen in the Run tab: the paths are
-     listed and drawn in a temporary layer; selecting rows selects the routes on the map. OD pairs without route (OD nodes not connected), and the demand from an OD node to
+   * **Routes** (help button: `docs/help/routes.md`): the route choice algorithm of the scenario, then *Current routes*
+     (*Compute routes* runs the route choice with the algorithm chosen in the Run tab: the paths are listed and drawn in a
+     temporary layer; search an OD pair, browse them with previous / next, or select a row of the table: its routes are
+     drawn on the map, as in the *Routes* output of the Results tab) and *Forced routes* (paths forced through via points,
+     replacing the paths of the algorithm for their OD pair: shown one by one on the map with previous / next or by clicking
+     their number; origin, destination and via points picked on the map with a right-click; share in %, profile chosen
+     among the profiles; warning boxes for the OD pairs whose shares do not sum to 100 %, with *Complete share on
+     shortest path* to give the missing share to the algorithm, and for the paths without route). OD pairs without route (OD nodes not connected), and the demand from an OD node to
    itself (diagonal of the OD matrix), are not assigned: a warning gives their number and people (pairs
    listed in the log), the run goes on with the other pairs, and the results show *OD pairs without
    route*, *OD pairs with the same origin and destination* and *People not assigned*. It fails only when

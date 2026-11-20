@@ -1,11 +1,13 @@
 # Q Dyna Flow
 
 ## TO DO
-
+- dyna style with dots moving
 - check if the curves are not inverted (speeds drops more for highway than local)
 - Warning inputs might have changed when they did not...
 - only number of paths in UI (force % in advanced settings)
 - compute automatically time step and simulation time (force it in advanced settings)
+- use parquet format for OD matrices and profiles for large models
+- Tests on OTO model
 - Create base models examples in France and UK
 - Documentation as github doc: help buttons open webpages
 - Make sure snapping is on when editing network

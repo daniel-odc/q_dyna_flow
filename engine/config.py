@@ -280,6 +280,7 @@ f_sections = 'sections'  # list of section indexes
 f_directions = 'directions'  # list: 1 = drawing direction of the section, 2 = opposite
 f_travel_time = 'travel_time'  # s, free flow, connector sections excluded
 f_via = 'via'  # manual paths: list of (x, y) points to go through
+f_complete = 'complete'  # manual paths: the share missing to 100 % of the OD pair takes the path of the algorithm
 
 # # Stop and go ----------------------------------------------------------------------------------
 f_start, f_end, f_stop, f_go = 'start', 'end', 'stop', 'go'  # s
@@ -415,6 +416,7 @@ class Settings:
     :param split_coefficients: multi-paths: demand shares assigned at each iteration (the first to the shortest
         path, the second to the next one...); their number is the max number of paths per OD pair.
     :param max_paths: equilibrium: max number of paths per OD pair.
+    :param use_forced_routes: the paths forced through points (manual paths of the scenario) are used by the assignment.
     :param node_tolerance: distance (m) under which section ends are the same node.
     :param simulation_time: maximum simulated time (s).
     :param time_step: time resolution (s); cells are ``free speed x time step`` long.
@@ -429,6 +431,7 @@ class Settings:
     shortest_by: str = 'time'
     split_coefficients: tuple = (1.0,)
     max_paths: int = 3
+    use_forced_routes: bool = True
     node_tolerance: float = 0.005
     simulation_time: float = 3600.0
     time_step: float = 1.0

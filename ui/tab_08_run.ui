@@ -222,6 +222,16 @@
         </layout>
        </widget>
       </item>
+      <item>
+       <widget class="QCheckBox" name="checkForced">
+        <property name="text">
+         <string>Use forced routes</string>
+        </property>
+        <property name="toolTip">
+         <string>The paths forced through points (Routes tab) replace the paths of the algorithm for their OD pair. Unticked: the algorithm only</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>

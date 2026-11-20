@@ -35,6 +35,7 @@ class LayerChoice(QtWidgets.QWidget):
     def __init__(self, kind, parent=None, options=(PROJECT, COPY, IMPORT, NEW)):
         super().__init__(parent)
         uic.loadUi(UI_PATH, self)
+        uiu.shrink_buttons(self)
 
         # # Attributes:
         self.kind = kind

@@ -4,6 +4,27 @@ One section per working day, the latest first.
 
 ## 20/11/2026
 
+- Push buttons are as narrow as their text needs (tabs and editors: `ui_utils.shrink_buttons`); *Show route(s) for:* on the
+  row of the OD pair boxes; the share of a forced path is shown as `70%` once edited.
+- Routes tab, second pass: the frames can be resized (splitter and spacer); *Show route(s) for:* before the OD pair search;
+  *Compute routes* has the `run-50.png` icon (so have the Run tab buttons); what an action shows on the map is always loaded
+  and ticked, with its groups (`qgis_layers.make_visible`: OD pair routes, forced paths, network and OD-node attributes,
+  results). Forced routes: icons in the right-click menu (`odc-stormy-favicon.png`, `remove-48.png`, `move-up-row-50.png`);
+  column *Demand* (OD matrix, read only; right-click *Update demand* makes it editable once and updates the OD matrix);
+  shares as `70%`; via points shown as `lat, lng` (WGS84; the points are kept in the CRS of the network and not changed
+  unless their text is edited); a click on a path shows its route and the other routes of its OD pair (50 % transparent,
+  labelled with their share, with the shortest path for the share missing when it is completed by the algorithm); a
+  warning box and, when a via point is picked, a message box when the via points make a path go back through a section
+  (U-turn, not allowed by the simulation). Run tab, *Static parameters*: tick box *Use forced routes* (shown when there
+  are forced paths; setting `use_forced_routes` of the scenario, ticked by default).
+- Routes tab: the route choice algorithm label follows the Run tab; help button; *Pick via points on the map* button removed
+  (the picking is a right-click action of the forced paths); frame *Current routes* with the OD pair browser of the Results
+  tab (`pair_browser.py`, now shared); frame *Forced routes*: previous / next and numbered rows show a forced path on the map
+  (origin, destination, via points with their order, route: `styles/manual_path.qml`, `manual_route.qml`), share in %, profile
+  list, right-click *Pick on map* (origin, destination, via), *Delete via points*, *Re-order via points*; warnings for the OD
+  pairs whose shares do not sum to 100 % (tick box *Complete share on shortest path*: the missing share takes the paths of the
+  algorithm; column `complete` of `manual_paths.csv`) and for the paths without route. Engine: `Routes.manual_routes`,
+  `Routes.route_line`, `Scenario.manual_routes`.
 - Selecting a scenario with results (Results tab on *Animated*) took about 4 s: the dynamic table (450 000 rows) was read
   whole by GDAL (3.4 s). Now the slider range comes from the summary of the run (`n_steps`, added to the summary; read
   once from the table for older results), the video reads the columns it needs (cell, time, density, population: 1 s, when

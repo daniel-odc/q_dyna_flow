@@ -84,6 +84,7 @@ class ProfilesEditor(QtWidgets.QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         uic.loadUi(UI_PATH, self)
+        uiu.shrink_buttons(self)
 
         # # Attributes:
         self.scenario = None
