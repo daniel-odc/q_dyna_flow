@@ -23,6 +23,7 @@ from .simulation import Simulation
 from .timing import timed
 from .translation import tr
 from . import units
+from ..stop_and_go.model import StopAndGo           # [stop and go]
 
 log = logging.getLogger(__name__)
 
@@ -59,6 +60,7 @@ class Scenario:
     sources: dict = field(default_factory=dict)
     link_defaults: dict = None
     profile_options: dict = None
+    stop_and_go_plan: StopAndGo = field(default_factory=StopAndGo)      # [stop and go] cycles and phasing
     layers_folder: Path = field(default=None, repr=False)
     crs: str = field(default='', repr=False)
     _stamp: tuple = field(default=None, repr=False, compare=False)        # of the sources when the network was built
@@ -125,7 +127,7 @@ class Scenario:
     def _inputs_stamp_of(folder):
         """The input files of a scenario folder (scenario.json and the csv tables) as (name, modification time, size)"""
         folder = Path(folder)
-        names = [*cfg.INPUT_FILES, *sorted(p.name for p in folder.glob(cfg.FLOW_DENSITY_FILE.format('*')))]
+        names = [*cfg.INPUT_FILES, *StopAndGo.FILES, *sorted(p.name for p in folder.glob(cfg.FLOW_DENSITY_FILE.format('*')))]
         stamp = []
         for name in names:
             try:
@@ -163,8 +165,8 @@ class Scenario:
         except (OSError, ValueError, KeyError) as error:             # incl. unreadable json and csv
             raise InputDataError(tr('Scenario {name}: input files not read: {error}').format(
                 name=self.name, error=error)) from error
-        for attribute in ('speed_curves', 'flow_density', 'manual_paths', 'stop_and_go', 'settings', 'link_defaults',
-                          'profile_options', 'sources'):
+        for attribute in ('speed_curves', 'flow_density', 'manual_paths', 'stop_and_go', 'stop_and_go_plan', 'settings',
+                          'link_defaults', 'profile_options', 'sources'):
             setattr(self, attribute, getattr(fresh, attribute))
         self.demand.matrix = fresh.demand.matrix
         self.demand.profiles = fresh.demand.profiles
@@ -205,6 +207,14 @@ class Scenario:
             return Routes.compute(self.network, self.demand, self.speed_curves, s.split_coefficients,
                                   self.manual_paths if s.use_forced_routes else None, algorithm=s.route_algorithm,
                                   by_distance=s.shortest_by == 'distance', max_paths=s.max_paths)
+
+    def stop_and_go_rules(self):
+        """[stop and go] The rules of the simulation: those of the plan (cycles and phasing, by ``stop_and_go_id``) and the
+        older ones (by section name, e.g. from SENSE files); None if there is none or if the setting ``use_stop_and_go`` is off"""
+        if not self.settings.use_stop_and_go:
+            return None
+        rules = [table for table in (self.stop_and_go, self.stop_and_go_plan.rules()) if table is not None and len(table)]
+        return pd.concat(rules, ignore_index=True) if rules else None
 
     def manual_routes(self):
         """Routes of the manual paths (``Routes.manual_routes``: ``(nodes, sections)`` per row, ``None`` without route),
@@ -258,6 +268,7 @@ class Scenario:
                 table.to_csv(folder / name, index=name not in (cfg.MANUAL_PATHS_FILE, cfg.STOP_AND_GO_FILE))
             elif (folder / name).exists():
                 (folder / name).unlink()
+        self.stop_and_go_plan.save(folder)                          # [stop and go]
         self._inputs_stamp = self._inputs_stamp_of(folder)          # our own writing is not an outside change
 
     @classmethod
@@ -291,6 +302,7 @@ class Scenario:
                        speed_curves=SpeedCurves(speed_curves) if speed_curves is not None else None,
                        flow_density=FlowDensityCurves(flow_density) if flow_density else None,
                        manual_paths=manual, stop_and_go=read(cfg.STOP_AND_GO_FILE),
+                       stop_and_go_plan=StopAndGo.load(folder),                     # [stop and go]
                        settings=cfg.Settings.for_type(scenario_type, **settings),
                        sources={k: data[k] for k in (cfg.k_network, cfg.k_od_nodes, cfg.k_fields, cfg.k_od_id_field)
                                 if k in data},
@@ -335,7 +347,8 @@ class Results:
                 self.cells = CellNetwork(self.routes, s.time_step)
             flow_density = self.scenario.flow_density if s.density_dependent else None
             with timed(tr('simulation')):
-                self.dynamic = Simulation(self.cells, profiles, s, flow_density, self.scenario.stop_and_go).run()
+                self.dynamic = Simulation(self.cells, profiles, s, flow_density,
+                                          self.scenario.stop_and_go_rules()).run()
         log.info(tr('{name}: clearance time {time:.0f} s').format(name=self.scenario.name,
                                                                  time=self.dynamic.clearance_time))
         return self.dynamic

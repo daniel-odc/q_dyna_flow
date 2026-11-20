@@ -47,7 +47,7 @@ log_tag = 'QDynaFlow'     # tab of the QGIS log messages panel
 dir_styles = join(path_plugin, 'styles')
 styles = {'network': join(dir_styles, 'network.qml'), 'network_cars': join(dir_styles, 'network_cars.qml'),
           'manual_path': join(dir_styles, 'manual_path.qml'), 'manual_route': join(dir_styles, 'manual_route.qml'),
-          'od_nodes': join(dir_styles, 'od_nodes.qml'),
+          'od_nodes': join(dir_styles, 'od_nodes.qml'), 'stop_and_go': join(dir_styles, 'stop_and_go.qml'),
           'static': join(dir_styles, 'static.qml'), 'static_per_direction': join(dir_styles, 'static_per_direction.qml')}
 # #     network attributes shown on the map (Network tab): symbology only, classes computed from the layer values
 attribute_styles = {field: join(dir_styles, f'network_{field}.qml')
@@ -64,6 +64,7 @@ path_icons = {
     'apply': join(dir_icons, 'apply-67.png'),
     'cancel': join(dir_icons, 'cancel-50.png'),
     'copy': join(dir_icons, 'file-50.png'),
+    'eye': join(dir_icons, 'eye-50.png'),
     'export': join(dir_icons, 'export-50.png'),
     'file': join(dir_icons, 'file-50.png'),
     'fix': join(dir_icons, 'fix-50.png'),
@@ -86,6 +87,7 @@ path_icons = {
     'play': join(dir_icons, 'play-50.png'),
     'restart': join(dir_icons, 'restart-50.png'),
     'stop': join(dir_icons, 'stop-50.png'),
+    'stop_signage': join(dir_icons, 'stop-signage-40.png'),
     'previous': join(dir_icons, 'previous-50.png'),
     'update': join(dir_icons, 'update-50.png'),
     'zoom_in': join(dir_icons, 'zoom-in-50.png'),

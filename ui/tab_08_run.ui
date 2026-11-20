@@ -60,34 +60,6 @@
          <widget class="QComboBox" name="comboAlgorithm"/>
         </item>
         <item>
-         <spacer name="spacerAlgorithm">
-          <property name="orientation">
-           <enum>Qt::Horizontal</enum>
-          </property>
-          <property name="sizeType">
-           <enum>QSizePolicy::Expanding</enum>
-          </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>40</width>
-            <height>20</height>
-           </size>
-          </property>
-         </spacer>
-        </item>
-        <item>
-         <widget class="QToolButton" name="toolHelpAlgorithm">
-          <property name="toolTip">
-           <string>Help on the route choice</string>
-          </property>
-          <property name="autoRaise">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </item>
-      <item>
        <widget class="QWidget" name="widgetShortest">
         <layout class="QHBoxLayout" name="layoutShortest">
          <property name="topMargin">
@@ -116,24 +88,36 @@
            </property>
           </widget>
          </item>
-         <item>
-          <spacer name="spacerShortest">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeType">
-            <enum>QSizePolicy::Expanding</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
         </layout>
        </widget>
+      </item>
+        <item>
+         <spacer name="spacerAlgorithm">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeType">
+           <enum>QSizePolicy::Expanding</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QToolButton" name="toolHelpAlgorithm">
+          <property name="toolTip">
+           <string>Help on the route choice</string>
+          </property>
+          <property name="autoRaise">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
       </item>
       <item>
        <widget class="QWidget" name="widgetPaths">
@@ -266,6 +250,16 @@
        <widget class="QTimeEdit" name="timeMax">
         <property name="toolTip">
          <string>Maximum simulated time (hours:minutes:seconds, 23:59:59 at most)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="checkStopAndGo">
+        <property name="text">
+         <string>Use Stop &amp;&amp; Go</string>
+        </property>
+        <property name="toolTip">
+         <string>The stop and go cycles defined in the Stop and go tab close and open links during the simulation. Unticked: they are ignored</string>
         </property>
        </widget>
       </item>

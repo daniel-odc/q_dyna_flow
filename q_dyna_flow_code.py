@@ -34,7 +34,7 @@ from .tab_03_network import TabNetwork
 from .tab_04_demand import TabDemand
 from .tab_05_behaviour import TabDynamicBehaviour, TabStaticBehaviour
 from .tab_06_routes import TabRoutes
-from .tab_07_stop_and_go import TabStopAndGo
+from .stop_and_go.tab import TabStopAndGo            # [stop and go]: the feature is in its own folder
 from .tab_08_run import TabRun
 from .tab_09_results import TabResults
 from .engine.translation import QT_TR_NOOP

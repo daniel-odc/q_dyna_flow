@@ -54,6 +54,7 @@ INPUT_FILES = (SCENARIO_FILE, MATRIX_FILE, PROFILE_IDS_FILE, PROFILES_FILE, SPEE
 f_id = 'id'
 f_fid = 'fid'  # feature id of the section in the network layer (identifies it in QGIS; not editable)
 f_name = 'name'
+f_stop_and_go_id = 'stop_and_go_id'  # [stop and go] optional text field: the links of an id are closed and opened together
 f_status = 'status'  # non-empty: section ignored
 f_type = 'type'  # CONNECTOR_TYPE: connector between an OD node and the network
 f_width = 'width'  # pedestrians: section width
@@ -417,6 +418,8 @@ class Settings:
         path, the second to the next one...); their number is the max number of paths per OD pair.
     :param max_paths: equilibrium: max number of paths per OD pair.
     :param use_forced_routes: the paths forced through points (manual paths of the scenario) are used by the assignment.
+    :param use_stop_and_go: the stop and go rules of the scenario (cycles, see stop_and_go/) are applied by the dynamic
+        assignment.
     :param node_tolerance: distance (m) under which section ends are the same node.
     :param simulation_time: maximum simulated time (s).
     :param time_step: time resolution (s); cells are ``free speed x time step`` long.
@@ -432,6 +435,7 @@ class Settings:
     split_coefficients: tuple = (1.0,)
     max_paths: int = 3
     use_forced_routes: bool = True
+    use_stop_and_go: bool = True                     # [stop and go]
     node_tolerance: float = 0.005
     simulation_time: float = 3600.0
     time_step: float = 1.0

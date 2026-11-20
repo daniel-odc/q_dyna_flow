@@ -125,6 +125,8 @@ class Network:
         s[cfg.f_id] = pd.to_numeric(text[cfg.f_id], errors='coerce').fillna(pd.Series(range(len(s)))).astype(int)
         s[cfg.f_name] = text[cfg.f_name]
         s[cfg.f_fid] = layer[cfg.f_fid].to_numpy() if cfg.f_fid in layer.columns else layer.index.to_numpy()
+        column = find_column(layer.columns, (fields or {}).get(cfg.f_stop_and_go_id) or cfg.f_stop_and_go_id)
+        s[cfg.f_stop_and_go_id] = layer[column].fillna('').astype(str).str.strip().to_numpy() if column else ''  # [stop and go]
         if cfg.f_one_way in fields:
             s[cfg.f_one_way] = text[cfg.f_one_way] != ''
         numeric = [c for c in cfg.NUMERIC_FIELDS if c in fields]

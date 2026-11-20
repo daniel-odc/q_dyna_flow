@@ -27,3 +27,6 @@ les ids des cellules suivent.
   modification en arrière par clic (les 10 dernières modifications de la session).
 
 Pour une grande matrice, le tableau montre les origines et destinations affichées dans l'onglet *Matrice OD*.
+
+Le profil des itinéraires imposés (onglet Itinéraires) d'un couple OD suit son profil OD : changer le profil OD d'un
+couple change le profil de ses itinéraires imposés.

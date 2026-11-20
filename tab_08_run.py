@@ -101,6 +101,7 @@ class TabRun(TabBase):
         self.tableSplit.itemChanged.connect(self._split_changed)
         self.pushScaleSplit.clicked.connect(self._scale_split)
         self.checkForced.toggled.connect(self._forced_toggled)
+        self.checkStopAndGo.toggled.connect(self._stop_and_go_toggled)          # [stop and go]
         self.timeStep.editingFinished.connect(self._update_dynamic)
         self.timeMax.editingFinished.connect(self._update_dynamic)
         self.pushSettings.clicked.connect(self._open_settings)
@@ -237,9 +238,18 @@ class TabRun(TabBase):
         self._replace_settings(time_step=max(seconds(self.timeStep.time()), MIN_TIME_STEP),
                                simulation_time=max(seconds(self.timeMax.time()), 1.0))
 
+    def _stop_and_go_toggled(self, checked):
+        """[stop and go] The stop and go rules applied by the dynamic assignment or not"""
+        if self._filling or self.scenario is None:
+            return
+        self._replace_settings(use_stop_and_go=checked)
+
     def _show_dynamic(self):
         s = self.scenario.settings
         self._filling = True
+        legacy = self.scenario.stop_and_go is not None and len(self.scenario.stop_and_go) > 0      # [stop and go]
+        self.checkStopAndGo.setVisible(bool(self.scenario.stop_and_go_plan) or legacy)       # only if defined
+        self.checkStopAndGo.setChecked(s.use_stop_and_go)
         self.timeStep.setTime(qtime(min(max(s.time_step, MIN_TIME_STEP), 3599.0)))
         self.timeMax.setTime(qtime(min(s.simulation_time, MAX_TIME)))
         self.timeMax.setToolTip(tr('Maximum simulated time (hours:minutes:seconds, 23:59:59 at most)') + (

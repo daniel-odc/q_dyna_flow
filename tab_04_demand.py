@@ -127,9 +127,33 @@ class TabDemand(TabBase):
         self._update_warnings()
 
     def _od_profiles_changed(self):
-        """OD profiles edited (in the Demand itself): saved, profiles used checked again"""
+        """OD profiles edited (in the Demand itself): the forced routes of the pairs follow, saved, profiles used checked
+        again"""
+        forced = self._sync_forced_profiles()
         self._show_checks()
         self.save()
+        if forced:
+            self._parent.update_all_tabs(exclude=self)              # the Routes tab shows the new profiles
+
+    def _sync_forced_profiles(self):
+        """The profile of each forced route (Routes tab) set to the OD profile of its OD pair; True if one changed"""
+        manual, demand = self.scenario.manual_paths, self.scenario.demand
+        if manual is None or manual.empty or demand is None:
+            return False
+        profile_ids, current = demand.profile_ids, manual[cfg.f_profile].tolist()
+        updated = []
+        for origin, destination, profile in zip(manual[cfg.f_origin], manual[cfg.f_destination], current):
+            try:
+                updated.append(int(profile_ids.at[origin, destination]))
+            except (KeyError, ValueError, TypeError):
+                updated.append(profile)                             # a pair that is not in the matrix: kept
+        if updated == [int(p) for p in current]:
+            return False
+        manual = manual.copy()
+        manual[cfg.f_profile] = updated
+        self.scenario.manual_paths = manual
+        uiu.report(tr('The profiles of the forced routes follow the OD profiles.'))
+        return True
 
     def _profiles_changed(self):
         """Profiles or their options edited (in the scenario itself): saved; the OD profiles show the undefined

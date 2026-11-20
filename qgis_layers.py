@@ -61,12 +61,17 @@ def absolute_source(source, root):
     return f'{(Path(root) / path).resolve().as_posix()}{bar}{layer}'
 
 
+DERIVED = 'q_dyna_flow/derived'         # custom property of the layers made from an input file (a filtered view of the
+                                        # network...): they are not the layer of the file for `find_layers`
+
+
 def find_layers(source):
-    """Layers of the QGIS project reading the source (empty if not loaded)"""
+    """Layers of the QGIS project reading the source (empty if not loaded), but the derived ones"""
     path, _, layer = source.partition('|')
     found = []
     for candidate in QgsProject.instance().mapLayers().values():
-        if isinstance(candidate, QgsVectorLayer) and candidate.providerType() == 'ogr':
+        if isinstance(candidate, QgsVectorLayer) and candidate.providerType() == 'ogr' and \
+                not candidate.customProperty(DERIVED):
             parts = _decode(candidate.source())
             if Path(parts['path']).resolve() == Path(path).resolve() and \
                     (not layer or parts.get('layerName') == layer.partition('=')[2]):

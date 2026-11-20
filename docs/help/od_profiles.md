@@ -28,3 +28,6 @@ The table always has the shape of the OD matrix: rows and columns are added or r
   (the last 10 changes of the session).
 
 For a large matrix, the table shows the origins and destinations shown in the *OD matrix* tab.
+
+The profile of the forced routes (Routes tab) of an OD pair follows its OD profile: changing the OD profile of a pair
+changes the profile of its forced routes.

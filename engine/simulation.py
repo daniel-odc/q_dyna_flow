@@ -20,6 +20,7 @@ from . import config as cfg
 from .errors import SimulationTimeTooShortError
 from .translation import tr
 from . import units
+from ..stop_and_go.model import closed_at          # [stop and go]
 
 
 class Simulation:
@@ -46,11 +47,18 @@ class Simulation:
         factors = np.ones((len(self.cells), self.profiles.shape[1]))
         t = np.arange(factors.shape[1]) * self.settings.time_step
         for rule in (rules.to_dict('records') if rules is not None else []):
-            period = rule[cfg.f_stop] + rule[cfg.f_go]
-            elapsed = t - rule[cfg.f_start]
-            closed = (elapsed >= 0) & (t <= rule[cfg.f_end]) & (elapsed % period < rule[cfg.f_stop])
-            factors[np.ix_(self.cells.column(cfg.f_name) == rule[cfg.f_name], closed)] = 0.0
+            closed = closed_at(rule, t)                                   # [stop and go]
+            factors[np.ix_(self._stop_and_go_cells(rule), closed)] = 0.0
         return factors
+
+    def _stop_and_go_cells(self, rule):
+        """Cells a stop and go rule applies to: those with its ``stop_and_go_id`` (stop_and_go/), else with its name"""
+        rule_id = rule.get(cfg.f_stop_and_go_id)
+        if isinstance(rule_id, str) and rule_id:
+            if cfg.f_stop_and_go_id not in self.cells.cells.columns:
+                return np.zeros(len(self.cells), dtype=bool)
+            return self.cells.column(cfg.f_stop_and_go_id) == rule_id
+        return self.cells.column(cfg.f_name) == rule.get(cfg.f_name)
 
     def run(self):
         """Simulate until the network is empty; returns a :class:`DynamicResult`."""

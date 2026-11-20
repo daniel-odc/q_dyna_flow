@@ -21,6 +21,7 @@ from qgis.PyQt.QtWidgets import (QApplication, QButtonGroup, QComboBox, QComplet
 
 from .engine import config as cfg, units
 from .help_dialog import HelpDialog
+from .stop_and_go.animation import StopSigns        # [stop and go]
 from .pair_browser import PairBrowser, show_pair_routes
 from .results_widgets import VIDEO_FRAME, DynamicTable, MapTimeLabel, SeriesChart
 from .tab_00_base import TabBase
@@ -110,6 +111,7 @@ class TabResults(TabBase):
             button.setAutoRaise(True)
         self.timer = QTimer(self)               # next time step of the video
         self.time_label = MapTimeLabel(self.iface.mapCanvas())
+        self.stop_signs = StopSigns()                       # [stop and go] stop signs on the closed sections
         self.chart = SeriesChart(self.widgetChart)
         self.layoutChart.addWidget(self.chart)
         self._add_help(self.groupStatic, 'results_static', tr('Static outputs'),
@@ -318,6 +320,7 @@ class TabResults(TabBase):
         layer.triggerRepaint()
         self._step = step
         self.time_label.show_time(step * table.time_step)
+        self.stop_signs.show(self.scenario, step * table.time_step)             # [stop and go]
         self._sync_slider()
         return True
 

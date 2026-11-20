@@ -1,18 +1,29 @@
 # Q Dyna Flow
 
 ## TO DO
+- Change font of project path + add current scenario + add icon cars or pedestrian depending on the selected sc
+- make the video speed a parameter per scenario, not global
+- compute automatically time step and simulation time (force it in advanced settings):
+  - Simuation time:
+    - run routes and
+    - get max ratio `static demand` / `throughput`
+    - get longest travel time
+    - get last entry time from profiles
+    - ==> max simulation time = sum of the 3 values * 1.5?
+  - Time step:
+    - get min ratio section length / free speed
+    - TO CONTINUE
+- untick QDynaFlow layers when one layer is shown (to be defined in Symbology settings)
 - dyna style with dots moving
 - check if the curves are not inverted (speeds drops more for highway than local)
 - Warning inputs might have changed when they did not...
 - only number of paths in UI (force % in advanced settings)
-- compute automatically time step and simulation time (force it in advanced settings)
 - use parquet format for OD matrices and profiles for large models
 - Tests on OTO model
 - Create base models examples in France and UK
 - Documentation as github doc: help buttons open webpages
 - Make sure snapping is on when editing network
 - Add icon to UI
-- Change font of project path
 - Pro version:
   - Routes selection, stop and go and batch export
   - custom styles per scenario

@@ -4,6 +4,15 @@ One section per working day, the latest first.
 
 ## 20/11/2026
 
+- Demand tab: when an OD profile is changed, the profile of the forced routes (Routes tab) of that OD pair follows it (`tab_04_demand._sync_forced_profiles`).
+- Stop and go, fourth pass: the eye tick box is on the row of the id (text in its tooltip); the circles and ids on the map have the colour of their cycle (also shown in the table of cycles); a phasing row can be go / stop / go as well as stop / go / stop (right-click, column `inverted` of `stop_and_go_phasing.csv`); Run tab: the by time / by distance radio buttons are on the row of the route choice algorithm.
+- Stop and go, third pass: frame *Stop and go links* (id row and the tick box *Show stop and go sections*, with the `eye-50.png` icon: the network layer filtered on `stop_and_go_id`, styled by `styles/stop_and_go.qml`, a circle at the middle of each section with its id); cycles are removed by right-click (*Remove cycle*) instead of a button column; layers derived from an input file (`qgis_layers.DERIVED`) are ignored when looking for the layer of a file. Checked on `sc04_cars_small`: the cycle *Soufflot* (ids F10-F12) ends at 600 s and *Luco* (F1, F2) goes on, in the rules and in the simulation.
+- Stop and go, second pass: cycles frame (unit before name, seconds by default, start time, duration, end time and the `+` button on one row; as narrow as needed), editable table of cycles with a remove button on each row; `+` icon instead of *Add links to the cycle*, label *Link:*; warning when the plan is not consistent (an id in several cycles running at the same time, an id no link has); icon in the right-click menu of the phasing; Run tab, *Dynamic parameters*: tick box *Use Stop & Go* (setting `use_stop_and_go`); animation: a stop sign (`stop-signage-40.png`) at the middle of the closed sections, removed during the go time (`stop_and_go/animation.py`).
+- Stop and go tab redesigned and isolated in the folder `stop_and_go/` (see its README): field `stop_and_go_id` added to the
+  network layer (*Set id to selected links*, only when the feature is used); cycles (name, unit minutes / seconds, start
+  time, duration, end time or until the end of the simulation); phasing table with a green / red rectangle per id, moved
+  and resized with the mouse; plan saved in `stop_and_go_cycles.csv` and `stop_and_go_phasing.csv`. The older rules by
+  section name still work (warning and *Remove them* button). Help pages `stop_and_go` (EN / FR).
 - Push buttons are as narrow as their text needs (tabs and editors: `ui_utils.shrink_buttons`); *Show route(s) for:* on the
   row of the OD pair boxes; the share of a forced path is shown as `70%` once edited.
 - Routes tab, second pass: the frames can be resized (splitter and spacer); *Show route(s) for:* before the OD pair search;
