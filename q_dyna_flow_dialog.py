@@ -26,9 +26,10 @@ import os
 
 from qgis.PyQt import QtGui, QtWidgets, uic
 from qgis.PyQt.QtCore import pyqtSignal
-from qgis.PyQt.QtGui import QColor, QPalette
+from qgis.PyQt.QtGui import QColor, QIcon, QPalette
 
 from . import plugin_settings
+from .translation import tr
 
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'q_dyna_flow_dialog_base.ui'))
@@ -47,9 +48,36 @@ class QDynaFlowDialog(QtWidgets.QDockWidget, FORM_CLASS):
         # http://doc.qt.io/qt-5/designer-using-a-ui-file.html
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
+        self._build_title_bar()
 
         # # styles.qss and the theme of the plugin settings, just for this dock widget
         self.apply_theme()
+
+    def _build_title_bar(self):
+        """Title bar with the icon of the plugin next to its name (and the buttons to float and to close the panel)"""
+        icon = QIcon(os.path.join(os.path.dirname(__file__), 'icons', 'q_dyna_flow.svg'))
+        self.setWindowIcon(icon)
+        bar = QtWidgets.QWidget(self)
+        layout = QtWidgets.QHBoxLayout(bar)
+        layout.setContentsMargins(6, 2, 2, 2)
+        label = QtWidgets.QLabel()
+        label.setPixmap(icon.pixmap(20, 20))
+        title = QtWidgets.QLabel(self.windowTitle())
+        title.setStyleSheet('font-weight: bold')
+        layout.addWidget(label)
+        layout.addWidget(title)
+        layout.addStretch()
+        style = self.style()
+        for standard, tip, action in ((QtWidgets.QStyle.SP_TitleBarNormalButton, tr('Float or dock the panel'),
+                                       lambda: self.setFloating(not self.isFloating())),
+                                      (QtWidgets.QStyle.SP_TitleBarCloseButton, tr('Close'), self.close)):
+            button = QtWidgets.QToolButton()
+            button.setAutoRaise(True)
+            button.setIcon(style.standardIcon(standard))
+            button.setToolTip(tip)
+            button.clicked.connect(action)
+            layout.addWidget(button)
+        self.setTitleBarWidget(bar)
 
     def apply_theme(self):
         self.setStyleSheet(plugin_settings.stylesheet())

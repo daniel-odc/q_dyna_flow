@@ -411,6 +411,7 @@ def path_layers(scenario_name, crs, points, routes):
         features.append(feature)
     route_layer.dataProvider().addFeatures(features)
     route_layer.updateExtents()
-    ql.add_layer(route_layer, ql.INPUTS)
-    ql.add_layer(point_layer, ql.INPUTS)                # (above the routes)
+    with ql.showing():                                  # shown together
+        ql.add_layer(route_layer, ql.INPUTS)
+        ql.add_layer(point_layer, ql.INPUTS)            # (above the routes)
     return point_layer, route_layer

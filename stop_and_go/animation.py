@@ -83,7 +83,7 @@ class StopSigns:
         layer.setRenderer(QgsRuleBasedRenderer(root))
         layer.setCustomProperty(PROPERTY, key)
         layer.setCustomProperty('positions', ','.join(str(int(p)) for p in positions))
-        ql.add_layer(layer, ql.RESULTS)
+        ql.add_layer(layer, ql.RESULTS, exclusive=False)        # an overlay of the video
         return layer
 
     def show(self, scenario, time):

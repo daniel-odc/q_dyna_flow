@@ -69,12 +69,12 @@
         <translation>Scénario {name} : {error}</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="331"/>
+        <location filename="../engine/project.py" line="338"/>
         <source>A scenario named &quot;{name}&quot; already exists.</source>
         <translation>Un scénario nommé « {name} » existe déjà.</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="334"/>
+        <location filename="../engine/project.py" line="341"/>
         <source>&quot;{name}&quot; is not a valid scenario name: it cannot be &quot;{reserved}&quot;, contain {characters} or end with a space or a dot.</source>
         <translation>« {name} » n'est pas un nom de scénario valide : il ne peut pas être « {reserved} », contenir {characters} ni se terminer par une espace ou un point.</translation>
     </message>
@@ -84,22 +84,22 @@
         <translation>Les chemins {paths} reviennent sur le même tronçon (vérifier les chemins manuels).</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="71"/>
+        <location filename="../engine/scenario.py" line="72"/>
         <source>Unknown scenario type &quot;{type}&quot; (types: {types}).</source>
         <translation>Type de scénario inconnu « {type} » (types : {types}).</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="184"/>
+        <location filename="../engine/scenario.py" line="220"/>
         <source>Scenario {name}: the network and OD-node layers are not defined.</source>
         <translation>Scénario {name} : les couches du réseau et des nœuds OD ne sont pas définies.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="338"/>
+        <location filename="../engine/scenario.py" line="374"/>
         <source>Profile {profile} is not in the profile list.</source>
         <translation>Le profil {profile} n'est pas dans la liste des profils.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="352"/>
+        <location filename="../engine/scenario.py" line="388"/>
         <source>{name}: clearance time {time:.0f} s</source>
         <translation>{name} : temps d'évacuation {time:.0f} s</translation>
     </message>
@@ -139,7 +139,7 @@
         <translation>Importer un projet SENSE...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="116"/>
+        <location filename="../q_dyna_flow_dialog.py" line="71"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
@@ -199,7 +199,7 @@
         <translation>Projet non enregistré : {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="291"/>
+        <location filename="../q_dyna_flow_code.py" line="292"/>
         <source>No project: create or open one.</source>
         <translation>Aucun projet : en créer ou en ouvrir un.</translation>
     </message>
@@ -259,7 +259,7 @@
         <translation>Réseau non valide : {error}</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="127"/>
+        <location filename="../tab_03_network.py" line="128"/>
         <source>Scenario {name}: layer {layer} not found.</source>
         <translation>Scénario {name} : couche {layer} introuvable.</translation>
     </message>
@@ -294,7 +294,7 @@
         <translation>{name} - itinéraires</translation>
     </message>
     <message>
-        <location filename="../tab_06_routes.py" line="633"/>
+        <location filename="../tab_06_routes.py" line="634"/>
         <source>{paths} paths, {people:,.0f} people</source>
         <translation>{paths} chemins, {people:,.0f} personnes</translation>
     </message>
@@ -334,102 +334,102 @@
         <translation>Exporter en fichier csv</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="101"/>
+        <location filename="../zDeclarations.py" line="103"/>
         <source>Version {version}</source>
         <translation>Version {version}</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="102"/>
+        <location filename="../zDeclarations.py" line="104"/>
         <source>&lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;All&lt;/a&gt; icons by &lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Icons8&lt;/a&gt;</source>
         <translation>&lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Toutes&lt;/a&gt; les icônes par &lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Icons8&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="103"/>
+        <location filename="../zDeclarations.py" line="105"/>
         <source>Author: &lt;a target=&quot;_blank&quot; href=&quot;https://www.open-dc.com&quot;&gt; OpenDC &lt;/a&gt;(info@open-dc.com)</source>
         <translation>Auteur : &lt;a target=&quot;_blank&quot; href=&quot;https://www.open-dc.com&quot;&gt; OpenDC &lt;/a&gt;(info@open-dc.com)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="109"/>
+        <location filename="../zDeclarations.py" line="111"/>
         <source>CSV files (*.csv)</source>
         <translation>Fichiers CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="152"/>
+        <location filename="../zDeclarations.py" line="154"/>
         <source>Paths</source>
         <translation>Chemins</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="153"/>
+        <location filename="../zDeclarations.py" line="155"/>
         <source>People assigned</source>
         <translation>Personnes affectées</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="157"/>
+        <location filename="../zDeclarations.py" line="159"/>
         <source>Max static assignment on a section (ppl)</source>
         <translation>Affectation statique max sur un tronçon (pers.)</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="158"/>
+        <location filename="../zDeclarations.py" line="160"/>
         <source>Clearance time</source>
         <translation>Temps d'évacuation</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="159"/>
+        <location filename="../zDeclarations.py" line="161"/>
         <source>Opposite flows blocked</source>
         <translation>Flux opposés bloqués</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="160"/>
+        <location filename="../zDeclarations.py" line="162"/>
         <source>Peak time</source>
         <translation>Heure du pic</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="161"/>
+        <location filename="../zDeclarations.py" line="163"/>
         <source>People in the network at peak time</source>
         <translation>Personnes dans le réseau au pic</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="162"/>
+        <location filename="../zDeclarations.py" line="164"/>
         <source>Max people queuing</source>
         <translation>Personnes en file d'attente max</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="163"/>
+        <location filename="../zDeclarations.py" line="165"/>
         <source>Time with queues</source>
         <translation>Durée avec files d'attente</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="58"/>
+        <location filename="../plugin_settings.py" line="56"/>
         <source>Settings file {path} not read ({error}): default settings.</source>
         <translation>Fichier de paramètres {path} non lu ({error}) : paramètres par défaut.</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="73"/>
+        <location filename="../plugin_settings.py" line="71"/>
         <source>Settings not saved in {path}: {error}</source>
         <translation>Paramètres non enregistrés dans {path} : {error}</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="127"/>
+        <location filename="../plugin_settings.py" line="125"/>
         <source>Same as QGIS</source>
         <translation>Comme QGIS</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="125"/>
+        <location filename="../plugin_settings.py" line="123"/>
         <source>Light</source>
         <translation>Clair</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="125"/>
+        <location filename="../plugin_settings.py" line="123"/>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="133"/>
+        <location filename="../plugin_settings.py" line="131"/>
         <source>Saved in:</source>
         <translation>Enregistrés dans :</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="145"/>
+        <location filename="../plugin_settings.py" line="143"/>
         <source>The language will change at the next start of the plugin (Plugin Reloader or QGIS restart).</source>
         <translation>La langue changera au prochain démarrage de l'extension (Plugin Reloader ou redémarrage de QGIS).</translation>
     </message>
@@ -454,7 +454,7 @@
         <translation>Nombre de voies</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="143"/>
+        <location filename="../zDeclarations.py" line="145"/>
         <source>Max density</source>
         <translation>Densité max</translation>
     </message>
@@ -499,22 +499,22 @@
         <translation>Niveaux de service A à F ({unit}) :</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="144"/>
+        <location filename="../zDeclarations.py" line="146"/>
         <source>Density at peak time</source>
         <translation>Densité au pic</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="145"/>
+        <location filename="../zDeclarations.py" line="147"/>
         <source>Max population</source>
         <translation>Population max</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="146"/>
+        <location filename="../zDeclarations.py" line="148"/>
         <source>Max flow rate</source>
         <translation>Débit max</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="147"/>
+        <location filename="../zDeclarations.py" line="149"/>
         <source>Max queue</source>
         <translation>File d'attente max</translation>
     </message>
@@ -679,7 +679,7 @@
         <translation>Aucun scénario : cliquer sur + dans la liste des scénarios pour en créer un.</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="110"/>
+        <location filename="../zDeclarations.py" line="112"/>
         <source>GIS layers (*.gpkg *.shp *.dbf *.geojson *.json *.parquet *.fgb *.gml *.kml *.sqlite);;All files (*)</source>
         <translation>Couches SIG (*.gpkg *.shp *.dbf *.geojson *.json *.parquet *.fgb *.gml *.kml *.sqlite);;Tous les fichiers (*)</translation>
     </message>
@@ -926,17 +926,17 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Arrêt après le scénario en cours...</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="361"/>
+        <location filename="../engine/scenario.py" line="397"/>
         <source>{count} OD pairs without route, {people:,.0f} people not assigned: {pairs}</source>
         <translation>{count} couples OD sans itinéraire, {people:,.0f} personnes non affectées : {pairs}</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="154"/>
+        <location filename="../zDeclarations.py" line="156"/>
         <source>OD pairs without route</source>
         <translation>Couples OD sans itinéraire</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="365"/>
+        <location filename="../engine/scenario.py" line="401"/>
         <source>{count} OD pairs with the same origin and destination, {people:,.0f} people not assigned: {pairs}</source>
         <translation>{count} couples OD avec la même origine et destination, {people:,.0f} personnes non affectées : {pairs}</translation>
     </message>
@@ -946,12 +946,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{people:,.0f} personnes ne sont pas affectées : {no_route} couples OD sans itinéraire, {same_od} avec la même origine et destination (couples OD listés dans le journal).</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="155"/>
+        <location filename="../zDeclarations.py" line="157"/>
         <source>OD pairs with the same origin and destination</source>
         <translation>Couples OD avec la même origine et destination</translation>
     </message>
     <message>
-        <location filename="../zDeclarations.py" line="156"/>
+        <location filename="../zDeclarations.py" line="158"/>
         <source>People not assigned</source>
         <translation>Personnes non affectées</translation>
     </message>
@@ -1026,7 +1026,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Débit maximal, flux dans les deux sens</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="54"/>
+        <location filename="../tab_09_results.py" line="60"/>
         <source>Throughput</source>
         <translation>Débit</translation>
     </message>
@@ -1166,12 +1166,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Paramètres de simulation...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="337"/>
+        <location filename="../q_dyna_flow_code.py" line="352"/>
         <source>Select a scenario first.</source>
         <translation>Sélectionner d'abord un scénario.</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="239"/>
+        <location filename="../qgis_layers.py" line="280"/>
         <source>{layer} not saved: {errors}</source>
         <translation>{layer} non enregistrée : {errors}</translation>
     </message>
@@ -1181,72 +1181,72 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Scénario : {name}</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="386"/>
+        <location filename="../tab_03_network.py" line="387"/>
         <source>The network layer of the scenario is not found.</source>
         <translation>La couche réseau du scénario est introuvable.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="193"/>
+        <location filename="../tab_03_network.py" line="194"/>
         <source>Load the network of the scenario (&quot;Zoom to current network&quot;) and select links on the map.</source>
         <translation>Charger le réseau du scénario (« Zoomer sur le réseau courant ») et sélectionner des liens sur la carte.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="203"/>
+        <location filename="../tab_03_network.py" line="204"/>
         <source>The selection is on another layer ({layer}): select links of the network of the scenario ({network}).</source>
         <translation>La sélection est sur une autre couche ({layer}) : sélectionner des liens du réseau du scénario ({network}).</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="206"/>
+        <location filename="../tab_03_network.py" line="207"/>
         <source>No link selected in the network of the scenario ({network}).</source>
         <translation>Aucun lien sélectionné dans le réseau du scénario ({network}).</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="240"/>
+        <location filename="../tab_03_network.py" line="241"/>
         <source>Writing the properties...</source>
         <translation>Écriture des propriétés...</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="245"/>
+        <location filename="../tab_03_network.py" line="246"/>
         <source>{count} links updated.</source>
         <translation>{count} liens mis à jour.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="280"/>
+        <location filename="../tab_03_network.py" line="281"/>
         <source>Link type {code}</source>
         <translation>Type de lien {code}</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="341"/>
+        <location filename="../tab_03_network.py" line="342"/>
         <source>Setting the missing values...</source>
         <translation>Remplissage des valeurs manquantes...</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="345"/>
+        <location filename="../tab_03_network.py" line="346"/>
         <source>Load the network of the scenario (&quot;Zoom to current network&quot;).</source>
         <translation>Charger le réseau du scénario (« Zoomer sur le réseau courant »).</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="355"/>
+        <location filename="../tab_03_network.py" line="356"/>
         <source>{count} missing values set.</source>
         <translation>{count} valeurs manquantes renseignées.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="357"/>
+        <location filename="../tab_03_network.py" line="358"/>
         <source>{count} links without a known type: not changed.</source>
         <translation>{count} liens sans type connu : non modifiés.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="371"/>
+        <location filename="../tab_03_network.py" line="372"/>
         <source>Raw style</source>
         <translation>Style brut</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="372"/>
+        <location filename="../tab_03_network.py" line="373"/>
         <source>Base style of the network</source>
         <translation>Style de base du réseau</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="401"/>
+        <location filename="../tab_03_network.py" line="402"/>
         <source>No value of {field} in the network.</source>
         <translation>Aucune valeur de {field} dans le réseau.</translation>
     </message>
@@ -1256,22 +1256,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Paramètres de symbologie...</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="230"/>
+        <location filename="../tab_03_network.py" line="231"/>
         <source>No value to write: fill at least one cell.</source>
         <translation>Aucune valeur à écrire : remplir au moins une cellule.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="234"/>
+        <location filename="../tab_03_network.py" line="235"/>
         <source>Update {count} selected links of {network} with these values?</source>
         <translation>Mettre à jour les {count} liens sélectionnés de {network} avec ces valeurs ?</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="336"/>
+        <location filename="../tab_03_network.py" line="337"/>
         <source>({count} links with missing values on mandatory fields)</source>
         <translation>({count} liens avec des valeurs manquantes dans les champs obligatoires)</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="338"/>
+        <location filename="../tab_03_network.py" line="339"/>
         <source>Mandatory fields: {fields} (links ignored by their status left out)</source>
         <translation>Champs obligatoires : {fields} (liens ignorés par leur statut non comptés)</translation>
     </message>
@@ -1921,7 +1921,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Les nœuds OD de la matrice n'ont aucun volume : aucun affiché.</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="546"/>
+        <location filename="../tab_09_results.py" line="565"/>
         <source>Static clearance time</source>
         <translation>Temps d'évacuation statique</translation>
     </message>
@@ -1956,27 +1956,27 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>par distance</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="405"/>
+        <location filename="../engine/project.py" line="412"/>
         <source>read the input files</source>
         <translation>lecture des fichiers d'entrée</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="419"/>
+        <location filename="../engine/project.py" line="427"/>
         <source>write the results</source>
         <translation>écriture des résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="420"/>
+        <location filename="../engine/project.py" line="428"/>
         <source>empty the results folder</source>
         <translation>vidage du dossier des résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="422"/>
+        <location filename="../engine/project.py" line="430"/>
         <source>result tables</source>
         <translation>tables de résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="425"/>
+        <location filename="../engine/project.py" line="433"/>
         <source>write {kind}</source>
         <translation>écriture de {kind}</translation>
     </message>
@@ -2006,47 +2006,47 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>volumes statiques</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="166"/>
+        <location filename="../engine/scenario.py" line="202"/>
         <source>Scenario {name}: input files not read: {error}</source>
         <translation>Scénario {name} : fichiers d'entrée non lus : {error}</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="203"/>
+        <location filename="../engine/scenario.py" line="239"/>
         <source>route choice</source>
         <translation>choix d'itinéraire</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="340"/>
+        <location filename="../engine/scenario.py" line="376"/>
         <source>dynamic assignment</source>
         <translation>affectation dynamique</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="341"/>
+        <location filename="../engine/scenario.py" line="377"/>
         <source>demand profiles</source>
         <translation>profils de demande</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="346"/>
+        <location filename="../engine/scenario.py" line="382"/>
         <source>cells</source>
         <translation>cellules</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="349"/>
+        <location filename="../engine/scenario.py" line="385"/>
         <source>simulation</source>
         <translation>simulation</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="380"/>
+        <location filename="../engine/scenario.py" line="416"/>
         <source>The network is blocked by opposite flows at {time:.0f} s: the dynamic assignment stopped.</source>
         <translation>Le réseau est bloqué par des flux opposés à {time:.0f} s : l'affectation dynamique s'est arrêtée.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="393"/>
+        <location filename="../engine/scenario.py" line="429"/>
         <source>Blocked sections (fid): {sections}.</source>
         <translation>Tronçons bloqués (fid) : {sections}.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="397"/>
+        <location filename="../engine/scenario.py" line="433"/>
         <source>OD pairs of the people stuck there: {pairs}.</source>
         <translation>Couples OD des personnes bloquées : {pairs}.</translation>
     </message>
@@ -2101,7 +2101,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Comportement dynamique</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="546"/>
+        <location filename="../tab_09_results.py" line="565"/>
         <source>Routes</source>
         <translation>Itinéraires</translation>
     </message>
@@ -2116,22 +2116,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Modules avancés</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="434"/>
+        <location filename="../qgis_layers.py" line="475"/>
         <source>Nobody</source>
         <translation>Personne</translation>
     </message>
     <message>
-        <location filename="../results_widgets.py" line="158"/>
+        <location filename="../results_widgets.py" line="163"/>
         <source>Select cells on the map.</source>
         <translation>Sélectionner des cellules sur la carte.</translation>
     </message>
     <message>
-        <location filename="../results_widgets.py" line="192"/>
+        <location filename="../results_widgets.py" line="197"/>
         <source>Time</source>
         <translation>Temps</translation>
     </message>
     <message>
-        <location filename="../results_widgets.py" line="205"/>
+        <location filename="../results_widgets.py" line="210"/>
         <source>{count} cells selected: the first {shown} plotted</source>
         <translation>{count} cellules sélectionnées : les {shown} premières sont tracées</translation>
     </message>
@@ -2311,32 +2311,32 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{name} : choix d'itinéraire {algorithm}, pas de temps {step:g} s, temps de simulation max {time}</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="54"/>
+        <location filename="../tab_09_results.py" line="60"/>
         <source>Throughput, direction 1</source>
         <translation>Débit, sens 1</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="55"/>
+        <location filename="../tab_09_results.py" line="61"/>
         <source>Throughput, direction 2</source>
         <translation>Débit, sens 2</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="117"/>
+        <location filename="../tab_09_results.py" line="123"/>
         <source>Static outputs</source>
         <translation>Sorties statiques</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="117"/>
+        <location filename="../tab_09_results.py" line="123"/>
         <source>Help on the static outputs</source>
         <translation>Aide sur les sorties statiques</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="119"/>
+        <location filename="../tab_09_results.py" line="125"/>
         <source>Dynamic outputs</source>
         <translation>Sorties dynamiques</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="119"/>
+        <location filename="../tab_09_results.py" line="125"/>
         <source>Help on the dynamic outputs</source>
         <translation>Aide sur les sorties dynamiques</translation>
     </message>
@@ -2346,152 +2346,152 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Rechercher...</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="195"/>
+        <location filename="../tab_09_results.py" line="201"/>
         <source>{name} - {kind}</source>
         <translation>{name} - {kind}</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="212"/>
+        <location filename="../tab_09_results.py" line="218"/>
         <source>static</source>
         <translation>statique</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="212"/>
+        <location filename="../tab_09_results.py" line="218"/>
         <source>OD pair routes</source>
         <translation>Itinéraires d'un couple OD</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="212"/>
+        <location filename="../tab_09_results.py" line="218"/>
         <source>dynamic</source>
         <translation>dynamique</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="233"/>
+        <location filename="../tab_09_results.py" line="239"/>
         <source>No results to zoom to: run the scenario first.</source>
         <translation>Aucun résultat sur lequel zoomer : lancer d'abord le scénario.</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="251"/>
+        <location filename="../tab_09_results.py" line="257"/>
         <source>Dynamic results not read: {error}</source>
         <translation>Résultats dynamiques non lus : {error}</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="276"/>
+        <location filename="../tab_09_results.py" line="282"/>
         <source>{name} - video</source>
         <translation>{name} - vidéo</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="375"/>
+        <location filename="../tab_09_results.py" line="382"/>
         <source>No dynamic results to play: run the dynamic assignment first.</source>
         <translation>Aucun résultat dynamique à lire : lancer d'abord l'affectation dynamique.</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="457"/>
+        <location filename="../tab_09_results.py" line="476"/>
         <source>no unit</source>
         <translation>sans unité</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="464"/>
+        <location filename="../tab_09_results.py" line="483"/>
         <source>Run the dynamic assignment to plot its outputs.</source>
         <translation>Lancer l'affectation dynamique pour tracer ses sorties.</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="468"/>
+        <location filename="../tab_09_results.py" line="487"/>
         <source>Tick an output.</source>
         <translation>Cocher une sortie.</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="470"/>
+        <location filename="../tab_09_results.py" line="489"/>
         <source>Select cells on the map (show an output of the Aggregated tab or the video).</source>
         <translation>Sélectionner des cellules sur la carte (afficher une sortie de l'onglet Agrégé ou la vidéo).</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="488"/>
+        <location filename="../tab_09_results.py" line="507"/>
         <source>The result layer of the scenario is not found: run the scenario.</source>
         <translation>La couche de résultats du scénario est introuvable : lancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="500"/>
+        <location filename="../tab_09_results.py" line="519"/>
         <source>Layer {layer} shown.</source>
         <translation>Couche {layer} affichée.</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="545"/>
+        <location filename="../tab_09_results.py" line="564"/>
         <source>Static assignment</source>
         <translation>Affectation statique</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="545"/>
+        <location filename="../tab_09_results.py" line="564"/>
         <source>Static per direction</source>
         <translation>Statique par sens</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="549"/>
+        <location filename="../tab_09_results.py" line="568"/>
         <source>Peak time density</source>
         <translation>Densité au pic</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="550"/>
+        <location filename="../tab_09_results.py" line="569"/>
         <source>Max throughput</source>
         <translation>Débit max</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="571"/>
+        <location filename="../tab_09_results.py" line="591"/>
         <source>Routes not read: {error}</source>
         <translation>Itinéraires non lus : {error}</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="591"/>
+        <location filename="../tab_09_results.py" line="611"/>
         <source>No route from {origin} to {destination}.</source>
         <translation>Aucun itinéraire de {origin} à {destination}.</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="596"/>
+        <location filename="../tab_09_results.py" line="616"/>
         <source>The routes layer of the scenario is not found: run the scenario.</source>
         <translation>La couche des itinéraires du scénario est introuvable : lancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="604"/>
+        <location filename="../tab_09_results.py" line="624"/>
         <source>OD pair {index} of {count}: {people:,.0f} {unit}, {paths} path(s)</source>
         <translation>Couple OD {index} sur {count} : {people:,.0f} {unit}, {paths} chemin(s)</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="636"/>
+        <location filename="../tab_09_results.py" line="656"/>
         <source>The inputs changed after this run: the results may be out of date, run the scenario again.</source>
         <translation>Les entrées ont changé après ce calcul : les résultats peuvent être périmés, relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="643"/>
+        <location filename="../tab_09_results.py" line="663"/>
         <source>The static layers were not written by the last run: run the scenario again.</source>
         <translation>Les couches statiques n'ont pas été écrites par le dernier calcul : relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="656"/>
+        <location filename="../tab_09_results.py" line="676"/>
         <source>No static results: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="657"/>
+        <location filename="../tab_09_results.py" line="677"/>
         <source>No dynamic results: run the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat dynamique : lancer l'affectation dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="659"/>
+        <location filename="../tab_09_results.py" line="679"/>
         <source>No static layers: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucune couche statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="661"/>
+        <location filename="../tab_09_results.py" line="681"/>
         <source>No routes: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucun itinéraire : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="670"/>
+        <location filename="../tab_09_results.py" line="690"/>
         <source>Scenario {name}: no results, run it first (Run tab).</source>
         <translation>Scénario {name} : aucun résultat, le lancer d'abord (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../tab_09_results.py" line="672"/>
+        <location filename="../tab_09_results.py" line="692"/>
         <source>Results of scenario {name}:</source>
         <translation>Résultats du scénario {name} :</translation>
     </message>
@@ -2526,32 +2526,32 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Flux opposés</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="451"/>
+        <location filename="../engine/project.py" line="461"/>
         <source>This version of GDAL cannot write Parquet files ({error}): the results are written as GeoPackage files.</source>
         <translation>Cette version de GDAL ne peut pas écrire de fichiers Parquet ({error}) : les résultats sont écrits en fichiers GeoPackage.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="377"/>
+        <location filename="../engine/scenario.py" line="413"/>
         <source>The network is gridlocked at {time:.0f} s (the vehicles block each other and cannot move any more): the dynamic assignment stopped.</source>
         <translation>Le réseau est en situation de blocage total à {time:.0f} s (les véhicules se bloquent mutuellement et ne peuvent plus avancer) : l'affectation dynamique s'est arrêtée.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="395"/>
+        <location filename="../engine/scenario.py" line="431"/>
         <source>{count:,.0f} veh</source>
         <translation>{count:,.0f} véh.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="395"/>
+        <location filename="../engine/scenario.py" line="431"/>
         <source>{count:,.0f} people</source>
         <translation>{count:,.0f} personnes</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="397"/>
+        <location filename="../engine/scenario.py" line="433"/>
         <source>OD pairs of the vehicles stuck there: {pairs}.</source>
         <translation>Couples OD des véhicules bloqués : {pairs}.</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="306"/>
+        <location filename="../qgis_layers.py" line="347"/>
         <source>The opposite links could not be added.</source>
         <translation>Les liens opposés n'ont pas pu être ajoutés.</translation>
     </message>
@@ -2561,22 +2561,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Ordre non enregistré : {error}</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="253"/>
+        <location filename="../tab_03_network.py" line="254"/>
         <source>Add a link in the opposite direction (same attributes, vertices reversed) for each of the {count} selected links of {network}?</source>
         <translation>Ajouter un lien de sens opposé (mêmes attributs, sommets inversés) pour chacun des {count} liens sélectionnés de {network} ?</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="258"/>
+        <location filename="../tab_03_network.py" line="259"/>
         <source>Adding the opposite links...</source>
         <translation>Ajout des liens opposés...</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="263"/>
+        <location filename="../tab_03_network.py" line="264"/>
         <source>{count} opposite links added.</source>
         <translation>{count} liens opposés ajoutés.</translation>
     </message>
     <message>
-        <location filename="../tab_03_network.py" line="265"/>
+        <location filename="../tab_03_network.py" line="266"/>
         <source>{count} selected links already had their opposite.</source>
         <translation>{count} liens sélectionnés avaient déjà leur lien opposé.</translation>
     </message>
@@ -2811,32 +2811,32 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Destination {id}</translation>
     </message>
     <message>
-        <location filename="../tab_06_routes.py" line="503"/>
+        <location filename="../tab_06_routes.py" line="504"/>
         <source>Click on the map to add via points to path {n} (right-click: done, Esc: stop).</source>
         <translation>Cliquer sur la carte pour ajouter des points intermédiaires au chemin {n} (clic droit : terminé, Échap : arrêter).</translation>
     </message>
     <message>
-        <location filename="../tab_06_routes.py" line="506"/>
+        <location filename="../tab_06_routes.py" line="507"/>
         <source>Click on the map near the OD node to use as the {kind} of path {n} (Esc: cancel).</source>
         <translation>Cliquer sur la carte près du nœud OD à utiliser comme {kind} du chemin {n} (Échap : annuler).</translation>
     </message>
     <message>
-        <location filename="../tab_06_routes.py" line="506"/>
+        <location filename="../tab_06_routes.py" line="507"/>
         <source>origin</source>
         <translation>origine</translation>
     </message>
     <message>
-        <location filename="../tab_06_routes.py" line="506"/>
+        <location filename="../tab_06_routes.py" line="507"/>
         <source>destination</source>
         <translation>destination</translation>
     </message>
     <message>
-        <location filename="../tab_06_routes.py" line="517"/>
+        <location filename="../tab_06_routes.py" line="518"/>
         <source>The scenario has no OD node.</source>
         <translation>Le scénario n'a aucun nœud OD.</translation>
     </message>
     <message>
-        <location filename="../tab_06_routes.py" line="555"/>
+        <location filename="../tab_06_routes.py" line="556"/>
         <source>Click the via points of path {n} on the map in their new order (right-click: apply, Esc: cancel).</source>
         <translation>Cliquer sur la carte les points intermédiaires du chemin {n} dans leur nouvel ordre (clic droit : appliquer, Échap : annuler).</translation>
     </message>
@@ -3049,6 +3049,16 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../tab_04_demand.py" line="155"/>
         <source>The profiles of the forced routes follow the OD profiles.</source>
         <translation>Les profils des itinéraires imposés suivent les profils OD.</translation>
+    </message>
+    <message>
+        <location filename="../q_dyna_flow_code.py" line="307"/>
+        <source>Scenario type: {type}</source>
+        <translation>Type de scénario : {type}</translation>
+    </message>
+    <message>
+        <location filename="../q_dyna_flow_dialog.py" line="71"/>
+        <source>Float or dock the panel</source>
+        <translation>Détacher ou ancrer le panneau</translation>
     </message>
 </context>
 <context>
@@ -3365,77 +3375,77 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Q Dyna Flow</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="26"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="39"/>
         <source>No project: create or open one (menu Project)</source>
         <translation>Aucun projet : en créer ou en ouvrir un (menu Projet)</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="69"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="98"/>
         <source>Project</source>
         <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="81"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="110"/>
         <source>Network</source>
         <translation>Réseau</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="87"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="116"/>
         <source>Demand</source>
         <translation>Demande</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="105"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="134"/>
         <source>Routes</source>
         <translation>Itinéraires</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="111"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="140"/>
         <source>Stop and go</source>
         <translation>Stop and go</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="117"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="146"/>
         <source>Run</source>
         <translation>Calcul</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="123"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="152"/>
         <source>Results</source>
         <translation>Résultats</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="149"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="178"/>
         <source>Messages</source>
         <translation>Messages</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="172"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="201"/>
         <source>footerVersion</source>
         <translation>footerVersion</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="192"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="221"/>
         <source>footerAuthor</source>
         <translation>footerAuthor</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="75"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="104"/>
         <source>Scenario</source>
         <translation>Scénario</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="93"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="122"/>
         <source>Static behaviour</source>
         <translation>Comportement statique</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="99"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="128"/>
         <source>Dynamic behaviour</source>
         <translation>Comportement dynamique</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_dialog_base.ui" line="156"/>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="185"/>
         <source>Clear the log console</source>
         <translation>Effacer la console du journal</translation>
     </message>
@@ -3565,6 +3575,16 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../ui/symbology_settings.ui" line="29"/>
         <source>Labels of the network attributes shown on the map only when zoomed in beyond this scale</source>
         <translation>Étiquettes des attributs du réseau affichées sur la carte seulement quand le zoom dépasse cette échelle</translation>
+    </message>
+    <message>
+        <location filename="../ui/symbology_settings.ui" line="47"/>
+        <source>Untick the other QDynaFlow layers when a layer is shown</source>
+        <translation>Décocher les autres couches QDynaFlow quand une couche est affichée</translation>
+    </message>
+    <message>
+        <location filename="../ui/symbology_settings.ui" line="50"/>
+        <source>A layer loaded or shown by the plugin unticks the other layers of the QDynaFlow group in the layers panel (the layers shown by the same action stay ticked)</source>
+        <translation>Une couche chargée ou affichée par l'extension décoche les autres couches du groupe QDynaFlow du panneau des couches (les couches affichées par la même action restent cochées)</translation>
     </message>
 </context>
 <context>

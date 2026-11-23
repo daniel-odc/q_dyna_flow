@@ -162,7 +162,7 @@ class TabStopAndGo(TabBase):
             self.checkShowSections.setChecked(False)
             self.checkShowSections.blockSignals(False)
             return
-        ql.make_visible(layer)
+        ql.make_visible(layer, exclusive=False)
 
     # # Cycles -------------------------------------------------------------------------------------------
     def _unit(self):

@@ -148,7 +148,9 @@ results.
      the links ignored by their status), and
      the link drawn slightly to the right so that the two links of a two-way road are side by side). Each link is labelled with
      its value and unit (the name of its type), when zoomed in beyond the scale set in *Settings >
-     Symbology settings* (1:10000 by default). The styles are the `styles/network_<field>.qml` files (their
+     Symbology settings* (1:10000 by default). The same dialog sets whether a layer shown by the plugin unticks the
+     other layers of the QDynaFlow group of the layers panel (`untick_other_layers`, on by default; the layers shown by
+     the same action, like the network and the OD nodes, stay ticked). The styles are the `styles/network_<field>.qml` files (their
      renderer, colours or sizes and number of classes, and the look of their labels, are used).
 
    In the tables, an empty cell is no value. The node tolerance is set in *Settings > Simulation settings*.
@@ -268,8 +270,10 @@ results.
    settings). Each frame has a help button (top right) explaining its outputs.
 
    The frames are greyed only when the scenario has no static or dynamic results. Results written in a previous
-   session are shown; if an input (a file of the scenario or one of its layers) was modified after them, a
-   warning says they may be out of date. The warnings of the last run (OD pairs without route, network blocked by
+   session are shown; if an input changed after them (the content of a file of the scenario, or the network or OD-node
+   layer: the run keeps a fingerprint of its inputs in its summary, `inputs`; the video speed and rewriting a file
+   without changing it do not count), a warning says they may be out of date. Results written before the fingerprint
+   existed are compared by modification time: run the scenario again. The warnings of the last run (OD pairs without route, network blocked by
    opposite flows, run failed: the results are those of the run before) are shown in the frame concerned.
 
 ## Log

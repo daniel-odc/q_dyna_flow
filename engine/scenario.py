@@ -5,6 +5,7 @@ A scenario is saved in a folder: ``cfg.SCENARIO_FILE`` (name, type, settings, la
 file per table (OD matrix, profiles, curves, manual paths, stop and go).
 """
 import copy
+import hashlib
 import json
 import logging
 from dataclasses import asdict, dataclass, field
@@ -136,6 +137,41 @@ class Scenario:
             except OSError:                         # not there
                 stamp.append((name, None, None))
         return tuple(stamp)
+
+    # Settings that are not inputs of a run (changing them does not make the results out of date)
+    NOT_RUN_SETTINGS = ('video_speed', 'video_start_time', 'video_label_position')
+
+    def inputs_fingerprint(self, folder):
+        """What the results depend on, to see later if they are out of date: the hash of the content of each input file of
+        the scenario folder (scenario.json without the settings that are not inputs of a run) and the state of the
+        network and OD-node layers (modification time and size of the file, size of its pending changes (`-wal`))"""
+        folder = Path(folder)
+        names = [*cfg.INPUT_FILES, *StopAndGo.FILES, *sorted(p.name for p in folder.glob(cfg.FLOW_DENSITY_FILE.format('*')))]
+        files = {}
+        for name in names:
+            path = folder / name
+            if not path.is_file():
+                continue
+            content = path.read_bytes()
+            if name == cfg.SCENARIO_FILE:
+                try:
+                    data = json.loads(content.decode('utf-8'))
+                    for key in self.NOT_RUN_SETTINGS:
+                        data.get(cfg.k_settings, {}).pop(key, None)
+                    for key in (cfg.k_name, cfg.k_network, cfg.k_od_nodes):     # (the layers: their own state)
+                        data.pop(key, None)
+                    content = json.dumps(data, sort_keys=True).encode('utf-8')
+                except ValueError:
+                    pass
+            files[name] = hashlib.sha1(content).hexdigest()
+        layers = []
+        if self.has_sources:
+            for path, time, size in self._sources_stamp()[0]:
+                if path.endswith('-shm'):                           # (opened by QGIS: no change)
+                    continue
+                layers.append([0, int(size or 0) if (size or 0) > 32 else 0] if path.endswith('-wal')
+                              else [time, size])                  # (not the names: the files follow a renamed scenario)
+        return {'files': files, 'layers': layers}
 
     def last_input_change(self, folder):
         """Modification time (ns) of the latest changed input: the files of the scenario folder and those of its network

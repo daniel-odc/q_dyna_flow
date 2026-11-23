@@ -457,6 +457,28 @@ class DynamicTest(unittest.TestCase):
         self.assertEqual(curves.FlowDensityCurves(dynamic)(np.array([30.0]), np.array([1.0]), np.array([2]))[0].round(3),
                          curves.cars_flow_density(50.0, 1200.0).loc[30.0, 1.0].round(3))
 
+    def test_cars_speed_drops_more_on_a_highway_than_on_a_local_road(self):
+        """Same density: the faster, higher capacity road (4, highway) is closer to its capacity density than the local
+        road (1), so its factor on the speed is lower; read through the curves of the engine, for a road type column"""
+        import pandas as pd
+        from q_dyna_flow.engine import curves
+        plugin = Path(__file__).resolve().parents[1]
+        density, local, highway = np.array([20.0, 20.0]), 1, 4
+        for static in (pd.read_csv(plugin / 'templates/curves/cars/static/speed_curves.csv', index_col=0),
+                       pd.read_csv(plugin / 'templates/curves/cars/static/speed_curves_triangular.csv', index_col=0)):
+            static.columns = static.columns.astype(int)
+            factors = curves.SpeedCurves(static)(density, np.array([local, highway]))
+            self.assertGreater(factors[0], factors[1])
+        for name in ('flow_density.csv', 'flow_density_greenshields.csv'):
+            table = pd.read_csv(plugin / 'templates/curves/cars/dynamic' / name, index_col=0)
+            table.columns = table.columns.astype(int)
+            factors = curves.FlowDensityCurves(curves.cars_columns_to_tables(table))(
+                density, np.ones(2), np.array([local, highway]))
+            self.assertGreaterEqual(factors[0], factors[1])                       # (Greenshields: the same for all)
+        triangular = curves.cars_flow_density_table()
+        self.assertGreater(triangular.loc[20.0, local], triangular.loc[20.0, highway])
+        self.assertGreater(triangular.loc[40.0, local], triangular.loc[40.0, highway])
+
     def test_cars_curves_one_column_per_road_type(self):
         import tempfile
         from q_dyna_flow.engine import curves
@@ -568,6 +590,7 @@ class ProjectTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             project = Project(folder)
             project.add(corridor())
+            project.save()                                                          # (the inputs are the files)
             self.assertFalse(project.results_outdated('corridor'))                  # not run
             project.run()
             self.assertEqual(project.warnings('corridor'), [])
@@ -575,7 +598,13 @@ class ProjectTest(unittest.TestCase):
             project.add_warning('corridor', cfg.WARNING_DYNAMIC, 'late')
             self.assertEqual(project.warnings('corridor'), [(cfg.WARNING_DYNAMIC, 'late')])
             time.sleep(0.05)
-            (project.scenario_folder('corridor') / cfg.SCENARIO_FILE).touch()       # an input modified after the run
+            (project.scenario_folder('corridor') / cfg.SCENARIO_FILE).touch()       # rewritten, not changed
+            self.assertFalse(project.results_outdated('corridor'))
+            project.scenarios['corridor'].settings = project.scenarios['corridor'].settings.replace(video_speed=20.0)
+            project.save(['corridor'])                                              # not an input of a run
+            self.assertFalse(project.results_outdated('corridor'))
+            project.scenarios['corridor'].settings = project.scenarios['corridor'].settings.replace(time_step=2.0)
+            project.save(['corridor'])                                              # an input changed after the run
             self.assertTrue(project.results_outdated('corridor'))
             project.run()                                                           # warnings of the new run only
             self.assertFalse(project.results_outdated('corridor'))
@@ -663,8 +692,9 @@ class ProjectTest(unittest.TestCase):
             project.run()
             results = project.run_scenario('corridor', dynamic=False)      # replaces the dynamic results
             self.assertIsNone(results.dynamic)
-            self.assertEqual(project.summary('corridor'),
-                             {'paths': 1.0, 'people': 60.0, 'static_max': 60.0, 'warnings': []})
+            summary = project.summary('corridor')
+            summary.pop('inputs')                                               # (fingerprint of the inputs)
+            self.assertEqual(summary, {'paths': 1.0, 'people': 60.0, 'static_max': 60.0, 'warnings': []})
             written = [kind for kind in cfg.RESULT_KINDS if project.result_path('corridor', kind).is_file()]
             self.assertEqual(written, [cfg.l_sections, cfg.l_routes])
 

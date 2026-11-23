@@ -119,14 +119,15 @@ class TabNetwork(TabBase):
         if self.scenario is None:
             return
         folder = self.project.layers_folder
-        for key, style, geometry in ((cfg.k_network, self._network_style, QgsWkbTypes.LineGeometry),
-                                     (cfg.k_od_nodes, zd.styles['od_nodes'], QgsWkbTypes.PointGeometry)):
-            source = self.scenario.sources.get(key)
-            layer = ql.load_layer(ql.absolute_source(source, folder), style) if source else None
-            if source and layer is None:
-                log.warning(tr('Scenario {name}: layer {layer} not found.').format(name=self.scenario.name,
-                                                                                    layer=source))
-            ql.tick_only(layer, ql.project_layers(folder, geometry))
+        with ql.showing():                                      # the network and the OD nodes are shown together
+            for key, style, geometry in ((cfg.k_network, self._network_style, QgsWkbTypes.LineGeometry),
+                                         (cfg.k_od_nodes, zd.styles['od_nodes'], QgsWkbTypes.PointGeometry)):
+                source = self.scenario.sources.get(key)
+                layer = ql.load_layer(ql.absolute_source(source, folder), style) if source else None
+                if source and layer is None:
+                    log.warning(tr('Scenario {name}: layer {layer} not found.').format(name=self.scenario.name,
+                                                                                        layer=source))
+                ql.tick_only(layer, ql.project_layers(folder, geometry))
         self.refresh_ui()
 
     def _zoom(self, quiet=False):

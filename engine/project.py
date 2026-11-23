@@ -318,12 +318,19 @@ class Project:
             self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
 
     def results_outdated(self, name):
-        """The results of the scenario are older than the latest change of an input (files of the scenario, layers):
-        they may not be those of the inputs now (False if no results)."""
+        """The results of the scenario may not be those of the inputs now (False if no results). The summary of the run
+        keeps the fingerprint of its inputs (``Scenario.inputs_fingerprint``: content of the input files, state of the
+        layers): the results are out of date if it differs from the one now. Results written before the fingerprint was
+        kept: older than the latest modification of an input (files of the scenario, layers)."""
         written = [path.stat().st_mtime_ns for path in self.result_files(name) if path.is_file()]
         scenario = self.scenarios.get(name)
-        return bool(written) and scenario is not None and min(written) < scenario.last_input_change(
-            self.scenario_folder(name))
+        if not written or scenario is None:
+            return False
+        folder = self.scenario_folder(name)
+        fingerprint = (self.summary(name) or {}).get('inputs')
+        if fingerprint is not None:
+            return json.loads(json.dumps(scenario.inputs_fingerprint(folder))) != fingerprint
+        return min(written) < scenario.last_input_change(folder)
 
     def check_name(self, name):
         """Raise :class:`InputDataError` if ``name`` cannot be the name of a new scenario (it names its folder)."""
@@ -406,6 +413,7 @@ class Project:
                     self.refresh_scenario(name)
                 results = self.scenarios[name].run(dynamic)
             results.timings = timings
+            results.fingerprint = self.scenarios[name].inputs_fingerprint(self.scenario_folder(name))
             return results
         except QDynaFlowError as error:
             log.error(tr('Scenario {name}: {error}').format(name=name, error=error))
@@ -428,6 +436,8 @@ class Project:
                         progress((i + 1) / (len(tables) + 1))
                 summary = {k: float(v) for k, v in results.summary.items()}
                 summary['warnings'] = [list(warning) for warning in results.warnings()]
+                summary['inputs'] = getattr(results, 'fingerprint', None) or self.scenarios[name].inputs_fingerprint(
+                    self.scenario_folder(name))              # the inputs of this run (see `results_outdated`)
                 self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
         if progress is not None:
             progress(1.0)

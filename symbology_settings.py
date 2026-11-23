@@ -23,7 +23,8 @@ UI_PATH = join(zd.path_ui, 'symbology_settings.ui')
 
 class SymbologySettings(QtWidgets.QDialog):
     """
-    Symbology settings: scale below which the labels of the network attributes are shown (`max_zoom_labels`)
+    Symbology settings: scale below which the labels of the network attributes are shown (`max_zoom_labels`) and
+    whether a layer shown unticks the other layers of the plugin (`untick_other_layers`)
     :param parent: main UI logic (`UiLogic`)
     """
 
@@ -32,10 +33,12 @@ class SymbologySettings(QtWidgets.QDialog):
         uic.loadUi(UI_PATH, self)
         self._parent = parent
         self.spinMaxZoomLabels.setValue(int(plugin_settings.get('max_zoom_labels')))
+        self.checkUntickOthers.setChecked(bool(plugin_settings.get('untick_other_layers')))
 
     def accept(self):
         """Saves the settings (user settings); the network attributes shown on the map styled again"""
         if self.spinMaxZoomLabels.value() != plugin_settings.get('max_zoom_labels'):
             plugin_settings.set('max_zoom_labels', self.spinMaxZoomLabels.value())
             self._parent.tabs['network'].restyle_attributes()
+        plugin_settings.set('untick_other_layers', self.checkUntickOthers.isChecked())
         super().accept()

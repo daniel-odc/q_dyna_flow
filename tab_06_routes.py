@@ -444,10 +444,11 @@ class TabRoutes(TabBase):
             routes = []
         if self._layers_of not in (None, self.scenario.name):
             self._clear_path_layers()
-        layers = path_layers(self.scenario.name, self._crs(), points, routes)
-        self._layers_of = self.scenario.name
-        for layer in layers:
-            ql.make_visible(layer)
+        with ql.showing():                                      # the layers of a path are shown together
+            layers = path_layers(self.scenario.name, self._crs(), points, routes)
+            self._layers_of = self.scenario.name
+            for layer in layers:
+                ql.make_visible(layer)
         if zoom:
             self._ensure_visible(layers)
 

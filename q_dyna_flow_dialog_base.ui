@@ -16,14 +16,43 @@
   <widget class="QWidget" name="dockWidgetContents">
    <layout class="QVBoxLayout" name="mainLayout">
     <item>
-     <layout class="QGridLayout" name="mainGrid">
-      <item row="0" column="0">
-       <widget class="QLabel" name="labelProject">
+     <layout class="QHBoxLayout" name="layoutHeader">
+      <item>
+       <widget class="QLabel" name="labelScenarioIcon"/>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelScenario">
         <property name="styleSheet">
-         <string notr="true">font-weight: bold; font-size: 11pt</string>
+         <string notr="true">font-weight: bold</string>
+        </property>
+        <property name="textFormat">
+         <enum>Qt::PlainText</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelProject">
+        <property name="textFormat">
+         <enum>Qt::PlainText</enum>
         </property>
         <property name="text">
          <string>No project: create or open one (menu Project)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelProjectPath">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+          <horstretch>1</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">color: grey; font-size: small</string>
+        </property>
+        <property name="textFormat">
+         <enum>Qt::PlainText</enum>
         </property>
         <property name="wordWrap">
          <bool>true</bool>

@@ -48,6 +48,12 @@ SERIES_OUTPUTS = ((cfg.f_density, 'Density', cfg.f_density), (cfg.f_queue, 'Queu
                   (cfg.f_speed_d1, 'Speed, direction 1', cfg.f_speed), (cfg.f_speed_d2, 'Speed, direction 2', cfg.f_speed))
 
 
+def series_outputs(cars):
+    """Outputs of the time series of a scenario type: no per-direction output for cars (one way links)"""
+    return tuple(output for output in SERIES_OUTPUTS if not (cars and output[0] in (
+        cfg.f_pop_d1, cfg.f_pop_d2, cfg.f_flow_rate_d1, cfg.f_flow_rate_d2, cfg.f_speed_d1, cfg.f_speed_d2)))
+
+
 def series_label(label, cars):
     """Label of an output of the time series ('Flow rate' is the throughput of a cars scenario)"""
     if cars and label.startswith('Flow rate'):
@@ -319,6 +325,7 @@ class TabResults(TabBase):
         VIDEO_FRAME['values'] = density
         layer.triggerRepaint()
         self._step = step
+        self._configure_time_label()
         self.time_label.show_time(step * table.time_step)
         self.stop_signs.show(self.scenario, step * table.time_step)             # [stop and go]
         self._sync_slider()
@@ -349,7 +356,7 @@ class TabResults(TabBase):
         self._show_slider_time(self._step or 0)
 
     def _show_slider_time(self, step):
-        seconds = step * self.scenario.settings.time_step + int(plugin_settings.get('video_start_time'))
+        seconds = step * self.scenario.settings.time_step + int(self.scenario.settings.video_start_time)
         self.labelVideoTime.setText(uiu.format_time(seconds))
 
     def _slider_moved(self, step):
@@ -390,7 +397,7 @@ class TabResults(TabBase):
     def _set_playing(self, playing):
         """Timer started (a time step every 1 / video speed seconds) or stopped; the play button shows the other action"""
         if playing:
-            self.timer.start(max(int(1000 / float(plugin_settings.get('video_speed'))), 1))
+            self.timer.start(max(int(1000 / float(self.scenario.settings.video_speed)), 1))
         else:
             self.timer.stop()
         self.pushVideoPlay.setIcon(QIcon(zd.icons['stop' if playing else 'play']))
@@ -405,8 +412,19 @@ class TabResults(TabBase):
         self._video_shown = False
         self.time_label.hide()
 
+    def _configure_time_label(self):
+        """The time label of the map follows the video settings of the scenario"""
+        if self.scenario is not None:
+            self.time_label.configure(self.scenario.settings.video_start_time, self.scenario.settings.video_label_position)
+
     def _video_settings(self):
-        VideoSettings(self).exec_()
+        if self.scenario is None:
+            return
+        dialog = VideoSettings(self, self.scenario.settings)
+        if dialog.exec_() and any(getattr(self.scenario.settings, key) != value for key, value in dialog.changes.items()):
+            self.scenario.settings = self.scenario.settings.replace(**dialog.changes)         # of the scenario
+            self.save()
+        self._configure_time_label()
         if self.timer.isActive():
             self._set_playing(True)             # new speed
         self.time_label.refresh()               # new start time and position
@@ -438,7 +456,7 @@ class TabResults(TabBase):
                    if self.listSeriesOutputs.item(i).checkState() == Qt.Checked} or {cfg.f_density}
         self.listSeriesOutputs.blockSignals(True)
         self.listSeriesOutputs.clear()
-        for field, label, unit_field in SERIES_OUTPUTS:
+        for field, label, unit_field in series_outputs(cars):
             item = QListWidgetItem(units.label(series_label(label, cars), unit_field, scenario_type))
             item.setData(Qt.UserRole, field)
             item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
@@ -451,7 +469,8 @@ class TabResults(TabBase):
         """[(field, label, unit)] of the outputs ticked"""
         scenario_type = self.scenario.type
         found = []
-        for index, (field, label, unit_field) in enumerate(SERIES_OUTPUTS):
+        outputs = series_outputs(units.base_type(scenario_type) == cfg.k_cars)
+        for index, (field, label, unit_field) in enumerate(outputs):
             item = self.listSeriesOutputs.item(index)
             if item is not None and item.checkState() == Qt.Checked:
                 found.append((field, item.text().rpartition(' (')[0] or item.text(),
@@ -551,6 +570,7 @@ class TabResults(TabBase):
                    'radioClearanceTime': (tr('Clearance time'), cfg.f_clearance_time)}
         for name, text in static.items():
             getattr(self, name).setText(text)
+        self.radioStaticDirection.setVisible(not cars)                  # (one way links: no direction)
         for name, (text, field) in dynamic.items():
             getattr(self, name).setText(units.label(text, field, scenario_type))
 

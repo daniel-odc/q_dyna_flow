@@ -429,6 +429,9 @@ class Settings:
     :param los_steps: upper densities of the levels of service A to F (density unit of the scenario type).
     :param stuck_steps: steps without any movement after which the network is considered stuck.
     :param vehicle_length: cars: average length (m) of a vehicle in a queue, giving the max density.
+    :param video_speed: video of the dynamic results: time steps shown per second (not an input of the run).
+    :param video_start_time: simulation time 0 of the time label of the video (s since 00:00:00).
+    :param video_label_position: position of the time label on the map (``results_widgets.LABEL_POSITIONS``).
     """
     route_algorithm: str = 'shortest_path'
     shortest_by: str = 'time'
@@ -445,6 +448,9 @@ class Settings:
     los_steps: tuple = FRUIN_LOS
     stuck_steps: int = 10
     vehicle_length: float = VEHICLE_LENGTH
+    video_speed: float = 10.0
+    video_start_time: int = 0
+    video_label_position: str = 'top-right'
 
     @classmethod
     def for_type(cls, scenario_type, **values):

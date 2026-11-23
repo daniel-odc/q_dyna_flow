@@ -11,6 +11,7 @@
     Email       :   dmarin@open-dc.com
  ***************************************************************************/
 """
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -107,18 +108,55 @@ def _group(parent, name):
     return group
 
 
-def add_layer(layer, kind):
+def _group_name():
+    return str(plugin_settings.get('layer_group')).strip() or plugin_settings.DEFAULTS['layer_group']
+
+
+_batch = None                   # ids of the layers shown by the action in progress (see `showing`)
+
+
+@contextmanager
+def showing():
+    """The layers loaded or shown inside the block belong to one action: each of them unticks the other layers of the
+    plugin (setting `untick_other_layers`) but not those of the block"""
+    global _batch
+    outer = _batch
+    _batch = set() if outer is None else outer
+    try:
+        yield
+    finally:
+        _batch = outer
+
+
+def untick_others(layer):
+    """Setting `untick_other_layers` on: the other layers of the layer group of the plugin (inputs and results) are
+    unticked, but the layers shown by the same action (`showing`)"""
+    if not plugin_settings.get('untick_other_layers'):
+        return
+    keep = {layer.id()}
+    if _batch is not None:
+        _batch.add(layer.id())
+        keep = set(_batch)
+    group = QgsProject.instance().layerTreeRoot().findGroup(_group_name())
+    for node in (group.findLayers() if group is not None else []):
+        if node.layerId() not in keep:
+            node.setItemVisibilityChecked(False)
+
+
+def add_layer(layer, kind, exclusive=True):
     """Layer added to the QGIS project, in the subgroup `kind` (INPUTS or RESULTS) of the layer group of the plugin
-    (setting `layer_group`, 'QDynaFlow' by default): the groups are created if they are not in the project"""
+    (setting `layer_group`, 'QDynaFlow' by default): the groups are created if they are not in the project. The other
+    layers of the group are unticked (setting `untick_other_layers`) unless not `exclusive`"""
     project = QgsProject.instance()
     project.addMapLayer(layer, False)
-    name = str(plugin_settings.get('layer_group')).strip() or plugin_settings.DEFAULTS['layer_group']
-    group = _group(_group(project.layerTreeRoot(), name), kind)
+    group = _group(_group(project.layerTreeRoot(), _group_name()), kind)
     node = group.insertLayer(0, layer)
     parent = node                                       # the layer is ticked, with its groups: it is added to be seen
     while parent is not None and parent is not project.layerTreeRoot():
         parent.setItemVisibilityChecked(True)
         parent = parent.parent()
+    if exclusive:
+        untick_others(layer)
     return layer
 
 
@@ -166,20 +204,23 @@ def network_layers(folder):
     return project_layers(folder, QgsWkbTypes.LineGeometry)
 
 
-def make_visible(layer):
+def make_visible(layer, exclusive=True):
     """A layer of the project ticked in the layers panel, with its groups: what an action of the plugin shows on the map
-    is always in view (a layer not in the project is added to it, in the group of the plugin)"""
+    is always in view (a layer not in the project is added to it, in the group of the plugin); the other layers of the
+    plugin are unticked (setting `untick_other_layers`) unless not `exclusive`"""
     if layer is None:
         return
     root = QgsProject.instance().layerTreeRoot()
     node = root.findLayer(layer.id())
     if node is None:
-        add_layer(layer, INPUTS)
+        add_layer(layer, INPUTS, exclusive=False)
         node = root.findLayer(layer.id())
     parent = node
     while parent is not None and parent is not root:
         parent.setItemVisibilityChecked(True)
         parent = parent.parent()
+    if exclusive:
+        untick_others(layer)
 
 
 def tick_only(layer, others):

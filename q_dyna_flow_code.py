@@ -17,11 +17,11 @@ from os.path import join
 from pathlib import Path
 
 from qgis.core import Qgis, QgsApplication, QgsMessageLog
-from qgis.PyQt.QtCore import QUrl
-from qgis.PyQt.QtGui import QDesktopServices, QIcon
+from qgis.PyQt.QtCore import Qt, QUrl
+from qgis.PyQt.QtGui import QDesktopServices, QIcon, QPixmap
 from qgis.PyQt.QtWidgets import QAction, QMenuBar
 
-from .engine import config as cfg, Project, QDynaFlowError
+from .engine import config as cfg, Project, QDynaFlowError, units
 from . import plugin_settings
 from .plugin_settings import PluginSettings
 from .simulation_settings import SimulationSettings
@@ -277,9 +277,10 @@ class UiLogic:
     def select_scenario(self, name):
         """Makes the scenario current and adds its network and OD-node layers to the map"""
         self.current_name = name
-        self.tabs['network'].load_layers()
-        self.refresh_ui()
-        self.tabs['network'].zoom_to_network()
+        with ql.showing():                                  # the network and the OD nodes stay shown together
+            self.tabs['network'].load_layers()
+            self.refresh_ui()
+            self.tabs['network'].zoom_to_network()
 
     def show_results(self, name):
         self.tabs['results'].select(name)
@@ -288,10 +289,24 @@ class UiLogic:
     # # Refresh -----------------------------------------------------------------
     def refresh_ui(self):
         p = self.project
-        self.dlg.labelProject.setText(f'{p.name} ({p.folder})' if p is not None
-                                      else tr('No project: create or open one.'))
+        self.dlg.labelProject.setText(p.name if p is not None else tr('No project: create or open one.'))
+        self.dlg.labelProjectPath.setText(str(p.folder) if p is not None else '')
+        self._show_scenario_header()
         self.scenario_list.refresh_ui()
         self.update_all_tabs()
+
+    def _show_scenario_header(self):
+        """The current scenario at the top of every tab: the icon of its type (cars, pedestrians) and its name"""
+        scenario = self.current_scenario
+        icon = QPixmap()
+        if scenario is not None:
+            cars = units.base_type(scenario.type) == cfg.k_cars
+            icon = QPixmap(zd.path_icons['car' if cars else 'pedestrian']).scaledToHeight(
+                20, Qt.SmoothTransformation)
+        self.dlg.labelScenarioIcon.setPixmap(icon)
+        self.dlg.labelScenarioIcon.setToolTip(tr('Scenario type: {type}').format(type=scenario.type)
+                                              if scenario is not None else '')
+        self.dlg.labelScenario.setText(scenario.name if scenario is not None else '')
 
     def update_all_tabs(self, exclude=None):
         for tab in self.tabs.values():

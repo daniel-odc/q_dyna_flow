@@ -111,15 +111,20 @@ class MapTimeLabel(QLabel):
         super().__init__(canvas)
         self.canvas = canvas
         self.seconds = None                             # simulation time shown
+        self.start, self.position = 0, 'top-right'      # settings of the video of the scenario
         self.setStyleSheet('background-color: rgba(0, 0, 0, 160); color: white; font-weight: bold; font-size: 16pt; '
                            'padding: 4px 10px; border-radius: 4px;')
         canvas.installEventFilter(self)
         self.hide()
 
+    def configure(self, start, position):
+        """Start time (s since 00:00:00) and position of the label (the video settings of the scenario)"""
+        self.start, self.position = int(start), str(position)
+
     def show_time(self, seconds):
         """Simulation time `seconds` shown (from the start time of the video settings), at the position set"""
         self.seconds = seconds
-        self.setText(uiu.format_time(seconds + int(plugin_settings.get('video_start_time'))))
+        self.setText(uiu.format_time(seconds + self.start))
         self.adjustSize()
         self._place()
         self.show()
@@ -131,7 +136,7 @@ class MapTimeLabel(QLabel):
             self.show_time(self.seconds)
 
     def _place(self):
-        position, margin = str(plugin_settings.get('video_label_position')), 10
+        position, margin = self.position, 10
         width, height = self.canvas.width(), self.canvas.height()
         x = margin if 'left' in position else width - self.width() - margin if 'right' in position \
             else (width - self.width()) // 2
