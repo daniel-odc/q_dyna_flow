@@ -1,7 +1,8 @@
 # Q Dyna Flow
 
 ## TO DO
-- edit button on network tab (Make sure snapping is on when editing network, default section attr etc.)
+- settings button to network tab to add link types
+- untick other layers: only layers of same type: ex for point styles, don't untick active line layers
 - dyna style with dots moving
 - compute automatically time step and simulation time (force it in advanced settings):
   - Simuation time:

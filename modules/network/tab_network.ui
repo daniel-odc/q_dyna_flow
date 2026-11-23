@@ -44,6 +44,75 @@
     </widget>
    </item>
    <item>
+    <widget class="QGroupBox" name="groupAddLinks">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <property name="title">
+      <string>Add links</string>
+     </property>
+     <layout class="QVBoxLayout" name="layoutAddLinks">
+      <item>
+       <layout class="QHBoxLayout" name="layoutAddLinksRow">
+        <item>
+         <widget class="QToolButton" name="pushEditLinks">
+          <property name="toolTip">
+           <string>Edit the network: the layer is put in edit mode, the pointer becomes a + that is highlighted over the first or last vertex of a link and over an OD node (snapping on the network and the OD nodes)</string>
+          </property>
+          <property name="checkable">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QToolButton" name="pushAddLink">
+          <property name="toolTip">
+           <string>Add a link: left click on the map for each vertex, right click for the last one (Escape: cancel, Backspace: remove the last vertex)</string>
+          </property>
+          <property name="checkable">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QToolButton" name="pushSaveLinks">
+          <property name="toolTip">
+           <string>Save the changes and leave the edit mode of the layer (red: changes not saved)</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QTableWidget" name="tableAddLinks">
+          <property name="toolTip">
+           <string>Values of the links added (empty cell: field left empty)</string>
+          </property>
+          <property name="verticalScrollBarPolicy">
+           <enum>Qt::ScrollBarAlwaysOff</enum>
+          </property>
+          <property name="selectionMode">
+           <enum>QAbstractItemView::NoSelection</enum>
+          </property>
+          <attribute name="verticalHeaderVisible">
+           <bool>false</bool>
+          </attribute>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelEditLinks">
+        <property name="textInteractionFlags">
+         <set>Qt::TextSelectableByMouse</set>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <widget class="QGroupBox" name="groupProperties">
      <property name="sizePolicy">
       <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
@@ -82,9 +151,6 @@
         </item>
         <item>
          <widget class="QPushButton" name="pushApplyProperties">
-          <property name="text">
-           <string>Apply</string>
-          </property>
           <property name="toolTip">
            <string>Write these values to the links selected on the map (the layer is saved)</string>
           </property>
@@ -209,9 +275,6 @@
         </item>
         <item>
          <widget class="QPushButton" name="pushApplyDefaults">
-          <property name="text">
-           <string>Apply</string>
-          </property>
           <property name="toolTip">
            <string>Set these defaults on every missing value of the network, by link type (the layer is saved)</string>
           </property>

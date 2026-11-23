@@ -178,7 +178,7 @@
          </item>
          <item>
           <widget class="QPushButton" name="pushRenameApply">
-           <property name="text">
+           <property name="toolTip">
             <string>Apply</string>
            </property>
           </widget>

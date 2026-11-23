@@ -48,6 +48,8 @@ modules/                the tabs, one folder each: project/ scenario/ network/ d
                         video_settings.py. Behaviour, Routes and Stop and go are advanced modules, shown from the
                         *Advanced modules* menu (q_dyna_flow_code.ADVANCED_MODULES). stop_and_go/ is a feature that can
                         be taken out (see its README.md)
+edit_tools.py           EditSession and DigitizeTool: edition of the network and OD-node layers on the map (snapping, + pointer,
+                        digitizing of links and nodes), used by the Network and Demand tabs
 pair_browser.py         PairBrowser (Routes and Results tabs): search of an OD pair, previous / next
 help_dialog.py          HelpDialog: Markdown help of a topic (docs/help/<topic>[_<language>].md), help_button()
 qgis_layers.py          layer sources, memory layers from GeoDataFrames, styles, temporal settings, point picker

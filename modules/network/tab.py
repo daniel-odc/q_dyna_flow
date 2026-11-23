@@ -19,6 +19,9 @@ from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import (QButtonGroup, QComboBox, QHeaderView, QRadioButton, QSizePolicy,
                                  QTableWidgetItem)
 
+from qgis.core import QgsFeature
+
+from ...edit_tools import SAVE_UNSAVED, EditSession
 from ...engine import config as cfg, units
 from ... import plugin_settings
 from ... import qgis_layers as ql
@@ -31,8 +34,8 @@ log = logging.getLogger(__name__)
 
 # # Fields of the properties of the links, in this order (those of the scenario type)
 PROPERTY_FIELDS = (cfg.f_type, cfg.f_speed, cfg.f_fr_1w, cfg.f_throughput, cfg.f_fr_2w, cfg.f_nb_lanes,
-                   cfg.f_max_density, cfg.f_width, cfg.f_area, cfg.f_pop_init, cfg.f_one_way, cfg.f_z_start,
-                   cfg.f_z_end, cfg.f_name, cfg.f_status)
+                   cfg.f_max_density, cfg.f_width, cfg.f_area, cfg.f_name, cfg.f_one_way, cfg.f_z_start,
+                   cfg.f_z_end, cfg.f_pop_init, cfg.f_status)
 # #     fields without default value by link type
 NO_DEFAULT_FIELDS = (cfg.f_type, cfg.f_name, cfg.f_status, cfg.f_one_way)
 # #     decimals of the decimal fields (a dictionary when they depend on the scenario type; others: DECIMALS)
@@ -57,10 +60,18 @@ class TabNetwork(TabBase):
 
         # # Attributes:
         self.property_widgets, self.default_widgets = {}, {}    # {field: editor}, {(link type, field): editor}
+        self.add_widgets = {}                                   # {field: editor} of the links added
+        self._next_id = None                                    # id of the next link added
         self._tables_for = None                                 # (scenario name, type) of the tables
 
         # # UI widgets:
         self.pushZoom.setIcon(QIcon(uicfg.icons['zoom_in']))
+        self.pushApplyProperties.setIcon(QIcon(uicfg.icons['apply']))
+        self.pushApplyDefaults.setIcon(QIcon(uicfg.icons['apply']))
+        self.pushEditLinks.setIcon(QIcon(uicfg.icons['edit']))
+        self.pushAddLink.setIcon(QIcon(uicfg.icons['add']))
+        self.pushSaveLinks.setIcon(QIcon(uicfg.icons['save']))
+        self.edit = EditSession(self.iface.mapCanvas(), 'line', self)     # edition of the network on the map
         self.frameDefaults.hide()
         # #     the defaults table takes the free height when shown; the bottom spacer (pushing everything up) otherwise
         layout = self.layout()
@@ -71,6 +82,11 @@ class TabNetwork(TabBase):
         # # Connect to actions:
         self.pushZoom.clicked.connect(lambda: self._zoom())
         self.pushApplyProperties.clicked.connect(self._apply_properties)
+        self.pushEditLinks.clicked.connect(self._edit_clicked)
+        self.pushAddLink.clicked.connect(self._add_link_clicked)
+        self.pushSaveLinks.clicked.connect(self._save_links)
+        self.edit.lineDigitized.connect(self._link_digitized)
+        self.edit.stateChanged.connect(self._show_edit_state)
         self.pushOppositeLinks.clicked.connect(self._add_opposite_links)
         self.checkDefaults.toggled.connect(self._defaults_toggled)
         self.pushApplyDefaults.clicked.connect(self._apply_defaults)
@@ -154,36 +170,42 @@ class TabNetwork(TabBase):
 
     # # Properties of the selected links -------------------------------------------------
     def _fill_properties(self):
-        """One column per field; the type combo fills the other cells with the defaults of the link type"""
+        """The tables of the properties (selected links) and of the links added: one column per field"""
+        self._build_properties_table(self.tableProperties, self.property_widgets)
+        self._build_properties_table(self.tableAddLinks, self.add_widgets)
+
+    def _build_properties_table(self, table, widgets):
+        """One column per field in a one row table; the type combo fills the other cells with the defaults of the link
+        type. `widgets`: {field: editor} filled"""
         fields, scenario_type = self._fields, self.scenario.type
-        self.tableProperties.clear()
-        self.tableProperties.setColumnCount(len(fields))
-        self.tableProperties.setRowCount(1)
-        self.property_widgets = {}
+        table.clear()
+        table.setColumnCount(len(fields))
+        table.setRowCount(1)
+        widgets.clear()
         for column, field in enumerate(fields):
             header = QTableWidgetItem(uicfg.field_label(field))
             header.setToolTip(uicfg.field_tooltip(field, scenario_type))
-            self.tableProperties.setHorizontalHeaderItem(column, header)
+            table.setHorizontalHeaderItem(column, header)
             if field == cfg.f_type:
                 widget = QComboBox()
                 widget.setFrame(False)
                 for code, name in uicfg.link_types(scenario_type).items():
                     widget.addItem(f'{code} - {name}', code)
                 widget.setCurrentIndex(max(widget.findData(cfg.DEFAULT_LINK_TYPE[units.base_type(scenario_type)]), 0))
-                widget.currentIndexChanged.connect(self._type_changed)
+                widget.currentIndexChanged.connect(lambda _, w=widgets: self._type_changed(w))
             else:
                 widget = uiu.value_widget(cfg.FIELD_TYPES.get(field, str), decimals=self._decimals(field))
             widget.setToolTip(uicfg.field_tooltip(field, scenario_type))
-            self.tableProperties.setCellWidget(0, column, widget)
-            self.property_widgets[field] = widget
-        self.tableProperties.resizeColumnsToContents()
-        self._fit_height(self.tableProperties)
-        self._type_changed()
+            table.setCellWidget(0, column, widget)
+            widgets[field] = widget
+        table.resizeColumnsToContents()
+        self._fit_height(table)
+        self._type_changed(widgets)
 
-    def _type_changed(self):
-        """Defaults of the link type chosen in the properties ('none' for the fields without default)"""
-        defaults = self.scenario.link_defaults.get(self.property_widgets[cfg.f_type].currentData(), {})
-        for field, widget in self.property_widgets.items():
+    def _type_changed(self, widgets):
+        """Defaults of the link type chosen in a table of properties ('none' for the fields without default)"""
+        defaults = self.scenario.link_defaults.get(widgets[cfg.f_type].currentData(), {})
+        for field, widget in widgets.items():
             if field != cfg.f_type:
                 uiu.set_widget_value(widget, defaults.get(field))
 
@@ -244,6 +266,134 @@ class TabNetwork(TabBase):
             uiu.report(str(error), 'error')
             return
         self._edited(tr('{count} links updated.').format(count=count))
+
+    # # Links added on the map ------------------------------------------------------------
+    def _snap_layers(self):
+        """Layers the snapping works on: the network and the OD nodes of the scenario (those loaded)"""
+        found = []
+        for key in (cfg.k_network, cfg.k_od_nodes):
+            source = self.scenario.sources.get(key)
+            layer = ql.find_layer(ql.absolute_source(source, self.project.layers_folder)) if source else None
+            if layer is not None:
+                found.append(layer)
+        return found
+
+    def _start_edit(self):
+        """The network in edit mode with the snapping and the + pointer; False (with a message) if it cannot"""
+        layer = self._network_layer(load=True)
+        if layer is None:
+            uiu.show_warning(self, tr('The network layer of the scenario is not found.'))
+            return False
+        if self.edit.active and self.edit.layer.id() == layer.id():
+            self.edit.start(layer, self._snap_layers())
+            return True
+        with ql.showing():                                      # the network and the OD nodes shown together
+            ql.make_visible(layer)
+            od_source = self.scenario.sources.get(cfg.k_od_nodes)
+            if od_source:
+                ql.make_visible(ql.load_layer(ql.absolute_source(od_source, self.project.layers_folder),
+                                              uicfg.styles['od_nodes']))
+        if not self.edit.start(layer, self._snap_layers()):
+            uiu.show_warning(self, tr('{layer} cannot be edited.').format(layer=layer.name()))
+            return False
+        self._next_id = None
+        self.iface.setActiveLayer(layer)
+        return True
+
+    def _edit_clicked(self, checked):
+        """Edit button: the edition started, or given up (once confirmed if links were added)"""
+        if self.scenario is None:
+            return
+        if checked:
+            if not self._start_edit():
+                self.pushEditLinks.setChecked(False)
+            return
+        layer = self.edit.layer
+        if layer is not None and layer.isModified() and not uiu.ask_yes_no(
+                self, tr('Give up the {count} change(s) not saved?').format(count=self._unsaved())):
+            self.pushEditLinks.setChecked(True)
+            return
+        self.edit.stop()
+
+    def _unsaved(self):
+        return self.edit.pending
+
+    def _add_link_clicked(self, checked):
+        """Add button: the map digitizes a link (left click: a vertex, right click: the last vertex)"""
+        if self.scenario is None:
+            return
+        if checked and not self._start_edit():
+            self.pushAddLink.setChecked(False)
+            return
+        self.edit.arm(checked)
+        if checked:
+            uiu.report(tr('Left click on the map for each vertex of the link, right click for the last one.'))
+
+    def _next_link_id(self, layer):
+        """Next free id of the links (the id field, if the layer has one)"""
+        index = layer.fields().lookupField(self._layer_field(cfg.f_id))
+        if index < 0:
+            return None
+        if self._next_id is None:
+            maximum = layer.maximumValue(index)
+            try:
+                self._next_id = int(maximum) + 1
+            except (TypeError, ValueError):
+                self._next_id = 1
+        value, self._next_id = self._next_id, self._next_id + 1
+        return value
+
+    def _link_digitized(self, geometry):
+        """A link digitized: added to the network layer (edit buffer) with the values of the table"""
+        layer = self.edit.layer
+        if layer is None:
+            return
+        feature = QgsFeature(layer.fields())
+        feature.setGeometry(geometry)
+        for field, widget in self.add_widgets.items():
+            value = widget.currentData() if field == cfg.f_type else uiu.widget_value(widget)
+            index = layer.fields().lookupField(self._layer_field(field))
+            if value is not None and index >= 0:
+                feature.setAttribute(index, value)
+        new_id = self._next_link_id(layer)
+        id_index = layer.fields().lookupField(self._layer_field(cfg.f_id))
+        if new_id is not None and id_index >= 0 and id_index not in layer.primaryKeyAttributes():
+            feature.setAttribute(id_index, new_id)
+        if not layer.addFeature(feature):
+            uiu.report(tr('The link could not be added.'), 'error')
+            return
+        layer.triggerRepaint()
+        self._show_edit_state()
+        uiu.report(tr('Link added ({count} not saved yet).').format(count=self._unsaved()))
+
+    def _save_links(self):
+        """The links added saved, the edit mode left"""
+        if not self.edit.active:
+            uiu.report(tr('No edition in progress.'), 'warning')
+            return
+        try:
+            with uiu.busy(self, tr('Saving the network...')):
+                count = self.edit.save()
+        except OSError as error:
+            uiu.report(str(error), 'error')
+            uiu.show_warning(self, str(error))
+            return
+        self._next_id = None
+        self._edited(tr('{count} links added.').format(count=count))
+
+    def _show_edit_state(self):
+        """Buttons and label following the edition"""
+        active = self.edit.active
+        self.pushEditLinks.blockSignals(True)
+        self.pushEditLinks.setChecked(active)
+        self.pushEditLinks.blockSignals(False)
+        self.pushAddLink.blockSignals(True)
+        self.pushAddLink.setChecked(self.edit.armed)
+        self.pushAddLink.blockSignals(False)
+        self.pushSaveLinks.setEnabled(active)
+        self.pushSaveLinks.setStyleSheet(SAVE_UNSAVED if active and self.edit.pending else '')      # red: not saved
+        self.labelEditLinks.setText(tr('Editing {layer}: {changes}').format(
+            layer=self.edit.layer.name(), changes=self.edit.summary()) if active else '')
 
     # # Opposite direction (cars: all the links are one way) -----------------------------------
     def _add_opposite_links(self):
@@ -432,11 +582,16 @@ class TabNetwork(TabBase):
         """Tables of the scenario type (built again for another scenario)"""
         super().refresh_ui()
         self._update_missing()
+        self._show_edit_state()
         if self.scenario is None:
             self._tables_for = None
             return
         self.groupOpposite.setVisible(units.base_type(self.scenario.type) == cfg.k_cars)     # cars: one way links
         if self._tables_for != (self.scenario.name, self.scenario.type):
+            if self.edit.active:                                # (another scenario: its edition cannot go on)
+                uiu.report(tr('Edition of {layer} stopped: {count} change(s) not saved.').format(
+                    layer=self.edit.layer.name(), count=self._unsaved()), 'warning')
+                self.edit.stop()
             self._tables_for = (self.scenario.name, self.scenario.type)
             self._fill_properties()
             self._fill_defaults()

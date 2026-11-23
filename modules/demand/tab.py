@@ -16,9 +16,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from qgis.core import QgsCoordinateTransform, QgsExpression, QgsFeatureRequest, QgsProject
+from qgis.core import QgsCoordinateTransform, QgsExpression, QgsFeature, QgsFeatureRequest, QgsProject
+from qgis.gui import QgsAttributeDialog, QgsAttributeEditorContext
+from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QButtonGroup
 
+from ...edit_tools import SAVE_UNSAVED, EditSession
 from ...engine import config as cfg, checks, Demand, InputDataError
 from ...engine.network import read_layer
 from .matrix_editor import MatrixEditor
@@ -63,7 +66,18 @@ class TabDemand(TabBase):
             radio.setProperty('kind', kind)
             self.node_styles.addButton(radio)
 
+        self.pushEditNodes.setIcon(QIcon(uicfg.icons['edit']))
+        self.pushAddNode.setIcon(QIcon(uicfg.icons['add']))
+        self.pushSaveNodes.setIcon(QIcon(uicfg.icons['save']))
+        self.edit = EditSession(self.iface.mapCanvas(), 'point', self)      # edition of the OD nodes on the map
+        self._unconnected = (None, None)                         # (state of the layers, OD ids not connected)
+
         # # Connect to actions:
+        self.pushEditNodes.clicked.connect(self._edit_clicked)
+        self.pushAddNode.clicked.connect(self._add_node_clicked)
+        self.pushSaveNodes.clicked.connect(self._save_nodes)
+        self.edit.pointDigitized.connect(self._node_digitized)
+        self.edit.stateChanged.connect(self._show_edit_state)
         self.matrix.pushFromOdNodes.clicked.connect(self._tables_from_od_nodes)
         self.node_styles.buttonClicked.connect(self._show_node_attributes)
         self.matrix.changed.connect(self._matrix_changed)
@@ -196,10 +210,18 @@ class TabDemand(TabBase):
         source = self.scenario.sources.get(key)
         return ql.absolute_source(source, self.project.layers_folder) if source else None
 
+    @staticmethod
+    def _stamp(source):
+        """State of the file of a layer source: modification time and size, and size of its pending changes (`-wal`)"""
+        path = Path(source.partition('|')[0])
+        stat = path.stat()
+        wal = Path(f'{path}-wal')
+        return stat.st_mtime_ns, stat.st_size, wal.stat().st_size if wal.is_file() else 0
+
     def _read(self, source):
         """GeoDataFrame of a layer source (read again when its file changed), None if it cannot be read"""
         try:
-            modified = Path(source.partition('|')[0]).stat().st_mtime
+            modified = self._stamp(source)
             if self._layers.get(source, (None,))[0] != modified:
                 self._layers[source] = (modified, read_layer(source))
             return self._layers[source][1]
@@ -248,6 +270,170 @@ class TabDemand(TabBase):
         canvas.flashFeatureIds(layer, [feature.id()])
         return None
 
+    # # OD nodes added on the map ------------------------------------------------------------
+    def _od_layer(self, load=False):
+        source = self._source(cfg.k_od_nodes)
+        if not source:
+            return None
+        return ql.load_layer(source, uicfg.styles['od_nodes']) if load else ql.find_layer(source)
+
+    def _od_field(self):
+        return self.scenario.sources.get(cfg.k_od_id_field) or cfg.f_od_id
+
+    def _snap_layers(self):
+        found = []
+        for key in (cfg.k_network, cfg.k_od_nodes):
+            source = self._source(key)
+            layer = ql.find_layer(source) if source else None
+            if layer is not None:
+                found.append(layer)
+        return found
+
+    def _start_edit(self):
+        """The OD nodes in edit mode with the snapping and the + pointer; False (with a message) if it cannot"""
+        layer = self._od_layer(load=True)
+        if layer is None:
+            uiu.show_warning(self, tr('The OD-node layer of the scenario is not found.'))
+            return False
+        if self.edit.active and self.edit.layer.id() == layer.id():
+            self.edit.start(layer, self._snap_layers())
+            return True
+        with ql.showing():                                      # the OD nodes and the network shown together
+            ql.make_visible(layer)
+            network = self._source(cfg.k_network)
+            if network:
+                ql.make_visible(ql.load_layer(network, uicfg.styles['network']))
+        if not self.edit.start(layer, self._snap_layers()):
+            uiu.show_warning(self, tr('{layer} cannot be edited.').format(layer=layer.name()))
+            return False
+        index = layer.fields().lookupField(self._od_field())            # the start node: the next free OD id
+        try:
+            self.spinStartNode.setValue(int(layer.maximumValue(index)) + 1 if index >= 0 else 1)
+        except (TypeError, ValueError):
+            self.spinStartNode.setValue(1)
+        self._parent.iface.setActiveLayer(layer)
+        return True
+
+    def _edit_clicked(self, checked):
+        """Edit button: the edition started, or given up (once confirmed if nodes were added)"""
+        if self.scenario is None:
+            return
+        if checked:
+            if not self._start_edit():
+                self.pushEditNodes.setChecked(False)
+            return
+        if self.edit.layer is not None and self.edit.layer.isModified() and not uiu.ask_yes_no(
+                self, tr('Give up the {count} change(s) not saved?').format(count=self._unsaved())):
+            self.pushEditNodes.setChecked(True)
+            return
+        self.edit.stop()
+
+    def _unsaved(self):
+        return self.edit.pending
+
+    def _add_node_clicked(self, checked):
+        """Add button: a right click on the map adds a node"""
+        if self.scenario is None:
+            return
+        if checked and not self._start_edit():
+            self.pushAddNode.setChecked(False)
+            return
+        self.edit.arm(checked)
+        if checked:
+            uiu.report(tr('Left click on the map to add a node.'))
+
+    def _node_digitized(self, geometry):
+        """A node added at the point clicked (left click): with the next OD id if the box is ticked, else with the attributes table"""
+        layer = self.edit.layer
+        if layer is None:
+            return
+        feature = QgsFeature(layer.fields())
+        feature.setGeometry(geometry)
+        if self.checkIncrementIds.isChecked():
+            index = layer.fields().lookupField(self._od_field())
+            if index >= 0:
+                feature.setAttribute(index, self.spinStartNode.value())
+            if not layer.addFeature(feature):
+                uiu.report(tr('The node could not be added.'), 'error')
+                return
+            self.spinStartNode.setValue(self.spinStartNode.value() + 1)
+        else:
+            feature = self._fill_form(layer, feature)             # the attributes table, as in a QGIS edition
+            if feature is None or not layer.addFeature(feature):
+                return                                          # (form cancelled)
+        layer.triggerRepaint()
+        self._show_edit_state()
+        uiu.report(tr('Node added ({count} not saved yet).').format(count=self._unsaved()))
+
+    def _fill_form(self, layer, feature):
+        """The attributes table of a new feature (as the one of the QGIS tool to add features): the feature filled, None if
+        the form was cancelled"""
+        context = QgsAttributeEditorContext()
+        dialog = QgsAttributeDialog(layer, feature, False, self, True, context)
+        dialog.setMode(QgsAttributeEditorContext.AddFeatureMode)
+        saved = []
+        dialog.attributeForm().featureSaved.connect(saved.append)
+        dialog.exec_()
+        return QgsFeature(saved[-1]) if saved else None
+
+    def _save_nodes(self):
+        """The nodes added saved, the edit mode left; the checks and the styles follow"""
+        if not self.edit.active:
+            uiu.report(tr('No edition in progress.'), 'warning')
+            return
+        try:
+            with uiu.busy(self, tr('Saving the OD nodes...')):
+                count = self.edit.save()
+        except OSError as error:
+            uiu.report(str(error), 'error')
+            uiu.show_warning(self, str(error))
+            return
+        self._layers.clear()
+        self._update_warnings()
+        self._update_unconnected()
+        shown = self.node_styles.checkedButton()
+        if shown is not None:
+            self._show_node_attributes(shown, quiet=True)
+        uiu.report(tr('{count} nodes added.').format(count=count), 'ok')
+
+    def _show_edit_state(self):
+        """Buttons and label following the edition"""
+        active = self.edit.active
+        for button, checked in ((self.pushEditNodes, active), (self.pushAddNode, self.edit.armed)):
+            button.blockSignals(True)
+            button.setChecked(checked)
+            button.blockSignals(False)
+        self.pushSaveNodes.setEnabled(active)
+        self.pushSaveNodes.setStyleSheet(SAVE_UNSAVED if active and self.edit.pending else '')      # red: not saved
+        self.labelEditNodes.setText(tr('Editing {layer}: {changes}').format(
+            layer=self.edit.layer.name(), changes=self.edit.summary()) if active else '')
+
+    def _update_unconnected(self):
+        """Warning box: the OD nodes of the layer that are not connected to a connector section of the network"""
+        ids = []
+        if self.scenario is not None:
+            od_source, network_source = self._source(cfg.k_od_nodes), self._source(cfg.k_network)
+            if od_source and network_source:
+                state = (self.scenario.name, self._stamp_or_none(od_source), self._stamp_or_none(network_source),
+                         self.scenario.settings.node_tolerance)
+                if self._unconnected[0] != state:
+                    od_nodes, network = self._read(od_source), self._read(network_source)
+                    found = checks.unconnected_od_ids(od_nodes, network, self.scenario.settings.node_tolerance,
+                                                      self.scenario.sources.get(cfg.k_fields), self._od_field()) \
+                        if od_nodes is not None and network is not None else set()
+                    self._unconnected = (state, sorted(found))
+                ids = self._unconnected[1]
+        shown = ', '.join(str(i) for i in ids[:40]) + (' ...' if len(ids) > 40 else '')
+        self.labelUnconnected.setText(tr('⚠ {count} OD node(s) not connected to a connector section of the network: '
+                                         '{ids}').format(count=len(ids), ids=shown))
+        self.frameUnconnected.setVisible(bool(ids))
+
+    def _stamp_or_none(self, source):
+        try:
+            return self._stamp(source)
+        except OSError:
+            return None
+
     # # Checks and refresh ---------------------------------------------------------------------
     def _show_checks(self):
         """Profiles used by the OD pairs but not defined, or defined but not used (Profiles and OD profiles tabs)"""
@@ -261,6 +447,7 @@ class TabDemand(TabBase):
             'Large matrix: OD profiles of the origins and destinations shown in the OD matrix tab.') if subset else '')
 
     def _reset_ui(self):
+        self.frameUnconnected.hide()
         self.matrix.set_demand(None, cfg.k_ped, reset=True)
         self.matrix.set_warnings([])
         self.profile_ids.set_demand(None)
@@ -274,6 +461,10 @@ class TabDemand(TabBase):
             return
         demand = self.scenario.demand
         other = self._shown_for != self.scenario.name
+        if other and self.edit.active:                  # another scenario: its edition cannot go on
+            uiu.report(tr('Edition of {layer} stopped: {count} change(s) not saved.').format(
+                layer=self.edit.layer.name(), count=self._unsaved()), 'warning')
+            self.edit.stop()
         self._shown_for = self.scenario.name
         self.matrix.set_demand(demand, self.scenario.type, reset=other)
         self.profiles.set_scenario(self.scenario)       # first: profile 0 made ASAP if needed (OD profiles follow)
@@ -287,3 +478,5 @@ class TabDemand(TabBase):
             self.node_styles.setExclusive(True)
         self._show_checks()
         self._update_warnings()
+        self._update_unconnected()
+        self._show_edit_state()

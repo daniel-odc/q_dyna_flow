@@ -129,6 +129,15 @@ results.
    connector) are listed in `LINK_TYPES` of `engine/config.py`.
    * *Zoom to current network* shows only the network of the scenario among the networks of the project
      loaded in QGIS (the others are unticked) and zooms to it;
+   * *Add links* (below *Show network attributes*): *Edit* (pencil), *Add* and *Save* are on the row of the table (the one of *Set properties for
+     selected links*: the values of the links added): *Edit* puts the network layer in edit mode, switches
+     the snapping on to the network and the OD nodes, and makes the pointer a **+** that is highlighted over the first
+     or last vertex of a link and over an OD node (not over the vertices in between). *Add* (+) makes the map digitize a link:
+     left click for each vertex, right click for the last one (Escape cancels the link, Backspace removes the last
+     vertex); the link gets the values of the table and the next free id and stays in the edit buffer. *Save* (disk)
+     saves the changes and leaves the edit mode (the snapping and the map tool are restored); it is red while changes
+     are not saved, and the comment below lists them (added, deleted, modified: also when made on the canvas). The
+     edit button also gives the edition up, once confirmed if changes were not saved;
    * *Set properties for selected links*: one value per field (the type chosen in its list fills the
      others with the defaults of the link type); *Apply* writes them to the links selected on the map in
      the network of the scenario, once the values to write are confirmed (empty cells: fields not changed);
@@ -180,6 +189,13 @@ results.
        `styles/od_nodes_totals.qml`, `_origins`, `_destinations`; the totals are joined to the layer
        (fields `qdf_emitted`, `qdf_attracted`, `qdf_total`, not written in the layer; the join is removed
        with the raw style).
+     * *Add nodes* (below *Show nodes attributes*): *Edit*, *Add*, *Save* and *Increment node Ids*, then *Start node:* (the
+       OD id of the next node: the next free one when the edition starts). *Edit* puts the OD-node layer in edit mode with the
+       same snapping and **+** pointer as the network; *Increment node Ids*, when ticked, gives each node added the start node
+       id and adds one to it; *Add* (+) makes a left click on the map add a node (not ticked: the attributes table of the
+       node opens, as in the QGIS tool); *Save* saves the changes and leaves the edit mode (red while they are not saved;
+       the comment lists the nodes added, deleted or modified, also on the canvas). An orange box lists the OD nodes of the layer
+       that are not connected to a connector section of the network.
      * *Total emitted* above the matrix: the sum of its cells, in pedestrians or cars.
      * An orange box (click it to unfold) lists the origins and destinations not in the OD-node layer, and
        those not connected to the network (no end of a connector section within the node tolerance).
