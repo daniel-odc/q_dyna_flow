@@ -164,42 +164,42 @@
         <translation>Liste des scénarios</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="209"/>
+        <location filename="../q_dyna_flow_code.py" line="210"/>
         <source>Project not loaded: {error}</source>
         <translation>Projet non chargé : {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="212"/>
+        <location filename="../q_dyna_flow_code.py" line="213"/>
         <source>Project {folder}: {count} scenario(s)</source>
         <translation>Projet {folder} : {count} scénario(s)</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="229"/>
+        <location filename="../q_dyna_flow_code.py" line="230"/>
         <source>This folder already holds a project: replace its project file?</source>
         <translation>Ce dossier contient déjà un projet : remplacer son fichier projet ?</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="236"/>
+        <location filename="../q_dyna_flow_code.py" line="237"/>
         <source>Folder of the project</source>
         <translation>Dossier du projet</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="241"/>
+        <location filename="../q_dyna_flow_code.py" line="242"/>
         <source>SENSE project folder (scenarios in sub folders)</source>
         <translation>Dossier du projet SENSE (scénarios dans des sous-dossiers)</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="242"/>
+        <location filename="../q_dyna_flow_code.py" line="243"/>
         <source>Folder of the new Q Dyna Flow project</source>
         <translation>Dossier du nouveau projet Q Dyna Flow</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="256"/>
+        <location filename="../q_dyna_flow_code.py" line="257"/>
         <source>Project not saved: {error}</source>
         <translation>Projet non enregistré : {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="295"/>
+        <location filename="../q_dyna_flow_code.py" line="296"/>
         <source>No project: create or open one.</source>
         <translation>Aucun projet : en créer ou en ouvrir un.</translation>
     </message>
@@ -209,7 +209,7 @@
         <translation>Nom du scénario :</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="183"/>
+        <location filename="../modules/scenario/tab.py" line="131"/>
         <source>{name} - copy</source>
         <translation>{name} - copie</translation>
     </message>
@@ -259,7 +259,7 @@
         <translation>Réseau non valide : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="144"/>
+        <location filename="../modules/network/tab.py" line="155"/>
         <source>Scenario {name}: layer {layer} not found.</source>
         <translation>Scénario {name} : couche {layer} introuvable.</translation>
     </message>
@@ -334,67 +334,67 @@
         <translation>Exporter en fichier csv</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="108"/>
+        <location filename="../ui_config.py" line="110"/>
         <source>Version {version}</source>
         <translation>Version {version}</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="109"/>
+        <location filename="../ui_config.py" line="111"/>
         <source>&lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;All&lt;/a&gt; icons by &lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Icons8&lt;/a&gt;</source>
         <translation>&lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Toutes&lt;/a&gt; les icônes par &lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Icons8&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="110"/>
+        <location filename="../ui_config.py" line="112"/>
         <source>Author: &lt;a target=&quot;_blank&quot; href=&quot;https://www.open-dc.com&quot;&gt; OpenDC &lt;/a&gt;(info@open-dc.com)</source>
         <translation>Auteur : &lt;a target=&quot;_blank&quot; href=&quot;https://www.open-dc.com&quot;&gt; OpenDC &lt;/a&gt;(info@open-dc.com)</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="116"/>
+        <location filename="../ui_config.py" line="118"/>
         <source>CSV files (*.csv)</source>
         <translation>Fichiers CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="158"/>
+        <location filename="../ui_config.py" line="160"/>
         <source>Paths</source>
         <translation>Chemins</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="159"/>
+        <location filename="../ui_config.py" line="161"/>
         <source>People assigned</source>
         <translation>Personnes affectées</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="163"/>
+        <location filename="../ui_config.py" line="165"/>
         <source>Max static assignment on a section (ppl)</source>
         <translation>Affectation statique max sur un tronçon (pers.)</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="164"/>
+        <location filename="../ui_config.py" line="166"/>
         <source>Clearance time</source>
         <translation>Temps d'évacuation</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="165"/>
+        <location filename="../ui_config.py" line="167"/>
         <source>Opposite flows blocked</source>
         <translation>Flux opposés bloqués</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="166"/>
+        <location filename="../ui_config.py" line="168"/>
         <source>Peak time</source>
         <translation>Heure du pic</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="167"/>
+        <location filename="../ui_config.py" line="169"/>
         <source>People in the network at peak time</source>
         <translation>Personnes dans le réseau au pic</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="168"/>
+        <location filename="../ui_config.py" line="170"/>
         <source>Max people queuing</source>
         <translation>Personnes en file d'attente max</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="169"/>
+        <location filename="../ui_config.py" line="171"/>
         <source>Time with queues</source>
         <translation>Durée avec files d'attente</translation>
     </message>
@@ -454,7 +454,7 @@
         <translation>Nombre de voies</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="149"/>
+        <location filename="../ui_config.py" line="151"/>
         <source>Max density</source>
         <translation>Densité max</translation>
     </message>
@@ -499,22 +499,22 @@
         <translation>Niveaux de service A à F ({unit}) :</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="150"/>
+        <location filename="../ui_config.py" line="152"/>
         <source>Density at peak time</source>
         <translation>Densité au pic</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="151"/>
+        <location filename="../ui_config.py" line="153"/>
         <source>Max population</source>
         <translation>Population max</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="152"/>
+        <location filename="../ui_config.py" line="154"/>
         <source>Max flow rate</source>
         <translation>Débit max</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="153"/>
+        <location filename="../ui_config.py" line="155"/>
         <source>Max queue</source>
         <translation>File d'attente max</translation>
     </message>
@@ -594,7 +594,7 @@
         <translation>Fichier non lu : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="309"/>
+        <location filename="../modules/scenario/tab.py" line="257"/>
         <source>Layer not read: {error}</source>
         <translation>Couche non lue : {error}</translation>
     </message>
@@ -654,32 +654,32 @@
         <translation>Voitures</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="31"/>
+        <location filename="../modules/scenario/tab.py" line="32"/>
         <source>Abstracts</source>
         <translation>Abstraits</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="171"/>
+        <location filename="../modules/scenario/tab.py" line="119"/>
         <source>scenario</source>
         <translation>scenario</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="227"/>
+        <location filename="../modules/scenario/tab.py" line="175"/>
         <source>The network and OD-node layers must have different names.</source>
         <translation>Les couches du réseau et des nœuds OD doivent avoir des noms différents.</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="362"/>
+        <location filename="../modules/scenario/tab.py" line="314"/>
         <source>No project: create or open one (menu Project).</source>
         <translation>Aucun projet : en créer ou en ouvrir un (menu Projet).</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="362"/>
+        <location filename="../modules/scenario/tab.py" line="314"/>
         <source>No scenario: click + in the scenario list to create one.</source>
         <translation>Aucun scénario : cliquer sur + dans la liste des scénarios pour en créer un.</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="117"/>
+        <location filename="../ui_config.py" line="119"/>
         <source>GIS layers (*.gpkg *.shp *.dbf *.geojson *.json *.parquet *.fgb *.gml *.kml *.sqlite);;All files (*)</source>
         <translation>Couches SIG (*.gpkg *.shp *.dbf *.geojson *.json *.parquet *.fgb *.gml *.kml *.sqlite);;Tous les fichiers (*)</translation>
     </message>
@@ -709,72 +709,42 @@
         <translation>{count} nœuds OD sont plus proches que la tolérance des nœuds ({tolerance:g} m), ids OD : {ids}.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="31"/>
+        <location filename="../engine/checks.py" line="34"/>
         <source>The layer is in {layer_crs}, the project CRS is {crs}.</source>
         <translation>La couche est en {layer_crs}, le SCR du projet est {crs}.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="45"/>
+        <location filename="../engine/checks.py" line="48"/>
         <source>The layer has no section.</source>
         <translation>La couche n'a aucun tronçon.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="54"/>
-        <source>{count} features are not lines (ids: {ids}).</source>
-        <translation>{count} entités ne sont pas des lignes (ids : {ids}).</translation>
-    </message>
-    <message>
-        <location filename="../engine/checks.py" line="59"/>
-        <source>{count} sections have several parts (ids: {ids}).</source>
-        <translation>{count} tronçons ont plusieurs parties (ids : {ids}).</translation>
-    </message>
-    <message>
-        <location filename="../engine/checks.py" line="64"/>
+        <location filename="../engine/checks.py" line="279"/>
         <source>Required field {field} not found.</source>
         <translation>Champ obligatoire {field} introuvable.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="77"/>
-        <source>{field}: {count} sections without a positive value (ids: {ids}).</source>
-        <translation>{field} : {count} tronçons sans valeur positive (ids : {ids}).</translation>
-    </message>
-    <message>
-        <location filename="../engine/checks.py" line="84"/>
-        <source>Every section has a status ({field}): they are all ignored.</source>
-        <translation>Chaque tronçon a un statut ({field}) : ils sont tous ignorés.</translation>
-    </message>
-    <message>
-        <location filename="../engine/checks.py" line="87"/>
-        <source>{count} sections have a status ({field}): they are ignored.</source>
-        <translation>{count} tronçons ont un statut ({field}) : ils sont ignorés.</translation>
-    </message>
-    <message>
-        <location filename="../engine/checks.py" line="92"/>
-        <source>{count} sections share their id with another one (ids: {ids}).</source>
-        <translation>{count} tronçons partagent leur id avec un autre (ids : {ids}).</translation>
-    </message>
-    <message>
-        <location filename="../engine/checks.py" line="110"/>
+        <location filename="../engine/checks.py" line="117"/>
         <source>The layer has no OD node.</source>
         <translation>La couche n'a aucun nœud OD.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="114"/>
+        <location filename="../engine/checks.py" line="121"/>
         <source>{count} features are not points.</source>
         <translation>{count} entités ne sont pas des points.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="117"/>
+        <location filename="../engine/checks.py" line="124"/>
         <source>Field {field} (OD ids) not found.</source>
         <translation>Champ {field} (ids OD) introuvable.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="122"/>
+        <location filename="../engine/checks.py" line="129"/>
         <source>{count} OD nodes without OD id.</source>
         <translation>{count} nœuds OD sans id OD.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="132"/>
+        <location filename="../engine/checks.py" line="139"/>
         <source>{count} OD nodes are closer than the node tolerance ({tolerance:g} m) (OD ids: {ids}).</source>
         <translation>{count} nœuds OD sont plus proches que la tolérance des nœuds ({tolerance:g} m) (ids OD : {ids}).</translation>
     </message>
@@ -784,27 +754,27 @@
         <translation>Scénario non renommé : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="77"/>
+        <location filename="../issues_panel.py" line="64"/>
         <source>Checks: {errors} error(s), {warnings} warning(s)</source>
         <translation>Contrôles : {errors} erreur(s), {warnings} avertissement(s)</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="78"/>
+        <location filename="../issues_panel.py" line="64"/>
         <source>Checks: no issue found</source>
         <translation>Contrôles : aucun problème</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="80"/>
+        <location filename="../issues_panel.py" line="67"/>
         <source>Error: {message}</source>
         <translation>Erreur : {message}</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="80"/>
+        <location filename="../issues_panel.py" line="67"/>
         <source>Warning: {message}</source>
         <translation>Avertissement : {message}</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="128"/>
+        <location filename="../modules/scenario/tab.py" line="76"/>
         <source>Apply</source>
         <translation>Appliquer</translation>
     </message>
@@ -814,44 +784,44 @@
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="296"/>
+        <location filename="../modules/scenario/tab.py" line="244"/>
         <source>No layer.</source>
         <translation>Aucune couche.</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="299"/>
+        <location filename="../modules/scenario/tab.py" line="247"/>
         <source>File {file} not found in the layers folder of the project.</source>
         <translation>Fichier {file} introuvable dans le dossier layers du projet.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="125"/>
+        <location filename="../engine/checks.py" line="132"/>
         <source>{count} duplicated node IDs: {ids}.</source>
         <translation>{count} ID de nœuds en double : {ids}.</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="140"/>
+        <location filename="../modules/scenario/tab.py" line="88"/>
         <source>Drop duplicates</source>
         <translation>Supprimer les doublons</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="329"/>
+        <location filename="../modules/scenario/tab.py" line="277"/>
         <source>Drop {count} duplicated OD nodes from {file}? The first node of each ID is kept; the layer is modified for every scenario using it.</source>
         <translation>Supprimer {count} nœuds OD en double de {file} ? Le premier nœud de chaque ID est conservé ; la couche est modifiée pour tous les scénarios qui l'utilisent.</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="335"/>
+        <location filename="../modules/scenario/tab.py" line="283"/>
         <source>Nodes {nodes} have duplicates in their ID but have different locations. If you press &quot;Yes&quot;, you will lose the duplicated nodes.
 If you press &quot;No&quot;, please rename the IDs before going further.</source>
         <translation>Les nœuds {nodes} ont des ID en double mais des positions différentes. Si vous cliquez sur « Oui », vous perdrez les nœuds en double.
 Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="345"/>
+        <location filename="../modules/scenario/tab.py" line="293"/>
         <source>Duplicates not dropped: {error}</source>
         <translation>Doublons non supprimés : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="347"/>
+        <location filename="../modules/scenario/tab.py" line="295"/>
         <source>{count} duplicated OD nodes dropped from {file}.</source>
         <translation>{count} nœuds OD en double supprimés de {file}.</translation>
     </message>
@@ -871,42 +841,42 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Décocher pour ne pas importer le champ dans la couche</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="205"/>
+        <location filename="../q_dyna_flow_code.py" line="206"/>
         <source>Loading the project...</source>
         <translation>Chargement du projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="232"/>
+        <location filename="../q_dyna_flow_code.py" line="233"/>
         <source>Creating the project...</source>
         <translation>Création du projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="244"/>
+        <location filename="../q_dyna_flow_code.py" line="245"/>
         <source>Importing the SENSE project...</source>
         <translation>Import du projet SENSE...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="270"/>
+        <location filename="../q_dyna_flow_code.py" line="271"/>
         <source>Renaming the scenario...</source>
         <translation>Renommage du scénario...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="279"/>
+        <location filename="../q_dyna_flow_code.py" line="280"/>
         <source>Loading the scenario...</source>
         <translation>Chargement du scénario...</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="218"/>
+        <location filename="../modules/scenario/tab.py" line="166"/>
         <source>Creating the scenario...</source>
         <translation>Création du scénario...</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="270"/>
+        <location filename="../modules/scenario/tab.py" line="218"/>
         <source>Updating the scenario...</source>
         <translation>Mise à jour du scénario...</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="340"/>
+        <location filename="../modules/scenario/tab.py" line="288"/>
         <source>Dropping the duplicates...</source>
         <translation>Suppression des doublons...</translation>
     </message>
@@ -931,7 +901,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} couples OD sans itinéraire, {people:,.0f} personnes non affectées : {pairs}</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="160"/>
+        <location filename="../ui_config.py" line="162"/>
         <source>OD pairs without route</source>
         <translation>Couples OD sans itinéraire</translation>
     </message>
@@ -946,22 +916,17 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{people:,.0f} personnes ne sont pas affectées : {no_route} couples OD sans itinéraire, {same_od} avec la même origine et destination (couples OD listés dans le journal).</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="161"/>
+        <location filename="../ui_config.py" line="163"/>
         <source>OD pairs with the same origin and destination</source>
         <translation>Couples OD avec la même origine et destination</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="162"/>
+        <location filename="../ui_config.py" line="164"/>
         <source>People not assigned</source>
         <translation>Personnes non affectées</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="70"/>
-        <source>{field}: {count} sections without a type (integer, {connector} = connector) (ids: {ids}).</source>
-        <translation>{field} : {count} tronçons sans type (entier, {connector} = connecteur) (ids : {ids}).</translation>
-    </message>
-    <message>
-        <location filename="../engine/checks.py" line="96"/>
+        <location filename="../engine/checks.py" line="103"/>
         <source>No connector section (type {type}): the OD nodes are not connected.</source>
         <translation>Aucun tronçon connecteur (type {type}) : les nœuds OD ne sont pas reliés.</translation>
     </message>
@@ -1166,12 +1131,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Paramètres de simulation...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="355"/>
+        <location filename="../q_dyna_flow_code.py" line="356"/>
         <source>Select a scenario first.</source>
         <translation>Sélectionner d'abord un scénario.</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="280"/>
+        <location filename="../qgis_layers.py" line="283"/>
         <source>{layer} not saved: {errors}</source>
         <translation>{layer} non enregistrée : {errors}</translation>
     </message>
@@ -1181,17 +1146,17 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Scénario : {name}</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="537"/>
+        <location filename="../modules/network/tab.py" line="641"/>
         <source>The network layer of the scenario is not found.</source>
         <translation>La couche réseau du scénario est introuvable.</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="216"/>
+        <location filename="../modules/network/tab.py" line="228"/>
         <source>Load the network of the scenario (&quot;Zoom to current network&quot;) and select links on the map.</source>
         <translation>Charger le réseau du scénario (« Zoomer sur le réseau courant ») et sélectionner des liens sur la carte.</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="226"/>
+        <location filename="../modules/network/tab.py" line="238"/>
         <source>The selection is on another layer ({layer}): select links of the network of the scenario ({network}).</source>
         <translation>La sélection est sur une autre couche ({layer}) : sélectionner des liens du réseau du scénario ({network}).</translation>
     </message>
@@ -1201,52 +1166,52 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucun lien sélectionné dans le réseau du scénario ({network}).</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="263"/>
+        <location filename="../modules/network/tab.py" line="275"/>
         <source>Writing the properties...</source>
         <translation>Écriture des propriétés...</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="268"/>
+        <location filename="../modules/network/tab.py" line="280"/>
         <source>{count} links updated.</source>
         <translation>{count} liens mis à jour.</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="431"/>
+        <location filename="../modules/network/tab.py" line="443"/>
         <source>Link type {code}</source>
         <translation>Type de lien {code}</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="492"/>
+        <location filename="../modules/network/tab.py" line="503"/>
         <source>Setting the missing values...</source>
         <translation>Remplissage des valeurs manquantes...</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="496"/>
+        <location filename="../modules/network/tab.py" line="507"/>
         <source>Load the network of the scenario (&quot;Zoom to current network&quot;).</source>
         <translation>Charger le réseau du scénario (« Zoomer sur le réseau courant »).</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="506"/>
+        <location filename="../modules/network/tab.py" line="517"/>
         <source>{count} missing values set.</source>
         <translation>{count} valeurs manquantes renseignées.</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="508"/>
+        <location filename="../modules/network/tab.py" line="519"/>
         <source>{count} links without a known type: not changed.</source>
         <translation>{count} liens sans type connu : non modifiés.</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="522"/>
+        <location filename="../modules/network/tab.py" line="536"/>
         <source>Raw style</source>
         <translation>Style brut</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="523"/>
+        <location filename="../modules/network/tab.py" line="537"/>
         <source>Base style of the network</source>
         <translation>Style de base du réseau</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="552"/>
+        <location filename="../modules/network/tab.py" line="575"/>
         <source>No value of {field} in the network.</source>
         <translation>Aucune valeur de {field} dans le réseau.</translation>
     </message>
@@ -1256,22 +1221,17 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Paramètres de symbologie...</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="253"/>
+        <location filename="../modules/network/tab.py" line="265"/>
         <source>No value to write: fill at least one cell.</source>
         <translation>Aucune valeur à écrire : remplir au moins une cellule.</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="257"/>
+        <location filename="../modules/network/tab.py" line="269"/>
         <source>Update {count} selected links of {network} with these values?</source>
         <translation>Mettre à jour les {count} liens sélectionnés de {network} avec ces valeurs ?</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="487"/>
-        <source>({count} links with missing values on mandatory fields)</source>
-        <translation>({count} liens avec des valeurs manquantes dans les champs obligatoires)</translation>
-    </message>
-    <message>
-        <location filename="../modules/network/tab.py" line="489"/>
+        <location filename="../modules/network/tab.py" line="500"/>
         <source>Mandatory fields: {fields} (links ignored by their status left out)</source>
         <translation>Champs obligatoires : {fields} (liens ignorés par leur statut non comptés)</translation>
     </message>
@@ -1286,12 +1246,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Destinations</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="183"/>
+        <location filename="../engine/checks.py" line="190"/>
         <source>{what} not in the OD-node layer ({count}): {ids}</source>
         <translation>{what} absentes de la couche des nœuds OD ({count}) : {ids}</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="190"/>
+        <location filename="../engine/checks.py" line="197"/>
         <source>{what} not connected to a connector section of the network ({count}): {ids}</source>
         <translation>{what} non reliées à un tronçon connecteur du réseau ({count}) : {ids}</translation>
     </message>
@@ -1546,27 +1506,27 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{origins} origines x {destinations} destinations importées.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="229"/>
+        <location filename="../modules/demand/tab.py" line="247"/>
         <source>Layer {layer} not read for the demand checks: {error}</source>
         <translation>Couche {layer} non lue pour les vérifications de la demande : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="242"/>
+        <location filename="../modules/demand/tab.py" line="260"/>
         <source>The OD-node layer of the scenario is not defined or cannot be read: origins and destinations not checked.</source>
         <translation>La couche des nœuds OD du scénario n'est pas définie ou ne peut pas être lue : origines et destinations non vérifiées.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="296"/>
+        <location filename="../modules/demand/tab.py" line="314"/>
         <source>The OD-node layer of the scenario is not found.</source>
         <translation>La couche des nœuds OD du scénario est introuvable.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="262"/>
+        <location filename="../modules/demand/tab.py" line="280"/>
         <source>OD node {id} not found in {layer}.</source>
         <translation>Nœud OD {id} introuvable dans {layer}.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="446"/>
+        <location filename="../modules/demand/tab.py" line="464"/>
         <source>Large matrix: OD profiles of the origins and destinations shown in the OD matrix tab.</source>
         <translation>Grande matrice : profils OD des origines et destinations affichées dans l'onglet Matrice OD.</translation>
     </message>
@@ -1631,17 +1591,17 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Choisir 3 champs différents.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="188"/>
+        <location filename="../modules/demand/tab.py" line="206"/>
         <source>The OD-node layer of the scenario is not defined or cannot be read (Scenario tab).</source>
         <translation>La couche des nœuds OD du scénario n'est pas définie ou ne peut pas être lue (onglet Scénario).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="199"/>
+        <location filename="../modules/demand/tab.py" line="217"/>
         <source>The OD-node layer has no OD node.</source>
         <translation>La couche des nœuds OD n'a aucun nœud OD.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="206"/>
+        <location filename="../modules/demand/tab.py" line="224"/>
         <source>Matrix of {count} OD nodes created.</source>
         <translation>Matrice de {count} nœuds OD créée.</translation>
     </message>
@@ -1901,22 +1861,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Profil {id} supprimé.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="121"/>
+        <location filename="../modules/demand/tab.py" line="139"/>
         <source>Field {field} (OD ids) not found in {layer}.</source>
         <translation>Champ {field} (ids OD) introuvable dans {layer}.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="128"/>
+        <location filename="../modules/demand/tab.py" line="146"/>
         <source>The matrix has no volume: no OD node shown.</source>
         <translation>La matrice n'a aucun volume : aucun nœud OD affiché.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="129"/>
+        <location filename="../modules/demand/tab.py" line="147"/>
         <source>No OD id of {layer} is in the matrix: no OD node shown.</source>
         <translation>Aucun id OD de {layer} n'est dans la matrice : aucun nœud OD affiché.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="131"/>
+        <location filename="../modules/demand/tab.py" line="149"/>
         <source>The OD nodes of the matrix have no volume: none shown.</source>
         <translation>Les nœuds OD de la matrice n'ont aucun volume : aucun affiché.</translation>
     </message>
@@ -2116,7 +2076,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Modules avancés</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="475"/>
+        <location filename="../qgis_layers.py" line="478"/>
         <source>Nobody</source>
         <translation>Personne</translation>
     </message>
@@ -2156,17 +2116,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucun scénario sélectionné : en créer ou en sélectionner un dans la liste.</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="83"/>
-        <source>The checks found no issue.</source>
-        <translation>Les vérifications n'ont trouvé aucun problème.</translation>
-    </message>
-    <message>
-        <location filename="../modules/scenario/tab.py" line="181"/>
+        <location filename="../modules/scenario/tab.py" line="129"/>
         <source>The project has no scenario to copy.</source>
         <translation>Le projet n'a aucun scénario à copier.</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/tab.py" line="200"/>
+        <location filename="../modules/scenario/tab.py" line="148"/>
         <source>A copy has the type of the scenario it is copied from.</source>
         <translation>Une copie a le type du scénario dont elle est copiée.</translation>
     </message>
@@ -2551,7 +2506,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couples OD des véhicules bloqués : {pairs}.</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="347"/>
+        <location filename="../qgis_layers.py" line="350"/>
         <source>The opposite links could not be added.</source>
         <translation>Les liens opposés n'ont pas pu être ajoutés.</translation>
     </message>
@@ -2561,22 +2516,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Ordre non enregistré : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="404"/>
+        <location filename="../modules/network/tab.py" line="416"/>
         <source>Add a link in the opposite direction (same attributes, vertices reversed) for each of the {count} selected links of {network}?</source>
         <translation>Ajouter un lien de sens opposé (mêmes attributs, sommets inversés) pour chacun des {count} liens sélectionnés de {network} ?</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="409"/>
+        <location filename="../modules/network/tab.py" line="421"/>
         <source>Adding the opposite links...</source>
         <translation>Ajout des liens opposés...</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="414"/>
+        <location filename="../modules/network/tab.py" line="426"/>
         <source>{count} opposite links added.</source>
         <translation>{count} liens opposés ajoutés.</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="416"/>
+        <location filename="../modules/network/tab.py" line="428"/>
         <source>{count} selected links already had their opposite.</source>
         <translation>{count} liens sélectionnés avaient déjà leur lien opposé.</translation>
     </message>
@@ -3046,12 +3001,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Motif : passage / arrêt / passage</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="169"/>
+        <location filename="../modules/demand/tab.py" line="187"/>
         <source>The profiles of the forced routes follow the OD profiles.</source>
         <translation>Les profils des itinéraires imposés suivent les profils OD.</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="310"/>
+        <location filename="../q_dyna_flow_code.py" line="311"/>
         <source>Scenario type: {type}</source>
         <translation>Type de scénario : {type}</translation>
     </message>
@@ -3061,62 +3016,62 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Détacher ou ancrer le panneau</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="297"/>
+        <location filename="../modules/network/tab.py" line="309"/>
         <source>{layer} cannot be edited.</source>
         <translation>{layer} ne peut pas être modifiée.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="357"/>
+        <location filename="../modules/demand/tab.py" line="375"/>
         <source>The node could not be added.</source>
         <translation>Le nœud n'a pas pu être ajouté.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="366"/>
+        <location filename="../modules/demand/tab.py" line="384"/>
         <source>Node added ({count} not saved yet).</source>
         <translation>Nœud ajouté ({count} non enregistré(s)).</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="372"/>
+        <location filename="../modules/network/tab.py" line="384"/>
         <source>No edition in progress.</source>
         <translation>Aucune édition en cours.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="385"/>
+        <location filename="../modules/demand/tab.py" line="403"/>
         <source>Saving the OD nodes...</source>
         <translation>Enregistrement des nœuds OD...</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="397"/>
+        <location filename="../modules/demand/tab.py" line="415"/>
         <source>{count} nodes added.</source>
         <translation>{count} nœuds ajoutés.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="427"/>
+        <location filename="../modules/demand/tab.py" line="445"/>
         <source>⚠ {count} OD node(s) not connected to a connector section of the network: {ids}</source>
         <translation>⚠ {count} nœud(s) OD non connecté(s) à un tronçon connecteur du réseau : {ids}</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="330"/>
+        <location filename="../modules/network/tab.py" line="342"/>
         <source>Left click on the map for each vertex of the link, right click for the last one.</source>
         <translation>Clic gauche sur la carte pour chaque sommet du lien, clic droit pour le dernier.</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="363"/>
+        <location filename="../modules/network/tab.py" line="375"/>
         <source>The link could not be added.</source>
         <translation>Le lien n'a pas pu être ajouté.</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="367"/>
+        <location filename="../modules/network/tab.py" line="379"/>
         <source>Link added ({count} not saved yet).</source>
         <translation>Lien ajouté ({count} non enregistré(s)).</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="375"/>
+        <location filename="../modules/network/tab.py" line="387"/>
         <source>Saving the network...</source>
         <translation>Enregistrement du réseau...</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="382"/>
+        <location filename="../modules/network/tab.py" line="394"/>
         <source>{count} links added.</source>
         <translation>{count} liens ajoutés.</translation>
     </message>
@@ -3126,22 +3081,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>aucun changement</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="312"/>
+        <location filename="../modules/network/tab.py" line="324"/>
         <source>Give up the {count} change(s) not saved?</source>
         <translation>Abandonner les {count} changement(s) non enregistré(s) ?</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="343"/>
+        <location filename="../modules/demand/tab.py" line="361"/>
         <source>Left click on the map to add a node.</source>
         <translation>Clic gauche sur la carte pour ajouter un nœud.</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="395"/>
+        <location filename="../modules/network/tab.py" line="407"/>
         <source>Editing {layer}: {changes}</source>
         <translation>Édition de {layer} : {changes}</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="592"/>
+        <location filename="../modules/network/tab.py" line="682"/>
         <source>Edition of {layer} stopped: {count} change(s) not saved.</source>
         <translation>Édition de {layer} arrêtée : {count} changement(s) non enregistré(s).</translation>
     </message>
@@ -3264,6 +3219,121 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../ui_utils.py" line="132"/>
         <source>OK</source>
         <translation>OK</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab.py" line="539"/>
+        <source>Links to check</source>
+        <translation>Liens à vérifier</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab.py" line="540"/>
+        <source>Links with errors in red, with warnings in orange (last network check)</source>
+        <translation>Liens avec erreurs en rouge, avec avertissements en orange (dernier contrôle du réseau)</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab.py" line="563"/>
+        <source>Errors</source>
+        <translation>Erreurs</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab.py" line="563"/>
+        <source>Warnings</source>
+        <translation>Avertissements</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab.py" line="563"/>
+        <source>Other links</source>
+        <translation>Autres liens</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab.py" line="644"/>
+        <source>The changes not saved are not checked: save the links first.</source>
+        <translation>Les modifications non enregistrées ne sont pas contrôlées : enregistrez d'abord les liens.</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab.py" line="646"/>
+        <source>Checking the network...</source>
+        <translation>Contrôle du réseau...</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab.py" line="649"/>
+        <source>The network could not be checked: {error}</source>
+        <translation>Le réseau n'a pas pu être contrôlé : {error}</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab.py" line="660"/>
+        <source>Network checked: {errors} error(s), {warnings} warning(s).</source>
+        <translation>Réseau contrôlé : {errors} erreur(s), {warnings} avertissement(s).</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="288"/>
+        <source>{field}: {count} links without a value (fid: {ids}).</source>
+        <translation>{field} : {count} liens sans valeur (fid : {ids}).</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="305"/>
+        <source>{count} links connected to an OD node are not connectors (type {type}) (fid: {ids}).</source>
+        <translation>{count} liens connectés à un nœud OD ne sont pas des connecteurs (type {type}) (fid : {ids}).</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="341"/>
+        <source>{count} links are split for no reason: they meet at a vertex that is not a crossroad and their attributes do not change, so they could be one longer link (shorter links make a larger rounding error when they are split into cells) (fid: {ids}).</source>
+        <translation>{count} liens sont coupés sans raison : ils se rejoignent en un sommet qui n'est pas un carrefour et leurs attributs ne changent pas, ils pourraient former un seul lien plus long (des liens plus courts donnent une plus grande erreur d'arrondi lors du découpage en cellules) (fid : {ids}).</translation>
+    </message>
+    <message>
+        <location filename="../qgis_layers.py" line="666"/>
+        <source>No value</source>
+        <translation>Sans valeur</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab.py" line="493"/>
+        <source>Set default for missing values</source>
+        <translation>Définir les valeurs par défaut des valeurs manquantes</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab.py" line="498"/>
+        <source>Set default for missing values ({count} links with missing values on mandatory fields)</source>
+        <translation>Définir les valeurs par défaut des valeurs manquantes ({count} liens avec des valeurs manquantes sur des champs obligatoires)</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="88"/>
+        <source>Every section has a status ({field} not empty): they are all ignored, the network is empty. Empty the field of the sections to use them.</source>
+        <translation>Chaque tronçon a un statut ({field} non vide) : ils sont tous ignorés, le réseau est vide. Videz le champ des tronçons pour les utiliser.</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="92"/>
+        <source>{count} sections have a status ({field} not empty, e.g. &quot;closed&quot;): they are ignored by the simulation, as if they were not in the network (fid: {ids}). Empty the field to use them.</source>
+        <translation>{count} tronçons ont un statut ({field} non vide, par ex. « fermé ») : ils sont ignorés par la simulation, comme s'ils n'étaient pas dans le réseau (fid : {ids}). Videz le champ pour les utiliser.</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="58"/>
+        <source>{count} features are not lines (fid: {ids}).</source>
+        <translation>{count} entités ne sont pas des lignes (fid : {ids}).</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="63"/>
+        <source>{count} sections have several parts (fid: {ids}).</source>
+        <translation>{count} tronçons ont plusieurs parties (fid : {ids}).</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="74"/>
+        <source>{field}: {count} sections without a type (integer, {connector} = connector) (fid: {ids}).</source>
+        <translation>{field} : {count} tronçons sans type (entier, {connector} = connecteur) (fid : {ids}).</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="81"/>
+        <source>{field}: {count} sections without a positive value (fid: {ids}).</source>
+        <translation>{field} : {count} tronçons sans valeur positive (fid : {ids}).</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="99"/>
+        <source>{count} sections share their id with another one (fid: {ids}).</source>
+        <translation>{count} tronçons partagent leur id avec un autre (fid : {ids}).</translation>
+    </message>
+    <message>
+        <location filename="../issues_panel.py" line="68"/>
+        <source>Info: {message}</source>
+        <translation>Info : {message}</translation>
     </message>
 </context>
 <context>
@@ -3677,6 +3747,11 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <source>Clear the log console</source>
         <translation>Effacer la console du journal</translation>
     </message>
+    <message>
+        <location filename="../q_dyna_flow_dialog_base.ui" line="244"/>
+        <source>footerDisclaimer</source>
+        <translation>footerDisclaimer</translation>
+    </message>
 </context>
 <context>
     <name>RunSettings</name>
@@ -3806,121 +3881,126 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
     </message>
     <message>
         <location filename="../ui/symbology_settings.ui" line="47"/>
-        <source>Untick the other QDynaFlow layers when a layer is shown</source>
-        <translation>Décocher les autres couches QDynaFlow quand une couche est affichée</translation>
+        <source>Untick the other QDynaFlow layers of the same geometry when a layer is shown</source>
+        <translation>Décocher les autres couches QDynaFlow de même géométrie quand une couche est affichée</translation>
     </message>
     <message>
         <location filename="../ui/symbology_settings.ui" line="50"/>
-        <source>A layer loaded or shown by the plugin unticks the other layers of the QDynaFlow group in the layers panel (the layers shown by the same action stay ticked)</source>
-        <translation>Une couche chargée ou affichée par l'extension décoche les autres couches du groupe QDynaFlow du panneau des couches (les couches affichées par la même action restent cochées)</translation>
+        <source>A layer loaded or shown by the plugin unticks the other layers of the QDynaFlow group with the same geometry type (lines, points) in the layers panel: the OD nodes stay when a network attribute is shown (the layers shown by the same action stay ticked)</source>
+        <translation>Une couche chargée ou affichée par le plugin décoche, dans le panneau des couches, les autres couches du groupe QDynaFlow de même type de géométrie (lignes, points) : les nœuds OD restent quand un attribut du réseau est affiché (les couches affichées par la même action restent cochées)</translation>
     </message>
 </context>
 <context>
     <name>TabDemand</name>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="204"/>
+        <location filename="../modules/demand/tab_demand.ui" line="234"/>
         <source>OD matrix</source>
         <translation>Matrice OD</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="217"/>
+        <location filename="../modules/demand/tab_demand.ui" line="247"/>
         <source>OD profiles</source>
         <translation>Profils OD</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="211"/>
+        <location filename="../modules/demand/tab_demand.ui" line="241"/>
         <source>Profiles</source>
         <translation>Profils</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="17"/>
+        <location filename="../modules/demand/tab_demand.ui" line="23"/>
         <source>Show nodes attributes</source>
         <translation>Afficher les attributs des nœuds</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="20"/>
+        <location filename="../modules/demand/tab_demand.ui" line="26"/>
         <source>Style of the OD-node layer of the scenario on the map, from the totals of the matrix</source>
         <translation>Style de la couche des nœuds OD du scénario sur la carte, à partir des totaux de la matrice</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="26"/>
+        <location filename="../modules/demand/tab_demand.ui" line="32"/>
         <source>Raw style</source>
         <translation>Style brut</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="29"/>
+        <location filename="../modules/demand/tab_demand.ui" line="35"/>
         <source>Base style of the OD nodes</source>
         <translation>Style de base des nœuds OD</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="36"/>
+        <location filename="../modules/demand/tab_demand.ui" line="42"/>
         <source>Emissions/Attractions</source>
         <translation>Émissions/Attractions</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="39"/>
+        <location filename="../modules/demand/tab_demand.ui" line="45"/>
         <source>Circles sized by the total emitted + attracted by each node, pie of the emitted and attracted shares</source>
         <translation>Cercles proportionnels au total émis + attiré par chaque nœud, camembert des parts émise et attirée</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="46"/>
+        <location filename="../modules/demand/tab_demand.ui" line="52"/>
         <source>Origins</source>
         <translation>Origines</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="49"/>
+        <location filename="../modules/demand/tab_demand.ui" line="55"/>
         <source>Nodes emitting a demand</source>
         <translation>Nœuds émettant une demande</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="56"/>
+        <location filename="../modules/demand/tab_demand.ui" line="62"/>
         <source>Destinations</source>
         <translation>Destinations</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="59"/>
+        <location filename="../modules/demand/tab_demand.ui" line="65"/>
         <source>Nodes attracting a demand</source>
         <translation>Nœuds attirant une demande</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="85"/>
+        <location filename="../modules/demand/tab_demand.ui" line="91"/>
         <source>Add nodes</source>
         <translation>Ajouter des nœuds</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="93"/>
+        <location filename="../modules/demand/tab_demand.ui" line="114"/>
         <source>Edit the OD nodes: the layer is put in edit mode, the pointer becomes a + that is highlighted over the first or last vertex of a link and over an OD node (snapping on the network and the OD nodes)</source>
         <translation>Modifier les nœuds OD : la couche passe en mode édition, le pointeur devient un + qui est mis en évidence au-dessus du premier ou du dernier sommet d'un lien et d'un nœud OD (accrochage au réseau et aux nœuds OD)</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="140"/>
+        <location filename="../modules/demand/tab_demand.ui" line="161"/>
         <source>Start node:</source>
         <translation>Nœud de départ :</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="156"/>
+        <location filename="../modules/demand/tab_demand.ui" line="177"/>
         <source>OD id of the next node added</source>
         <translation>Id OD du prochain nœud ajouté</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="120"/>
+        <location filename="../modules/demand/tab_demand.ui" line="141"/>
         <source>Increment node Ids</source>
         <translation>Incrémenter les ids des nœuds</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="123"/>
+        <location filename="../modules/demand/tab_demand.ui" line="144"/>
         <source>Ticked: a node added gets the start node id, which then increases by one. Not ticked: the attributes table opens to fill the node</source>
         <translation>Coché : un nœud ajouté reçoit l'id du nœud de départ, qui augmente ensuite de un. Décoché : la table des attributs s'ouvre pour remplir le nœud</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="103"/>
+        <location filename="../modules/demand/tab_demand.ui" line="124"/>
         <source>Add nodes: left click on the map adds a node (its id is the start node, incremented, if the box is ticked; else the attributes table opens)</source>
         <translation>Ajouter des nœuds : un clic gauche sur la carte ajoute un nœud (son id est le nœud de départ, incrémenté, si la case est cochée ; sinon la table des attributs s'ouvre)</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab_demand.ui" line="113"/>
+        <location filename="../modules/demand/tab_demand.ui" line="134"/>
         <source>Save the changes and leave the edit mode of the layer (red: changes not saved)</source>
         <translation>Enregistre les changements et quitte le mode édition de la couche (rouge : changements non enregistrés)</translation>
+    </message>
+    <message>
+        <location filename="../modules/demand/tab_demand.ui" line="224"/>
+        <source>Demand management</source>
+        <translation>Gestion de la demande</translation>
     </message>
 </context>
 <context>
@@ -4067,6 +4147,11 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../modules/network/tab_network_bk.ui" line="83"/>
         <source>Save the changes and leave the edit mode of the layer (red: changes not saved)</source>
         <translation>Enregistre les changements et quitte le mode édition de la couche (rouge : changements non enregistrés)</translation>
+    </message>
+    <message>
+        <location filename="../modules/network/tab_network.ui" line="42"/>
+        <source>Checks the network of the scenario: errors (attributes not filled in, links connected to an OD node that are not connectors) and warnings (links split for no reason); the result is shown below</source>
+        <translation>Contrôle le réseau du scénario : erreurs (attributs non renseignés, liens connectés à un nœud OD qui ne sont pas des connecteurs) et avertissements (liens coupés sans raison) ; le résultat est affiché ci-dessous</translation>
     </message>
 </context>
 <context>

@@ -19,7 +19,7 @@ import pandas as pd
 from qgis.core import QgsCoordinateTransform, QgsExpression, QgsFeature, QgsFeatureRequest, QgsProject
 from qgis.gui import QgsAttributeDialog, QgsAttributeEditorContext
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QButtonGroup
+from qgis.PyQt.QtWidgets import QButtonGroup, QSizePolicy
 
 from ...edit_tools import SAVE_UNSAVED, EditSession
 from ...engine import config as cfg, checks, Demand, InputDataError
@@ -66,6 +66,16 @@ class TabDemand(TabBase):
             radio.setProperty('kind', kind)
             self.node_styles.addButton(radio)
 
+        # #     the foldable boxes are closed at start; the matrix takes the free height when Demand management is
+        # #     open, else the bottom spacer pushes everything up
+        layout = self.layout()
+        self._spacer = next(item.spacerItem() for item in (layout.itemAt(i) for i in reversed(range(layout.count())))
+                            if item.spacerItem())
+        for box in (self.groupAddNodes, self.groupDemand):
+            box.setSaveCollapsedState(False)                    # (QGIS remembers the fold state of the boxes by name)
+            box.setCollapsed(True)
+        self._demand_toggled(False)
+        self.groupDemand.collapsedStateChanged.connect(lambda collapsed: self._demand_toggled(not collapsed))
         self.pushEditNodes.setIcon(QIcon(uicfg.icons['edit']))
         self.pushAddNode.setIcon(QIcon(uicfg.icons['add']))
         self.pushSaveNodes.setIcon(QIcon(uicfg.icons['save']))
@@ -87,6 +97,14 @@ class TabDemand(TabBase):
         self.profiles.changed.connect(self._profiles_changed)
         self.profiles.ids_changed.connect(self._show_profile_ids)
         self.profiles.arrivals_changed.connect(self._arrivals_changed)
+
+    def _demand_toggled(self, shown):
+        """Demand management open: it takes the free height (the spacer stops expanding); else the spacer does"""
+        layout = self.layout()
+        layout.setStretchFactor(self.groupDemand, 1 if shown else 0)
+        self._spacer.changeSize(20, 0 if shown else 40, QSizePolicy.Minimum,
+                                QSizePolicy.Minimum if shown else QSizePolicy.Expanding)
+        layout.invalidate()
 
     # # Changes -----------------------------------------------------------------------------
     def _matrix_changed(self):

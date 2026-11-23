@@ -148,6 +148,7 @@ class UiLogic:
         # # Footer:
         self.dlg.footerVersion.setText(uicfg.footer['version'])
         self.dlg.footerAuthor.setText(uicfg.footer['author'])
+        self.dlg.footerDisclaimer.setText(uicfg.footer['disclaimer'])
         self.dlg.footerIcon.setPixmap(uicfg.footer['icon'])
 
         # # Scenario list and tabs:

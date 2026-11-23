@@ -24,7 +24,7 @@ from qgis.core import (NULL, Qgis, QgsCategorizedSymbolRenderer, QgsClassificati
                        QgsWkbTypes, QgsLinearlyInterpolatedDiagramRenderer, QgsVectorLayerJoinInfo,
                        QgsExpressionContextUtils, QgsLineSymbol, QgsMarkerLineSymbolLayer, QgsMarkerSymbol,
                        QgsRuleBasedLabeling, QgsSimpleLineSymbolLayer, QgsSimpleMarkerSymbolLayer,
-                       QgsRendererCategory, QgsSingleSymbolRenderer, QgsLayerTreeGroup)
+                       QgsRendererCategory, QgsSingleSymbolRenderer, QgsLayerTreeGroup, QgsRuleBasedRenderer)
 from qgis.gui import QgsMapToolEmitPoint
 from qgis.PyQt.QtCore import QDateTime, pyqtSignal, Qt, QVariant
 from qgis.PyQt.QtGui import QColor
@@ -129,8 +129,9 @@ def showing():
 
 
 def untick_others(layer):
-    """Setting `untick_other_layers` on: the other layers of the layer group of the plugin (inputs and results) are
-    unticked, but the layers shown by the same action (`showing`)"""
+    """Setting `untick_other_layers` on: the other layers of the layer group of the plugin (inputs and results) with the
+    same geometry type (lines, points, polygons) are unticked, but the layers shown by the same action (`showing`): the
+    nodes stay on the map when a network attribute is shown"""
     if not plugin_settings.get('untick_other_layers'):
         return
     keep = {layer.id()}
@@ -138,8 +139,10 @@ def untick_others(layer):
         _batch.add(layer.id())
         keep = set(_batch)
     group = QgsProject.instance().layerTreeRoot().findGroup(_group_name())
+    geometry = layer.geometryType() if isinstance(layer, QgsVectorLayer) else None
     for node in (group.findLayers() if group is not None else []):
-        if node.layerId() not in keep:
+        other = node.layer()
+        if node.layerId() not in keep and isinstance(other, QgsVectorLayer) and other.geometryType() == geometry:
             node.setItemVisibilityChecked(False)
 
 
@@ -486,6 +489,33 @@ def apply_base_style(layer, style):
     layer.emitStyleChanged()
 
 
+CHECK_COLORS = {'error': '#d32f2f', 'warning': '#f57c00'}      # links to check: red, orange
+CHECK_WIDTH = 1.6
+
+
+def style_links_to_check(layer, errors, warnings, labels):
+    """Links with errors in red, with warnings in orange (feature ids, red first), the others a thin grey line
+    (`labels`: {'error', 'warning', 'other': legend text}); the labels of the layer are hidden"""
+    root = QgsRuleBasedRenderer.Rule(None)
+
+    def add(color, width, expression, label):
+        symbol = QgsSymbol.defaultSymbol(layer.geometryType())
+        symbol.setWidth(width)
+        symbol.setColor(QColor(color))
+        root.appendChild(QgsRuleBasedRenderer.Rule(symbol, 0, 0, expression, label))
+
+    errors, warnings = set(errors), set(warnings) - set(errors)
+    if errors:
+        add(CHECK_COLORS['error'], CHECK_WIDTH, f"$id IN ({', '.join(map(str, sorted(errors)))})", labels['error'])
+    if warnings:
+        add(CHECK_COLORS['warning'], CHECK_WIDTH, f"$id IN ({', '.join(map(str, sorted(warnings)))})", labels['warning'])
+    add(EMPTY_LINE_COLOR, EMPTY_LINE_WIDTH, 'ELSE', labels['other'])
+    layer.setRenderer(QgsRuleBasedRenderer(root))
+    layer.setLabelsEnabled(False)
+    layer.triggerRepaint()
+    layer.emitStyleChanged()
+
+
 # # Totals of the OD matrix joined to the OD-node layer ---------------------------------------------------
 TOTALS_PROPERTY = 'q_dyna_flow/od_totals_layer'     # custom property of the OD-node layer: id of its totals table
 TOTALS_PREFIX = 'qdf_'                              # joined fields: qdf_emitted, qdf_attracted, qdf_total
@@ -627,15 +657,37 @@ def style_routes(layer, color='#d62728', width=1.2, arrow=4.0):
     layer.triggerRepaint()
 
 
-def apply_attribute_style(layer, style, field, labels=None, decimals=2, label_expression=None, max_scale=None):
+def _with_raw_fallback(renderer, raw):
+    """Rule based renderer of a graduated or categorized `renderer` with, for the features that none of its classes shows
+    (no value), the symbology of the `raw` renderer: a link without value stays on the map as in the raw network"""
+    converted = QgsRuleBasedRenderer.convertFromRenderer(renderer)
+    if converted is None:
+        return renderer
+    fallback = QgsRuleBasedRenderer.Rule(None, 0, 0, 'ELSE', tr('No value'))
+    if isinstance(raw, QgsRuleBasedRenderer):
+        for child in raw.rootRule().children():
+            fallback.appendChild(child.clone())
+    elif raw.symbol() is not None:
+        fallback.appendChild(QgsRuleBasedRenderer.Rule(raw.symbol().clone()))
+    converted.rootRule().appendChild(fallback)
+    return converted
+
+
+def apply_attribute_style(layer, style, field, labels=None, decimals=2, label_expression=None, max_scale=None,
+                          base_style=None):
     """
     Symbology and labels of a .qml file (other settings of the layer kept), on `field`:
     graduated (colours or sizes): as many classes as in the .qml (fewer if fewer distinct values), their bounds
     computed from the layer values, shown with `decimals`;
     categorized: only the categories of the values of `labels` ({value: label}), labelled with them.
     The labels of the .qml (if any) show `label_expression`, below the scale 1:`max_scale` (None: as in the .qml)
+    `base_style`: the raw style of the network (see `apply_base_style`): the features without value keep it
     :return: number of classes (0: no value to show)
     """
+    raw = None
+    if base_style:
+        apply_base_style(layer, base_style)
+        raw = layer.renderer().clone()
     message, ok = layer.loadNamedStyle(style, QgsMapLayer.StyleCategory.Symbology |
                                        QgsMapLayer.StyleCategory.Labeling)
     if not ok:
@@ -675,6 +727,8 @@ def apply_attribute_style(layer, style, field, labels=None, decimals=2, label_ex
         count = len(renderer.categories())
     else:
         count = 1
+    if raw is not None and isinstance(layer.renderer(), (QgsGraduatedSymbolRenderer, QgsCategorizedSymbolRenderer)):
+        layer.setRenderer(_with_raw_fallback(layer.renderer(), raw))
     layer.triggerRepaint()
     layer.emitStyleChanged()
     return count

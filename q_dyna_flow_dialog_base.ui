@@ -239,6 +239,16 @@
        </spacer>
       </item>
       <item>
+       <widget class="QLabel" name="footerDisclaimer">
+        <property name="text">
+         <string>footerDisclaimer</string>
+        </property>
+        <property name="openExternalLinks">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QLabel" name="footerIcon">
         <property name="text">
          <string/>

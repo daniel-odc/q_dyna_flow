@@ -36,6 +36,13 @@
        </property>
       </spacer>
      </item>
+     <item>
+      <widget class="QToolButton" name="pushCheck">
+       <property name="toolTip">
+        <string>Checks the network of the scenario: errors (attributes not filled in, links connected to an OD node that are not connectors) and warnings (links split for no reason); the result is shown below</string>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
    <item>
@@ -50,7 +57,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QGroupBox" name="groupAddLinks">
+    <widget class="QgsCollapsibleGroupBox" name="groupAddLinks">
      <property name="sizePolicy">
       <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
        <horstretch>0</horstretch>
@@ -119,7 +126,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QGroupBox" name="groupProperties">
+    <widget class="QgsCollapsibleGroupBox" name="groupProperties">
      <property name="sizePolicy">
       <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
        <horstretch>0</horstretch>
@@ -157,7 +164,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QGroupBox" name="groupOpposite">
+    <widget class="QgsCollapsibleGroupBox" name="groupOpposite">
      <property name="toolTip">
       <string>The links of a cars scenario are all one way: a two-way road is two links</string>
      </property>
@@ -192,46 +199,15 @@
     </widget>
    </item>
    <item>
-    <layout class="QHBoxLayout" name="layoutCheckDefaults">
-     <item>
-      <widget class="QCheckBox" name="checkDefaults">
-       <property name="text">
-        <string>Set default for missing values</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLabel" name="labelMissing">
-       <property name="textInteractionFlags">
-        <set>Qt::TextSelectableByMouse</set>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <spacer name="spacerCheckDefaults">
-       <property name="orientation">
-        <enum>Qt::Horizontal</enum>
-       </property>
-       <property name="sizeType">
-        <enum>QSizePolicy::Expanding</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>40</width>
-         <height>20</height>
-        </size>
-       </property>
-      </spacer>
-     </item>
-    </layout>
-   </item>
-   <item>
-    <widget class="QFrame" name="frameDefaults">
+    <widget class="QgsCollapsibleGroupBox" name="groupDefaults">
      <property name="sizePolicy">
       <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
        <horstretch>0</horstretch>
        <verstretch>0</verstretch>
       </sizepolicy>
+     </property>
+     <property name="title">
+      <string>Set default for missing values</string>
      </property>
      <layout class="QVBoxLayout" name="layoutDefaults">
       <property name="sizeConstraint">
@@ -304,6 +280,14 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>QgsCollapsibleGroupBox</class>
+   <extends>QGroupBox</extends>
+   <header>qgscollapsiblegroupbox.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

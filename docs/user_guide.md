@@ -143,6 +143,20 @@ results.
    connector) are listed in `LINK_TYPES` of `engine/config.py`.
    * *Zoom to current network* shows only the network of the scenario among the networks of the project
      loaded in QGIS (the others are unticked) and zooms to it;
+   * The foldable box *Checks* above *Show network attributes* shows the checks of the network layer of the Scenario tab (same
+     messages and colours), so they can be seen while the network is edited, and the result of *Check*. *Add links*, *Set
+     properties for selected links* and *Set default for missing values* are foldable boxes too (the last one folded, with the
+     number of links with missing values in its title);
+   * *Check* (the `query` button, right of *Zoom to current network*): checks the network layer saved and adds the issues to the box: **errors** (red) when a required attribute is not
+     filled in or when a link connected to an OD node is not a connector (type 0), **warnings** (orange) for the links split
+     for no reason: the cells of a link have the length of a time step, so the shorter the links, the larger the rounding
+     error; a link should end only at a crossroad (at least 3 links, connectors included, meet there; cars, whose links are
+     one way: at least 3 neighbouring nodes) or where its attributes change (type, speed, width / lanes, density, flow
+     rates, one way), and at the OD nodes. When there are issues the radio *Links to check* is added to *Show network
+     attributes* and selected: the links with errors in red, with warnings in orange, the others thin and grey (the
+     result is forgotten when the network is changed from the tab). The links are identified by their `fid` (the feature id
+     of the layer: *Select by expression* `$id` in QGIS). In the attributes shown on the map, the links without value keep
+     the symbology of the raw network (legend entry *No value*);
    * *Add links* (below *Show network attributes*): *Edit* (pencil), *Add* and *Save* are on the row of the table (the one of *Set properties for
      selected links*: the values of the links added): *Edit* puts the network layer in edit mode, switches
      the snapping on to the network and the OD nodes, and makes the pointer a **+** that is highlighted over the first
@@ -172,8 +186,9 @@ results.
      the link drawn slightly to the right so that the two links of a two-way road are side by side). Each link is labelled with
      its value and unit (the name of its type), when zoomed in beyond the scale set in *Settings >
      Symbology settings* (1:10000 by default). The same dialog sets whether a layer shown by the plugin unticks the
-     other layers of the QDynaFlow group of the layers panel (`untick_other_layers`, on by default; the layers shown by
-     the same action, like the network and the OD nodes, stay ticked). The styles are the `styles/network_<field>.qml` files (their
+     other layers of the QDynaFlow group of the layers panel **with the same geometry type** (`untick_other_layers`, on by
+     default): showing a network attribute unticks the other network layers and results lines, not the OD nodes (points);
+     the layers shown by the same action stay ticked). The styles are the `styles/network_<field>.qml` files (their
      renderer, colours or sizes and number of classes, and the look of their labels, are used).
 
    In the tables, an empty cell is no value. The node tolerance is set in *Settings > Simulation settings*.

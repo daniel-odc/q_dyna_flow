@@ -16,13 +16,14 @@ import logging
 from qgis.core import QgsExpression, QgsWkbTypes
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import (QButtonGroup, QComboBox, QHeaderView, QRadioButton, QSizePolicy,
-                                 QTableWidgetItem)
+from qgis.PyQt.QtWidgets import QButtonGroup, QComboBox, QHeaderView, QRadioButton, QSizePolicy, QTableWidgetItem
 
 from qgis.core import QgsFeature
 
 from ...edit_tools import SAVE_UNSAVED, EditSession
-from ...engine import config as cfg, units
+from ...issues_panel import IssuesPanel
+from ...engine import checks, config as cfg, units
+from ...engine.network import read_layer
 from ... import plugin_settings
 from ... import qgis_layers as ql
 from ... import ui_utils as uiu
@@ -45,6 +46,7 @@ DECIMALS = 3
 # # Network attributes on the map: radio buttons per row, key of the raw style (base style of the network)
 ATTRIBUTE_COLUMNS = 4
 RAW_STYLE = ''
+CHECK_STYLE = '__check__'                       # radio button of the links to check (after a check with issues)
 LABELED_ON_CONNECTORS = (cfg.f_width,)          # attributes labelled on the connectors too (others: not)
 
 
@@ -63,24 +65,33 @@ class TabNetwork(TabBase):
         self.add_widgets = {}                                   # {field: editor} of the links added
         self._next_id = None                                    # id of the next link added
         self._tables_for = None                                 # (scenario name, type) of the tables
+        self._issues = []                                       # (level, message, feature ids) of the last check
 
         # # UI widgets:
         self.pushZoom.setIcon(QIcon(uicfg.icons['zoom_in']))
+        self.pushCheck.setIcon(QIcon(uicfg.icons['query']))
+        self.pushOppositeLinks.setIcon(QIcon(uicfg.icons['opposite']))
+        self.panelChecks = IssuesPanel()          # the checks of the Scenario tab, and those of the Check button
+        self.layout().insertWidget(self.layout().indexOf(self.groupAttributes), self.panelChecks)
+        self.panelChecks.hide()
         self.pushApplyProperties.setIcon(QIcon(uicfg.icons['apply']))
         self.pushApplyDefaults.setIcon(QIcon(uicfg.icons['apply']))
         self.pushEditLinks.setIcon(QIcon(uicfg.icons['edit']))
         self.pushAddLink.setIcon(QIcon(uicfg.icons['add']))
         self.pushSaveLinks.setIcon(QIcon(uicfg.icons['save']))
         self.edit = EditSession(self.iface.mapCanvas(), 'line', self)     # edition of the network on the map
-        self.frameDefaults.hide()
-        # #     the defaults table takes the free height when shown; the bottom spacer (pushing everything up) otherwise
+        for box in (self.groupAddLinks, self.groupProperties, self.groupOpposite, self.groupDefaults):
+            box.setSaveCollapsedState(False)                    # (QGIS remembers the fold state of the boxes by name)
+            box.setCollapsed(True)                              # all the foldable boxes are closed at start
+        # #     the defaults table takes the free height when unfolded; the bottom spacer (pushing everything up) otherwise
         layout = self.layout()
-        layout.setStretchFactor(self.frameDefaults, 1)
+        layout.setStretchFactor(self.groupDefaults, 1)
         self._spacer = next(item.spacerItem() for item in (layout.itemAt(i) for i in reversed(range(layout.count())))
                             if item.spacerItem())
 
         # # Connect to actions:
         self.pushZoom.clicked.connect(lambda: self._zoom())
+        self.pushCheck.clicked.connect(self._check_network)
         self.pushApplyProperties.clicked.connect(self._apply_properties)
         self.pushEditLinks.clicked.connect(self._edit_clicked)
         self.pushAddLink.clicked.connect(self._add_link_clicked)
@@ -88,7 +99,7 @@ class TabNetwork(TabBase):
         self.edit.lineDigitized.connect(self._link_digitized)
         self.edit.stateChanged.connect(self._show_edit_state)
         self.pushOppositeLinks.clicked.connect(self._add_opposite_links)
-        self.checkDefaults.toggled.connect(self._defaults_toggled)
+        self.groupDefaults.collapsedStateChanged.connect(lambda collapsed: self._defaults_toggled(not collapsed))
         self.pushApplyDefaults.clicked.connect(self._apply_defaults)
         self.attribute_buttons = QButtonGroup(self)                # radio buttons of the attributes on the map
         self.attribute_buttons.buttonClicked.connect(self._show_attributes)
@@ -161,6 +172,7 @@ class TabNetwork(TabBase):
     def _edited(self, message):
         """The network layer changed: network built again at its next use, checks done again"""
         self.scenario.network = None
+        self._clear_checks()
         shown = self.attribute_buttons.checkedButton()
         if shown is not None and shown.property('field') != RAW_STYLE:
             self._show_attributes(shown, quiet=True)            # classes of the new values
@@ -447,8 +459,7 @@ class TabNetwork(TabBase):
         self._fit_height(self.tableDefaults, min_rows=3)
 
     def _defaults_toggled(self, shown):
-        """Defaults shown: their table takes the free height (the spacer stops expanding); else the spacer does"""
-        self.frameDefaults.setVisible(shown)
+        """Defaults unfolded: their table takes the free height (the spacer stops expanding); else the spacer does"""
         self._spacer.changeSize(20, 0 if shown else 40, QSizePolicy.Minimum,
                                 QSizePolicy.Minimum if shown else QSizePolicy.Expanding)
         self.layout().invalidate()
@@ -479,14 +490,14 @@ class TabNetwork(TabBase):
         not loaded)"""
         layer = self._network_layer() if self.scenario is not None else None
         if layer is None:
-            uiu.set_status(self.labelMissing, '')
+            uiu.set_box_status(self.groupDefaults, tr('Set default for missing values'))
             return
         fields = cfg.REQUIRED_FIELDS[units.base_type(self.scenario.type)]
         count = ql.count_missing(layer, [self._layer_field(field) for field in fields],
                                  self._layer_field(cfg.f_status))
-        uiu.set_status(self.labelMissing, tr('({count} links with missing values on mandatory fields)').format(
-            count=count), 'error' if count else 'ok')
-        self.labelMissing.setToolTip(tr('Mandatory fields: {fields} (links ignored by their status left out)').format(
+        uiu.set_box_status(self.groupDefaults, tr('Set default for missing values ({count} links with missing values '
+                                                  'on mandatory fields)').format(count=count), 'error' if count else 'ok')
+        self.groupDefaults.setToolTip(tr('Mandatory fields: {fields} (links ignored by their status left out)').format(
             fields=', '.join(uicfg.field_label(field) for field in fields)))
 
     @uiu.waiting(tr('Setting the missing values...'))
@@ -509,24 +520,32 @@ class TabNetwork(TabBase):
         self._edited(message)
 
     # # Network attributes on the map ----------------------------------------------------
-    def _fill_attributes(self):
+    def _fill_attributes(self, keep=None):
         """One radio button per attribute of the scenario type with a style, after the raw style (none checked: the
-        style of the layer is not changed until one is clicked)"""
+        style of the layer is not changed until one is clicked); the links to check last, if the check found issues
+        (`keep`: field of the button checked again)"""
         for button in self.attribute_buttons.buttons():
             self.attribute_buttons.removeButton(button)
             self.layoutAttributes.removeWidget(button)
             button.setParent(None)                              # removed now (deleteLater: still drawn meanwhile)
         fields = [RAW_STYLE] + [field for field in self._fields if field in uicfg.attribute_styles]
+        if self._check_ids('error') | self._check_ids('warning'):
+            fields.append(CHECK_STYLE)
         for index, field in enumerate(fields):
             if field == RAW_STYLE:
                 button = QRadioButton(tr('Raw style'))
                 button.setToolTip(tr('Base style of the network'))
+            elif field == CHECK_STYLE:
+                button = QRadioButton(tr('Links to check'))
+                button.setToolTip(tr('Links with errors in red, with warnings in orange (last network check)'))
             else:
                 button = QRadioButton(uicfg.field_label(field))
                 button.setToolTip(uicfg.field_tooltip(field, self.scenario.type))
             button.setProperty('field', field)
             self.attribute_buttons.addButton(button)
             self.layoutAttributes.addWidget(button, index // ATTRIBUTE_COLUMNS, index % ATTRIBUTE_COLUMNS)
+            if field == keep:
+                button.setChecked(True)
 
     def _show_attributes(self, button, quiet=False):
         """Style of the network layer: raw, or the attribute of the button (classes computed from its values)"""
@@ -540,12 +559,16 @@ class TabNetwork(TabBase):
         if field == RAW_STYLE:
             ql.apply_base_style(layer, self._network_style)
             message = ''
+        elif field == CHECK_STYLE:
+            ql.style_links_to_check(layer, self._check_ids('error'), self._check_ids('warning'),
+                                    {'error': tr('Errors'), 'warning': tr('Warnings'), 'other': tr('Other links')})
+            message = ''
         else:
             labels = uicfg.link_types(self.scenario.type) if field == cfg.f_type else None
             try:
                 count = ql.apply_attribute_style(layer, uicfg.attribute_styles[field], self._layer_field(field), labels,
                                                  self._decimals(field), self._label_expression(field, labels),
-                                                 plugin_settings.get('max_zoom_labels'))
+                                                 plugin_settings.get('max_zoom_labels'), self._network_style)
             except OSError as error:
                 uiu.report(str(error), 'error')
                 return
@@ -571,6 +594,72 @@ class TabNetwork(TabBase):
         type_column = QgsExpression.quotedColumnRef(self._layer_field(cfg.f_type))
         return f'CASE WHEN {type_column} = {cfg.CONNECTOR_TYPE} THEN NULL ELSE {text} END'
 
+    # # Network checks ---------------------------------------------------------------------
+    def _check_ids(self, level):
+        """Feature ids of the links with issues of a level in the last check"""
+        return {fid for found, _, ids in self._issues if found == level for fid in ids}
+
+    def _clear_checks(self):
+        """The result of the links check is forgotten (the network changed, or another scenario): its issues and its radio
+        removed (the raw style back if the links to check were shown)"""
+        if not self._issues:
+            return
+        shown = self.attribute_buttons.checkedButton()
+        shown_check = shown is not None and shown.property('field') == CHECK_STYLE
+        self._issues = []
+        self._show_issues()
+        if self.scenario is not None:
+            self._fill_attributes(keep=None if shown_check else shown.property('field') if shown is not None else None)
+            if shown_check:
+                raw = next(b for b in self.attribute_buttons.buttons() if b.property('field') == RAW_STYLE)
+                raw.setChecked(True)
+                self._show_attributes(raw, quiet=True)
+
+    def _show_issues(self):
+        """The issues in the box above the attributes: those of the network layer in the Scenario tab (seen here while the
+        network is edited), then those of the last links check"""
+        if self.scenario is None or not self.scenario.sources.get(cfg.k_network):
+            self.panelChecks.hide()
+            return
+        issues = list(self._parent.tabs['scenario'].layer_issues(cfg.k_network)) + list(self._issues)
+        self.panelChecks.set_issues(issues)
+        self.panelChecks.show()
+
+    def _network_issues(self):
+        """Issues of the network of the scenario read from its files: [(level, message, feature ids)]"""
+        scenario, folder = self.scenario, self.project.layers_folder
+        network = read_layer(ql.absolute_source(scenario.sources[cfg.k_network], folder), fid=True)
+        source = scenario.sources.get(cfg.k_od_nodes)
+        od_nodes = read_layer(ql.absolute_source(source, folder)) if source else None
+        return checks.check_network_links(network, od_nodes, scenario.type, scenario.settings.node_tolerance,
+                                          scenario.sources.get(cfg.k_fields))
+
+    def _check_network(self):
+        """Checks the network of the scenario (saved layer): the issues are listed in the box above the attributes, and the
+        links to check can be shown on the map"""
+        if self.scenario is None or not self.scenario.sources.get(cfg.k_network):
+            uiu.report(tr('The network layer of the scenario is not found.'), 'error')
+            return
+        if self.edit.active and self.edit.pending:
+            uiu.report(tr('The changes not saved are not checked: save the links first.'), 'warning')
+        try:
+            with uiu.busy(self, tr('Checking the network...')):
+                issues = self._network_issues()
+        except (OSError, ValueError, KeyError) as error:
+            uiu.report(tr('The network could not be checked: {error}').format(error=error), 'error')
+            return
+        self._issues = issues
+        self._show_issues()
+        self.panelChecks.setCollapsed(False)                    # the check was asked for: its result is shown
+        errors, warnings = (sum(1 for found, _, _ in issues if found == level) for level in (checks.ERROR, checks.WARNING))
+        has_links = bool(self._check_ids('error') | self._check_ids('warning'))
+        self._fill_attributes(keep=CHECK_STYLE if has_links else None)
+        if has_links:
+            self._show_attributes(next(b for b in self.attribute_buttons.buttons() if b.property('field') == CHECK_STYLE),
+                                  quiet=True)
+        uiu.report(tr('Network checked: {errors} error(s), {warnings} warning(s).').format(errors=errors, warnings=warnings),
+                   'error' if errors else 'warning' if warnings else 'ok')
+
     def restyle_attributes(self):
         """The attribute shown on the map styled again (settings changed)"""
         shown = self.attribute_buttons.checkedButton()
@@ -583,6 +672,7 @@ class TabNetwork(TabBase):
         super().refresh_ui()
         self._update_missing()
         self._show_edit_state()
+        self._show_issues()
         if self.scenario is None:
             self._tables_for = None
             return
@@ -593,6 +683,7 @@ class TabNetwork(TabBase):
                     layer=self.edit.layer.name(), count=self._unsaved()), 'warning')
                 self.edit.stop()
             self._tables_for = (self.scenario.name, self.scenario.type)
+            self._issues = []
             self._fill_properties()
             self._fill_defaults()
             self._fill_attributes()

@@ -234,6 +234,14 @@ def set_status(label, text, level=None):
     label.setText(text)
 
 
+def set_box_status(box, text, level=None):
+    """Title of a group box (foldable or not) with a status message, coloured by level like `set_status`"""
+    box.setTitle(text)
+    color = STATUS_COLORS[level][plugin_settings.is_dark()] if level else None
+    sheet = re.sub(r'/\*qdf-status\*/.*?/\*end\*/', '', box.styleSheet(), flags=re.S)      # (foldable boxes have a style of their own)
+    box.setStyleSheet(sheet + (f'/*qdf-status*/QGroupBox::title {{ color: {color}; }}/*end*/' if color else ''))
+
+
 def set_enabled(widgets, enabled, reason=''):
     """Widgets enabled or greyed; a greyed widget gets the reason in its tooltip, above the tooltip it has otherwise"""
     for widget in widgets:

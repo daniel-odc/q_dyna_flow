@@ -44,10 +44,10 @@
    <item>
     <widget class="QCheckBox" name="checkUntickOthers">
      <property name="text">
-      <string>Untick the other QDynaFlow layers when a layer is shown</string>
+      <string>Untick the other QDynaFlow layers of the same geometry when a layer is shown</string>
      </property>
      <property name="toolTip">
-      <string>A layer loaded or shown by the plugin unticks the other layers of the QDynaFlow group in the layers panel (the layers shown by the same action stay ticked)</string>
+      <string>A layer loaded or shown by the plugin unticks the other layers of the QDynaFlow group with the same geometry type (lines, points) in the layers panel: the OD nodes stay when a network attribute is shown (the layers shown by the same action stay ticked)</string>
      </property>
     </widget>
    </item>

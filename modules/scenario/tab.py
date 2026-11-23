@@ -21,6 +21,7 @@ from qgis.PyQt.QtWidgets import QButtonGroup, QHBoxLayout, QPlainTextEdit, QPush
 
 from ...engine import checks, config as cfg, InputDataError, QDynaFlowError, Scenario
 from ...engine.network import read_layer
+from ...issues_panel import IssuesPanel
 from .layer_choice import LayerChoice
 from ...tab_base import TabBase
 from ...translation import tr
@@ -30,59 +31,6 @@ from ... import ui_config as uicfg
 
 TYPE_LABELS = {cfg.k_ped: tr('Pedestrians'), cfg.k_cars: tr('Cars'), cfg.k_abstract: tr('Abstracts')}
 KINDS = (cfg.k_network, cfg.k_od_nodes)
-
-
-class IssuesPanel(QWidget):
-    """
-    Foldable list of the issues of a layer: a header (number of errors and warnings) unfolding a text box, and a
-    button fixing some issues (shown when they can be fixed)
-    :param fix: (tooltip, function) of the fix button
-    """
-
-    def __init__(self, parent=None, fix=None):
-        super().__init__(parent)
-        layout, header = QVBoxLayout(self), QHBoxLayout()
-        layout.setContentsMargins(12, 0, 0, 0)
-        self.header = QToolButton()
-        self.header.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-        self.header.setAutoRaise(True)
-        self.header.setCheckable(True)
-        self.header.toggled.connect(self._fold)
-        self.fix = QToolButton()
-        self.fix.setIcon(QIcon(uicfg.icons['fix']))
-        self.fix.setAutoRaise(True)
-        if fix is not None:
-            self.fix.setToolTip(fix[0])
-            self.fix.clicked.connect(fix[1])
-        self.fix.hide()
-        self.text = QPlainTextEdit()
-        self.text.setReadOnly(True)
-        self.text.setMaximumHeight(110)
-        header.addWidget(self.header)
-        header.addWidget(self.fix)
-        header.addStretch()
-        layout.addLayout(header)
-        layout.addWidget(self.text)
-        self._fold(False)
-
-    def _fold(self, unfolded):
-        self.header.setArrowType(Qt.DownArrow if unfolded else Qt.RightArrow)
-        self.text.setVisible(unfolded)
-
-    def set_issues(self, issues, fixable=False):
-        """Shows the issues [(level, message)]: unfolded if there are errors; the fix button if `fixable`"""
-        self.fix.setVisible(fixable)
-        errors = sum(level == checks.ERROR for level, _ in issues)
-        warnings = len(issues) - errors
-        text = tr('Checks: {errors} error(s), {warnings} warning(s)').format(errors=errors, warnings=warnings) \
-            if issues else tr('Checks: no issue found')
-        uiu.set_status(self.header, text, 'error' if errors else 'warning' if warnings else 'ok')
-        self.text.setPlainText('\n'.join((tr('Error: {message}') if level == checks.ERROR else
-                                          tr('Warning: {message}')).format(message=message)
-                                         for level, message in issues))
-        uiu.set_enabled([self.header], bool(issues), tr('The checks found no issue.'))
-        self.header.setChecked(bool(errors))
-        self._fold(bool(errors))
 
 
 class TabScenario(TabBase):
@@ -304,7 +252,7 @@ class TabScenario(TabBase):
         if self._checked.get((kind, file), (None,))[:-2] != key:
             duplicates = (0, {})
             try:
-                layer = read_layer(path)
+                layer = read_layer(path, fid=True)
             except (pyogrio.errors.DataSourceError, pyogrio.errors.DataLayerError, OSError) as error:
                 issues = [(checks.ERROR, tr('Layer not read: {error}').format(error=error))]
             else:
@@ -348,6 +296,10 @@ class TabScenario(TabBase):
                 count=dropped, file=file))
             s.network = None
             self._parent.select_scenario(s.name)        # layers loaded again, checks done again
+
+    def layer_issues(self, kind):
+        """Issues [(level, message)] of the network or OD-node layer of the scenario (shown here and in the Network tab)"""
+        return self._issues(kind)[0]
 
     # # Scenario information ------------------------------------------------------
     def refresh_ui(self):

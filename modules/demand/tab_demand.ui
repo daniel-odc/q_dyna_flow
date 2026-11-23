@@ -13,6 +13,12 @@
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
     <widget class="QGroupBox" name="groupNodeAttributes">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
      <property name="title">
       <string>Show nodes attributes</string>
      </property>
@@ -80,148 +86,196 @@
     </widget>
    </item>
    <item>
-    <widget class="QGroupBox" name="groupAddNodes">
+    <widget class="QgsCollapsibleGroupBox" name="groupAddNodes">
      <property name="title">
       <string>Add nodes</string>
      </property>
-     <layout class="QVBoxLayout" name="layoutAddNodes">
+     <layout class="QVBoxLayout" name="layoutAddNodesOuter">
       <item>
-       <layout class="QHBoxLayout" name="layoutAddNodesButtons">
-        <item>
-         <widget class="QToolButton" name="pushEditNodes">
-          <property name="toolTip">
-           <string>Edit the OD nodes: the layer is put in edit mode, the pointer becomes a + that is highlighted over the first or last vertex of a link and over an OD node (snapping on the network and the OD nodes)</string>
-          </property>
-          <property name="checkable">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QToolButton" name="pushAddNode">
-          <property name="toolTip">
-           <string>Add nodes: left click on the map adds a node (its id is the start node, incremented, if the box is ticked; else the attributes table opens)</string>
-          </property>
-          <property name="checkable">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QToolButton" name="pushSaveNodes">
-          <property name="toolTip">
-           <string>Save the changes and leave the edit mode of the layer (red: changes not saved)</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QCheckBox" name="checkIncrementIds">
-          <property name="text">
-           <string>Increment node Ids</string>
-          </property>
-          <property name="toolTip">
-           <string>Ticked: a node added gets the start node id, which then increases by one. Not ticked: the attributes table opens to fill the node</string>
-          </property>
-          <property name="checked">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <spacer name="spacerAddNodes">
-          <property name="orientation">
-           <enum>Qt::Horizontal</enum>
-          </property>
-         </spacer>
-        </item>
-        <item>
-         <widget class="QLabel" name="labelStartNode">
-          <property name="text">
-           <string>Start node:</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignRight|Qt::AlignVCenter</set>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QSpinBox" name="spinStartNode">
-          <property name="maximumSize">
-           <size>
-            <width>100</width>
-            <height>16777215</height>
-           </size>
-          </property>
-          <property name="toolTip">
-           <string>OD id of the next node added</string>
-          </property>
-          <property name="maximum">
-           <number>999999999</number>
-          </property>
-          <property name="value">
-           <number>1</number>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </item>
-      <item>
-       <widget class="QLabel" name="labelEditNodes">
-        <property name="textInteractionFlags">
-         <set>Qt::TextSelectableByMouse</set>
+       <widget class="QWidget" name="widgetAddNodes">
+         <layout class="QVBoxLayout" name="layoutAddNodes">
+        <property name="leftMargin">
+         <number>0</number>
         </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QFrame" name="frameUnconnected">
-        <property name="styleSheet">
-         <string notr="true">QFrame { border: 1px solid #c77700; border-radius: 3px; background: rgba(255, 165, 0, 35); } QLabel { border: none; }</string>
+        <property name="topMargin">
+         <number>0</number>
         </property>
-        <layout class="QHBoxLayout" name="layoutUnconnected">
-         <item>
-          <widget class="QLabel" name="labelUnconnected">
-           <property name="wordWrap">
-            <bool>true</bool>
-           </property>
-           <property name="textInteractionFlags">
-            <set>Qt::TextSelectableByMouse</set>
-           </property>
-          </widget>
-         </item>
-        </layout>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+          <item>
+           <layout class="QHBoxLayout" name="layoutAddNodesButtons">
+            <item>
+             <widget class="QToolButton" name="pushEditNodes">
+              <property name="toolTip">
+               <string>Edit the OD nodes: the layer is put in edit mode, the pointer becomes a + that is highlighted over the first or last vertex of a link and over an OD node (snapping on the network and the OD nodes)</string>
+              </property>
+              <property name="checkable">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QToolButton" name="pushAddNode">
+              <property name="toolTip">
+               <string>Add nodes: left click on the map adds a node (its id is the start node, incremented, if the box is ticked; else the attributes table opens)</string>
+              </property>
+              <property name="checkable">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QToolButton" name="pushSaveNodes">
+              <property name="toolTip">
+               <string>Save the changes and leave the edit mode of the layer (red: changes not saved)</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="checkIncrementIds">
+              <property name="text">
+               <string>Increment node Ids</string>
+              </property>
+              <property name="toolTip">
+               <string>Ticked: a node added gets the start node id, which then increases by one. Not ticked: the attributes table opens to fill the node</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="spacerAddNodes">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+             </spacer>
+            </item>
+            <item>
+             <widget class="QLabel" name="labelStartNode">
+              <property name="text">
+               <string>Start node:</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignRight|Qt::AlignVCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QSpinBox" name="spinStartNode">
+              <property name="maximumSize">
+               <size>
+                <width>100</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>OD id of the next node added</string>
+              </property>
+              <property name="maximum">
+               <number>999999999</number>
+              </property>
+              <property name="value">
+               <number>1</number>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="labelEditNodes">
+            <property name="textInteractionFlags">
+             <set>Qt::TextSelectableByMouse</set>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="frameUnconnected">
+            <property name="styleSheet">
+             <string notr="true">QFrame { border: 1px solid #c77700; border-radius: 3px; background: rgba(255, 165, 0, 35); } QLabel { border: none; }</string>
+            </property>
+            <layout class="QHBoxLayout" name="layoutUnconnected">
+             <item>
+              <widget class="QLabel" name="labelUnconnected">
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+               <property name="textInteractionFlags">
+                <set>Qt::TextSelectableByMouse</set>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
        </widget>
       </item>
      </layout>
     </widget>
    </item>
    <item>
-    <widget class="QTabWidget" name="tabsDemand">
-     <property name="currentIndex">
-      <number>0</number>
+    <widget class="QgsCollapsibleGroupBox" name="groupDemand">
+     <property name="title">
+      <string>Demand management</string>
      </property>
-     <widget class="QWidget" name="pageMatrix">
-      <attribute name="title">
-       <string>OD matrix</string>
-      </attribute>
-      <layout class="QVBoxLayout" name="layoutMatrix">
-      </layout>
-     </widget>
-     <widget class="QWidget" name="pageProfiles">
-      <attribute name="title">
-       <string>Profiles</string>
-      </attribute>
-      <layout class="QVBoxLayout" name="layoutProfiles"/>
-     </widget>
-     <widget class="QWidget" name="pageProfileIds">
-      <attribute name="title">
-       <string>OD profiles</string>
-      </attribute>
-      <layout class="QVBoxLayout" name="layoutProfileIds"/>
-     </widget>
+     <layout class="QVBoxLayout" name="layoutDemandManagement">
+      <item>
+       <widget class="QTabWidget" name="tabsDemand">
+         <property name="currentIndex">
+          <number>0</number>
+         </property>
+         <widget class="QWidget" name="pageMatrix">
+          <attribute name="title">
+           <string>OD matrix</string>
+          </attribute>
+          <layout class="QVBoxLayout" name="layoutMatrix">
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageProfiles">
+          <attribute name="title">
+           <string>Profiles</string>
+          </attribute>
+          <layout class="QVBoxLayout" name="layoutProfiles"/>
+         </widget>
+         <widget class="QWidget" name="pageProfileIds">
+          <attribute name="title">
+           <string>OD profiles</string>
+          </attribute>
+          <layout class="QVBoxLayout" name="layoutProfileIds"/>
+         </widget>
+        </widget>
+      </item>
+     </layout>
     </widget>
+   </item>
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>QgsCollapsibleGroupBox</class>
+   <extends>QGroupBox</extends>
+   <header>qgscollapsiblegroupbox.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

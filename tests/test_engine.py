@@ -97,7 +97,11 @@ class NetworkTest(unittest.TestCase):
         faulty.loc[1, 'geometry'] = shapely.MultiLineString([[(1, 0), (2, 0)], [(3, 0), (5, 0)]])
         issues = checks.check_input_network(faulty, cfg.k_ped, 'EPSG:27700')
         self.assertEqual([level for level, _ in issues], ['error'] * 3 + ['warning'] * 2 + ['error'])
-        self.assertIn('fr_1w: 2 sections without a positive value (ids: 1, 3)', issues[2][1])
+        self.assertIn('fr_1w: 2 sections without a positive value (fid: 1, 2)', issues[2][1])        # rows: no fid column
+        faulty.insert(0, cfg.f_fid, [10, 11, 12])                                                    # the fid is shown
+        self.assertIn('(fid: 11, 12)', checks.check_input_network(faulty, cfg.k_ped, 'EPSG:27700')[2][1])
+        ignored = layer.assign(status=['closed', None, None])                                        # a status: information
+        self.assertEqual([level for level, _ in checks.check_input_network(ignored, cfg.k_ped, 'EPSG:2154')], [checks.INFO])
 
         nodes = gpd.GeoDataFrame({'od_id': [1, 2, 2, None]}, geometry=gpd.points_from_xy([0, 10, 20, 10.001], [0] * 4),
                                  crs=2154)
@@ -505,6 +509,44 @@ class DynamicTest(unittest.TestCase):
                 link_types.set_user_dir(None)
                 link_types.set_project(None)
         self.assertNotIn(7, link_types.link_types(cfg.k_cars))
+
+    def test_network_links_check(self):
+        """Errors (attributes, connectors) and warnings (links split for no reason) of a network"""
+        def frame(rows, scenario_type):
+            geometry = [LineString(r[0]) for r in rows]
+            if scenario_type == cfg.k_ped:
+                data = {cfg.f_type: [r[1] for r in rows], cfg.f_width: [r[2] for r in rows], cfg.f_max_density: 4.0,
+                        cfg.f_fr_1w: 82, cfg.f_speed: 1.0}
+            else:
+                data = {cfg.f_type: [r[1] for r in rows], cfg.f_nb_lanes: [r[2] for r in rows], cfg.f_throughput: 1200,
+                        cfg.f_speed: 50.0}
+            return gpd.GeoDataFrame({cfg.f_fid: range(len(rows)), **data}, geometry=geometry)
+
+        od = gpd.GeoDataFrame({cfg.f_od_id: [1]}, geometry=[Point(0, 0)])
+        peds = frame([([(0, 0), (10, 0)], 1, 2.0),                    # 0: touches the OD node, not a connector
+                      ([(10, 0), (20, 0)], 1, 2.0),                   # 1: same attributes as 0: split for no reason
+                      ([(20, 0), (30, 0)], 1, 3.0),                   # 2: the width changes at (20, 0)
+                      ([(30, 0), (40, 0)], 1, 3.0),                   # 3: same as 2: split for no reason
+                      ([(40, 0), (50, 0)], 1, 3.0),                   # 4, 5: crossroad at (40, 0)
+                      ([(40, 0), (40, 10)], 1, np.nan)], cfg.k_ped)   # 5: no width
+        issues = {level: ids for level, _, ids in checks.check_network_links(peds, od, cfg.k_ped)}
+        errors = [ids for level, _, ids in checks.check_network_links(peds, od, cfg.k_ped) if level == checks.ERROR]
+        self.assertEqual(sorted(map(tuple, errors)), [(0,), (5,)])      # the connector error, the width error
+        self.assertEqual(sorted(issues[checks.WARNING]), [0, 1, 2, 3])
+        with_connector = peds.assign(**{cfg.f_type: [0, 1, 1, 1, 1, 1]})
+        no_od = checks.check_network_links(with_connector, od, cfg.k_ped)
+        self.assertEqual([ids for level, _, ids in no_od if level == checks.ERROR], [[5]])
+        self.assertEqual(sorted(i for level, _, ids in no_od if level == checks.WARNING for i in ids), [2, 3])  # node 10: 0 vs 1 differ
+        status = peds.assign(**{cfg.f_status: ['', '', '', 'closed', '', '']})
+        self.assertEqual([ids for level, _, ids in checks.check_network_links(status, od, cfg.k_ped)
+                          if level == checks.WARNING], [[0, 1]])        # the closed link is not a link
+        # cars: a two-way road is two one way links: still a straight road at its middle node
+        cars = frame([([(0, 0), (10, 0)], 2, 1), ([(10, 0), (20, 0)], 2, 1),
+                      ([(20, 0), (10, 0)], 2, 1), ([(10, 0), (0, 0)], 2, 1)], cfg.k_cars)
+        warnings = [ids for level, _, ids in checks.check_network_links(cars, None, cfg.k_cars) if level == checks.WARNING]
+        self.assertEqual(sorted(warnings[0]), [0, 1, 2, 3])
+        crossroad = frame([([(0, 0), (10, 0)], 2, 1), ([(10, 0), (20, 0)], 2, 1), ([(10, 0), (10, 10)], 2, 1)], cfg.k_cars)
+        self.assertEqual(checks.check_network_links(crossroad, None, cfg.k_cars), [])
 
     def test_cars_speed_drops_more_on_a_highway_than_on_a_local_road(self):
         """Same density: the faster, higher capacity road (4, highway) is closer to its capacity density than the local
