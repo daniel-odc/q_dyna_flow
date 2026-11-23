@@ -35,6 +35,8 @@ class VideoSettings(QtWidgets.QDialog):
     def __init__(self, parent=None, settings=None):
         super().__init__(parent)
         uic.loadUi(UI_PATH, self)
+        from ... import ui_utils as _uiu
+        _uiu.cancel_icons(self)
         self.changes = {}
         self.spinSpeed.setValue(float(settings.video_speed))
         start = int(settings.video_start_time)

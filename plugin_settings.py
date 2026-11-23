@@ -117,6 +117,8 @@ class PluginSettings(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent.dlg)
         uic.loadUi(str(PLUGIN_DIR / 'ui' / 'plugin_settings.ui'), self)
+        from . import ui_utils as _uiu
+        _uiu.cancel_icons(self)
         self._parent = parent
 
         # # UI widgets:

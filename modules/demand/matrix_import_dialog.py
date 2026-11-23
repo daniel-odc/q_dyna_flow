@@ -47,6 +47,8 @@ class MatrixImportDialog(QtWidgets.QDialog):
     def __init__(self, parent, grid, path):
         super().__init__(parent)
         uic.loadUi(UI_PATH, self)
+        from ... import ui_utils as _uiu
+        _uiu.cancel_icons(self)
         self.grid = grid
         self.layout_, self.columns = mfi.guess_layout(grid)
 

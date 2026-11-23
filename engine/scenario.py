@@ -18,6 +18,7 @@ from .cells import CellNetwork
 from .curves import FlowDensityCurves, SpeedCurves, cars_columns_to_tables, cars_tables_to_columns
 from .demand import Demand
 from .errors import InputDataError
+from . import link_types
 from .network import Network, check_crs, read_layer
 from .routes import Routes
 from .simulation import Simulation
@@ -43,7 +44,7 @@ class Scenario:
         cfg.k_od_id_field: field}`` of the GIS layers; files named in the project layers folder.
     :param type: one of ``cfg.SCENARIO_TYPES`` (sets the standard flow rates, curves...).
     :param link_defaults: ``{link type: {cfg.f_*: value}}`` default values of the section fields by link type, in the
-        units of the scenario type (default: ``cfg.DEFAULT_VALUES`` of the type).
+        units of the scenario type (default: ``link_types.default_values`` of the type).
     :param profile_options: duration and time step of the demand profiles, with their units (``cfg.PROFILE_OPTIONS``;
         None: derived from the profiles, see :func:`~q_dyna_flow.engine.profiles.options_of`).
     :param layers_folder, crs: layers folder and CRS of the project (not saved, set by the project): defaults of
@@ -74,7 +75,7 @@ class Scenario:
         if self.settings is None:
             self.settings = cfg.Settings.for_type(self.type)
         if self.link_defaults is None:
-            self.link_defaults = copy.deepcopy(cfg.DEFAULT_VALUES[units.base_type(self.type)])
+            self.link_defaults = link_types.default_values(self.type)
         if self.demand is None:
             self.demand = Demand(None, pd.DataFrame(), pd.DataFrame([[1.0]], columns=[0.0]))
         if self.network is not None and self.has_sources:       # given with its sources (e.g. read from SENSE files,
@@ -271,8 +272,9 @@ class Scenario:
         return results
 
     # # Storage --------------------------------------------------------------------------------------
-    def save(self, folder):
-        """Write the scenario in ``folder``."""
+    def save(self, folder, curves_only=False):
+        """Write the scenario in ``folder`` (``curves_only``: its file and its curves only: quicker, for the changes of the
+        link types)."""
         folder = Path(folder)
         folder.mkdir(parents=True, exist_ok=True)
         settings = {k: list(v) if isinstance(v, tuple) else v for k, v in asdict(self.settings).items()}
@@ -297,6 +299,8 @@ class Scenario:
                                for t, table in self.flow_density.tables.items()})
         else:
             tables[cfg.FLOW_DENSITY_CARS_FILE] = None
+        if curves_only:
+            tables = {k: v for k, v in tables.items() if k.startswith(('flow_density', 'speed_curves'))}
         for old in folder.glob(cfg.FLOW_DENSITY_FILE.format('*')):
             old.unlink()
         for name, table in tables.items():
@@ -304,7 +308,8 @@ class Scenario:
                 table.to_csv(folder / name, index=name not in (cfg.MANUAL_PATHS_FILE, cfg.STOP_AND_GO_FILE))
             elif (folder / name).exists():
                 (folder / name).unlink()
-        self.stop_and_go_plan.save(folder)                          # [stop and go]
+        if not curves_only:
+            self.stop_and_go_plan.save(folder)                      # [stop and go]
         self._inputs_stamp = self._inputs_stamp_of(folder)          # our own writing is not an outside change
 
     @classmethod

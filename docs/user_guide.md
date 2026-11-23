@@ -16,6 +16,20 @@ the [model](model.md) and the [engine guide](engine_guide.md).
 * **Language**: *Same as QGIS* (default: the language of *QGIS Settings > Options > General > Locale* if the
   plugin is translated in it, else English), *English* or *Français*. Applied at the next start of the
   plugin (QGIS restart, or *Plugin Reloader*);
+* *Settings > Network settings*: the link types of each scenario type (tabs *Cars* and *Pedestrians*): the table lists
+  the types and their description (the description can be changed). The **+** button adds a row where the type (a whole
+  number from 1: 0 is the connector) and the description are to be set; *Raw new type* gives the new type the default
+  values of the plugin and curves with a ratio of 1 everywhere (the density has no effect), *Copy from type* gives it
+  the default values and the curves (static and dynamic) of the type chosen. *Apply* checks that no type and no
+  description is used twice, then saves the types in the plugin settings (they are used by the new projects) and in the
+  project file (`project.json` and its `curves/` folder: the types go with the project when it is copied), adds their
+  curves and default values to the scenarios of the project that have the scenario type, and refreshes the tabs
+  (the type lists of the Network tab...). The last column deletes a type (not the connector) once confirmed, with its
+  curves and default values (also in the scenarios of the project, applied with *Apply*; the links of the network keep
+  their type value). A wait box shows while the changes are saved. The *Default values* column opens the table of
+  the *Add links* frame for the type of the row (the type is shown, not editable): the free speed, throughput... given
+  to the links of this type, kept with *Apply* for the new scenarios and written to the scenarios of the project (the
+  values of the Network tab tables when the type is chosen);
 * **Layers group**: the group of the QGIS layers panel where the plugin loads its layers (`QDynaFlow` by default),
   created if it is not in the project. It has two subgroups, also created when needed: `inputs` (the network and
   OD-node layers) and `results` (the result layers, the video layer, the routes). Applies to the layers loaded from

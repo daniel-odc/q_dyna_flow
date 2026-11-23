@@ -21,9 +21,10 @@ from qgis.PyQt.QtCore import Qt, QUrl
 from qgis.PyQt.QtGui import QDesktopServices, QIcon, QPixmap
 from qgis.PyQt.QtWidgets import QAction, QMenuBar
 
-from .engine import config as cfg, Project, QDynaFlowError, units
+from .engine import config as cfg, Project, QDynaFlowError, link_types, units
 from . import plugin_settings
 from .plugin_settings import PluginSettings
+from .network_settings import NetworkSettings
 from .simulation_settings import SimulationSettings
 from .symbology_settings import SymbologySettings
 from .q_dyna_flow_dialog import QDynaFlowDialog
@@ -74,6 +75,7 @@ class UiLogic:
 
     def __init__(self, iface=None):
         self.iface = iface
+        link_types.set_user_dir(plugin_settings.settings_path().parent)    # link types and curves of the user
         self.dlg = QDynaFlowDialog()
         self.dlg.logic = self           # keeps this object alive with the dock widget
         self.project = None
@@ -119,6 +121,7 @@ class UiLogic:
                               QgsApplication.getThemeIcon('/mActionOptions.svg')),
                              (tr('Simulation settings...'), self.menu_simulation_settings,
                               QgsApplication.getThemeIcon('/propertyicons/settings.svg')),
+                             (tr('Network settings...'), self.menu_network_settings, 'network'),
                              (tr('Symbology settings...'), self.menu_symbology_settings,
                               QgsApplication.getThemeIcon('/propertyicons/symbology.svg'))],
             tr('Advanced modules'): [],
@@ -352,6 +355,9 @@ class UiLogic:
             uiu.show_message(self.dlg, tr('Select a scenario first.'), error=True)
             return
         SimulationSettings(self).exec_()
+
+    def menu_network_settings(self):
+        NetworkSettings(self).exec_()
 
     def menu_symbology_settings(self):
         SymbologySettings(self).exec_()

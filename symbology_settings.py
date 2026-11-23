@@ -31,6 +31,8 @@ class SymbologySettings(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent.dlg)
         uic.loadUi(UI_PATH, self)
+        from . import ui_utils as _uiu
+        _uiu.cancel_icons(self)
         self._parent = parent
         self.spinMaxZoomLabels.setValue(int(plugin_settings.get('max_zoom_labels')))
         self.checkUntickOthers.setChecked(bool(plugin_settings.get('untick_other_layers')))

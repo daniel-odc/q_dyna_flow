@@ -19,7 +19,7 @@ from qgis.PyQt import uic, QtWidgets
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QFont
 
-from ...engine import config as cfg, units
+from ...engine import config as cfg, link_types, units
 from ...engine.network import crs_name, find_column
 from ...engine.project import GEOMETRIES
 from ...translation import tr
@@ -32,7 +32,7 @@ UI_PATH = join(dirname(__file__), 'import_layer.ui')
 class ImportLayerDialog(QtWidgets.QDialog):
     """
     Choice of a GIS file and matching of its fields with the standard fields of the scenario type, or default
-    values (types of cfg.FIELD_TYPES, initial values of cfg.DEFAULT_VALUES for cfg.DEFAULT_LINK_TYPE). Once accepted: `source` (file, or
+    values (types of cfg.FIELD_TYPES, initial values of link_types.default_values for cfg.DEFAULT_LINK_TYPE). Once accepted: `source` (file, or
     'file|layername=name'), `fields` ({standard field: field of the file}), `defaults` ({standard field: value})
     and `drop` (fields of the file of the standard fields not kept) for `Project.import_layer`, `description` (file
     and layer)
@@ -42,6 +42,8 @@ class ImportLayerDialog(QtWidgets.QDialog):
     def __init__(self, kind, scenario_type, project, parent=None):
         super().__init__(parent)
         uic.loadUi(UI_PATH, self)
+        from ... import ui_utils as _uiu
+        _uiu.cancel_icons(self)
 
         # # Attributes:
         self.kind, self.scenario_type, self.project = kind, scenario_type, project
@@ -52,7 +54,7 @@ class ImportLayerDialog(QtWidgets.QDialog):
         self.geometry_ok = False
         self.source, self.fields, self.defaults, self.drop, self.description = None, {}, {}, [], ''
         link_type = cfg.DEFAULT_LINK_TYPE[section_type]
-        initial = {cfg.f_type: link_type, **cfg.DEFAULT_VALUES[section_type][link_type]} if network else {}
+        initial = {cfg.f_type: link_type, **link_types.default_values(section_type)[link_type]} if network else {}
 
         # # UI widgets: one row per standard field (label with its unit, field of the file, default value, kept)
         self.setWindowTitle(tr('Import the network layer (lines)') if network else

@@ -30,6 +30,8 @@ class SimulationSettings(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent.dlg)
         uic.loadUi(UI_PATH, self)
+        from . import ui_utils as _uiu
+        _uiu.cancel_icons(self)
         self._parent = parent
         scenario = parent.current_scenario
         self.labelScenario.setText(tr('Scenario: {name}').format(name=scenario.name))

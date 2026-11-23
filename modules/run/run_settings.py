@@ -37,6 +37,8 @@ class RunSettings(QtWidgets.QDialog):
     def __init__(self, parent, scenario):
         super().__init__(parent)
         uic.loadUi(UI_PATH, self)
+        from ... import ui_utils as _uiu
+        _uiu.cancel_icons(self)
         self.scenario = scenario
         self.settings = scenario.settings
         s = scenario.settings

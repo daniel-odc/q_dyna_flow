@@ -15,6 +15,7 @@ engine/
   route_algorithms.py  route choice algorithms: ALGORITHMS (shortest path, multi-paths, equilibrium to be added)
   profiles.py     demand profiles: generators of the profile types, grid of the profile options, resampling
   curves.py       SpeedCurves, FlowDensityCurves
+  link_types.py   link types, default values and template curves: plugin (config.py, templates/), user, project
   routes.py       Routes: route choice, manual paths, static assignment
   cells.py        CellNetwork: cells and (cell, path) entries
   simulation.py   Simulation (cell transmission model) and DynamicResult (indicators)
@@ -60,6 +61,8 @@ ui_config.py            interface configuration (icons, styles, footer, file fil
 translation.py          language of the interface: loads i18n/q_dyna_flow_<language>.qm, tr()
 plugin_settings.py      user settings (<QGIS profile>/q_dyna_flow/user_settings.json), Plugin settings dialog
 simulation_settings.py  Simulation settings dialog: run settings of the current scenario (node tolerance)
+network_settings.py     Network settings dialog: link types (names, new types copied or raw) of cars and pedestrians;
+                        saved in the user folder (link_types.json, curves/) and in the project (project.json, curves/)
 i18n/                   translation files and update_translations.py
 ui/                     Qt Designer files of the widgets shared by the tabs (scenario list, settings dialogs)
 templates/              empty network (per scenario type) and OD-node layers: the standard fields

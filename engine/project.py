@@ -27,6 +27,7 @@ import pyogrio
 
 from . import config as cfg
 from .errors import InputDataError, QDynaFlowError
+from . import link_types
 from .network import crs_name, find_column, layer_geometry, read_layer
 from .scenario import Scenario
 from .timing import Timings, recording, timed
@@ -52,6 +53,7 @@ class Project:
     :param crs: CRS of the project layers (``EPSG:<code>``), chosen at creation.
     :param scenarios: ``{name: Scenario}``, saved in their own folders.
     :param order: names of the scenarios in the order chosen by the user (those missing follow, in natural order)
+    :param link_types: link types and default values of the project (see link_types.py; empty: those of the user)
     """
     folder: Path = field(metadata=NOT_SAVED)
     name: str = ''
@@ -60,9 +62,11 @@ class Project:
     description: str = ''
     scenarios: dict = field(default_factory=dict, metadata=NOT_SAVED)
     order: list = field(default_factory=list)
+    link_types: dict = field(default_factory=dict)
 
     def __post_init__(self):
         self.folder = Path(self.folder)
+        link_types.set_project(self.link_types, self.folder)
         self.name = self.name or self.folder.name
         self.crs = crs_name(self.crs)
 
@@ -94,8 +98,11 @@ class Project:
     # # Storage --------------------------------------------------------------------------------------
     @classmethod
     def create(cls, folder, name='', crs=cfg.DEFAULT_CRS):
-        """New empty project saved in ``folder``."""
-        project = cls(folder, name=name, crs=crs)
+        """New empty project saved in ``folder``, with the link types of the user (and their curves)."""
+        project = cls(folder, name=name, crs=crs, link_types=copy.deepcopy(link_types.read_user()))
+        user = link_types.user_dir()
+        if user is not None and (user / link_types.CURVES_DIR).is_dir() and project.link_types:
+            shutil.copytree(user / link_types.CURVES_DIR, Path(folder) / link_types.CURVES_DIR, dirs_exist_ok=True)
         project.save()
         return project
 

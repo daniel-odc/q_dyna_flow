@@ -9,6 +9,7 @@ import pandas as pd
 from scipy.interpolate import RegularGridInterpolator
 
 from . import config as cfg
+from . import link_types
 from . import units
 
 
@@ -147,12 +148,12 @@ def cars_speed_curve(free_speed, capacity, vehicle_length=cfg.VEHICLE_LENGTH, mo
     return pd.Series(np.round(np.maximum(factor, CARS_STATIC_FLOOR), 4), index=k)
 
 
-def cars_type_values(link_types=None):
+def cars_type_values(only=None):
     """{road type: (free speed km/h, capacity veh/h/lane)} of the default values of the cars link types (the
     connectors, type 0, have no curve)"""
-    values = cfg.DEFAULT_VALUES[cfg.k_cars]
+    values = link_types.default_values(cfg.k_cars)
     return {t: (v[cfg.f_speed], v[cfg.f_throughput]) for t, v in values.items()
-            if t != cfg.CONNECTOR_TYPE and (link_types is None or t in link_types)}
+            if t != cfg.CONNECTOR_TYPE and (only is None or t in only)}
 
 
 def cars_flow_density_table(model='triangular', vehicle_length=cfg.VEHICLE_LENGTH):
@@ -217,8 +218,13 @@ TEMPLATES_DIR = Path(__file__).resolve().parents[1] / 'templates' / 'curves'
 
 
 def template_folder(scenario_type, kind):
-    """Folder of the template curves of a scenario type (abstracts: as pedestrians); kind: 'static' or 'dynamic'"""
-    return TEMPLATES_DIR / units.base_type(scenario_type) / kind
+    """Folder of the template curves of a scenario type (abstracts: as pedestrians); kind: 'static' or 'dynamic': the
+    project's, the user's (see link_types.py: curves of the types added), else those of the plugin"""
+    base = units.base_type(scenario_type)
+    for root in link_types.curve_roots():
+        if (root / base / kind).is_dir():
+            return root / base / kind
+    return TEMPLATES_DIR / base / kind
 
 
 def read_grid(path, index_type=float, column_type=float):

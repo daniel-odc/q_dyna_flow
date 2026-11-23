@@ -457,6 +457,55 @@ class DynamicTest(unittest.TestCase):
         self.assertEqual(curves.FlowDensityCurves(dynamic)(np.array([30.0]), np.array([1.0]), np.array([2]))[0].round(3),
                          curves.cars_flow_density(50.0, 1200.0).loc[30.0, 1.0].round(3))
 
+    def test_link_types_added_by_the_user(self):
+        """Types added: names and default values (user, project), curves copied or 1, kept in the project file"""
+        import tempfile
+        from q_dyna_flow.engine import curves, link_types
+        with tempfile.TemporaryDirectory() as tmp:
+            user, folder = Path(tmp) / 'user', Path(tmp) / 'project'
+            link_types.set_user_dir(user)
+            try:
+                self.assertEqual(link_types.link_types(cfg.k_cars), cfg.LINK_TYPES[cfg.k_cars])
+                conf = link_types.add_to_config({}, cfg.k_cars, {**cfg.LINK_TYPES[cfg.k_cars], 7: 'Bus lane'}, [(7, 2)])
+                link_types.write_user(conf)
+                self.assertEqual(link_types.link_types(cfg.k_cars)[7], 'Bus lane')
+                self.assertEqual(link_types.default_values(cfg.k_cars)[7], cfg.DEFAULT_VALUES[cfg.k_cars][2])
+                self.assertEqual(link_types.link_types(cfg.k_ped), cfg.LINK_TYPES[cfg.k_ped])       # other type: unchanged
+                link_types.add_to_templates(user / 'curves', cfg.k_cars, 7, 2)
+                link_types.add_to_templates(user / 'curves', cfg.k_cars, 8, None)
+                link_types.add_to_templates(user / 'curves', cfg.k_ped, 6, None)
+                for kind in link_types.KINDS:
+                    for path in (user / 'curves' / 'cars' / kind).glob('*.csv'):
+                        table = curves.read_grid(path, float, int)
+                        self.assertTrue(table[7].equals(table[2]), path.name)
+                        self.assertTrue((table[8] == 1).all(), path.name)
+                self.assertEqual(set(curves.default_flow_density_tables(cfg.k_cars)), {1, 2, 3, 4, 7, 8})
+                self.assertTrue((curves.default_flow_density_tables(cfg.k_ped)[6] == 1).all().all())
+                project = Project.create(folder, 'p')
+                self.assertEqual(project.link_types['cars']['types']['7'], 'Bus lane')
+                self.assertTrue((folder / 'curves' / 'cars' / 'static' / 'speed_curves.csv').is_file())
+                scenario = Scenario('s', cfg.k_cars)
+                self.assertIn(7, scenario.link_defaults)
+                link_types.write_user({})                                       # the project keeps its own types
+                self.assertEqual(link_types.link_types(cfg.k_cars)[7], 'Bus lane')
+                self.assertEqual(Project.load(folder).link_types, project.link_types)
+                names = {t: n for t, n in link_types.link_types(cfg.k_cars).items() if t not in (2, 7)}       # delete 2 and 7
+                conf = link_types.add_to_config(json.loads(json.dumps(project.link_types)), cfg.k_cars, names, [])
+                link_types.set_project(conf, folder)
+                self.assertEqual(set(link_types.link_types(cfg.k_cars)), {0, 1, 3, 4})
+                self.assertEqual(set(link_types.default_values(cfg.k_cars)), {0, 1, 3, 4})
+                link_types.remove_from_templates(folder / 'curves', cfg.k_cars, 2)
+                for path in (folder / 'curves' / 'cars' / 'static').glob('*.csv'):
+                    self.assertNotIn(2, curves.read_grid(path, float, int).columns)
+                scenario.speed_curves = curves.SpeedCurves(curves.default_speed_table(cfg.k_cars))
+                link_types.remove_from_scenario(scenario, 3)
+                self.assertNotIn(3, scenario.speed_curves.table.columns)
+                self.assertNotIn(3, scenario.link_defaults)
+            finally:
+                link_types.set_user_dir(None)
+                link_types.set_project(None)
+        self.assertNotIn(7, link_types.link_types(cfg.k_cars))
+
     def test_cars_speed_drops_more_on_a_highway_than_on_a_local_road(self):
         """Same density: the faster, higher capacity road (4, highway) is closer to its capacity density than the local
         road (1), so its factor on the speed is lower; read through the curves of the engine, for a road type column"""
@@ -703,7 +752,8 @@ class ProjectTest(unittest.TestCase):
             Project.create(folder, 'study')
             path = Path(folder) / cfg.PROJECT_FILE
             data = json.loads(path.read_text(encoding='utf-8'))
-            self.assertEqual(data, {'name': 'study', 'crs': cfg.DEFAULT_CRS, 'client': '', 'description': '', 'order': []})
+            self.assertEqual(data, {'name': 'study', 'crs': cfg.DEFAULT_CRS, 'client': '', 'description': '', 'order': [],
+                                'link_types': {}})
             self.assertTrue((Path(folder) / cfg.LAYERS_DIR).is_dir())
             path.write_text(json.dumps({**data, 'type': 'cars'}), encoding='utf-8')   # older file: key ignored
             project = Project.load(folder)

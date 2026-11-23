@@ -89,6 +89,7 @@ path_icons = {
     'run': join(dir_icons, 'run-50.png'),
     'stormy': join(dir_icons, 'odc-stormy-favicon.png'),
     'move_up': join(dir_icons, 'move-up-row-50.png'),
+    'network': join(dir_icons, 'path-network-50.png'),
     'next': join(dir_icons, 'next-50.png'),
     'play': join(dir_icons, 'play-50.png'),
     'restart': join(dir_icons, 'restart-50.png'),
@@ -136,8 +137,8 @@ def field_tooltip(field, scenario_type):
 
 def link_types(scenario_type):
     """{link type: name} of a scenario type (translated)"""
-    from .engine import units
-    return {code: tr(name) for code, name in cfg.LINK_TYPES[units.base_type(scenario_type)].items()}
+    from .engine import link_types
+    return {code: tr(name) for code, name in link_types.link_types(scenario_type).items()}
 
 
 # # Results styling ---------------------------------------------------:

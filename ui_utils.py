@@ -113,6 +113,25 @@ def widget_value(widget):
     return None if widget.value() == widget.minimum() else widget.value()
 
 
+def cancel_icons(widget):
+    """The Cancel and Ok buttons of a widget (dialog button boxes, buttons named ...Cancel) show the cancel and apply
+    icons instead of the text (the tooltip says Cancel / OK)"""
+    from qgis.PyQt.QtGui import QIcon
+    buttons = [box.button(QtWidgets.QDialogButtonBox.Cancel) for box in widget.findChildren(QtWidgets.QDialogButtonBox)]
+    buttons += [b for b in widget.findChildren(QtWidgets.QPushButton) if b.objectName().endswith('Cancel')]
+    for button in buttons:
+        if button is not None:
+            button.setText('')
+            button.setIcon(QIcon(uicfg.icons['cancel']))
+            button.setToolTip(tr('Cancel'))
+    for box in widget.findChildren(QtWidgets.QDialogButtonBox):
+        button = box.button(QtWidgets.QDialogButtonBox.Ok)
+        if button is not None:
+            button.setText('')
+            button.setIcon(QIcon(uicfg.icons['apply']))
+            button.setToolTip(tr('OK'))
+
+
 # # Wait box --------------------------------------------------------------------
 _busy = []          # wait box open (nested calls keep it)
 
