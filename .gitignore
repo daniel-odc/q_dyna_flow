@@ -168,3 +168,6 @@ tests/**/outputs/
 *.gpkg-journal
 *.gpkg-shm
 *.gpkg-wal
+
+# ODC notebooks
+_notebooks/

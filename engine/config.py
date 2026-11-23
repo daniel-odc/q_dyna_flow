@@ -36,6 +36,12 @@ RESULT_FILE = '{}_{}.parquet'  # scenario, result kind
 RESULT_FILE_FALLBACK = '{}_{}.gpkg'  # the result layers when GDAL cannot write them as GeoParquet (project.write_results)
 SUMMARY_FILE = '{}_summary.json'  # scenario
 WARNING_STATIC, WARNING_DYNAMIC, WARNING_BOTH = 'static', 'dynamic', 'both'  # what a warning of a run is about
+# # Keys of the summary of a run (SUMMARY_FILE): network indicators, then the warnings and the inputs of the run
+s_paths, s_people, s_static_max = 'paths', 'people', 'static_max'
+s_no_route_pairs, s_same_od_pairs, s_people_not_assigned = 'no_route_pairs', 'same_od_pairs', 'people_not_assigned'
+s_n_steps, s_clearance_time, s_stuck, s_peak_time = 'n_steps', 'clearance_time', 'stuck', 'peak_time'
+s_peak_population, s_max_queue, s_time_with_queue = 'peak_population', 'max_queue', 'time_with_queue'
+s_warnings, s_inputs = 'warnings', 'inputs'
 SCENARIO_FILE = 'scenario.json'
 MATRIX_FILE = 'od_matrix.csv'
 PROFILE_IDS_FILE = 'od_profiles.csv'

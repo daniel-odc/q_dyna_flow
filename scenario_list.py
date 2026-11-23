@@ -17,12 +17,12 @@ from qgis.PyQt import uic, QtWidgets
 from qgis.PyQt.QtCore import QEvent, Qt
 from qgis.PyQt.QtGui import QIcon
 
-from . import zDeclarations as zd
+from . import ui_config as uicfg
 from . import ui_utils as uiu
 from .engine import InputDataError
 from .translation import tr
 
-UI_PATH = join(zd.path_ui, 'scenario_list.ui')
+UI_PATH = join(uicfg.path_ui, 'scenario_list.ui')
 NAME_PADDING = 24       # pixels around a scenario name in the list
 
 
@@ -44,7 +44,7 @@ class ScenarioList(QtWidgets.QWidget):
         # # UI widgets:
         for button, icon in ((self.pushAdd, 'add'), (self.pushCopy, 'copy'), (self.pushRename, 'rename'),
                              (self.pushRemove, 'remove')):
-            button.setIcon(QIcon(zd.icons[icon]))
+            button.setIcon(QIcon(uicfg.icons[icon]))
 
         # # Connect to actions:
         self.pushAdd.clicked.connect(self._add)

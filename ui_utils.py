@@ -26,7 +26,7 @@ from qgis.PyQt.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessag
 
 from . import plugin_settings
 from .translation import tr
-from . import zDeclarations as zd
+from . import ui_config as uicfg
 
 HEADER_COLOR = QColor('#eeeeee')
 HEADER_COLOR_DARK = QColor('#3a3c41')
@@ -127,7 +127,7 @@ def busy(parent, message):
         yield
         return
     box = QProgressDialog(message, None, 0, 0, parent)
-    box.setWindowTitle(zd.app_name)
+    box.setWindowTitle(uicfg.app_name)
     box.setWindowModality(Qt.WindowModal)
     box.setCancelButton(None)
     box.setMinimumDuration(0)
@@ -290,14 +290,14 @@ def ask_text(parent, title, label, text=''):
 
 def ask_yes_no(parent, message):
     with _normal_cursor():
-        return QMessageBox.question(parent, zd.app_name, message) == QMessageBox.Yes
+        return QMessageBox.question(parent, uicfg.app_name, message) == QMessageBox.Yes
 
 
 def show_message(parent, message, error=False):
     with _normal_cursor():
-        (QMessageBox.critical if error else QMessageBox.information)(parent, zd.app_name, message)
+        (QMessageBox.critical if error else QMessageBox.information)(parent, uicfg.app_name, message)
 
 
 def show_warning(parent, message):
     with _normal_cursor():
-        QMessageBox.warning(parent, zd.app_name, message)
+        QMessageBox.warning(parent, uicfg.app_name, message)

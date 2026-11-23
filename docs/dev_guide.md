@@ -27,33 +27,39 @@ q_dyna_flow.py          QGIS plugin entry point (toolbar action, dock widget)
 q_dyna_flow_dialog.py   dock widget (q_dyna_flow_dialog_base.ui: header, scenario frame, tabs, log, footer)
 q_dyna_flow_code.py     UiLogic: project and current scenario, menu, log, refresh of the list and the tabs
 scenario_list.py        ScenarioList: add, copy (Scenario tab), rename, remove, select scenarios
-layer_choice.py         LayerChoice: network / OD-node layer of a new scenario (project layer, copy, import, new)
-import_layer_dialog.py  ImportLayerDialog: GIS file, layer, matching of its fields with the standard fields
-tab_00_base.py          TabBase: loads ui/<UI_FILE>, gives access to the project and current scenario
-tab_01_project.py ... tab_09_results.py   one class (and one ui/*.ui file) per tab (tab_05_behaviour.py: the
-                        Static and Dynamic behaviour tabs; Behaviour, Routes and Stop and go are advanced modules,
-                        shown from the *Advanced modules* menu: q_dyna_flow_code.ADVANCED_MODULES)
-run_settings.py         RunSettings: advanced settings of the dynamic assignment (dialog of the Run tab)
-table_editor.py         TableEditor: editable table bound to a DataFrame (grid or records), csv import/export
-matrix_editor.py        MatrixEditor (Demand tab): OD matrix, editable totals, header menus, import, copy / paste,
-                        large-matrix subset
-matrix_import_dialog.py MatrixImportDialog: layout of a matrix file, its origin, destination and volume fields
-profiles_editor.py      ProfilesEditor (Demand tab): departures / arrivals, duration and step, profiles in %, chart
-od_profiles_editor.py   OdProfilesEditor (Demand tab): profile of each OD pair, copy / paste, restore
+tab_base.py             TabBase: loads the .ui file of the tab (UI_FILE: a name in the folder of the class), gives access to
+                        the project and current scenario
+modules/                the tabs, one folder each: project/ scenario/ network/ demand/ behaviour/ routes/ stop_and_go/ run/
+                        results/, with everything of the tab: `tab.py` (the class of the tab; behaviour/: the
+                        Static and Dynamic behaviour tabs), its `tab_<name>.ui`, and its widgets, dialogs and their .ui:
+                        scenario/ layer_choice.py (LayerChoice: network / OD-node layer of a new scenario) and
+                        import_layer_dialog.py (GIS file, layer, matching of its fields with the standard fields);
+                        demand/ matrix_editor.py (OD matrix, editable totals, header menus, import, copy / paste,
+                        large-matrix subset), matrix_import_dialog.py (layout of a matrix file), profiles_editor.py
+                        (departures / arrivals, duration and step, profiles in %, chart), od_profiles_editor.py (profile
+                        of each OD pair, copy / paste, restore); behaviour/ table_editor.py (editable table bound to a
+                        DataFrame, csv import / export) and curves_widgets.py (charts of the curves); routes/
+                        forced_paths.py (the table of forced paths); run/ run_settings.py (advanced settings of the
+                        dynamic assignment) and tasks.py (RunTask: runs of scenarios in the QGIS task manager: the thread
+                        only computes, anything calling PROJ, i.e. pyproj / pyogrio.write_dataframe / CRS objects, must run
+                        in the main thread: `Scenario.refresh_sources`, which reads the layers, is called before the task
+                        by the Run tab, with `Project.refresh_scenario` (input csv / json files edited outside the
+                        plugin)); results/ results_widgets.py (video frame, map time label, charts) and
+                        video_settings.py. Behaviour, Routes and Stop and go are advanced modules, shown from the
+                        *Advanced modules* menu (q_dyna_flow_code.ADVANCED_MODULES). stop_and_go/ is a feature that can
+                        be taken out (see its README.md)
+pair_browser.py         PairBrowser (Routes and Results tabs): search of an OD pair, previous / next
 help_dialog.py          HelpDialog: Markdown help of a topic (docs/help/<topic>[_<language>].md), help_button()
 qgis_layers.py          layer sources, memory layers from GeoDataFrames, styles, temporal settings, point picker
-tasks.py                RunTask: runs of scenarios in the QGIS task manager (the thread only computes: anything calling PROJ,
-                        e.g. `Scenario.refresh_sources`, which reads the layers, is called before the task by the Run tab,
-                        with `Project.refresh_scenario` (input csv / json files edited outside the plugin);
-                        i.e. pyproj / pyogrio.write_dataframe / CRS objects, must run in the main thread)
 ui_utils.py             dialogs, table filling, formatting; `report(text, level)`: feedback of an action in the log
                         console (use it instead of a status label)
-zDeclarations.py        interface constants (icons, footer, file filters, colours, labels)
+ui_config.py            interface configuration (icons, styles, footer, file filters, colours, labels), with the names of
+                        the fields and keys of engine/config.py
 translation.py          language of the interface: loads i18n/q_dyna_flow_<language>.qm, tr()
 plugin_settings.py      user settings (<QGIS profile>/q_dyna_flow/user_settings.json), Plugin settings dialog
 simulation_settings.py  Simulation settings dialog: run settings of the current scenario (node tolerance)
 i18n/                   translation files and update_translations.py
-ui/                     Qt Designer files of the tabs and widgets
+ui/                     Qt Designer files of the widgets shared by the tabs (scenario list, settings dialogs)
 templates/              empty network (per scenario type) and OD-node layers: the standard fields
 styles/                 .qml styles (network, OD nodes, static assignment), converted from the SENSE ones;
                         light.qss and dark.qss (modes of the plugin settings), arrows/ (their images)
@@ -75,7 +81,7 @@ Operations taking time run in a wait box: `with uiu.busy(self, tr('Loading...'))
 merged); `uiu.show_message` / `ask_yes_no` show the normal cursor. Scenario names are listed with
 `uiu.sorted_names` (natural order).
 
-Runs happen in a `QgsTask` (`tasks.py`): the engine must not touch Qt objects, it logs with `logging`,
+Runs happen in a `QgsTask` (`modules/run/tasks.py`): the engine must not touch Qt objects, it logs with `logging`,
 sent to the QGIS message log (tab *Q Dyna Flow*) and to the log panel of the dock widget.
 
 The repository is the plugin folder (`...\QGIS3\profiles\default\python\plugins\q_dyna_flow`), so

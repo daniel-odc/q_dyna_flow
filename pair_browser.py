@@ -20,7 +20,7 @@ from .engine import config as cfg, units
 from .translation import tr
 from . import qgis_layers as ql
 from . import ui_utils as uiu
-from . import zDeclarations as zd
+from . import ui_config as uicfg
 
 STYLED_PROPERTY = 'q_dyna_flow/routes_styled'      # custom property of the layers of routes styled by `show_pair_routes`
 
@@ -60,7 +60,7 @@ class PairBrowser(QWidget):
         self.pushPrevious, self.pushNext = QToolButton(), QToolButton()
         for button, icon, tooltip in ((self.pushPrevious, 'previous', tr('Previous OD pair')),
                                       (self.pushNext, 'next', tr('Next OD pair'))):
-            button.setIcon(QIcon(zd.icons[icon]))
+            button.setIcon(QIcon(uicfg.icons[icon]))
             button.setToolTip(tooltip)
             button.setIconSize(QSize(24, 24))
             button.setAutoRaise(True)

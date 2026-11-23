@@ -1,9 +1,7 @@
 # Q Dyna Flow
 
 ## TO DO
-- organise all tabs like the `stop_and_go`, with all files on a dedicate folder
-- turn `zDeclarations.py` to `ui_config.py`, and use variables defined in `config.py` (ex: `f_speed` instead of `'speed'`)
-- edit button on network tab
+- edit button on network tab (Make sure snapping is on when editing network, default section attr etc.)
 - dyna style with dots moving
 - compute automatically time step and simulation time (force it in advanced settings):
   - Simuation time:
@@ -20,7 +18,6 @@
 - Tests on OTO model
 - Create base models examples in France and UK
 - Documentation as github doc: help buttons open webpages
-- Make sure snapping is on when editing network
 - Pro version:
   - Routes selection, stop and go and batch export
   - custom styles per scenario

@@ -2,10 +2,15 @@
 
 One section per working day, the latest first.
 
-## 20/11/2026
+## 23/11/2026
 
+- The tab folders are in `modules/` (`modules/project/`... `modules/results/`, `modules/stop_and_go/`), apart from `templates/`, `styles/`, `icons/`, `docs/`; `engine/` (no Qt) stays at the root.
+- Code reorganisation: one folder per tab, like `stop_and_go/` (`project/`, `scenario/`, `network/`, `demand/`, `behaviour/`, `routes/`, `run/`, `results/`): `tab.py`, `tab_<name>.ui` and the widgets and dialogs of the tab with their .ui (`TabBase` finds the .ui next to the class; `tab_00_base.py` is `tab_base.py`; the widgets shared by several tabs stay at the root, `ui/` keeps the .ui of the shared dialogs); `zDeclarations.py` is `ui_config.py` (alias `uicfg`) and uses the names of `engine/config.py` (fields, and new keys of the summary of a run `cfg.s_*`).
 - Header on one row: icon of the scenario type, scenario name, project name, project folder (small, grey, wraps); all the video settings are settings of the scenario (`video_speed`, `video_start_time`, `video_label_position`; the user settings of the project no longer have them, none is an input of a run); Results tab, cars scenarios: no *Static per direction* output and no per-direction output in the time series (one way links).
 - Window: the icon of the plugin next to its name (custom title bar with the float and close buttons); header: project name, its folder small and grey, and the current scenario with the icon of its type (`car.png`, `pedestrian.png`) on every tab; the video speed is a setting of the scenario (`Settings.video_speed`, not an input of a run); Symbology settings: *Untick the other QDynaFlow layers when a layer is shown* (`untick_other_layers`; `qgis_layers.showing()` groups the layers shown by one action, overlays use `exclusive=False`); results out of date warning: the run keeps the fingerprint of its inputs (hash of the input files without the video speed, state of the layers) instead of comparing modification times, which every save of the scenario changed; cars curves checked: the highway loses more speed than the local road at the same density (test).
+
+## 20/11/2026
+
 - Demand tab: when an OD profile is changed, the profile of the forced routes (Routes tab) of that OD pair follows it (`tab_04_demand._sync_forced_profiles`).
 - Stop and go, fourth pass: the eye tick box is on the row of the id (text in its tooltip); the circles and ids on the map have the colour of their cycle (also shown in the table of cycles); a phasing row can be go / stop / go as well as stop / go / stop (right-click, column `inverted` of `stop_and_go_phasing.csv`); Run tab: the by time / by distance radio buttons are on the row of the route choice algorithm.
 - Stop and go, third pass: frame *Stop and go links* (id row and the tick box *Show stop and go sections*, with the `eye-50.png` icon: the network layer filtered on `stop_and_go_id`, styled by `styles/stop_and_go.qml`, a circle at the middle of each section with its id); cycles are removed by right-click (*Remove cycle*) instead of a button column; layers derived from an input file (`qgis_layers.DERIVED`) are ignored when looking for the layer of a file. Checked on `sc04_cars_small`: the cycle *Soufflot* (ids F10-F12) ends at 600 s and *Luco* (F1, F2) goes on, in the rules and in the simulation.

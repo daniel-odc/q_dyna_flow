@@ -33,7 +33,7 @@ from .engine import config as cfg
 from .engine.network import find_column
 from .translation import tr
 from . import plugin_settings
-from . import zDeclarations as zd
+from . import ui_config as uicfg
 
 LINE_WIDTH = 1.2        # mm
 EMPTY_LINE_WIDTH = 0.3  # mm, line of a cell without people (video)
@@ -450,7 +450,7 @@ def style_los(layer, field, los_steps, unit):
     """Colours of the levels of service of a density field (``unit``: density unit shown in the legend)"""
     bounds = [0.0, *los_steps, max(100.0, los_steps[-1] * 2)]
     ranges = []
-    for label, color, low, high in zip(cfg.LOS_LABELS, zd.los_colors, bounds[:-1], bounds[1:]):
+    for label, color, low, high in zip(cfg.LOS_LABELS, uicfg.los_colors, bounds[:-1], bounds[1:]):
         symbol = _line_symbol(layer)
         symbol.setColor(QColor(color))
         ranges.append(QgsRendererRange(low, high, symbol, f'{label} ({low:g} - {high:g} {unit})'))
@@ -465,7 +465,7 @@ def style_los_or_empty(layer, expression, los_steps, unit):
     """
     bounds = [0.0, *los_steps, max(100.0, los_steps[-1] * 2)]
     categories = []
-    for index, (label, color, low, high) in enumerate(zip(cfg.LOS_LABELS, zd.los_colors, bounds[:-1], bounds[1:])):
+    for index, (label, color, low, high) in enumerate(zip(cfg.LOS_LABELS, uicfg.los_colors, bounds[:-1], bounds[1:])):
         symbol = _line_symbol(layer)
         symbol.setColor(QColor(color))
         categories.append(QgsRendererCategory(index, symbol, f'{label} ({low:g} - {high:g} {unit})'))
@@ -598,7 +598,7 @@ def label_values(layer, expression, max_scale=None, merge_lines=False):
     the scale 1:`max_scale`; `merge_lines`: the connected lines with the same label (the cells of a section showing the
     value of the section) get a single label"""
     renderer = layer.renderer().clone()                 # (loading the labels of a .qml loads its symbology too)
-    message, ok = layer.loadNamedStyle(zd.attribute_styles[cfg.f_speed], QgsMapLayer.StyleCategory.Labeling)
+    message, ok = layer.loadNamedStyle(uicfg.attribute_styles[cfg.f_speed], QgsMapLayer.StyleCategory.Labeling)
     layer.setRenderer(renderer)
     if not ok:
         raise OSError(message)

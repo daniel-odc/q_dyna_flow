@@ -28,20 +28,20 @@ from .simulation_settings import SimulationSettings
 from .symbology_settings import SymbologySettings
 from .q_dyna_flow_dialog import QDynaFlowDialog
 from .scenario_list import ScenarioList
-from .tab_01_project import TabProject
-from .tab_02_scenario import TabScenario
-from .tab_03_network import TabNetwork
-from .tab_04_demand import TabDemand
-from .tab_05_behaviour import TabDynamicBehaviour, TabStaticBehaviour
-from .tab_06_routes import TabRoutes
-from .stop_and_go.tab import TabStopAndGo            # [stop and go]: the feature is in its own folder
-from .tab_08_run import TabRun
-from .tab_09_results import TabResults
+from .modules.project.tab import TabProject
+from .modules.scenario.tab import TabScenario
+from .modules.network.tab import TabNetwork
+from .modules.demand.tab import TabDemand
+from .modules.behaviour.tab import TabDynamicBehaviour, TabStaticBehaviour
+from .modules.routes.tab import TabRoutes
+from .modules.stop_and_go.tab import TabStopAndGo            # [stop and go]: the feature is in its own folder
+from .modules.run.tab import TabRun
+from .modules.results.tab import TabResults
 from .engine.translation import QT_TR_NOOP
 from .translation import tr
 from . import qgis_layers as ql
 from . import ui_utils as uiu
-from . import zDeclarations as zd
+from . import ui_config as uicfg
 
 # # Tab classes and the layouts of the main dialog receiving them:
 TABS = {'project': (TabProject, 'layoutProject'), 'scenario': (TabScenario, 'layoutScenario'),
@@ -63,7 +63,7 @@ class MessageLogHandler(logging.Handler):
     """Sends the engine logs to the QGIS message log (thread safe: runs log from the task threads)"""
 
     def emit(self, record):
-        QgsMessageLog.logMessage(self.format(record), zd.log_tag, LEVELS.get(record.levelno, Qgis.Info))
+        QgsMessageLog.logMessage(self.format(record), uicfg.log_tag, LEVELS.get(record.levelno, Qgis.Info))
 
 
 class UiLogic:
@@ -127,7 +127,7 @@ class UiLogic:
         for title, actions in menus.items():
             menu = menu_bar.addMenu(title)
             for label, function, icon in actions:
-                action = QAction(QIcon(zd.icons[icon]) if isinstance(icon, str) else icon, label, self.dlg)
+                action = QAction(QIcon(uicfg.icons[icon]) if isinstance(icon, str) else icon, label, self.dlg)
                 action.triggered.connect(function)
                 menu.addAction(action)
             if title == tr('View'):
@@ -139,13 +139,13 @@ class UiLogic:
         self.action_scenarios.toggled.connect(self.show_scenarios)
         self.dlg.mainLayout.setMenuBar(menu_bar)
 
-        self.dlg.pushClearLog.setIcon(QIcon(zd.icons['clear']))
+        self.dlg.pushClearLog.setIcon(QIcon(uicfg.icons['clear']))
         self.dlg.pushClearLog.clicked.connect(self.dlg.textLog.clear)
 
         # # Footer:
-        self.dlg.footerVersion.setText(zd.footer['version'])
-        self.dlg.footerAuthor.setText(zd.footer['author'])
-        self.dlg.footerIcon.setPixmap(zd.footer['icon'])
+        self.dlg.footerVersion.setText(uicfg.footer['version'])
+        self.dlg.footerAuthor.setText(uicfg.footer['author'])
+        self.dlg.footerIcon.setPixmap(uicfg.footer['icon'])
 
         # # Scenario list and tabs:
         self.scenario_list = ScenarioList(self)
@@ -161,7 +161,7 @@ class UiLogic:
         self.refresh_ui()
 
         # # Run tests:
-        if zd.run_tests:
+        if uicfg.run_tests:
             self._startup_tests()
 
         self.dlg.closingPlugin.connect(self.shutdown)
@@ -187,7 +187,7 @@ class UiLogic:
 
     def _log(self, message, tag, level):
         """Messages of the plugin in the log console: warnings in orange, errors in red"""
-        if tag != zd.log_tag:
+        if tag != uicfg.log_tag:
             return
         color = {Qgis.Warning: uiu.status_color('warning'), Qgis.Critical: uiu.status_color('error')}.get(level)
         if color is None:
@@ -301,7 +301,7 @@ class UiLogic:
         icon = QPixmap()
         if scenario is not None:
             cars = units.base_type(scenario.type) == cfg.k_cars
-            icon = QPixmap(zd.path_icons['car' if cars else 'pedestrian']).scaledToHeight(
+            icon = QPixmap(uicfg.path_icons['car' if cars else 'pedestrian']).scaledToHeight(
                 20, Qt.SmoothTransformation)
         self.dlg.labelScenarioIcon.setPixmap(icon)
         self.dlg.labelScenarioIcon.setToolTip(tr('Scenario type: {type}').format(type=scenario.type)
@@ -357,4 +357,4 @@ class UiLogic:
         SymbologySettings(self).exec_()
 
     def menu_help(self):
-        QDesktopServices.openUrl(QUrl.fromLocalFile(join(zd.path_plugin, 'docs', 'user_guide.md')))
+        QDesktopServices.openUrl(QUrl.fromLocalFile(join(uicfg.path_plugin, 'docs', 'user_guide.md')))

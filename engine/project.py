@@ -298,23 +298,23 @@ class Project:
             try:
                 times = pyogrio.read_dataframe(path, read_geometry=False, columns=[cfg.f_time])[cfg.f_time].to_numpy()
                 step = self.scenarios[name].settings.time_step
-                summary['n_steps'] = int(round(times.max() / step)) + 1 if len(times) else 1
+                summary[cfg.s_n_steps] = int(round(times.max() / step)) + 1 if len(times) else 1
                 self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
             except (pyogrio.errors.DataSourceError, pyogrio.errors.DataLayerError, ValueError, KeyError, OSError):
                 return None
-        return int(summary['n_steps'])
+        return int(summary[cfg.s_n_steps])
 
     def warnings(self, name):
         """Warnings of the last run of the scenario: [(cfg.WARNING_*, message)] (empty if none, or not run)."""
         summary = self.summary(name) or {}
-        return [tuple(warning) for warning in summary.get('warnings', [])]
+        return [tuple(warning) for warning in summary.get(cfg.s_warnings, [])]
 
     def add_warning(self, name, kind, message):
         """Warning added to those of the last run (e.g. a later run that failed: the results are from the one before);
         nothing if the scenario has no results."""
         summary = self.summary(name)
         if summary is not None:
-            summary['warnings'] = [*summary.get('warnings', []), [kind, message]]
+            summary[cfg.s_warnings] = [*summary.get(cfg.s_warnings, []), [kind, message]]
             self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
 
     def results_outdated(self, name):
@@ -327,7 +327,7 @@ class Project:
         if not written or scenario is None:
             return False
         folder = self.scenario_folder(name)
-        fingerprint = (self.summary(name) or {}).get('inputs')
+        fingerprint = (self.summary(name) or {}).get(cfg.s_inputs)
         if fingerprint is not None:
             return json.loads(json.dumps(scenario.inputs_fingerprint(folder))) != fingerprint
         return min(written) < scenario.last_input_change(folder)
@@ -435,8 +435,8 @@ class Project:
                     if progress is not None:
                         progress((i + 1) / (len(tables) + 1))
                 summary = {k: float(v) for k, v in results.summary.items()}
-                summary['warnings'] = [list(warning) for warning in results.warnings()]
-                summary['inputs'] = getattr(results, 'fingerprint', None) or self.scenarios[name].inputs_fingerprint(
+                summary[cfg.s_warnings] = [list(warning) for warning in results.warnings()]
+                summary[cfg.s_inputs] = getattr(results, 'fingerprint', None) or self.scenarios[name].inputs_fingerprint(
                     self.scenario_folder(name))              # the inputs of this run (see `results_outdated`)
                 self.summary_path(name).write_text(json.dumps(summary, indent=2), encoding='utf-8')
         if progress is not None:

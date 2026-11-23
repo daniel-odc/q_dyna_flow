@@ -16,9 +16,9 @@ from os.path import join
 from qgis.PyQt import uic, QtWidgets
 
 from .translation import tr
-from . import zDeclarations as zd
+from . import ui_config as uicfg
 
-UI_PATH = join(zd.path_ui, 'simulation_settings.ui')
+UI_PATH = join(uicfg.path_ui, 'simulation_settings.ui')
 
 
 class SimulationSettings(QtWidgets.QDialog):

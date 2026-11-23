@@ -18,9 +18,9 @@ from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
 
 from .translation import language, tr
-from . import zDeclarations as zd
+from . import ui_config as uicfg
 
-HELP_DIR = Path(zd.path_plugin) / 'docs' / 'help'
+HELP_DIR = Path(uicfg.path_plugin) / 'docs' / 'help'
 
 
 def help_text(topic):
@@ -41,7 +41,7 @@ class HelpDialog(QtWidgets.QDialog):
     def __init__(self, parent, title, markdown):
         super().__init__(parent)
         self.setWindowTitle(title)
-        self.setWindowIcon(QIcon(zd.icons['help']))
+        self.setWindowIcon(QIcon(uicfg.icons['help']))
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.resize(620, 520)
         self.browser = QtWidgets.QTextBrowser(self)
@@ -65,7 +65,7 @@ class HelpDialog(QtWidgets.QDialog):
 def help_button(parent, topic, title=None):
     """Tool button with the help icon opening the help of a topic"""
     button = QtWidgets.QToolButton(parent)
-    button.setIcon(QIcon(zd.icons['help']))
+    button.setIcon(QIcon(uicfg.icons['help']))
     button.setAutoRaise(True)
     button.setToolTip(tr('Help'))
     button.clicked.connect(lambda: HelpDialog.show_topic(parent, topic, title))

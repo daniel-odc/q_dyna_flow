@@ -13,7 +13,7 @@
 
 The settings are saved in <QGIS profile>/q_dyna_flow/user_settings.json: outside the plugin folder, which is
 replaced when the plugin is updated. Missing keys take their DEFAULTS value. The language is read before the
-interface modules are imported (see translation.install): zDeclarations must not be imported here.
+interface modules are imported (see translation.install): ui_config must not be imported here.
 """
 import json
 import logging

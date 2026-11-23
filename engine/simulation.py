@@ -20,7 +20,7 @@ from . import config as cfg
 from .errors import SimulationTimeTooShortError
 from .translation import tr
 from . import units
-from ..stop_and_go.model import closed_at          # [stop and go]
+from ..modules.stop_and_go.model import closed_at          # [stop and go]
 
 
 class Simulation:
@@ -284,10 +284,10 @@ class DynamicResult:
         queue = self.queue[:, self.inner].sum(axis=1)
         los = self.level_of_service()[:, self.inner]
         person_time = np.array([population[los == index].sum() for index in range(len(cfg.LOS_LABELS))])
-        summary = {'n_steps': self.n_steps, 'clearance_time': self.clearance_time, 'stuck': self.stuck,
-                   'peak_time': self.peak_step * dt,
-                   'peak_population': population.sum(axis=1).max(), 'max_queue': queue.max(),
-                   'time_with_queue': (queue > cfg.OCCUPIED).sum() * dt}
+        summary = {cfg.s_n_steps: self.n_steps, cfg.s_clearance_time: self.clearance_time, cfg.s_stuck: self.stuck,
+                   cfg.s_peak_time: self.peak_step * dt,
+                   cfg.s_peak_population: population.sum(axis=1).max(), cfg.s_max_queue: queue.max(),
+                   cfg.s_time_with_queue: (queue > cfg.OCCUPIED).sum() * dt}
         total = person_time.sum()
         summary.update({f'share_los_{label}': value / total if total else 0.0
                         for label, value in zip(cfg.LOS_LABELS, person_time)})

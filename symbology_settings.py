@@ -16,9 +16,9 @@ from os.path import join
 from qgis.PyQt import uic, QtWidgets
 
 from . import plugin_settings
-from . import zDeclarations as zd
+from . import ui_config as uicfg
 
-UI_PATH = join(zd.path_ui, 'symbology_settings.ui')
+UI_PATH = join(uicfg.path_ui, 'symbology_settings.ui')
 
 
 class SymbologySettings(QtWidgets.QDialog):
