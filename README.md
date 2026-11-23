@@ -2,27 +2,17 @@
 
 ## TO DO
 - Change Q Dyna Flow for QDynaFlow and remove all references to SENSE
-- dyna style with dots moving
-- compute automatically time step and simulation time (force it in advanced settings):
-    - Simuation time:
-        - run routes and
-        - get max ratio `static demand` / `throughput`
-        - get longest travel time
-        - get last entry time from profiles
-        - ==> max simulation time = sum of the 3 values * 1.5?
-    - Time step:
-        - get min ratio section length / free speed
-        - TO CONTINUE
-- only number of paths in UI (force % in advanced settings)
 - use parquet format for OD matrices and profiles for large models
-- Tests on OTO model
+- Tests on OTO model (`c:\Users\dmarin\Dropbox\Pro\OpenDC\99 Projects\0159-QDynaFlow\02 Work\99 Projects tests\_layers_test\Reseau.DBF` to convert to SIG)
 - Create base models examples in France and UK
 - Documentation as github doc: help buttons open webpages
 - Define Plugin License
 - Pro version:
     - Routes selection, stop and go and batch export
     - custom styles per scenario
-    - create a dynamic style with dots moving
+    - cordon extraction
+    - Demand calibration
+    - Closest exits identifications
 
 ------------------------------
 

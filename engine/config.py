@@ -443,6 +443,7 @@ class Settings:
     :param video_speed: video of the dynamic results: time steps shown per second (not an input of the run).
     :param video_start_time: simulation time 0 of the time label of the video (s since 00:00:00).
     :param video_label_position: position of the time label on the map (``results_widgets.LABEL_POSITIONS``).
+    :param video_dots: video of the dynamic results: dots moving along the sections (not an input of the run).
     """
     route_algorithm: str = 'shortest_path'
     shortest_by: str = 'time'
@@ -465,6 +466,7 @@ class Settings:
     video_speed: float = 10.0
     video_start_time: int = 0
     video_label_position: str = 'top-right'
+    video_dots: bool = False
 
     @classmethod
     def for_type(cls, scenario_type, **values):

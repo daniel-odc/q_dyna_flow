@@ -33,7 +33,9 @@ LABEL_POSITIONS = (('top-right', 'Top-right'), ('right', 'Right'), ('bottom-righ
 MAX_CELLS = 12                  # cells plotted at most
 
 
-VIDEO_FRAME = {'values': np.zeros(0)}          # level of service (0 = A...) of every cell at the time shown by the video, NaN: nobody
+VIDEO_FRAME = {'values': np.zeros(0),          # level of service (0 = A...) of every cell at the time shown by the video, NaN: nobody
+               'dots': False,                  # moving dots: the category of a cell is its level + 10 x its state of flows
+               'state': np.zeros(0, dtype=int)}    # state of the flows of every cell: 1 direction 1, 2 direction 2, 3 both
 
 
 @qgsfunction(args='auto', group='Q Dyna Flow')
@@ -43,6 +45,9 @@ def qdf_video_level(cell, feature, parent):
     values = VIDEO_FRAME['values']
     if cell is None or not 0 <= cell < len(values) or np.isnan(values[cell]):
         return None
+    if VIDEO_FRAME['dots']:
+        state = VIDEO_FRAME['state']
+        return int(values[cell]) + 10 * (int(state[cell]) if cell < len(state) else 1)
     return int(values[cell])
 
 

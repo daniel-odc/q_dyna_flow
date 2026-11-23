@@ -23,7 +23,7 @@ from qgis.core import (NULL, Qgis, QgsCategorizedSymbolRenderer, QgsClassificati
                        QgsTemporalNavigationObject, QgsUnitTypes, QgsVectorLayer, QgsVectorLayerTemporalProperties,
                        QgsWkbTypes, QgsLinearlyInterpolatedDiagramRenderer, QgsVectorLayerJoinInfo,
                        QgsExpressionContextUtils, QgsLineSymbol, QgsMarkerLineSymbolLayer, QgsMarkerSymbol,
-                       QgsRuleBasedLabeling, QgsSimpleLineSymbolLayer, QgsSimpleMarkerSymbolLayer,
+                       QgsMapLayerLegendUtils, QgsProperty, QgsRuleBasedLabeling, QgsSimpleLineSymbolLayer, QgsSymbolLayer, QgsSimpleMarkerSymbolLayer,
                        QgsRendererCategory, QgsSingleSymbolRenderer, QgsLayerTreeGroup, QgsRuleBasedRenderer)
 from qgis.gui import QgsMapToolEmitPoint
 from qgis.PyQt.QtCore import QDateTime, pyqtSignal, Qt, QVariant
@@ -128,10 +128,13 @@ def showing():
         _batch = outer
 
 
+OVERLAY = 'q_dyna_flow/overlay'      # custom property of the layers drawn over the others (stop signs...): never unticked by them
+
+
 def untick_others(layer):
     """Setting `untick_other_layers` on: the other layers of the layer group of the plugin (inputs and results) with the
-    same geometry type (lines, points, polygons) are unticked, but the layers shown by the same action (`showing`): the
-    nodes stay on the map when a network attribute is shown"""
+    same geometry type (lines, points, polygons) are unticked, but the layers shown by the same action (`showing`) and
+    the overlays (`OVERLAY`): the nodes stay on the map when a network attribute is shown"""
     if not plugin_settings.get('untick_other_layers'):
         return
     keep = {layer.id()}
@@ -142,7 +145,8 @@ def untick_others(layer):
     geometry = layer.geometryType() if isinstance(layer, QgsVectorLayer) else None
     for node in (group.findLayers() if group is not None else []):
         other = node.layer()
-        if node.layerId() not in keep and isinstance(other, QgsVectorLayer) and other.geometryType() == geometry:
+        if node.layerId() not in keep and isinstance(other, QgsVectorLayer) and other.geometryType() == geometry \
+                and not other.customProperty(OVERLAY):
             node.setItemVisibilityChecked(False)
 
 
@@ -461,22 +465,71 @@ def style_los(layer, field, los_steps, unit):
     layer.triggerRepaint()
 
 
-def style_los_or_empty(layer, expression, los_steps, unit):
+# # Moving dots of the video (schematic): beside the coloured line, one dotted line per direction of flow, the pattern sliding
+# #     along the link at a speed that follows the level of service: no Python call per cell, the offset of the pattern is
+# #     the layer variable DOTS_VARIABLE (the frame number) times a constant of the symbol
+DOTS_VARIABLE = 'qdf_dots_t'
+DOTS_SPACING = 3.0              # mm between two dots
+DOTS_ADVANCE = 1.0              # mm per frame at free speed (a third of the spacing: the motion is seen forward, no wagon wheel effect)
+DOTS_OFFSET = 1.6               # mm from the line, to the right of the direction of the flow
+DOTS_WIDTH = 0.8                # mm
+DOTS_COLOR = '#262626'
+DOTS_SPEED = (1.0, 0.85, 0.7, 0.5, 0.35, 0.2, 0.1)     # share of the free speed at the levels of service A to F, Q
+DOTS_STATES = {1: (1,), 2: (-1,), 3: (1, -1)}           # flow in direction 1 / 2 / both: sides of the dotted lines
+DOTS_STATE_STEP = 10            # category of a cell with dots: level + DOTS_STATE_STEP x state
+
+
+def _dots_layer(side, speed):
+    """Dotted line beside a link: `side` 1 to the right of the drawing direction (flow in direction 1, dots going along it),
+    -1 to the left (direction 2, dots coming back); `speed`: share of the free speed"""
+    dots = QgsSimpleLineSymbolLayer(QColor(DOTS_COLOR), DOTS_WIDTH)
+    dots.setPenStyle(Qt.CustomDashLine)
+    dots.setUseCustomDashPattern(True)
+    dots.setCustomDashVector([0.01, DOTS_SPACING - 0.01])
+    dots.setPenCapStyle(Qt.RoundCap)
+    dots.setOffset(side * DOTS_OFFSET)
+    dots.setDataDefinedProperty(QgsSymbolLayer.PropertyDashPatternOffset, QgsProperty.fromExpression(
+        f'{-side} * ((@{DOTS_VARIABLE} * {DOTS_ADVANCE * speed:.4f}) % {DOTS_SPACING})'))
+    return dots
+
+
+def style_los_or_empty(layer, expression, los_steps, unit, dots=None):
     """
     Level of service (index 0 = A...) expression (video): a cell without value (NULL: nobody, or a population or a
     density under the accuracy of the simulation, a connector) has no colour, only the thin line of the network
+    :param dots: None; ``cfg.k_cars`` (one way links: dots along the drawing direction) or ``cfg.k_ped`` (two ways) to add the
+        moving dots: the expression then gives the level + ``DOTS_STATE_STEP`` x the state of the flows (1: direction 1, 2:
+        direction 2, 3: both)
     """
     bounds = [0.0, *los_steps, max(100.0, los_steps[-1] * 2)]
-    categories = []
+    categories, more = [], []
     for index, (label, color, low, high) in enumerate(zip(cfg.LOS_LABELS, uicfg.los_colors, bounds[:-1], bounds[1:])):
         symbol = _line_symbol(layer)
         symbol.setColor(QColor(color))
-        categories.append(QgsRendererCategory(index, symbol, f'{label} ({low:g} - {high:g} {unit})'))
+        text = f'{label} ({low:g} - {high:g} {unit})'
+        if dots is None:
+            categories.append(QgsRendererCategory(index, symbol, text))
+            continue
+        for state, sides in DOTS_STATES.items():
+            if dots == cfg.k_cars and state != 1:           # (one way links)
+                continue
+            with_dots = symbol.clone()
+            for side in sides:
+                with_dots.appendSymbolLayer(_dots_layer(side, DOTS_SPEED[min(index, len(DOTS_SPEED) - 1)]))
+            (categories if state == 1 else more).append(
+                QgsRendererCategory(index + DOTS_STATE_STEP * state, with_dots, text))
     raw = QgsSymbol.defaultSymbol(layer.geometryType())
     raw.setWidth(EMPTY_LINE_WIDTH)
     raw.setColor(QColor(EMPTY_LINE_COLOR))
     categories.append(QgsRendererCategory('', raw, tr('Nobody')))           # all the other values (NULL)
-    layer.setRenderer(QgsCategorizedSymbolRenderer(expression, categories))
+    shown = len(categories)
+    layer.setRenderer(QgsCategorizedSymbolRenderer(expression, categories + more))
+    node = QgsProject.instance().layerTreeRoot().findLayer(layer.id())      # the legend lists one entry per level
+    if node is not None:
+        if more:
+            QgsMapLayerLegendUtils.setLegendNodeOrder(node, list(range(shown)))
+        else:
+            node.removeCustomProperty('legend/node-order')
     layer.triggerRepaint()
 
 

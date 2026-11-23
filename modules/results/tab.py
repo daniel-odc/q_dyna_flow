@@ -14,7 +14,7 @@
 import numpy as np
 import pandas as pd
 import pyogrio
-from qgis.core import QgsExpression, QgsProject, QgsVectorLayer
+from qgis.core import QgsExpression, QgsExpressionContextUtils, QgsProject, QgsVectorLayer
 from qgis.PyQt.QtCore import QEvent, QPoint, QSize, Qt, QTimer
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import (QApplication, QButtonGroup, QComboBox, QCompleter, QListWidgetItem, QToolButton)
@@ -284,13 +284,42 @@ class TabResults(TabBase):
             if not layer.isValid():
                 return None
             ql.add_layer(layer, ql.RESULTS)
-            ql.style_los_or_empty(layer, VIDEO_EXPRESSION, self.scenario.settings.los_steps,
-                                  units.unit_text(cfg.f_density, self.scenario.type))
+            self._style_video(layer)
             layer.setLabelsEnabled(False)
             layer.setCustomProperty(LAYER_PROPERTY, key)
         if layer is not None:
             self._watch(layer)
         return layer
+
+    def _dots_mode(self):
+        """Moving dots of the video: None (off), ``cfg.k_cars`` (one way links) or ``cfg.k_ped`` (two ways)"""
+        if self.scenario is None or not self.scenario.settings.video_dots:
+            return None
+        return cfg.k_cars if units.base_type(self.scenario.type) == cfg.k_cars else cfg.k_ped
+
+    def _style_video(self, layer):
+        """Style of the video layer: the density colours of the levels of service, and the moving dots if ticked"""
+        ql.style_los_or_empty(layer, VIDEO_EXPRESSION, self.scenario.settings.los_steps,
+                              units.unit_text(cfg.f_density, self.scenario.type), self._dots_mode())
+
+    def _restyle_video(self):
+        """The video styled again (the dots ticked or not in the video settings) and the frame shown drawn again"""
+        layer = self._video_layer() if self.scenario is not None else None
+        if layer is not None:
+            self._style_video(layer)
+            if self._step is not None:
+                self._show_step(self._step)
+
+    def _dots_state(self, table, step, size):
+        """State of the flows of every cell at a time step (1: people going in the direction of the drawing, 2: the other
+        way, 3: both; the cars: always 1, one way links)"""
+        state = np.ones(size, dtype=int)
+        if units.base_type(self.scenario.type) != cfg.k_cars:
+            cells, first = table.at_step(step, cfg.f_pop_d1)
+            _, second = table.at_step(step, cfg.f_pop_d2)
+            known = cells < size
+            state[cells[known]] = np.maximum((first[known] > cfg.EMPTY) * 1 + (second[known] > cfg.EMPTY) * 2, 1)
+        return state
 
     def _video_ready(self):
         """(table, layer) of the video, the layer being the output shown on the map; None (with a message) if the
@@ -323,6 +352,10 @@ class TabResults(TabBase):
                                   np.digitize(values, self.scenario.settings.los_steps), np.nan)   # under: nobody
         density[table.connectors[table.connectors < len(density)]] = np.nan
         VIDEO_FRAME['values'] = density
+        VIDEO_FRAME['dots'] = self._dots_mode() is not None
+        if VIDEO_FRAME['dots']:                                 # the dots slide with the frame number
+            VIDEO_FRAME['state'] = self._dots_state(table, step, len(density))
+            QgsExpressionContextUtils.setLayerVariable(layer, ql.DOTS_VARIABLE, float(step))
         layer.triggerRepaint()
         self._step = step
         self._configure_time_label()
@@ -425,6 +458,7 @@ class TabResults(TabBase):
             self.scenario.settings = self.scenario.settings.replace(**dialog.changes)         # of the scenario
             self.save()
         self._configure_time_label()
+        self._restyle_video()                   # the dots
         if self.timer.isActive():
             self._set_playing(True)             # new speed
         self.time_label.refresh()               # new start time and position
@@ -637,7 +671,7 @@ class TabResults(TabBase):
         """Dynamic table (and the frame of the video) released from the memory: it is read again when an action of the
         Animated tab needs it"""
         self._table, self._table_of, self._steps_of = None, None, None
-        VIDEO_FRAME['values'] = np.zeros(0)
+        VIDEO_FRAME['values'], VIDEO_FRAME['dots'] = np.zeros(0), False
 
     def _reset_ui(self):
         self._unload_table()

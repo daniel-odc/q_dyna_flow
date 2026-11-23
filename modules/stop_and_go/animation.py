@@ -33,6 +33,7 @@ class StopSigns:
 
     def __init__(self):
         self._state = None              # (layer id, closed sections) shown last: the layer is updated only if it changed
+        self._shown = None              # id of the layer made visible (once per layer)
 
     @staticmethod
     def _key(scenario):
@@ -50,7 +51,7 @@ class StopSigns:
         layer = self._find(scenario_name)
         if layer is not None:
             QgsProject.instance().removeMapLayer(layer.id())
-        self._state = None
+        self._state, self._shown = None, None
 
     def _build(self, scenario, key, rules):
         """The memory layer: a point at the middle of each section of the rules"""
@@ -83,6 +84,7 @@ class StopSigns:
         layer.setRenderer(QgsRuleBasedRenderer(root))
         layer.setCustomProperty(PROPERTY, key)
         layer.setCustomProperty('positions', ','.join(str(int(p)) for p in positions))
+        layer.setCustomProperty(ql.OVERLAY, True)               # not unticked by the layers shown
         ql.add_layer(layer, ql.RESULTS, exclusive=False)        # an overlay of the video
         return layer
 
@@ -92,6 +94,13 @@ class StopSigns:
         if scenario is None or scenario.network is None:
             return
         key, rules = self._key(scenario)
+        root = QgsProject.instance().layerTreeRoot()
+        for other in QgsProject.instance().mapLayers().values():        # the signs of another scenario are hidden
+            if isinstance(other, QgsVectorLayer) and other.customProperty(PROPERTY) and \
+                    str(other.customProperty(PROPERTY)).split('|')[0] != scenario.name:
+                node = root.findLayer(other.id())
+                if node is not None:
+                    node.setItemVisibilityChecked(False)
         layer = self._find(scenario.name)
         if layer is not None and layer.customProperty(PROPERTY) != key:
             self.remove(scenario.name)
@@ -102,6 +111,9 @@ class StopSigns:
             layer = self._build(scenario, key, rules)
             if layer is None:
                 return
+        if self._shown != layer.id():                           # ticked again (it was unticked: another scenario...)
+            self._shown = layer.id()
+            ql.make_visible(layer, exclusive=False)
         positions = [int(p) for p in str(layer.customProperty('positions')).split(',') if p != '']
         closed = np.zeros(len(positions), dtype=bool)
         for rule in rules.to_dict('records'):

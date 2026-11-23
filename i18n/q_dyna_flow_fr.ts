@@ -1136,7 +1136,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Sélectionner d'abord un scénario.</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="283"/>
+        <location filename="../qgis_layers.py" line="287"/>
         <source>{layer} not saved: {errors}</source>
         <translation>{layer} non enregistrée : {errors}</translation>
     </message>
@@ -1881,7 +1881,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Les nœuds OD de la matrice n'ont aucun volume : aucun affiché.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="565"/>
+        <location filename="../modules/results/tab.py" line="599"/>
         <source>Static clearance time</source>
         <translation>Temps d'évacuation statique</translation>
     </message>
@@ -2076,22 +2076,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Modules avancés</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="478"/>
+        <location filename="../qgis_layers.py" line="524"/>
         <source>Nobody</source>
         <translation>Personne</translation>
     </message>
     <message>
-        <location filename="../modules/results/results_widgets.py" line="163"/>
+        <location filename="../modules/results/results_widgets.py" line="168"/>
         <source>Select cells on the map.</source>
         <translation>Sélectionner des cellules sur la carte.</translation>
     </message>
     <message>
-        <location filename="../modules/results/results_widgets.py" line="197"/>
+        <location filename="../modules/results/results_widgets.py" line="202"/>
         <source>Time</source>
         <translation>Temps</translation>
     </message>
     <message>
-        <location filename="../modules/results/results_widgets.py" line="210"/>
+        <location filename="../modules/results/results_widgets.py" line="215"/>
         <source>{count} cells selected: the first {shown} plotted</source>
         <translation>{count} cellules sélectionnées : les {shown} premières sont tracées</translation>
     </message>
@@ -2321,72 +2321,72 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{name} - vidéo</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="382"/>
+        <location filename="../modules/results/tab.py" line="415"/>
         <source>No dynamic results to play: run the dynamic assignment first.</source>
         <translation>Aucun résultat dynamique à lire : lancer d'abord l'affectation dynamique.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="476"/>
+        <location filename="../modules/results/tab.py" line="510"/>
         <source>no unit</source>
         <translation>sans unité</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="483"/>
+        <location filename="../modules/results/tab.py" line="517"/>
         <source>Run the dynamic assignment to plot its outputs.</source>
         <translation>Lancer l'affectation dynamique pour tracer ses sorties.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="487"/>
+        <location filename="../modules/results/tab.py" line="521"/>
         <source>Tick an output.</source>
         <translation>Cocher une sortie.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="489"/>
+        <location filename="../modules/results/tab.py" line="523"/>
         <source>Select cells on the map (show an output of the Aggregated tab or the video).</source>
         <translation>Sélectionner des cellules sur la carte (afficher une sortie de l'onglet Agrégé ou la vidéo).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="507"/>
+        <location filename="../modules/results/tab.py" line="541"/>
         <source>The result layer of the scenario is not found: run the scenario.</source>
         <translation>La couche de résultats du scénario est introuvable : lancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="519"/>
+        <location filename="../modules/results/tab.py" line="553"/>
         <source>Layer {layer} shown.</source>
         <translation>Couche {layer} affichée.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="564"/>
+        <location filename="../modules/results/tab.py" line="598"/>
         <source>Static assignment</source>
         <translation>Affectation statique</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="564"/>
+        <location filename="../modules/results/tab.py" line="598"/>
         <source>Static per direction</source>
         <translation>Statique par sens</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="568"/>
+        <location filename="../modules/results/tab.py" line="602"/>
         <source>Peak time density</source>
         <translation>Densité au pic</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="569"/>
+        <location filename="../modules/results/tab.py" line="603"/>
         <source>Max throughput</source>
         <translation>Débit max</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="591"/>
+        <location filename="../modules/results/tab.py" line="625"/>
         <source>Routes not read: {error}</source>
         <translation>Itinéraires non lus : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="611"/>
+        <location filename="../modules/results/tab.py" line="645"/>
         <source>No route from {origin} to {destination}.</source>
         <translation>Aucun itinéraire de {origin} à {destination}.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="616"/>
+        <location filename="../modules/results/tab.py" line="650"/>
         <source>The routes layer of the scenario is not found: run the scenario.</source>
         <translation>La couche des itinéraires du scénario est introuvable : lancer le scénario.</translation>
     </message>
@@ -2396,42 +2396,42 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couple OD {index} sur {count} : {people:,.0f} {unit}, {paths} chemin(s)</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="656"/>
+        <location filename="../modules/results/tab.py" line="690"/>
         <source>The inputs changed after this run: the results may be out of date, run the scenario again.</source>
         <translation>Les entrées ont changé après ce calcul : les résultats peuvent être périmés, relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="663"/>
+        <location filename="../modules/results/tab.py" line="697"/>
         <source>The static layers were not written by the last run: run the scenario again.</source>
         <translation>Les couches statiques n'ont pas été écrites par le dernier calcul : relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="676"/>
+        <location filename="../modules/results/tab.py" line="710"/>
         <source>No static results: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="677"/>
+        <location filename="../modules/results/tab.py" line="711"/>
         <source>No dynamic results: run the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat dynamique : lancer l'affectation dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="679"/>
+        <location filename="../modules/results/tab.py" line="713"/>
         <source>No static layers: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucune couche statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="681"/>
+        <location filename="../modules/results/tab.py" line="715"/>
         <source>No routes: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucun itinéraire : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="690"/>
+        <location filename="../modules/results/tab.py" line="724"/>
         <source>Scenario {name}: no results, run it first (Run tab).</source>
         <translation>Scénario {name} : aucun résultat, le lancer d'abord (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="692"/>
+        <location filename="../modules/results/tab.py" line="726"/>
         <source>Results of scenario {name}:</source>
         <translation>Résultats du scénario {name} :</translation>
     </message>
@@ -2491,7 +2491,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couples OD des véhicules bloqués : {pairs}.</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="350"/>
+        <location filename="../qgis_layers.py" line="354"/>
         <source>The opposite links could not be added.</source>
         <translation>Les liens opposés n'ont pas pu être ajoutés.</translation>
     </message>
@@ -2941,7 +2941,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucun identifiant stop and go dans le réseau : affectez-le aux liens sélectionnés (haut de l'onglet).</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/animation.py" line="82"/>
+        <location filename="../modules/stop_and_go/animation.py" line="83"/>
         <source>Stop</source>
         <translation>Arrêt</translation>
     </message>
@@ -3266,7 +3266,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} liens sont coupés sans raison : ils se rejoignent en un sommet qui n'est pas un carrefour et leurs attributs ne changent pas, ils pourraient former un seul lien plus long (des liens plus courts donnent une plus grande erreur d'arrondi lors du découpage en cellules) (fid : {ids}).</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="666"/>
+        <location filename="../qgis_layers.py" line="719"/>
         <source>No value</source>
         <translation>Sans valeur</translation>
     </message>
@@ -4149,97 +4149,97 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
 <context>
     <name>TabNetwork</name>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="19"/>
+        <location filename="../modules/network/tab_network.ui" line="22"/>
         <source>Zoom to current network</source>
         <translation>Zoomer sur le réseau courant</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="22"/>
+        <location filename="../modules/network/tab_network.ui" line="19"/>
         <source>Shows only the network of the scenario among the networks of the project, and zooms to it</source>
         <translation>Affiche seulement le réseau du scénario parmi les réseaux du projet, et zoome dessus</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="124"/>
+        <location filename="../modules/network/tab_network.ui" line="137"/>
         <source>Set properties for selected links</source>
         <translation>Propriétés des liens sélectionnés</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="155"/>
+        <location filename="../modules/network/tab_network.ui" line="143"/>
         <source>Write these values to the links selected on the map (the layer is saved)</source>
         <translation>Écrire ces valeurs sur les liens sélectionnés sur la carte (la couche est enregistrée)</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="204"/>
+        <location filename="../modules/network/tab_network.ui" line="210"/>
         <source>Set default for missing values</source>
         <translation>Valeurs par défaut des valeurs manquantes</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="254"/>
+        <location filename="../modules/network/tab_network.ui" line="225"/>
         <source>Default value of each field (rows) for each link type (columns), saved with the scenario</source>
         <translation>Valeur par défaut de chaque champ (lignes) pour chaque type de lien (colonnes), enregistrée avec le scénario</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="279"/>
+        <location filename="../modules/network/tab_network.ui" line="256"/>
         <source>Set these defaults on every missing value of the network, by link type (the layer is saved)</source>
         <translation>Appliquer ces valeurs par défaut à toutes les valeurs manquantes du réseau, par type de lien (la couche est enregistrée)</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="38"/>
+        <location filename="../modules/network/tab_network.ui" line="54"/>
         <source>Show network attributes</source>
         <translation>Afficher les attributs du réseau</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="41"/>
+        <location filename="../modules/network/tab_network.ui" line="51"/>
         <source>Style of the network of the scenario on the map: one attribute (classes computed from its values) or the raw style</source>
         <translation>Style du réseau du scénario sur la carte : un attribut (classes calculées à partir de ses valeurs) ou le style brut</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="130"/>
+        <location filename="../modules/network/tab_network.ui" line="150"/>
         <source>Values written to the links selected on the map (empty cell: field not changed)</source>
         <translation>Valeurs écrites sur les liens sélectionnés sur la carte (cellule vide : champ non modifié)</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="167"/>
+        <location filename="../modules/network/tab_network.ui" line="172"/>
         <source>Opposite direction</source>
         <translation>Sens opposé</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="170"/>
+        <location filename="../modules/network/tab_network.ui" line="169"/>
         <source>The links of a cars scenario are all one way: a two-way road is two links</source>
         <translation>Les liens d'un scénario voitures sont tous à sens unique : une route à double sens est faite de deux liens</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="176"/>
+        <location filename="../modules/network/tab_network.ui" line="181"/>
         <source>Generate opposite direction for selected links</source>
         <translation>Générer le sens opposé pour les liens sélectionnés</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="179"/>
+        <location filename="../modules/network/tab_network.ui" line="178"/>
         <source>Adds, for each link selected on the map, a link with the same attribute values and all its vertices reversed (its id is the next free one); the links that already have their opposite get none</source>
         <translation>Ajoute, pour chaque lien sélectionné sur la carte, un lien avec les mêmes valeurs d'attributs et tous ses sommets inversés (son id est le premier libre) ; les liens qui ont déjà leur opposé n'en reçoivent pas</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="55"/>
+        <location filename="../modules/network/tab_network.ui" line="68"/>
         <source>Add links</source>
         <translation>Ajouter des liens</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="63"/>
+        <location filename="../modules/network/tab_network.ui" line="76"/>
         <source>Edit the network: the layer is put in edit mode, the pointer becomes a + that is highlighted over the first or last vertex of a link and over an OD node (snapping on the network and the OD nodes)</source>
         <translation>Modifier le réseau : la couche passe en mode édition, le pointeur devient un + qui est mis en évidence au-dessus du premier ou du dernier sommet d'un lien et d'un nœud OD (accrochage au réseau et aux nœuds OD)</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="90"/>
+        <location filename="../modules/network/tab_network.ui" line="103"/>
         <source>Values of the links added (empty cell: field left empty)</source>
         <translation>Valeurs des liens ajoutés (cellule vide : champ laissé vide)</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="73"/>
+        <location filename="../modules/network/tab_network.ui" line="86"/>
         <source>Add a link: left click on the map for each vertex, right click for the last one (Escape: cancel, Backspace: remove the last vertex)</source>
         <translation>Ajouter un lien : clic gauche sur la carte pour chaque sommet, clic droit pour le dernier (Échap : annuler, Retour arrière : supprimer le dernier sommet)</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab_network_bk.ui" line="83"/>
+        <location filename="../modules/network/tab_network.ui" line="96"/>
         <source>Save the changes and leave the edit mode of the layer (red: changes not saved)</source>
         <translation>Enregistre les changements et quitte le mode édition de la couche (rouge : changements non enregistrés)</translation>
     </message>
@@ -5029,6 +5029,16 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../modules/results/video_settings.ui" line="69"/>
         <source>Position of the time label on the map</source>
         <translation>Position de l'étiquette de temps sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/video_settings.ui" line="76"/>
+        <source>Dots</source>
+        <translation>Points</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/video_settings.ui" line="79"/>
+        <source>Dots moving along the links, beside the density colours: the flow, faster when it is free, nearly still in a jam (schematic: not the people or the vehicles)</source>
+        <translation>Des points se déplacent le long des liens, à côté des couleurs de densité : le flux, plus rapide quand il est libre, presque à l'arrêt dans un embouteillage (schématique : ce ne sont pas les personnes ou les véhicules)</translation>
     </message>
 </context>
 </TS>

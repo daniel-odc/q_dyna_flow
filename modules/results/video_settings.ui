@@ -70,6 +70,16 @@
        </property>
       </widget>
      </item>
+     <item row="3" column="0" colspan="2">
+      <widget class="QCheckBox" name="checkDots">
+       <property name="text">
+        <string>Dots</string>
+       </property>
+       <property name="toolTip">
+        <string>Dots moving along the links, beside the density colours: the flow, faster when it is free, nearly still in a jam (schematic: not the people or the vehicles)</string>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
    <item>

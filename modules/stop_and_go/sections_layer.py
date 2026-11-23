@@ -66,6 +66,7 @@ def create(scenario_name, source, colors=None):
     recolor(layer, colors or {})
     layer.setCustomProperty(PROPERTY, scenario_name)
     layer.setCustomProperty(ql.DERIVED, True)                # not the network layer of the scenario
+    layer.setCustomProperty(ql.OVERLAY, True)                # not unticked by the layers shown
     ql.add_layer(layer, ql.INPUTS, exclusive=False)         # an overlay of the network
     return layer
 

@@ -319,7 +319,9 @@ results.
    * **Dynamic outputs** (after a dynamic assignment), tab *Aggregated*: *Max density* and *Peak time
      density* (level of service colours), *Max queue*, *Max flow rate* (*Max throughput* for cars) and
      *Clearance time*, by cell. The *Animated* tab plays the density along the simulation on the map (*Video*) and
-     plots the outputs of the cells selected on the map along the simulation (*Time series*).
+     plots the outputs of the cells selected on the map along the simulation (*Time series*). The *Dots* box of the video settings (gear; off by
+     default, a setting of the scenario) adds dots moving along the links beside the colours, faster when the flow is free,
+     nearly still in a jam: schematic, see the help of the dynamic outputs.
 
    The result layers are labelled with the value shown, below the scale of the Network tab labels (symbology
    settings). Each frame has a help button (top right) explaining its outputs.

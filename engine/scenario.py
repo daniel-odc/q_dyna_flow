@@ -141,7 +141,7 @@ class Scenario:
         return tuple(stamp)
 
     # Settings that are not inputs of a run (changing them does not make the results out of date)
-    NOT_RUN_SETTINGS = ('video_speed', 'video_start_time', 'video_label_position')
+    NOT_RUN_SETTINGS = ('video_speed', 'video_start_time', 'video_label_position', 'video_dots')
 
     def inputs_fingerprint(self, folder):
         """What the results depend on, to see later if they are out of date: the hash of the content of each input file of
