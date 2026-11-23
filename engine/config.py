@@ -427,8 +427,13 @@ class Settings:
     :param use_stop_and_go: the stop and go rules of the scenario (cycles, see stop_and_go/) are applied by the dynamic
         assignment.
     :param node_tolerance: distance (m) under which section ends are the same node.
-    :param simulation_time: maximum simulated time (s).
-    :param time_step: time resolution (s); cells are ``free speed x time step`` long.
+    :param simulation_time: maximum simulated time (s); computed at each dynamic run if ``auto_simulation_time``.
+    :param time_step: time resolution (s); cells are ``free speed x time step`` long; computed at each dynamic run if
+        ``auto_time_step``.
+    :param auto_simulation_time, auto_time_step: the max simulation time / the time step are computed from the static
+        assignment and the profiles (see ``engine/time_settings.py``): the values above are those of the last run.
+    :param simulation_time_ratio: automatic max simulation time: (static clearance time + longest travel time + last
+        entry of the profiles) x this ratio.
     :param density_dependent: apply the flow/density curves (otherwise constant speed).
     :param smooth_profiles: interpolate the demand profiles linearly within their intervals.
     :param offset_walk_time: delay each path by its walk time (profiles given as arrivals).
@@ -448,6 +453,9 @@ class Settings:
     node_tolerance: float = 0.005
     simulation_time: float = 3600.0
     time_step: float = 1.0
+    auto_simulation_time: bool = False    # (True in the scenarios made by the plugin)
+    auto_time_step: bool = False
+    simulation_time_ratio: float = 1.5
     density_dependent: bool = False
     smooth_profiles: bool = False
     offset_walk_time: bool = False

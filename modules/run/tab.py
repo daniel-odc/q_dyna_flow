@@ -15,7 +15,7 @@ import time
 
 import numpy as np
 from qgis.core import QgsApplication
-from qgis.PyQt.QtCore import QTime, Qt
+from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QSizePolicy, QTableWidgetItem
 
@@ -29,19 +29,7 @@ from ... import qgis_layers as ql
 from ... import ui_utils as uiu
 from ... import ui_config as uicfg
 
-MAX_TIME = 24 * 3600 - 1            # s: the max simulation time is a time of the day (QTimeEdit)
-MIN_TIME_STEP = 0.1                 # s
 SPLIT_DECIMALS = 2                  # of the split percentages
-
-
-def seconds(time):
-    """Seconds of a QTime"""
-    return time.msecsSinceStartOfDay() / 1000.0
-
-
-def qtime(value):
-    """QTime of seconds (milliseconds kept)"""
-    return QTime.fromMSecsSinceStartOfDay(int(round(value * 1000)))
 
 
 def equal_split(count):
@@ -89,10 +77,6 @@ class TabRun(TabBase):
         self.layoutPaths.setStretchFactor(self.widgetSplit, 1)          # the table takes the free width
         for group in (self.groupStatic, self.groupDynamic):             # no extra height
             group.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
-        self.timeStep.setDisplayFormat('mm:ss.zzz')
-        self.timeStep.setTimeRange(qtime(MIN_TIME_STEP), QTime(0, 59, 59, 999))
-        self.timeMax.setDisplayFormat('HH:mm:ss')
-        self.timeMax.setTimeRange(QTime(0, 0, 1), QTime(23, 59, 59))
 
         # # Connect to actions:
         self.comboAlgorithm.currentIndexChanged.connect(self._algorithm_changed)
@@ -102,8 +86,6 @@ class TabRun(TabBase):
         self.pushScaleSplit.clicked.connect(self._scale_split)
         self.checkForced.toggled.connect(self._forced_toggled)
         self.checkStopAndGo.toggled.connect(self._stop_and_go_toggled)          # [stop and go]
-        self.timeStep.editingFinished.connect(self._update_dynamic)
-        self.timeMax.editingFinished.connect(self._update_dynamic)
         self.pushSettings.clicked.connect(self._open_settings)
         self.toolHelp.clicked.connect(lambda: HelpDialog.show_topic(self, 'run', tr('Run')))
         self.toolHelpAlgorithm.clicked.connect(lambda: HelpDialog.show_topic(self, 'run_route_choice',
@@ -231,13 +213,6 @@ class TabRun(TabBase):
         self._filling = False
 
     # # Dynamic parameters ---------------------------------------------------------------------------
-    def _update_dynamic(self):
-        """Time step and max simulation time (the time edits)"""
-        if self._filling or self.scenario is None:
-            return
-        self._replace_settings(time_step=max(seconds(self.timeStep.time()), MIN_TIME_STEP),
-                               simulation_time=max(seconds(self.timeMax.time()), 1.0))
-
     def _stop_and_go_toggled(self, checked):
         """[stop and go] The stop and go rules applied by the dynamic assignment or not"""
         if self._filling or self.scenario is None:
@@ -250,11 +225,6 @@ class TabRun(TabBase):
         legacy = self.scenario.stop_and_go is not None and len(self.scenario.stop_and_go) > 0      # [stop and go]
         self.checkStopAndGo.setVisible(bool(self.scenario.stop_and_go_plan) or legacy)       # only if defined
         self.checkStopAndGo.setChecked(s.use_stop_and_go)
-        self.timeStep.setTime(qtime(min(max(s.time_step, MIN_TIME_STEP), 3599.0)))
-        self.timeMax.setTime(qtime(min(s.simulation_time, MAX_TIME)))
-        self.timeMax.setToolTip(tr('Maximum simulated time (hours:minutes:seconds, 23:59:59 at most)') + (
-            ' ' + tr('The scenario has {time}: shown cut to 23:59:59.').format(time=uiu.format_time(s.simulation_time))
-            if s.simulation_time > MAX_TIME else ''))
         self._filling = False
 
     def _open_settings(self):
@@ -269,7 +239,8 @@ class TabRun(TabBase):
         arrivals = dialog.settings.offset_walk_time != self.scenario.settings.offset_walk_time
         self._replace_settings(**{key: getattr(dialog.settings, key) for key in (
             'los_steps', 'stuck_steps', 'density_dependent', 'smooth_profiles', 'offset_walk_time',
-            'vehicle_length')})
+            'vehicle_length', 'time_step', 'simulation_time', 'auto_time_step', 'auto_simulation_time',
+            'simulation_time_ratio')})
         if rebuild:                     # the max density of cars sections depends on the vehicle length
             try:
                 self.scenario.load_sources(self.project.layers_folder, self.project.crs)
@@ -447,8 +418,10 @@ class TabRun(TabBase):
             algorithm += f' ({tr(cfg.SHORTEST_BY[s.shortest_by])})'
         elif s.route_algorithm == 'multi_paths':
             algorithm += ' (' + ' / '.join(f'{c * 100:g} %' for c in s.split_coefficients) + ')'
-        return tr('{name}: route choice {algorithm}, time step {step:g} s, max simulation time {time}').format(
-            name=scenario.name, algorithm=algorithm, step=s.time_step, time=uiu.format_time(s.simulation_time))
+        step = tr('automatic') if s.auto_time_step else f'{s.time_step:g} s'
+        duration = tr('automatic') if s.auto_simulation_time else uiu.format_time(s.simulation_time)
+        return tr('{name}: route choice {algorithm}, time step {step}, max simulation time {time}').format(
+            name=scenario.name, algorithm=algorithm, step=step, time=duration)
 
     def refresh_ui(self):
         """Shows the static and dynamic parameters of the scenario (an unavailable algorithm becomes the shortest

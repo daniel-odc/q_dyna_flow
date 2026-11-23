@@ -51,27 +51,155 @@
    <item>
     <layout class="QFormLayout" name="layoutForm">
      <item row="0" column="0">
+      <widget class="QLabel" name="labelTimeStep">
+       <property name="text">
+        <string>Simulation time step:</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <layout class="QHBoxLayout" name="layoutTimeStep">
+       <item>
+        <widget class="QCheckBox" name="checkAutoStep">
+         <property name="text">
+          <string>Automatic</string>
+         </property>
+         <property name="toolTip">
+          <string>Computed at each dynamic run: the largest round step that divides the profile interval, crosses the short sections in a step at most, and keeps the rounding error of the sections under 5 % (a larger one if there would be too many cells x steps); never shorter than 1 s. The value shown is the one of the last run</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLineEdit" name="timeStep">
+         <property name="toolTip">
+          <string>Time resolution (hours:minutes:seconds.milliseconds, no limit: a time step of 30 minutes for trains across a continent): cells are "free speed x time step" long</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="pushDefaultStep">
+         <property name="toolTip">
+          <string>Default time step: computed from the routes and the demand profiles (automatic)</string>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="spacerTimeStep">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="labelMaxTime">
+       <property name="text">
+        <string>Max simulation time:</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <layout class="QHBoxLayout" name="layoutMaxTime">
+       <item>
+        <widget class="QCheckBox" name="checkAutoTime">
+         <property name="text">
+          <string>Automatic</string>
+         </property>
+         <property name="toolTip">
+          <string>Computed at each dynamic run, after the routes: (max static clearance time + longest travel time + last entry of the profiles) x ratio. The value shown is the one of the last run</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLineEdit" name="timeMax">
+         <property name="toolTip">
+          <string>Maximum simulated time (hours:minutes:seconds, hours beyond 24 allowed)</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelRatio">
+         <property name="text">
+          <string>Ratio:</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QDoubleSpinBox" name="spinRatio">
+         <property name="toolTip">
+          <string>Automatic max simulation time: the sum of the three times is multiplied by this ratio, to leave room for the congestion</string>
+         </property>
+         <property name="decimals">
+          <number>2</number>
+         </property>
+         <property name="minimum">
+          <double>1.0</double>
+         </property>
+         <property name="maximum">
+          <double>20.0</double>
+         </property>
+         <property name="singleStep">
+          <double>0.1</double>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="pushDefaultTime">
+         <property name="toolTip">
+          <string>Default max simulation time: computed from the routes and the demand profiles (automatic)</string>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="spacerMaxTime">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </item>
+     <item row="4" column="0">
       <widget class="QLabel" name="labelLos">
        <property name="text">
         <string>Levels of service A to F:</string>
        </property>
       </widget>
      </item>
-     <item row="0" column="1">
+     <item row="4" column="1">
       <widget class="QLineEdit" name="lineLos">
        <property name="toolTip">
         <string>Upper densities of the levels of service A to F, separated by commas (beyond F: Q)</string>
        </property>
       </widget>
      </item>
-     <item row="1" column="0">
+     <item row="5" column="0">
       <widget class="QLabel" name="labelStuck">
        <property name="text">
         <string>Blocked after (steps):</string>
        </property>
       </widget>
      </item>
-     <item row="1" column="1">
+     <item row="5" column="1">
       <widget class="QSpinBox" name="spinStuck">
        <property name="toolTip">
         <string>Number of steps without any movement after which the network is considered blocked</string>
@@ -84,14 +212,14 @@
        </property>
       </widget>
      </item>
-     <item row="2" column="0">
+     <item row="6" column="0">
       <widget class="QLabel" name="labelVehicleLength">
        <property name="text">
         <string>Vehicle length (m):</string>
        </property>
       </widget>
      </item>
-     <item row="2" column="1">
+     <item row="6" column="1">
       <widget class="QDoubleSpinBox" name="spinVehicleLength">
        <property name="toolTip">
         <string>Average length of a vehicle in a queue, gap included: one vehicle per lane every this length at the max density</string>

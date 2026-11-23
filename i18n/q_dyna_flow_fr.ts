@@ -64,7 +64,7 @@
         <translation>Projet {name} : SCR {crs}, repris de ses couches.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="341"/>
+        <location filename="../modules/run/tab.py" line="312"/>
         <source>Scenario {name}: {error}</source>
         <translation>Scénario {name} : {error}</translation>
     </message>
@@ -84,22 +84,22 @@
         <translation>Les chemins {paths} reviennent sur le même tronçon (vérifier les chemins manuels).</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="73"/>
+        <location filename="../engine/scenario.py" line="74"/>
         <source>Unknown scenario type &quot;{type}&quot; (types: {types}).</source>
         <translation>Type de scénario inconnu « {type} » (types : {types}).</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="221"/>
+        <location filename="../engine/scenario.py" line="226"/>
         <source>Scenario {name}: the network and OD-node layers are not defined.</source>
         <translation>Scénario {name} : les couches du réseau et des nœuds OD ne sont pas définies.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="379"/>
+        <location filename="../engine/scenario.py" line="392"/>
         <source>Profile {profile} is not in the profile list.</source>
         <translation>Le profil {profile} n'est pas dans la liste des profils.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="393"/>
+        <location filename="../engine/scenario.py" line="423"/>
         <source>{name}: clearance time {time:.0f} s</source>
         <translation>{name} : temps d'évacuation {time:.0f} s</translation>
     </message>
@@ -254,7 +254,7 @@
         <translation>Population initiale</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="277"/>
+        <location filename="../modules/run/tab.py" line="248"/>
         <source>Network not valid: {error}</source>
         <translation>Réseau non valide : {error}</translation>
     </message>
@@ -299,27 +299,27 @@
         <translation>{paths} chemins, {people:,.0f} personnes</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.py" line="76"/>
+        <location filename="../modules/run/run_settings.py" line="152"/>
         <source>Levels of service: the 6 upper densities of A to F, separated by commas.</source>
         <translation>Niveaux de service : les 6 densités maximales de A à F, séparées par des virgules.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="318"/>
+        <location filename="../modules/run/tab.py" line="289"/>
         <source>Running {names}...</source>
         <translation>Calcul de {names}...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="384"/>
+        <location filename="../modules/run/tab.py" line="355"/>
         <source>{name}: failed ({error})</source>
         <translation>{name} : échec ({error})</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="394"/>
+        <location filename="../modules/run/tab.py" line="365"/>
         <source>{name}: static assignment, max {people:,.0f} people on a section</source>
         <translation>{name} : affectation statique, max {people:,.0f} personnes sur un tronçon</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="405"/>
+        <location filename="../modules/run/tab.py" line="376"/>
         <source>Cancelled.</source>
         <translation>Annulé.</translation>
     </message>
@@ -494,7 +494,7 @@
         <translation>Part de la vitesse libre conservée en fonction de la densité statique (lignes, {unit}), une colonne par type de tronçon. Les types sans courbe gardent leur vitesse.</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.py" line="50"/>
+        <location filename="../modules/run/run_settings.py" line="70"/>
         <source>Levels of service A to F ({unit}):</source>
         <translation>Niveaux de service A à F ({unit}) :</translation>
     </message>
@@ -886,17 +886,17 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Calcul des itinéraires...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="351"/>
+        <location filename="../modules/run/tab.py" line="322"/>
         <source>Running {name} ({index}/{count})...</source>
         <translation>Calcul de {name} ({index}/{count})...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="358"/>
+        <location filename="../modules/run/tab.py" line="329"/>
         <source>Stopping after the scenario running...</source>
         <translation>Arrêt après le scénario en cours...</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="402"/>
+        <location filename="../engine/scenario.py" line="432"/>
         <source>{count} OD pairs without route, {people:,.0f} people not assigned: {pairs}</source>
         <translation>{count} couples OD sans itinéraire, {people:,.0f} personnes non affectées : {pairs}</translation>
     </message>
@@ -906,7 +906,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couples OD sans itinéraire</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="406"/>
+        <location filename="../engine/scenario.py" line="436"/>
         <source>{count} OD pairs with the same origin and destination, {people:,.0f} people not assigned: {pairs}</source>
         <translation>{count} couples OD avec la même origine et destination, {people:,.0f} personnes non affectées : {pairs}</translation>
     </message>
@@ -1746,7 +1746,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Départs sur</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="216"/>
+        <location filename="../modules/run/tab.py" line="198"/>
         <source>Sum</source>
         <translation>Somme</translation>
     </message>
@@ -1921,22 +1921,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>lecture des fichiers d'entrée</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="434"/>
+        <location filename="../engine/project.py" line="438"/>
         <source>write the results</source>
         <translation>écriture des résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="435"/>
+        <location filename="../engine/project.py" line="439"/>
         <source>empty the results folder</source>
         <translation>vidage du dossier des résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="437"/>
+        <location filename="../engine/project.py" line="441"/>
         <source>result tables</source>
         <translation>tables de résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="440"/>
+        <location filename="../engine/project.py" line="444"/>
         <source>write {kind}</source>
         <translation>écriture de {kind}</translation>
     </message>
@@ -1966,47 +1966,47 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>volumes statiques</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="203"/>
+        <location filename="../engine/scenario.py" line="208"/>
         <source>Scenario {name}: input files not read: {error}</source>
         <translation>Scénario {name} : fichiers d'entrée non lus : {error}</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="240"/>
+        <location filename="../engine/scenario.py" line="245"/>
         <source>route choice</source>
         <translation>choix d'itinéraire</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="381"/>
+        <location filename="../engine/scenario.py" line="399"/>
         <source>dynamic assignment</source>
         <translation>affectation dynamique</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="382"/>
+        <location filename="../engine/scenario.py" line="404"/>
         <source>demand profiles</source>
         <translation>profils de demande</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="387"/>
+        <location filename="../engine/scenario.py" line="400"/>
         <source>cells</source>
         <translation>cellules</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="390"/>
+        <location filename="../engine/scenario.py" line="410"/>
         <source>simulation</source>
         <translation>simulation</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="421"/>
+        <location filename="../engine/scenario.py" line="451"/>
         <source>The network is blocked by opposite flows at {time:.0f} s: the dynamic assignment stopped.</source>
         <translation>Le réseau est bloqué par des flux opposés à {time:.0f} s : l'affectation dynamique s'est arrêtée.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="434"/>
+        <location filename="../engine/scenario.py" line="464"/>
         <source>Blocked sections (fid): {sections}.</source>
         <translation>Tronçons bloqués (fid) : {sections}.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="438"/>
+        <location filename="../engine/scenario.py" line="468"/>
         <source>OD pairs of the people stuck there: {pairs}.</source>
         <translation>Couples OD des personnes bloquées : {pairs}.</translation>
     </message>
@@ -2096,12 +2096,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} cellules sélectionnées : les {shown} premières sont tracées</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.py" line="54"/>
+        <location filename="../modules/run/run_settings.py" line="74"/>
         <source>The scenario has no flow / density curves.</source>
         <translation>Le scénario n'a pas de courbes débit / densité.</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.py" line="66"/>
+        <location filename="../modules/run/run_settings.py" line="102"/>
         <source>Advanced settings of the dynamic assignment</source>
         <translation>Paramètres avancés de l'affectation dynamique</translation>
     </message>
@@ -2126,7 +2126,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Une copie a le type du scénario dont elle est copiée.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="335"/>
+        <location filename="../modules/run/tab.py" line="306"/>
         <source>Scenario {name}: the input files changed, read again.</source>
         <translation>Scénario {name} : les fichiers d'entrée ont changé, relus.</translation>
     </message>
@@ -2136,134 +2136,119 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Algorithme de choix d'itinéraire : {algorithm} (paramètres dans l'onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="80"/>
+        <location filename="../modules/run/tab.py" line="68"/>
         <source>Not implemented yet</source>
         <translation>Pas encore implémenté</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="108"/>
+        <location filename="../modules/run/tab.py" line="90"/>
         <source>Run</source>
         <translation>Calcul</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="109"/>
+        <location filename="../modules/run/tab.py" line="91"/>
         <source>Route choice</source>
         <translation>Choix d'itinéraire</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="111"/>
+        <location filename="../modules/run/tab.py" line="93"/>
         <source>Split of the demand between the paths</source>
         <translation>Répartition de la demande entre les chemins</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="113"/>
+        <location filename="../modules/run/tab.py" line="95"/>
         <source>Simulation time step and max time</source>
         <translation>Pas de temps et durée max de la simulation</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="168"/>
+        <location filename="../modules/run/tab.py" line="150"/>
         <source>&quot;{text}&quot; is not a positive percentage.</source>
         <translation>« {text} » n'est pas un pourcentage positif.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="179"/>
+        <location filename="../modules/run/tab.py" line="161"/>
         <source>The shares are all 0: nothing to scale.</source>
         <translation>Les parts sont toutes nulles : rien à mettre à l'échelle.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="185"/>
+        <location filename="../modules/run/tab.py" line="167"/>
         <source>The shares of the demand on the paths set to 100 % (from {total} %).</source>
         <translation>Les parts de la demande sur les chemins ont été ramenées à 100 % (au lieu de {total} %).</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="193"/>
+        <location filename="../modules/run/tab.py" line="175"/>
         <source>Scenario {name}: the shares of the demand on the paths must sum to 100 % (now {total} %).</source>
         <translation>Scénario {name} : les parts de la demande sur les chemins doivent totaliser 100 % (actuellement {total} %).</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="216"/>
+        <location filename="../modules/run/tab.py" line="198"/>
         <source>Path {number}</source>
         <translation>Chemin {number}</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="222"/>
+        <location filename="../modules/run/tab.py" line="204"/>
         <source>Sum of the shares: 100 % expected</source>
         <translation>Somme des parts : 100 % attendu</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="255"/>
-        <source>Maximum simulated time (hours:minutes:seconds, 23:59:59 at most)</source>
-        <translation>Temps simulé maximal (heures:minutes:secondes, 23:59:59 au plus)</translation>
-    </message>
-    <message>
-        <location filename="../modules/run/tab.py" line="255"/>
-        <source>The scenario has {time}: shown cut to 23:59:59.</source>
-        <translation>Le scénario a {time} : affiché tronqué à 23:59:59.</translation>
-    </message>
-    <message>
-        <location filename="../modules/run/tab.py" line="299"/>
+        <location filename="../modules/run/tab.py" line="270"/>
         <source>Tick the scenarios to run in the scenario list.</source>
         <translation>Cocher les scénarios à calculer dans la liste des scénarios.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="309"/>
+        <location filename="../modules/run/tab.py" line="280"/>
         <source>Inputs and layers read: {seconds:.2f} s</source>
         <translation>Entrées et couches lues : {seconds:.2f} s</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="329"/>
+        <location filename="../modules/run/tab.py" line="300"/>
         <source>Reading the inputs...</source>
         <translation>Lecture des entrées...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="338"/>
+        <location filename="../modules/run/tab.py" line="309"/>
         <source>Scenario {name}: the layers changed, network built again.</source>
         <translation>Scénario {name} : les couches ont changé, réseau reconstruit.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="338"/>
+        <location filename="../modules/run/tab.py" line="309"/>
         <source>Scenario {name}: network built from the layers.</source>
         <translation>Scénario {name} : réseau construit à partir des couches.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="369"/>
+        <location filename="../modules/run/tab.py" line="340"/>
         <source>Scenarios are running: wait for the end or cancel.</source>
         <translation>Des scénarios sont en cours de calcul : attendre la fin ou annuler.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="364"/>
+        <location filename="../modules/run/tab.py" line="335"/>
         <source>No scenario is running.</source>
         <translation>Aucun scénario en cours de calcul.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="388"/>
+        <location filename="../modules/run/tab.py" line="359"/>
         <source>The last run failed, the results are those of a previous run: {error}</source>
         <translation>Le dernier calcul a échoué, les résultats sont ceux d'un calcul précédent : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="397"/>
+        <location filename="../modules/run/tab.py" line="368"/>
         <source>{name}: execution times (total {total:.1f} s)</source>
         <translation>{name} : temps d'exécution (total {total:.1f} s)</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="414"/>
+        <location filename="../modules/run/tab.py" line="385"/>
         <source>Done, with warnings:</source>
         <translation>Terminé, avec des avertissements :</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="416"/>
+        <location filename="../modules/run/tab.py" line="387"/>
         <source>All good, go to the Results tab.</source>
         <translation>Tout va bien, passer à l'onglet Résultats.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="425"/>
+        <location filename="../modules/run/tab.py" line="396"/>
         <source>Writing the results of {name} ({index}/{count})...</source>
         <translation>Écriture des résultats de {name} ({index}/{count})...</translation>
-    </message>
-    <message>
-        <location filename="../modules/run/tab.py" line="450"/>
-        <source>{name}: route choice {algorithm}, time step {step:g} s, max simulation time {time}</source>
-        <translation>{name} : choix d'itinéraire {algorithm}, pas de temps {step:g} s, temps de simulation max {time}</translation>
     </message>
     <message>
         <location filename="../modules/results/tab.py" line="60"/>
@@ -2481,27 +2466,27 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Flux opposés</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="468"/>
+        <location filename="../engine/project.py" line="472"/>
         <source>This version of GDAL cannot write Parquet files ({error}): the results are written as GeoPackage files.</source>
         <translation>Cette version de GDAL ne peut pas écrire de fichiers Parquet ({error}) : les résultats sont écrits en fichiers GeoPackage.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="418"/>
+        <location filename="../engine/scenario.py" line="448"/>
         <source>The network is gridlocked at {time:.0f} s (the vehicles block each other and cannot move any more): the dynamic assignment stopped.</source>
         <translation>Le réseau est en situation de blocage total à {time:.0f} s (les véhicules se bloquent mutuellement et ne peuvent plus avancer) : l'affectation dynamique s'est arrêtée.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="436"/>
+        <location filename="../engine/scenario.py" line="466"/>
         <source>{count:,.0f} veh</source>
         <translation>{count:,.0f} véh.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="436"/>
+        <location filename="../engine/scenario.py" line="466"/>
         <source>{count:,.0f} people</source>
         <translation>{count:,.0f} personnes</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="438"/>
+        <location filename="../engine/scenario.py" line="468"/>
         <source>OD pairs of the vehicles stuck there: {pairs}.</source>
         <translation>Couples OD des véhicules bloqués : {pairs}.</translation>
     </message>
@@ -3335,6 +3320,61 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <source>Info: {message}</source>
         <translation>Info : {message}</translation>
     </message>
+    <message>
+        <location filename="../engine/scenario.py" line="395"/>
+        <source>time settings</source>
+        <translation>paramètres de temps</translation>
+    </message>
+    <message>
+        <location filename="../engine/scenario.py" line="418"/>
+        <source>{name}: the network is not empty after {time:.0f} s (the congestion lasts longer than estimated): max simulation time raised to {longer:.0f} s.</source>
+        <translation>{name} : le réseau n'est pas vide après {time:.0f} s (la congestion dure plus longtemps que prévu) : temps de simulation max porté à {longer:.0f} s.</translation>
+    </message>
+    <message>
+        <location filename="../engine/time_settings.py" line="156"/>
+        <source>automatic max simulation time {time:.0f} s = (static clearance {clearance:.0f} s + longest travel {travel:.0f} s + last entry {entries:.0f} s) x {ratio:g}</source>
+        <translation>temps de simulation max automatique {time:.0f} s = (évacuation statique {clearance:.0f} s + plus long trajet {travel:.0f} s + dernière entrée {entries:.0f} s) x {ratio:g}</translation>
+    </message>
+    <message>
+        <location filename="../engine/time_settings.py" line="161"/>
+        <source>automatic time step {step:g} s (shortest section {shortest:.1f} s, rounding error of the sections {error:.1%}, {cells:,.0f} cells x {steps:,.0f} steps){budget}</source>
+        <translation>pas de temps automatique {step:g} s (tronçon le plus court {shortest:.1f} s, erreur d'arrondi des tronçons {error:.1%}, {cells:,.0f} cellules x {steps:,.0f} pas){budget}</translation>
+    </message>
+    <message>
+        <location filename="../engine/time_settings.py" line="161"/>
+        <source>(larger than the accuracy needs: the cells x steps would be above {budget:,.0f})</source>
+        <translation>(plus grand que la précision ne l'exige : les cellules x pas dépasseraient {budget:,.0f})</translation>
+    </message>
+    <message>
+        <location filename="../engine/time_settings.py" line="161"/>
+        <source>(above the budget of {budget:,.0f} cells x steps: the network is large for its short sections)</source>
+        <translation>(au-dessus du budget de {budget:,.0f} cellules x pas : le réseau est grand pour ses tronçons courts)</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/tab.py" line="422"/>
+        <source>automatic</source>
+        <translation>automatique</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/tab.py" line="423"/>
+        <source>{name}: route choice {algorithm}, time step {step}, max simulation time {time}</source>
+        <translation>{name} : choix d'itinéraire {algorithm}, pas de temps {step}, temps de simulation max {time}</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.py" line="114"/>
+        <source>Computing from the routes...</source>
+        <translation>Calcul d'après les itinéraires...</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.py" line="124"/>
+        <source>The default cannot be computed: {error}</source>
+        <translation>Le défaut ne peut pas être calculé : {error}</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.py" line="157"/>
+        <source>The time step and the max simulation time are hours:minutes:seconds (H:mm:ss).</source>
+        <translation>Le pas de temps et le temps de simulation max s'écrivent heures:minutes:secondes (H:mm:ss).</translation>
+    </message>
 </context>
 <context>
     <name>ImportLayer</name>
@@ -3766,49 +3806,104 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aide sur les paramètres avancés</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.ui" line="56"/>
+        <location filename="../modules/run/run_settings.ui" line="184"/>
         <source>Levels of service A to F:</source>
         <translation>Niveaux de service A à F :</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.ui" line="63"/>
+        <location filename="../modules/run/run_settings.ui" line="191"/>
         <source>Upper densities of the levels of service A to F, separated by commas (beyond F: Q)</source>
         <translation>Densités supérieures des niveaux de service A à F, séparées par des virgules (au-delà de F : Q)</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.ui" line="70"/>
+        <location filename="../modules/run/run_settings.ui" line="198"/>
         <source>Blocked after (steps):</source>
         <translation>Bloqué après (pas) :</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.ui" line="77"/>
+        <location filename="../modules/run/run_settings.ui" line="205"/>
         <source>Number of steps without any movement after which the network is considered blocked</source>
         <translation>Nombre de pas sans aucun mouvement après lequel le réseau est considéré comme bloqué</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.ui" line="90"/>
+        <location filename="../modules/run/run_settings.ui" line="218"/>
         <source>Vehicle length (m):</source>
         <translation>Longueur des véhicules (m) :</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.ui" line="97"/>
+        <location filename="../modules/run/run_settings.ui" line="225"/>
         <source>Average length of a vehicle in a queue, gap included: one vehicle per lane every this length at the max density</source>
         <translation>Longueur moyenne d'un véhicule dans une file, intervalle compris : un véhicule par voie sur cette longueur à la densité max</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.ui" line="115"/>
+        <location filename="../modules/run/run_settings.ui" line="243"/>
         <source>Speeds and flow rates depending on the density (flow / density curves)</source>
         <translation>Vitesses et débits dépendant de la densité (courbes débit / densité)</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.ui" line="122"/>
+        <location filename="../modules/run/run_settings.ui" line="250"/>
         <source>Smooth the demand profiles (linear within the intervals)</source>
         <translation>Lisser les profils de demande (linéaire dans les intervalles)</translation>
     </message>
     <message>
-        <location filename="../modules/run/run_settings.ui" line="129"/>
+        <location filename="../modules/run/run_settings.ui" line="257"/>
         <source>Profiles given as arrivals (departures offset by the walk time)</source>
         <translation>Profils donnés en arrivées (départs décalés du temps de marche)</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.ui" line="56"/>
+        <source>Simulation time step:</source>
+        <translation>Pas de temps de la simulation :</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.ui" line="116"/>
+        <source>Automatic</source>
+        <translation>Automatique</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.ui" line="107"/>
+        <source>Max simulation time:</source>
+        <translation>Temps de simulation max :</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.ui" line="119"/>
+        <source>Computed at each dynamic run, after the routes: (max static clearance time + longest travel time + last entry of the profiles) x ratio. The value shown is the one of the last run</source>
+        <translation>Calculé à chaque calcul dynamique, après les itinéraires : (temps d'évacuation statique max + plus long temps de parcours + dernière entrée des profils) x ratio. La valeur affichée est celle du dernier calcul</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.ui" line="133"/>
+        <source>Ratio:</source>
+        <translation>Ratio :</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.ui" line="140"/>
+        <source>Automatic max simulation time: the sum of the three times is multiplied by this ratio, to leave room for the congestion</source>
+        <translation>Temps de simulation max automatique : la somme des trois temps est multipliée par ce ratio, pour laisser de la place à la congestion</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.ui" line="68"/>
+        <source>Computed at each dynamic run: the largest round step that divides the profile interval, crosses the short sections in a step at most, and keeps the rounding error of the sections under 5 % (a larger one if there would be too many cells x steps); never shorter than 1 s. The value shown is the one of the last run</source>
+        <translation>Calculé à chaque calcul dynamique : le plus grand pas rond qui divise l'intervalle des profils, traverse les tronçons courts en un pas au plus et garde l'erreur d'arrondi des tronçons sous 5 % (un plus grand s'il y avait trop de cellules x pas) ; jamais plus court que 1 s. La valeur affichée est celle du dernier calcul</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.ui" line="75"/>
+        <source>Time resolution (hours:minutes:seconds.milliseconds, no limit: a time step of 30 minutes for trains across a continent): cells are &quot;free speed x time step&quot; long</source>
+        <translation>Résolution temporelle (heures:minutes:secondes.millisecondes, sans limite : un pas de 30 minutes pour des trains à travers un continent) : les cellules sont longues de « vitesse libre x pas de temps »</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.ui" line="82"/>
+        <source>Default time step: computed from the routes and the demand profiles (automatic)</source>
+        <translation>Pas de temps par défaut : calculé d'après les itinéraires et les profils de demande (automatique)</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.ui" line="126"/>
+        <source>Maximum simulated time (hours:minutes:seconds, hours beyond 24 allowed)</source>
+        <translation>Temps simulé maximum (heures:minutes:secondes, plus de 24 heures possible)</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/run_settings.ui" line="159"/>
+        <source>Default max simulation time: computed from the routes and the demand profiles (automatic)</source>
+        <translation>Temps de simulation max par défaut : calculé d'après les itinéraires et les profils de demande (automatique)</translation>
     </message>
 </context>
 <context>
@@ -4431,7 +4526,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
 <context>
     <name>TabRun</name>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="367"/>
+        <location filename="../modules/run/tab_run.ui" line="339"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
@@ -4511,62 +4606,32 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Paramètres dynamiques</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="231"/>
-        <source>Simulation time step:</source>
-        <translation>Pas de temps de la simulation :</translation>
-    </message>
-    <message>
-        <location filename="../modules/run/tab_run.ui" line="238"/>
-        <source>Time resolution (minutes:seconds.milliseconds): cells are &quot;free speed x time step&quot; long</source>
-        <translation>Résolution temporelle (minutes:secondes.millisecondes) : les cellules mesurent « vitesse libre x pas de temps »</translation>
-    </message>
-    <message>
-        <location filename="../modules/run/tab_run.ui" line="245"/>
-        <source>Max simulation time:</source>
-        <translation>Temps de simulation max :</translation>
-    </message>
-    <message>
-        <location filename="../modules/run/tab_run.ui" line="252"/>
-        <source>Maximum simulated time (hours:minutes:seconds, 23:59:59 at most)</source>
-        <translation>Temps simulé maximal (heures:minutes:secondes, 23:59:59 au plus)</translation>
-    </message>
-    <message>
-        <location filename="../modules/run/tab_run.ui" line="285"/>
-        <source>Advanced simulation settings</source>
-        <translation>Paramètres de simulation avancés</translation>
-    </message>
-    <message>
-        <location filename="../modules/run/tab_run.ui" line="295"/>
-        <source>Help on the simulation time step and the max simulation time</source>
-        <translation>Aide sur le pas de temps et le temps de simulation max</translation>
-    </message>
-    <message>
-        <location filename="../modules/run/tab_run.ui" line="310"/>
+        <location filename="../modules/run/tab_run.ui" line="282"/>
         <source>Run multiple scenarios?</source>
         <translation>Calculer plusieurs scénarios ?</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="313"/>
+        <location filename="../modules/run/tab_run.ui" line="285"/>
         <source>Tick the scenarios to run in the scenario list</source>
         <translation>Cocher les scénarios à calculer dans la liste des scénarios</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="336"/>
+        <location filename="../modules/run/tab_run.ui" line="308"/>
         <source>Run static</source>
         <translation>Lancer statique</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="339"/>
+        <location filename="../modules/run/tab_run.ui" line="311"/>
         <source>Route choice and static assignment (static assignment layers)</source>
         <translation>Choix d'itinéraire et affectation statique (couches de l'affectation statique)</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="346"/>
+        <location filename="../modules/run/tab_run.ui" line="318"/>
         <source>Run dynamic</source>
         <translation>Lancer dynamique</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="349"/>
+        <location filename="../modules/run/tab_run.ui" line="321"/>
         <source>Static assignment (its layers) then dynamic assignment (dynamic layer: animation, time series)</source>
         <translation>Affectation statique (ses couches) puis affectation dynamique (couche dynamique : animation, séries temporelles)</translation>
     </message>
@@ -4581,14 +4646,24 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Les chemins forcés par des points (onglet Itinéraires) remplacent les chemins de l'algorithme pour leur couple OD. Décoché : l'algorithme seul</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="259"/>
+        <location filename="../modules/run/tab_run.ui" line="231"/>
         <source>Use Stop &amp;&amp; Go</source>
         <translation>Use Stop &amp;&amp; Go</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="262"/>
+        <location filename="../modules/run/tab_run.ui" line="234"/>
         <source>The stop and go cycles defined in the Stop and go tab close and open links during the simulation. Unticked: they are ignored</source>
         <translation>Les cycles stop and go définis dans l'onglet Stop and go ferment et ouvrent des liens pendant la simulation. Décochée : ils sont ignorés</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/tab_run.ui" line="257"/>
+        <source>Advanced simulation settings: max simulation time and time step (automatic or set by hand), levels of service...</source>
+        <translation>Paramètres avancés de la simulation : temps de simulation max et pas de temps (automatiques ou réglés à la main), niveaux de service...</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/tab_run.ui" line="267"/>
+        <source>Help on the simulation time step and the max simulation time (automatic: advanced settings)</source>
+        <translation>Aide sur le pas de temps et le temps de simulation max (automatiques : paramètres avancés)</translation>
     </message>
 </context>
 <context>

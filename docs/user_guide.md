@@ -288,9 +288,19 @@ results.
      following it, and the % of the demand on each path: the first x % on the shortest path, the second y % on the
      next one...; the *Sum* column is green at 100 %, red otherwise, and the *100 %* button scales the shares) or
      *Equilibrium* (not implemented yet: greyed in the list, `config.ROUTE_ALGORITHMS_UNAVAILABLE`).
-   * **Dynamic parameters**: *Simulation time step* (`mm:ss.zzz`) and *Max simulation time* (`HH:mm:ss`,
-     23:59:59 at most), and the settings button (gear, *Advanced simulation settings*): levels of service, blocked after (steps), speeds and flow rates
-     depending on the density, smoothing of the profiles, profiles given as arrivals, vehicle length (cars).
+   * **Dynamic parameters**: *Use Stop && Go*, and the settings button (gear, *Advanced simulation settings*): *Simulation time
+     step* and *Max simulation time*, each *Automatic* (ticked by default: computed at each dynamic run, see below) or set by
+     hand; the *ratio* of the automatic max simulation time; levels of service, blocked after (steps), speeds and flow rates
+     depending on the density, smoothing of the profiles, profiles given as arrivals, vehicle length (cars). The automatic
+     *max simulation time* is (max static clearance time + longest travel time + end of the last interval of the profiles
+     used) x ratio (1.5), the routes being computed first; if the network is not empty at its end, the dynamic assignment is run
+     again with a time 50 % longer (4 times at most). The automatic *time step* is the largest round step (0.1 ... 60 s) that
+     divides the profile interval, does not exceed the time to cross the short sections (5th percentile) and keeps the mean
+     rounding error of the sections under 5 %, never shorter than 1 s (a shorter step is set by hand), with no upper limit (30
+     minutes for trains across a continent), larger if the run would have more than 20 million cells x steps. The *Default* button
+     next to each of the two (advanced settings, at the top) computes the automatic value now and ticks *Automatic*; the 5 % and the
+     20 million are at the top of `engine/time_settings.py`. The log
+     says what was computed and why; the values are kept with the scenario (shown in the advanced settings).
    * **Runs**: *Run multiple scenarios?* gives the scenario list a tick box per scenario (the buttons then
      run the ticked scenarios, else the current one, each with its own parameters, those of its
      `scenario.json`). *Run static* writes the static assignment layers, *Run dynamic* runs the static
@@ -330,7 +340,7 @@ messages in the frames; warnings are orange and errors red.
 
 ## Tips
 
-* The time step sets the cell length (`free speed × time step`): smaller steps give finer results but
+* The time step sets the cell length (`free speed × time step`; automatic by default, see the Run tab): smaller steps give finer results but
   longer runs, and counter flows are more likely to block (as in SENSE, a blocked network has no
   clearance time).
 * A scenario can be run without the interface: see the [engine guide](engine_guide.md).

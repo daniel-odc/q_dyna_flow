@@ -17,11 +17,12 @@ from . import config as cfg
 from .cells import CellNetwork
 from .curves import FlowDensityCurves, SpeedCurves, cars_columns_to_tables, cars_tables_to_columns
 from .demand import Demand
-from .errors import InputDataError
+from .errors import InputDataError, SimulationTimeTooShortError
 from . import link_types
 from .network import Network, check_crs, read_layer
 from .routes import Routes
 from .simulation import Simulation
+from . import time_settings
 from .timing import timed
 from .translation import tr
 from . import units
@@ -73,7 +74,7 @@ class Scenario:
             raise InputDataError(tr('Unknown scenario type "{type}" (types: {types}).').format(
                 type=self.type, types=', '.join(cfg.SCENARIO_TYPES)))
         if self.settings is None:
-            self.settings = cfg.Settings.for_type(self.type)
+            self.settings = cfg.Settings.for_type(self.type, auto_simulation_time=True, auto_time_step=True)
         if self.link_defaults is None:
             self.link_defaults = link_types.default_values(self.type)
         if self.demand is None:
@@ -157,8 +158,12 @@ class Scenario:
             if name == cfg.SCENARIO_FILE:
                 try:
                     data = json.loads(content.decode('utf-8'))
+                    settings = data.get(cfg.k_settings, {})
                     for key in self.NOT_RUN_SETTINGS:
-                        data.get(cfg.k_settings, {}).pop(key, None)
+                        settings.pop(key, None)
+                    for auto, key in (('auto_simulation_time', 'simulation_time'), ('auto_time_step', 'time_step')):
+                        if settings.get(auto):                  # computed from the inputs, which are hashed too
+                            settings.pop(key, None)
                     for key in (cfg.k_name, cfg.k_network, cfg.k_od_nodes):     # (the layers: their own state)
                         data.pop(key, None)
                     content = json.dumps(data, sort_keys=True).encode('utf-8')
@@ -272,17 +277,23 @@ class Scenario:
         return results
 
     # # Storage --------------------------------------------------------------------------------------
-    def save(self, folder, curves_only=False):
-        """Write the scenario in ``folder`` (``curves_only``: its file and its curves only: quicker, for the changes of the
-        link types)."""
+    def save_file(self, folder):
+        """Write ``cfg.SCENARIO_FILE`` only (settings, sources, defaults)"""
         folder = Path(folder)
-        folder.mkdir(parents=True, exist_ok=True)
         settings = {k: list(v) if isinstance(v, tuple) else v for k, v in asdict(self.settings).items()}
         (folder / cfg.SCENARIO_FILE).write_text(json.dumps(
             {cfg.k_name: self.name, cfg.k_type: self.type, cfg.k_settings: settings, **self.sources,
              cfg.k_link_defaults: self.link_defaults,
              **({cfg.k_profile_options: self.profile_options} if self.profile_options else {})}, indent=2),
         encoding='utf-8')
+        self._inputs_stamp = self._inputs_stamp_of(folder)          # our own writing is not an outside change
+
+    def save(self, folder, curves_only=False):
+        """Write the scenario in ``folder`` (``curves_only``: its file and its curves only: quicker, for the changes of the
+        link types)."""
+        folder = Path(folder)
+        folder.mkdir(parents=True, exist_ok=True)
+        self.save_file(folder)
         tables = {cfg.SPEED_CURVES_FILE: self.speed_curves.table if self.speed_curves is not None else None,
                   cfg.STOP_AND_GO_FILE: self.stop_and_go}
         if self.demand is not None:
@@ -334,6 +345,8 @@ class Scenario:
             flow_density = cars_columns_to_tables(cars_columns)
         speed_curves = grid(cfg.SPEED_CURVES_FILE, float, int)
         settings = {k: tuple(v) if isinstance(v, list) else v for k, v in data.get(cfg.k_settings, {}).items()}
+        for key in ('auto_simulation_time', 'auto_time_step'):      # saved before them: automatic
+            settings.setdefault(key, True)
         scenario_type = data.get(cfg.k_type, cfg.SCENARIO_TYPES[0])
         scenario = cls(name=data[cfg.k_name], type=scenario_type,
                        demand=Demand(None, grid(cfg.MATRIX_FILE, int, int) if (folder / cfg.MATRIX_FILE).is_file()
@@ -378,18 +391,35 @@ class Results:
         if paths[cfg.f_profile].max() >= len(self.scenario.demand.profiles):
             raise InputDataError(tr('Profile {profile} is not in the profile list.').format(
                 profile=paths[cfg.f_profile].max()))
+        if s.auto_simulation_time or s.auto_time_step:          # computed from the routes and the profiles
+            with timed(tr('time settings')):
+                s, info = time_settings.automatic_settings(self.routes, self.scenario.demand, s)
+            self.scenario.settings = s                          # kept: the results are read with them
+            log.info('%s: %s', self.scenario.name, time_settings.describe(info, s))
         with timed(tr('dynamic assignment')):
-            with timed(tr('demand profiles')):
-                profiles = self.scenario.demand.per_step(s.time_step, s.n_steps, s.smooth_profiles)[
-                    paths[cfg.f_profile]]
-                if s.offset_walk_time:
-                    profiles = self.scenario.demand.offset_by_walk_time(profiles, paths[cfg.f_travel_time], s.time_step)
             with timed(tr('cells')):
                 self.cells = CellNetwork(self.routes, s.time_step)
             flow_density = self.scenario.flow_density if s.density_dependent else None
-            with timed(tr('simulation')):
-                self.dynamic = Simulation(self.cells, profiles, s, flow_density,
-                                          self.scenario.stop_and_go_rules()).run()
+            for extension in range(time_settings.MAX_EXTENSIONS + 1):
+                with timed(tr('demand profiles')):
+                    profiles = self.scenario.demand.per_step(s.time_step, s.n_steps, s.smooth_profiles)[
+                        paths[cfg.f_profile]]
+                    if s.offset_walk_time:
+                        profiles = self.scenario.demand.offset_by_walk_time(profiles, paths[cfg.f_travel_time], s.time_step)
+                try:
+                    with timed(tr('simulation')):
+                        self.dynamic = Simulation(self.cells, profiles, s, flow_density,
+                                                  self.scenario.stop_and_go_rules()).run()
+                    break
+                except SimulationTimeTooShortError:
+                    longer = time_settings.extended_time(s)
+                    if not s.auto_simulation_time or extension == time_settings.MAX_EXTENSIONS:
+                        raise                       # (a max simulation time set by hand is kept: the error says so)
+                    log.warning(tr('{name}: the network is not empty after {time:.0f} s (the congestion lasts longer than '
+                                   'estimated): max simulation time raised to {longer:.0f} s.').format(
+                        name=self.scenario.name, time=s.simulation_time, longer=longer))
+                    s = s.replace(simulation_time=longer)
+                    self.scenario.settings = s
         log.info(tr('{name}: clearance time {time:.0f} s').format(name=self.scenario.name,
                                                                  time=self.dynamic.clearance_time))
         return self.dynamic

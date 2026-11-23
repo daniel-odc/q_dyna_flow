@@ -1,28 +1,28 @@
 # Q Dyna Flow
 
 ## TO DO
-- settings button to network tab to add link types
-- untick other layers: only layers of same type: ex for point styles, don't untick active line layers
+- Change Q Dyna Flow for QDynaFlow and remove all references to SENSE
 - dyna style with dots moving
 - compute automatically time step and simulation time (force it in advanced settings):
-  - Simuation time:
-    - run routes and
-    - get max ratio `static demand` / `throughput`
-    - get longest travel time
-    - get last entry time from profiles
-    - ==> max simulation time = sum of the 3 values * 1.5?
-  - Time step:
-    - get min ratio section length / free speed
-    - TO CONTINUE
+    - Simuation time:
+        - run routes and
+        - get max ratio `static demand` / `throughput`
+        - get longest travel time
+        - get last entry time from profiles
+        - ==> max simulation time = sum of the 3 values * 1.5?
+    - Time step:
+        - get min ratio section length / free speed
+        - TO CONTINUE
 - only number of paths in UI (force % in advanced settings)
 - use parquet format for OD matrices and profiles for large models
 - Tests on OTO model
 - Create base models examples in France and UK
 - Documentation as github doc: help buttons open webpages
+- Define Plugin License
 - Pro version:
-  - Routes selection, stop and go and batch export
-  - custom styles per scenario
-  - create a dynamic style with dots moving
+    - Routes selection, stop and go and batch export
+    - custom styles per scenario
+    - create a dynamic style with dots moving
 
 ------------------------------
 
@@ -58,14 +58,15 @@ SENSE outputs exactly is kept on the `legacy_checks` branch.
 
 Tested on Windows 11 (QGIS standalone installers), 20/11/2026:
 
-| QGIS                   | Python / main libraries                               | Result |
-|------------------------|--------------------------------------------------------|--------|
-| 3.40.4 LTR             | 3.12, pandas 2.2, pyogrio 0.9, GDAL 3.10               | ✅ full: engine tests (43), interface checked, developed on this version |
-| 3.44.15 LTR            | 3.12, pandas 3.0, numpy 2.4, pyogrio 0.13, GDAL 3.13   | ✅ engine tests (43) and interface checked (headless), with the limit below |
-| 3.34.12                | 3.12, pandas 2.2, pyogrio 0.9                          | ✅ engine tests (43) and interface checked (headless) |
-| 3.28.11 and older      | pyogrio is not in the QGIS package                     | ❌ not supported: `pyogrio` is required |
+| QGIS              | Python / main libraries                              | Result                                                                     |
+|-------------------|------------------------------------------------------|----------------------------------------------------------------------------|
+| 3.44.15 LTR       | 3.12, pandas 3.0, numpy 2.4, pyogrio 0.13, GDAL 3.13 | ✅ engine tests (43) and interface checked (headless), with the limit below |
+| 3.40.4 LTR        | 3.12, pandas 2.2, pyogrio 0.9, GDAL 3.10             | ✅ full: engine tests (43), interface checked, developed on this version    |
+| 3.34.12           | 3.12, pandas 2.2, pyogrio 0.9                        | ✅ engine tests (43) and interface checked (headless)                       |
+| 3.28.11 and older | pyogrio is not in the QGIS package                   | ❌ not supported: `pyogrio` is required                                     |
 
-**QGIS 3.44.15 for Windows: GDAL cannot write Parquet files.** Writing a Parquet file with more than a few columns fails in
+**QGIS 3.44.15 for Windows: GDAL cannot write Parquet files.** Writing a Parquet file with more than a few columns fails
+in
 this package ("Couldn't serialize thrift: Internal buffer size overflow", with `ogr2ogr` too: it is a defect of the
 package, not of the plugin). When it happens, the plugin writes the results as **GeoPackage files**
 (`<scenario>_sections.gpkg`...) instead of GeoParquet ones (`<scenario>_sections.parquet`...): same fields, same
@@ -83,7 +84,7 @@ In QGIS: *Plugins > Q Dyna Flow*, then *Project > New project* (or *Import a SEN
 Without the interface, with the Python of QGIS, from the QGIS plugins folder:
 
 ```bash
-python -m q_dyna_flow.engine "path/to/sense/project"
+python -m q_dyna_flow.engine "path/to/qdynaflow/project"
 ```
 
 From Python (e.g. the QGIS Python console):
@@ -91,7 +92,7 @@ From Python (e.g. the QGIS Python console):
 ```python
 from q_dyna_flow.engine import Project
 
-project = Project.from_sense_folder('path/to/sense/project')
+project = Project.from_sense_folder('path/to/qdynaflow/project')
 outcomes = project.run()  # {scenario: Results}, written to <project>/scenarios/<scenario>/results/
 outcomes['sc_01'].summary  # clearance time, peak time, queues, levels of service
 ```

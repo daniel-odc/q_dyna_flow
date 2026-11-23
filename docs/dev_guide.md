@@ -15,6 +15,7 @@ engine/
   route_algorithms.py  route choice algorithms: ALGORITHMS (shortest path, multi-paths, equilibrium to be added)
   profiles.py     demand profiles: generators of the profile types, grid of the profile options, resampling
   curves.py       SpeedCurves, FlowDensityCurves
+  time_settings.py  automatic max simulation time (clearance + travel + entries) x ratio and time step (accuracy / cost / profile interval)
   link_types.py   link types, default values and template curves: plugin (config.py, templates/), user, project
   routes.py       Routes: route choice, manual paths, static assignment
   cells.py        CellNetwork: cells and (cell, path) entries

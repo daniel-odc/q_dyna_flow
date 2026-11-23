@@ -226,34 +226,6 @@
      </property>
      <layout class="QHBoxLayout" name="layoutDynamic">
       <item>
-       <widget class="QLabel" name="labelTimeStep">
-        <property name="text">
-         <string>Simulation time step:</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QTimeEdit" name="timeStep">
-        <property name="toolTip">
-         <string>Time resolution (minutes:seconds.milliseconds): cells are "free speed x time step" long</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QLabel" name="labelMaxTime">
-        <property name="text">
-         <string>Max simulation time:</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QTimeEdit" name="timeMax">
-        <property name="toolTip">
-         <string>Maximum simulated time (hours:minutes:seconds, 23:59:59 at most)</string>
-        </property>
-       </widget>
-      </item>
-      <item>
        <widget class="QCheckBox" name="checkStopAndGo">
         <property name="text">
          <string>Use Stop &amp;&amp; Go</string>
@@ -282,7 +254,7 @@
       <item>
        <widget class="QToolButton" name="pushSettings">
         <property name="toolTip">
-         <string>Advanced simulation settings</string>
+         <string>Advanced simulation settings: max simulation time and time step (automatic or set by hand), levels of service...</string>
         </property>
         <property name="autoRaise">
          <bool>true</bool>
@@ -292,7 +264,7 @@
       <item>
        <widget class="QToolButton" name="toolHelpDynamic">
         <property name="toolTip">
-         <string>Help on the simulation time step and the max simulation time</string>
+         <string>Help on the simulation time step and the max simulation time (automatic: advanced settings)</string>
         </property>
         <property name="autoRaise">
          <bool>true</bool>

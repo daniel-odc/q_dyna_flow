@@ -430,6 +430,10 @@ class Project:
         """Write the results of a run in the results folder of the scenario, replacing those of the previous run.
         The result tables have a CRS: pyproj / PROJ are called (from the main thread only, with QGIS).
         :param progress: function(share) called with the share (0 to 1) of the files written"""
+        scenario = self.scenarios[name]
+        if scenario.settings != getattr(results.scenario, 'settings', None) or scenario.settings.auto_time_step or \
+                scenario.settings.auto_simulation_time:
+            scenario.save_file(self.scenario_folder(name))          # the time step and max time computed by the run
         with recording(results.timings):
             with timed(tr('write the results')):
                 with timed(tr('empty the results folder')):

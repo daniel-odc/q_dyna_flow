@@ -548,6 +548,78 @@ class DynamicTest(unittest.TestCase):
         crossroad = frame([([(0, 0), (10, 0)], 2, 1), ([(10, 0), (20, 0)], 2, 1), ([(10, 0), (10, 10)], 2, 1)], cfg.k_cars)
         self.assertEqual(checks.check_network_links(crossroad, None, cfg.k_cars), [])
 
+    def test_automatic_time_settings(self):
+        """Max simulation time (clearance + longest travel + last entry) x ratio, and a time step that suits the sections"""
+        from q_dyna_flow.engine import time_settings as ts
+        scenario = corridor(people=60.0, length=100.0, auto_simulation_time=True, auto_time_step=True)
+        routes = scenario.route_choice()
+        parts = ts.simulation_time_parts(routes, scenario.demand)
+        self.assertAlmostEqual(parts['travel'], routes.paths[cfg.f_travel_time].max())
+        self.assertAlmostEqual(parts['clearance'], routes.network.sections[cfg.f_static_clearance_time].max())
+        self.assertAlmostEqual(parts['entries'], 15.0 * 60.0)               # the profile enters over its 15 min interval
+        settings, info = ts.automatic_settings(routes, scenario.demand, scenario.settings)
+        self.assertAlmostEqual(info['time'], 1.5 * sum(parts.values()))
+        self.assertGreaterEqual(settings.simulation_time, info['time'])
+        self.assertLess(settings.simulation_time, info['time'] + settings.time_step + 1e-6)
+        self.assertAlmostEqual(settings.simulation_time / settings.time_step, round(settings.simulation_time / settings.time_step))
+        self.assertTrue(ts.describe(info, settings))
+        manual = scenario.settings.replace(auto_simulation_time=False, auto_time_step=False)
+        self.assertEqual(ts.automatic_settings(routes, scenario.demand, manual)[0].time_step, manual.time_step)
+        self.assertEqual(ts.automatic_settings(routes, scenario.demand, manual)[0].simulation_time, manual.simulation_time)
+        # the run keeps what it computed (the results are read with it) and clears the network
+        results = scenario.run()
+        self.assertEqual(scenario.settings, results.dynamic.settings)
+        self.assertFalse(results.dynamic.stuck)
+        self.assertGreater(results.dynamic.clearance_time, 0)
+
+    def test_time_step_choice(self):
+        from q_dyna_flow.engine import time_settings as ts
+        times = np.array([2.0, 3.5, 4.0, 7.0, 10.0, 30.0] * 20)                        # s to cross the sections
+        step, info = ts.suggest_time_step(times, 3600.0, interval=300.0, others=4)
+        self.assertAlmostEqual(300.0 / step, round(300.0 / step))                      # the profile interval is whole steps
+        self.assertLessEqual(info['error'], ts.TIME_STEP_ERROR)
+        self.assertLessEqual(step, times.min() + 1e-9)
+        self.assertEqual(info['limited_by'], 'accuracy')
+        accurate = [s for s in ts.ROUND_STEPS if s > step and 300.0 % s == 0 and
+                    ts.time_step_cost(times, 4, s, 3600.0)[0] <= ts.TIME_STEP_ERROR and s <= info['limit']]
+        self.assertEqual(accurate, [])                                                  # no larger step was accurate enough
+        big, info = ts.suggest_time_step(np.full(20000, 50.0), 7200.0, interval=300.0, budget=1e7)   # a huge network
+        self.assertGreater(big, 2.5)                                                    # larger than accuracy needs
+        self.assertEqual(info['limited_by'], 'budget')
+        self.assertLessEqual(info['cell_steps'], 1e7)
+        self.assertEqual(ts.suggest_time_step(np.full(20000, 5.0), 7200.0, budget=1e7)[1]['limited_by'], 'over budget')
+        self.assertEqual(ts.suggest_time_step([], 100.0)[0], ts.DEFAULT_TIME_STEP)
+        self.assertEqual(ts.TIME_STEP_ERROR, 0.05)
+        self.assertEqual(ts.CELL_STEPS_BUDGET, 2.0e7)
+        # never below a second unless asked (short sections), and no upper limit (trains across a continent)
+        self.assertEqual(ts.suggest_time_step(np.full(50, 0.3), 600.0)[0], ts.MIN_AUTOMATIC_STEP)
+        self.assertEqual(min(ts.ROUND_STEPS), 1.0)
+        trains, info = ts.suggest_time_step(np.full(50, 4 * 3600.0), 4 * 24 * 3600.0)
+        self.assertGreaterEqual(trains, 3600.0)
+        self.assertIn(1800.0, ts.ROUND_STEPS)
+        self.assertEqual(ts.suggest_time_step(np.full(50, 7200.0), 86400.0, interval=1800.0)[0], 1800.0)   # divides the interval
+        # a time not set by hand is not part of the inputs of a run (it follows them); one set by hand is
+        scenario = corridor(auto_simulation_time=True, auto_time_step=True)
+        with tempfile.TemporaryDirectory() as folder:
+            scenario.save(folder)
+            before = scenario.inputs_fingerprint(folder)
+            scenario.settings = scenario.settings.replace(time_step=4.0, simulation_time=999.0)
+            scenario.save(folder)
+            self.assertEqual(scenario.inputs_fingerprint(folder), before)
+            scenario.settings = scenario.settings.replace(auto_time_step=False)
+            scenario.save(folder)
+            self.assertNotEqual(scenario.inputs_fingerprint(folder), before)
+
+    def test_automatic_time_is_extended_if_too_short(self):
+        scenario = corridor(people=600.0, fr_1w=20.0, auto_simulation_time=True, auto_time_step=False,
+                            simulation_time_ratio=1.0, time_step=1.0, simulation_time=10.0)
+        results = scenario.run()                                     # congested: more than the estimate
+        self.assertGreater(scenario.settings.simulation_time, 0)
+        self.assertFalse(results.dynamic.stuck)
+        manual = corridor(people=600.0, fr_1w=20.0, simulation_time=30.0)
+        with self.assertRaises(SimulationTimeTooShortError):         # set by hand: kept, the error says so
+            manual.run()
+
     def test_cars_speed_drops_more_on_a_highway_than_on_a_local_road(self):
         """Same density: the faster, higher capacity road (4, highway) is closer to its capacity density than the local
         road (1), so its factor on the speed is lower; read through the curves of the engine, for a road type column"""
