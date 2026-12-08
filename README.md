@@ -1,10 +1,7 @@
 # QDynaFlow
 
 ## TO DO
-- clean stop layer on clean push or module quit
-- enable edit of default network or od nodes name
 - add max zoom colum to network settings and apply to layer
-- disable `Run dynamic` button for too large files
 - optimise simulation time for large networks
 - routes: zoom to the route only if not included in current zoom
 - Create base models examples in France and UK
