@@ -57,7 +57,7 @@ class QDynaFlow:
 
         # Declare instance attributes
         self.actions = []
-        self.menu = tr(u'&Q Dyna Flow')
+        self.menu = tr(u'&QDynaFlow')
         # TODO: We are going to let the user set this up in a future iteration
         self.toolbar = self.iface.addToolBar(u'QDynaFlow')
         self.toolbar.setObjectName(u'QDynaFlow')
@@ -146,7 +146,7 @@ class QDynaFlow:
         icon_path = os.path.join(self.plugin_dir, 'icons', 'q_dyna_flow.svg')     # sharp at any toolbar size
         self.add_action(
             icon_path,
-            text=tr(u'Q Dyna Flow'),
+            text=tr(u'QDynaFlow'),
             callback=self.run,
             parent=self.iface.mainWindow())
 
@@ -182,7 +182,7 @@ class QDynaFlow:
 
         for action in self.actions:
             self.iface.removePluginMenu(
-                tr(u'&Q Dyna Flow'),
+                tr(u'&QDynaFlow'),
                 action)
             self.iface.removeToolBarIcon(action)
         # remove the toolbar

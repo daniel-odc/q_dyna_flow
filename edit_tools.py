@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Edition of the network and OD-node layers on the map: snapping on the ends of the links and the OD nodes, a pointer with
  a + symbol that is highlighted over them, digitizing of links (left click: a vertex, right click: the last vertex) and of
  nodes (right click). Used by the Network and Demand tabs.

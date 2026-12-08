@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Chart of the behaviour curves (Static behaviour and Dynamic behaviour tabs)
                               -------------------
     Project     :   QDynaFlow

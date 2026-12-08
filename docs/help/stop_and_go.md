@@ -35,4 +35,4 @@ In the Run tab, *Dynamic parameters*, the tick box **Use Stop & Go** (shown once
 to the dynamic assignment; unticked, they are ignored. In the animation of the results (*Animated* tab) a **stop sign** is
 shown at the middle of each closed section and removed while it is open (go time).
 
-Older rules by section name (from SENSE) are still applied; the tab warns about them and can remove them.
+Older rules by section name (from older versions) are still applied; the tab warns about them and can remove them.

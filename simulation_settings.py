@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  "Simulation settings" dialog (menu Settings): run settings of the current scenario
                               -------------------
     Project     :   QDynaFlow

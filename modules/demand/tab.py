@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  UI Demand tab: OD matrix, profile of each OD pair and demand profiles
                               -------------------
     Project     :   QDynaFlow

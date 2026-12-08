@@ -23,7 +23,7 @@ MAX_IDS = 20               # ids listed in an error message
 
 
 def read_layer(source, fid=False):
-    """GIS layer from a file or a QGIS source (``file.gpkg|layername=name``), or legacy SENSE csv (WKT first column).
+    """GIS layer from a file or a QGIS source (``file.gpkg|layername=name``), or legacy csv (WKT first column).
     :param fid: add the column ``cfg.f_fid`` with the feature ids of the layer (the row numbers of a legacy csv)
 
     The shapefile of a legacy csv is read when there is one.

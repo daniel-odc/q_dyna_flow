@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  "Settings" dialog of the Run tab: advanced settings of the dynamic assignment of the current scenario
                               -------------------
     Project     :   QDynaFlow

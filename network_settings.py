@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  "Network settings" dialog (menu Settings): link types of the scenario types
                               -------------------
     Project     :   QDynaFlow

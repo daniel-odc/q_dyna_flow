@@ -3,7 +3,7 @@
 
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  User interface configuration: icons, styles, footer, file filters, colours and labels (the names of the fields and
  of the keys are those of engine/config.py)
                               -------------------

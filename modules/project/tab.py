@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  UI Project tab: project information, "New project" frame (opened from the Project menu)
                               -------------------
     Project     :   QDynaFlow

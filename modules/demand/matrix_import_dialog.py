@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  "Import matrix file" dialog: layout of the file and its origin, destination and volume fields
                               -------------------
     Project     :   QDynaFlow

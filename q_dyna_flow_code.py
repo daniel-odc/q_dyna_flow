@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Main logic: project and current scenario shared by the scenario list and the tabs
                               -------------------
     Project     :   QDynaFlow
@@ -114,7 +114,6 @@ class UiLogic:
         menus = {
             tr('Project'): [(tr('New project...'), self.new_project, 'folder'),
                             (tr('Open project...'), self.open_project, 'file'),
-                            (tr('Import a SENSE project...'), self.import_sense_project, 'import'),
                             (tr('Close'), self.dlg.close, 'quit')],
             tr('View'): [],
             tr('Settings'): [(tr('Plugin settings...'), self.menu_settings,
@@ -237,12 +236,6 @@ class UiLogic:
             folder = uiu.select_folder(self.dlg, tr('Folder of the project'))
         if folder:
             self._set_project(lambda: Project.load(folder))
-
-    def import_sense_project(self):
-        source = uiu.select_folder(self.dlg, tr('SENSE project folder (scenarios in sub folders)'))
-        target = source and uiu.select_folder(self.dlg, tr('Folder of the new Q Dyna Flow project'))
-        if target:
-            self._set_project(lambda: Project.from_sense_folder(source, target), tr('Importing the SENSE project...'))
 
     def update_project(self, names=None, current=..., refresh=True):
         """

@@ -1,6 +1,6 @@
 # User guide
 
-*Plugins > Q Dyna Flow* opens a dock widget: the project name at the top, the **scenario list** on the
+*Plugins > QDynaFlow* opens a dock widget: the project name at the top, the **scenario list** on the
 left, one **tab per step** on the right and the **log** at the bottom. Every change is saved to the
 project folder at once: there is no *Save* button.
 
@@ -11,7 +11,7 @@ the [model](model.md) and the [engine guide](engine_guide.md).
 
 *Settings > Plugin settings* sets, for every project:
 
-* **Mode**: *Same as QGIS* (default), *Light* or *Dark*: colours of the Q Dyna Flow panel only (QGIS keeps
+* **Mode**: *Same as QGIS* (default), *Light* or *Dark*: colours of the QDynaFlow panel only (QGIS keeps
   its own theme), applied at once;
 * **Language**: *Same as QGIS* (default: the language of *QGIS Settings > Options > General > Locale* if the
   plugin is translated in it, else English), *English* or *Français*. Applied at the next start of the
@@ -95,14 +95,11 @@ results.
 ## Tabs
 
 1. **Project**: name, client and description of the study; folder and CRS are shown but cannot be
-   changed. Projects are created, opened and imported from the *Project* menu:
+   changed. Projects are created and opened from the *Project* menu:
    * *New project* closes the current project and opens a frame in this tab to choose the CRS, the name
      (the folder name by default) and the (empty) folder of the project;
    * *Open project* opens a folder with a `project.json` (a project without CRS takes the CRS of its
      layers);
-   * *Import a SENSE project* imports every scenario with an `inputs/ARG_SP.arg` file of a SENSE project
-     folder, copies its layers to `layers/` as GeoPackages and saves them in the new project folder (CRS
-     of the first network having one, else EPSG:3857; layers without CRS are imported in it).
 2. **Scenario**: name, type and layers of the selected scenario.
    * The update button (*Change scenario name*) next to the name renames the scenario (its folder and result
      files); next to a layer (*Change source*), it replaces the layer by another layer of the project or by a
@@ -182,7 +179,7 @@ results.
      for the width, lanes and throughput, colours for the others, categories for the type; classes computed
      from the values of the layer, again after each change) or its *Raw style* (an arrow head at the end of each
      link; for cars, `styles/network_cars.qml`: a plain half arrow on the right-hand side of the direction of the link (also on the connectors and
-     the links ignored by their status), and
+     the links ignored by their status), and
      the link drawn slightly to the right so that the two links of a two-way road are side by side). Each link is labelled with
      its value and unit (the name of its type), when zoomed in beyond the scale set in *Settings >
      Symbology settings* (1:10000 by default). The same dialog sets whether a layer shown by the plugin unticks the
@@ -335,7 +332,7 @@ results.
 
 ## Log
 
-The log console at the bottom of the dock widget (button at its top right to clear it) and the *Q Dyna Flow* tab
+The log console at the bottom of the dock widget (button at its top right to clear it) and the *QDynaFlow* tab
 of the QGIS *Log Messages* panel show the messages of the engine (layers read, clearance times, errors) and the
 feedback of the actions made in the tabs (cells pasted, profile added, links updated, runs started...), instead of
 messages in the frames; warnings are orange and errors red.
@@ -343,6 +340,6 @@ messages in the frames; warnings are orange and errors red.
 ## Tips
 
 * The time step sets the cell length (`free speed × time step`; automatic by default, see the Run tab): smaller steps give finer results but
-  longer runs, and counter flows are more likely to block (as in SENSE, a blocked network has no
+  longer runs, and counter flows are more likely to block (a blocked network has no
   clearance time).
 * A scenario can be run without the interface: see the [engine guide](engine_guide.md).

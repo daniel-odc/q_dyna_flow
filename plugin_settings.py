@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  User settings of the plugin and the "Plugin settings" dialog (menu Settings)
                               -------------------
     Project     :   QDynaFlow
@@ -36,7 +36,7 @@ DEFAULTS = {
     'max_zoom_labels': 10000,   # labels of the network attributes shown below the scale 1:max_zoom_labels
     'untick_other_layers': True,    # a layer loaded or shown by the plugin unticks the other layers of its group
 }
-OLD_SETTINGS_GROUP = 'Q Dyna Flow'      # QGIS user settings group used before this file (moved to it)
+OLD_SETTINGS_GROUP = 'QDynaFlow'      # QGIS user settings group used before this file (moved to it)
 
 log = logging.getLogger(__name__)
 _settings = None
@@ -142,5 +142,5 @@ class PluginSettings(QtWidgets.QDialog):
         self._parent.apply_theme()
         super().accept()
         if changed_language:
-            QtWidgets.QMessageBox.information(self._parent.dlg, tr('Q Dyna Flow'), tr(
+            QtWidgets.QMessageBox.information(self._parent.dlg, tr('QDynaFlow'), tr(
                 'The language will change at the next start of the plugin (Plugin Reloader or QGIS restart).'))

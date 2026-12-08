@@ -3,7 +3,7 @@
 # This file should be included when you package your plugin.# Mandatory items:
 
 [general]
-name=Q Dyna Flow
+name=QDynaFlow
 qgisMinimumVersion=3.34
 description=Pedestrian and traffic dynamic modeling
 version=0.1

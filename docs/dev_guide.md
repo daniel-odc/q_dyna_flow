@@ -22,8 +22,7 @@ engine/
   simulation.py   Simulation (cell transmission model) and DynamicResult (indicators)
   scenario.py     Scenario and Results
   project.py      Project: scenarios of a study, batch runs
-  sense.py        reading of SENSE scenario folders
-tests/            unit tests and SENSE validation scenarios
+tests/            unit tests
 
 q_dyna_flow.py          QGIS plugin entry point (toolbar action, dock widget)
 q_dyna_flow_dialog.py   dock widget (q_dyna_flow_dialog_base.ui: header, scenario frame, tabs, log, footer)
@@ -67,7 +66,7 @@ network_settings.py     Network settings dialog: link types (names, new types co
 i18n/                   translation files and update_translations.py
 ui/                     Qt Designer files of the widgets shared by the tabs (scenario list, settings dialogs)
 templates/              empty network (per scenario type) and OD-node layers: the standard fields
-styles/                 .qml styles (network, OD nodes, static assignment), converted from the SENSE ones;
+styles/                 .qml styles (network, OD nodes, static assignment);
                         light.qss and dark.qss (modes of the plugin settings), arrows/ (their images)
 ```
 
@@ -88,7 +87,7 @@ merged); `uiu.show_message` / `ask_yes_no` show the normal cursor. Scenario name
 `uiu.sorted_names` (natural order).
 
 Runs happen in a `QgsTask` (`modules/run/tasks.py`): the engine must not touch Qt objects, it logs with `logging`,
-sent to the QGIS message log (tab *Q Dyna Flow*) and to the log panel of the dock widget.
+sent to the QGIS message log (tab *QDynaFlow*) and to the log panel of the dock widget.
 
 The repository is the plugin folder (`...\QGIS3\profiles\default\python\plugins\q_dyna_flow`), so
 QGIS loads the working copy (use the *Plugin Reloader* plugin after a change).
@@ -167,8 +166,7 @@ run_tests.bat
 ```
 
 or `python -m unittest discover -s q_dyna_flow/tests -t .` from the plugins folder, with the Python of
-QGIS and its GDAL environment (`bin\python-qgis-ltr.bat` of the QGIS installation). `tests/test_engine.py` checks the model on small in-memory networks; `tests/test_validation.py`
-runs the SENSE validation scenarios (`tests/data/validation`) and checks their clearance times.
+QGIS and its GDAL environment (`bin\python-qgis-ltr.bat` of the QGIS installation). `tests/test_engine.py` checks the model on small in-memory networks.
 The interface has no automated tests: check it in QGIS (or headless with `QT_QPA_PLATFORM=offscreen`
 and a `QgsApplication`).
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Input layer of a new scenario: a layer of the project, a copy of one, a file imported or a new empty layer
                               -------------------
     Project     :   QDynaFlow

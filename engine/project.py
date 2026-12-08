@@ -112,7 +112,7 @@ class Project:
         CRS, it takes the CRS of its layers (saved in the project file)."""
         folder = Path(folder)
         if not (folder / cfg.PROJECT_FILE).is_file():
-            raise InputDataError(tr('{folder} is not a Q Dyna Flow project ({file} not found).').format(
+            raise InputDataError(tr('{folder} is not a QDynaFlow project ({file} not found).').format(
                 folder=folder, file=cfg.PROJECT_FILE))
         data = json.loads((folder / cfg.PROJECT_FILE).read_text(encoding='utf-8'))
         project = cls(folder, **{k: v for k, v in data.items() if k in cls.saved_attributes()})
@@ -226,45 +226,6 @@ class Project:
         name = self.check_layer_name(name)
         template = TEMPLATES_DIR / cfg.TEMPLATE_FILES[kind].format(units.base_type(scenario_type))
         return self._write_layer(read_layer(template), name, layer_geometry(template))
-
-    @classmethod
-    def from_sense_folder(cls, folder, target=None, crs=''):
-        """Project from a SENSE project folder (scenario folders one level below, e.g. ``sense_scenarios/sc_01``).
-
-        :param target: folder where the project is saved, with the layers imported (not saved if ``None``).
-        :param crs: project CRS; by default the CRS of the first network having one, else ``cfg.DEFAULT_CRS``
-            (SENSE csv layers have no CRS: they are imported in the project CRS).
-        """
-        from .sense import read_sense_scenario, sense_types
-        folder = Path(folder)
-        project = cls(target or folder, name=folder.name)
-        for arg in sorted(folder.glob('*/*/inputs/ARG_SP.arg')):
-            scenario_folder = arg.parent.parent
-            try:
-                project.add(read_sense_scenario(scenario_folder, [folder]))
-            except QDynaFlowError as error:
-                log.warning('Scenario %s not loaded: %s', scenario_folder.name, error)
-        if target is not None:
-            project.crs = crs_name(crs or next((s.network.sections.crs for s in project.scenarios.values()
-                                                if s.network.sections.crs), cfg.DEFAULT_CRS))
-            imported = {}               # {SENSE file: GeoPackage}: layers shared by scenarios are imported once
-            for scenario in project.scenarios.values():
-                sources = scenario.sources          # imported with the standard field names
-                renamed = {cfg.k_network: sources.pop(cfg.k_fields, {}),
-                           cfg.k_od_nodes: {cfg.f_od_id: sources.pop(cfg.k_od_id_field, cfg.f_od_id)}}
-                for key in (cfg.k_network, cfg.k_od_nodes):
-                    source = sources[key]
-                    if source not in imported:
-                        imported[source] = project.import_layer(source, fields=renamed[key])
-                        if key == cfg.k_network:            # section types of SENSE (connectors)
-                            path = project.layers_folder / imported[source]
-                            layer = read_layer(path)
-                            layer[cfg.f_type] = sense_types(layer[cfg.f_type])
-                            project._write_layer(layer, imported[source], layer_geometry(path))
-                    sources[key] = imported[source]
-                project._attach(scenario)                   # project CRS known now
-            project.save()
-        return project
 
     # # Scenarios ------------------------------------------------------------------------------------
     def scenario_folder(self, name):

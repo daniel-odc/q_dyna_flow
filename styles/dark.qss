@@ -1,5 +1,5 @@
 /* ------------------------------------------------
-    Q Dyna Flow: dark mode (plugin settings), applied to the dock widget only
+    QDynaFlow: dark mode (plugin settings), applied to the dock widget only
 -------------------------------------------------- */
 
 QWidget {

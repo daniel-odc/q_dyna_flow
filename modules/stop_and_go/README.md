@@ -24,7 +24,7 @@ isolated, improved or removed easily.
 - The plan is checked: a warning is shown when an id is in several cycles running at the same time, or when no link of the
   network has an id of the plan (`StopAndGo.problems`).
 - The Run tab setting *Use Stop && Go* (`use_stop_and_go`) switches the whole plan, and the older rules, off.
-- Scenarios with the older rules by section name (`stop_and_go.csv`, SENSE) keep working: the tab shows a warning and a
+- Scenarios with the older rules by section name (`stop_and_go.csv`, older versions) keep working: the tab shows a warning and a
   button to remove them.
 
 ## Hooks in the rest of the plugin (search `[stop and go]`)

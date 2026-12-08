@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  UI Scenario tab: scenario information, "New scenario" frame (opened from the scenario list)
                               -------------------
     Project     :   QDynaFlow

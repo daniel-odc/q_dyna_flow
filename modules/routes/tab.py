@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  UI Routes tab: route choice (current routes) and paths forced through points (forced routes)
                               -------------------
     Project     :   QDynaFlow

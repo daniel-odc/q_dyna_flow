@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Browser of the OD pairs (Results tab, Routes tab): origin and destination search boxes, previous / next buttons
                               -------------------
     Project     :   QDynaFlow

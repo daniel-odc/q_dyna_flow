@@ -2,6 +2,11 @@
 
 One section per working day, the latest first.
 
+## 08/12/2026
+
+- The plugin is called QDynaFlow everywhere (code, texts, documentation, translations, styles, icon); the folder and module names (`q_dyna_flow`) are unchanged.
+- The import of projects from the older versions is no longer part of the plugin: no menu entry *Import a project*, no `Project.from_*_folder`, no `read_*_scenario` in `engine`; the command line `python -m q_dyna_flow.engine` takes project folders. The reader module, its validation scenarios and its test are no longer tracked by Git (they stay in the working copy only). French translation updated (987 of 988 texts).
+
 ## 23/11/2026
 
 - Video: the *Dots* box is in the video settings (gear), no longer next to the controls (`VideoSettings.checkDots`, `video_dots`; `TabResults._restyle_video` draws the video again once the settings are accepted). The stop signs and the layer of the stop and go sections vanished from the map once *Untick the other QDynaFlow layers* was on again: showing the OD nodes (points) or the network (lines) unticked them, and the signs were never ticked again. The overlays carry the custom property `ql.OVERLAY`, which `untick_others` respects; `StopSigns.show` makes its layer visible once, and hides the signs of another scenario.
@@ -254,8 +259,7 @@ One section per working day, the latest first.
 
 ## 04/11/2026
 
-- Connector sections: type 0 (`config.CONNECTOR_TYPE`, was the boundary type 1 of SENSE, converted when
-  SENSE data is read or imported, with the curves of type 1); the type is an integer of 0 or more, required on
+- Connector sections: type 0 (`config.CONNECTOR_TYPE`, was the boundary type 1 of the older versions); the type is an integer of 0 or more, required on
   every section. "Boundary" renamed "connector" (cells result column `connector`). Network style rules on the
   standard fields.
 - Network tab rebuilt: zoom to the network of the scenario, properties of the selected links, defaults of
@@ -287,8 +291,7 @@ One section per working day, the latest first.
 - Scenario tab: name, type (read only once created) and the *New scenario* frame: empty or copied scenario,
   network and OD-node layers taken from the project, copied, imported from a file (fields matched to the
   standard fields or given a default value of their type, `config.FIELD_TYPES`; reprojected) or created from
-  the templates. Standard field names: those of the templates (`od_id` for the OD nodes); SENSE names only in
-  `engine/sense.py`. Tab files renumbered.
+  the templates. Standard field names: those of the templates (`od_id` for the OD nodes). Tab files renumbered.
 - Scenario tab: *Update* of the name and of the network / OD-node layers (project layer or import); checks
   of the layers (`engine/checks.py`) in a foldable box under each layer. Scenarios read their layers in the
   layers folder of their project (runs of scenarios not built yet). OD nodes closer than the tolerance named.
@@ -309,19 +312,18 @@ One section per working day, the latest first.
   CRS from the QGIS project or the regional settings); layers checked against the project CRS. The Project tab
   only edits the project information.
 - Scenario list never wider than its longest name; the tabs cannot be collapsed.
-- Scenario names checked (not `results`, no `< > : " / \ | ? *`); SENSE layers imported to `layers/`.
+- Scenario names checked (not `results`, no `< > : " / \ | ? *`).
 
 ## 30/09/2026
 
 - Python engine (`engine/`): route choice with multi-path split and manual paths, cell transmission
   model with flow/density curves and stop and go, indicators.
-- Reading of SENSE scenario folders; results as GeoPackage (with a time layer for the temporal
+- Results as GeoPackage (with a time layer for the temporal
   controller); command line `python -m q_dyna_flow.engine`.
 - Project folders: `project.json`, one folder per scenario (`scenario.json` and csv tables), results
   (`results/<scenario>.gpkg` and `.json` summary).
 - QGIS interface: dock widget with the scenario list and one tab per step (project, network, demand,
   behaviour, routes, stop and go, run, results); runs in the background; results styled with the levels
   of service, animated with the temporal controller, time series of the selected cells.
-- Static assignment only runs; static assignment layers (total and per direction, styles of SENSE).
-- Tests on in-memory networks and on the SENSE validation scenarios.
-- The version reproducing SENSE outputs exactly is on the `legacy_checks` branch.
+- Static assignment only runs; static assignment layers.
+- Tests on in-memory networks and on validation scenarios.

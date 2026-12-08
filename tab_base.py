@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Base class of the tab sub widgets
                               -------------------
     Project     :   QDynaFlow

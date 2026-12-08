@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  User interface language: the language of the plugin settings, else of QGIS, if translated
  (i18n/q_dyna_flow_<language>.qm), else English
                               -------------------

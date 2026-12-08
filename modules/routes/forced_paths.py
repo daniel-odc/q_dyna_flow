@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Forced paths (Routes tab): table of the paths forced through points, their warnings and their layers on the map
                               -------------------
     Project     :   QDynaFlow

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Foldable list of the issues of a layer: shared by the Scenario tab (checks of the layers of the scenario) and the
  Network tab (the same checks, to see them while the network is edited, and the checks of its links)
                               -------------------

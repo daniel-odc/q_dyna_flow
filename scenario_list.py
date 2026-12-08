@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  UI scenarios list (side widget): selection, creation, copy, renaming, deletion
                               -------------------
     Project     :   QDynaFlow

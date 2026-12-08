@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  UI Static and Dynamic behaviour tabs: speed / density and flow / density curves (buttons, chart, table)
                               -------------------
     Project     :   QDynaFlow

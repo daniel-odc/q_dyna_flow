@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Demand profiles editor (Demand tab): departures / arrivals, duration and time step, profiles in %, chart
                               -------------------
     Project     :   QDynaFlow

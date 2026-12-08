@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Import dialog of a network or OD-node layer: file, layer, matching of its fields with the standard fields
                               -------------------
     Project     :   QDynaFlow

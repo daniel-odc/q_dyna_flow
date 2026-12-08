@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  UI Stop and go tab: the id of the links, the cycles, their phasing (see README.md of this folder)
                               -------------------
     Project     :   QDynaFlow
@@ -346,7 +346,7 @@ class TabStopAndGo(TabBase):
         count = len(rules) if rules is not None else 0
         self.frameLegacy.setVisible(count > 0)
         self.labelLegacy.setText(tr('⚠ The scenario also has {count} stop and go rule(s) by section name (older '
-                                    'versions, SENSE): they are still applied.').format(count=count))
+                                    'versions): they are still applied.').format(count=count))
 
     def _remove_legacy(self):
         if uiu.ask_yes_no(self, tr('Remove the stop and go rules by section name of the scenario?')):

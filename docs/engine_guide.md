@@ -53,20 +53,18 @@ Messages are in English unless a translator is set with `engine.translation.set_
 ## Command line
 
 ```bash
-python -m q_dyna_flow.engine <SENSE project folder or scenario folder>... [--no-dynamic-layer]
+python -m q_dyna_flow.engine <project folder>... [--no-dynamic-layer]
 ```
 
-Every scenario (`<project>/<any folder>/<scenario>/inputs/ARG_SP.arg`) is run and its results are
-written to `<project>/scenarios/<scenario>/results/`. Files referenced in the ARG files are searched by name
-in the project folder when their stored path is outdated; a layer is read from its shapefile when
-there is one.
+Every scenario of the project is run and its results are written to
+`<project>/scenarios/<scenario>/results/`.
 
 ## Python
 
 ```python
 from q_dyna_flow.engine import Project
 
-project = Project.from_sense_folder('path/to/project')
+project = Project.load('path/to/project')
 outcomes = project.run()  # {scenario name: Results, or the error raised}
 results = outcomes['sc_01']
 results.summary  # clearance time, peak time, queues, levels of service
@@ -156,7 +154,7 @@ Fields are named as the engine columns (case insensitive), as in the templates o
 
 OD-node layers have the fields `od_id` (ids of the OD matrix) and `name`. Other field names can be given
 with `Network.from_layer(layer, od_nodes, fields={cfg.f_width: 'LARGEUR'})`; the type with
-`scenario_type=cfg.k_cars` (and `vehicle_length`). SENSE field names are only read by `engine/sense.py`.
+`scenario_type=cfg.k_cars` (and `vehicle_length`).
 
 ### Checks of the input layers
 

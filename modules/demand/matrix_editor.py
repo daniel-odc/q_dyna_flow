@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  OD matrix editor (Demand tab): cells, editable totals, header menus, import, subset of large matrices
                               -------------------
     Project     :   QDynaFlow

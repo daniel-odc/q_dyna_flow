@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Results tab, animated outputs: the dynamic table of a scenario, the time label shown on the map, the time series chart
                               -------------------
     Project     :   QDynaFlow
@@ -38,7 +38,7 @@ VIDEO_FRAME = {'values': np.zeros(0),          # level of service (0 = A...) of 
                'state': np.zeros(0, dtype=int)}    # state of the flows of every cell: 1 direction 1, 2 direction 2, 3 both
 
 
-@qgsfunction(args='auto', group='Q Dyna Flow')
+@qgsfunction(args='auto', group='QDynaFlow')
 def qdf_video_level(cell, feature, parent):
     """Level of service (0 = A...) of a cell (its id) at the time shown by the video of the Results tab (the style of
     the video layer); NULL if nobody is in the cell"""

@@ -1,7 +1,6 @@
-# Q Dyna Flow
+# QDynaFlow
 
 ## TO DO
-- Change Q Dyna Flow for QDynaFlow and remove all references to SENSE
 - use parquet format for OD matrices and profiles for large models
 - Tests on OTO model (`c:\Users\dmarin\Dropbox\Pro\OpenDC\99 Projects\0159-QDynaFlow\02 Work\99 Projects tests\_layers_test\Reseau.DBF` to convert to SIG)
 - Create base models examples in France and UK
@@ -19,7 +18,7 @@
 Macroscopic **dynamic assignment of pedestrian flows** on a GIS network, as a QGIS plugin.
 
 Given a network of sections with capacities, OD nodes, an OD matrix and demand time profiles,
-Q Dyna Flow computes:
+QDynaFlow computes:
 
 1. the **route choice**: shortest paths in travel time, optionally several paths per OD pair and
    manual paths;
@@ -28,16 +27,12 @@ Q Dyna Flow computes:
    capacities, flow/density curves, stop and go sections);
 3. **indicators**: clearance times, peak time, maxima, time at each Fruin level of service, queues.
 
-Q Dyna Flow is the Python successor of SENSE (2015–2019, C++ engine). It reads SENSE scenario
-folders and gives the same clearance times on the SENSE validation scenarios. The version reproducing
-SENSE outputs exactly is kept on the `legacy_checks` branch.
 
 ## Status
 
 | Part                                                                   | Status |
 |------------------------------------------------------------------------|--------|
 | Engine (`engine/`)                                                     | ✅      |
-| Reading SENSE scenario folders                                         | ✅      |
 | Parquet outputs (GeoParquet layers, dynamic table)                     | ✅      |
 | Command line                                                           | ✅      |
 | Project folders (CRS, layers, scenarios with their inputs and results) | ✅      |
@@ -68,7 +63,7 @@ versions above, see `requirements.txt`).
 
 ## Quick start
 
-In QGIS: *Plugins > Q Dyna Flow*, then *Project > New project* (or *Import a SENSE project*), see the
+In QGIS: *Plugins > QDynaFlow*, then *Project > New project* (or *Open project*), see the
 [user guide](docs/user_guide.md).
 
 Without the interface, with the Python of QGIS, from the QGIS plugins folder:
@@ -82,7 +77,7 @@ From Python (e.g. the QGIS Python console):
 ```python
 from q_dyna_flow.engine import Project
 
-project = Project.from_sense_folder('path/to/qdynaflow/project')
+project = Project.load('path/to/qdynaflow/project')
 outcomes = project.run()  # {scenario: Results}, written to <project>/scenarios/<scenario>/results/
 outcomes['sc_01'].summary  # clearance time, peak time, queues, levels of service
 ```

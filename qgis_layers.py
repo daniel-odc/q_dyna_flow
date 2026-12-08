@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  QGIS layers: sources, loading, memory layers from GeoDataFrames, styling, map point picker
                               -------------------
     Project     :   QDynaFlow
@@ -199,7 +199,7 @@ def remove_file_layers(path):
 
 def project_layers(folder, geometry=QgsWkbTypes.LineGeometry):
     """Layers of a geometry type in the QGIS project read from a file of `folder` (lines: the network layers of a
-    Q Dyna Flow project, points: its OD-node layers)"""
+    QDynaFlow project, points: its OD-node layers)"""
     return [layer for layer in QgsProject.instance().mapLayers().values()
             if isinstance(layer, QgsVectorLayer) and layer.geometryType() == geometry
             and is_file_layer(layer)
@@ -207,7 +207,7 @@ def project_layers(folder, geometry=QgsWkbTypes.LineGeometry):
 
 
 def network_layers(folder):
-    """Network layers of a Q Dyna Flow project loaded in QGIS (line layers of its layers folder)"""
+    """Network layers of a QDynaFlow project loaded in QGIS (line layers of its layers folder)"""
     return project_layers(folder, QgsWkbTypes.LineGeometry)
 
 

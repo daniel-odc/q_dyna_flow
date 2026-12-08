@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Video settings (Results tab, animated outputs): video speed
                               -------------------
     Project     :   QDynaFlow

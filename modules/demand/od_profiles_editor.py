@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  OD profiles editor (Demand tab): profile followed by each OD pair, in the shape of the OD matrix
                               -------------------
     Project     :   QDynaFlow

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  UI Run tab: static parameters (route choice), dynamic parameters, runs of one or several scenarios in the background
                               -------------------
     Project     :   QDynaFlow

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Help dialog: a Markdown text (docs/help/<topic>.md, in the language of the plugin if translated)
                               -------------------
     Project     :   QDynaFlow

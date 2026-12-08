@@ -55,8 +55,8 @@
     </message>
     <message>
         <location filename="../engine/project.py" line="115"/>
-        <source>{folder} is not a Q Dyna Flow project ({file} not found).</source>
-        <translation>{folder} n'est pas un projet Q Dyna Flow ({file} introuvable).</translation>
+        <source>{folder} is not a QDynaFlow project ({file} not found).</source>
+        <translation>{folder} n'est pas un projet QDynaFlow ({file} introuvable).</translation>
     </message>
     <message>
         <location filename="../engine/project.py" line="122"/>
@@ -69,12 +69,12 @@
         <translation>Scénario {name} : {error}</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="345"/>
+        <location filename="../engine/project.py" line="306"/>
         <source>A scenario named &quot;{name}&quot; already exists.</source>
         <translation>Un scénario nommé « {name} » existe déjà.</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="348"/>
+        <location filename="../engine/project.py" line="309"/>
         <source>&quot;{name}&quot; is not a valid scenario name: it cannot be &quot;{reserved}&quot;, contain {characters} or end with a space or a dot.</source>
         <translation>« {name} » n'est pas un nom de scénario valide : il ne peut pas être « {reserved} », contenir {characters} ni se terminer par une espace ou un point.</translation>
     </message>
@@ -110,13 +110,13 @@
     </message>
     <message>
         <location filename="../q_dyna_flow.py" line="184"/>
-        <source>&amp;Q Dyna Flow</source>
-        <translation>&amp;Q Dyna Flow</translation>
+        <source>&amp;QDynaFlow</source>
+        <translation>&amp;QDynaFlow</translation>
     </message>
     <message>
         <location filename="../q_dyna_flow.py" line="147"/>
-        <source>Q Dyna Flow</source>
-        <translation>Q Dyna Flow</translation>
+        <source>QDynaFlow</source>
+        <translation>QDynaFlow</translation>
     </message>
     <message>
         <location filename="../q_dyna_flow_code.py" line="115"/>
@@ -134,72 +134,57 @@
         <translation>Ouvrir un projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="117"/>
-        <source>Import a SENSE project...</source>
-        <translation>Importer un projet SENSE...</translation>
-    </message>
-    <message>
         <location filename="../q_dyna_flow_dialog.py" line="71"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="128"/>
+        <location filename="../q_dyna_flow_code.py" line="127"/>
         <source>Help</source>
         <translation>Aide</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="128"/>
+        <location filename="../q_dyna_flow_code.py" line="127"/>
         <source>User guide</source>
         <translation>Guide d'utilisation</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="136"/>
+        <location filename="../q_dyna_flow_code.py" line="135"/>
         <source>View</source>
         <translation>Affichage</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="137"/>
+        <location filename="../q_dyna_flow_code.py" line="136"/>
         <source>Scenario list</source>
         <translation>Liste des scénarios</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="210"/>
+        <location filename="../q_dyna_flow_code.py" line="209"/>
         <source>Project not loaded: {error}</source>
         <translation>Projet non chargé : {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="213"/>
+        <location filename="../q_dyna_flow_code.py" line="212"/>
         <source>Project {folder}: {count} scenario(s)</source>
         <translation>Projet {folder} : {count} scénario(s)</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="230"/>
+        <location filename="../q_dyna_flow_code.py" line="229"/>
         <source>This folder already holds a project: replace its project file?</source>
         <translation>Ce dossier contient déjà un projet : remplacer son fichier projet ?</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="237"/>
+        <location filename="../q_dyna_flow_code.py" line="236"/>
         <source>Folder of the project</source>
         <translation>Dossier du projet</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="242"/>
-        <source>SENSE project folder (scenarios in sub folders)</source>
-        <translation>Dossier du projet SENSE (scénarios dans des sous-dossiers)</translation>
-    </message>
-    <message>
-        <location filename="../q_dyna_flow_code.py" line="243"/>
-        <source>Folder of the new Q Dyna Flow project</source>
-        <translation>Dossier du nouveau projet Q Dyna Flow</translation>
-    </message>
-    <message>
-        <location filename="../q_dyna_flow_code.py" line="257"/>
+        <location filename="../q_dyna_flow_code.py" line="250"/>
         <source>Project not saved: {error}</source>
         <translation>Projet non enregistré : {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="296"/>
+        <location filename="../q_dyna_flow_code.py" line="289"/>
         <source>No project: create or open one.</source>
         <translation>Aucun projet : en créer ou en ouvrir un.</translation>
     </message>
@@ -434,12 +419,12 @@
         <translation>La langue changera au prochain démarrage de l'extension (Plugin Reloader ou redémarrage de QGIS).</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="120"/>
+        <location filename="../q_dyna_flow_code.py" line="119"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="120"/>
+        <location filename="../q_dyna_flow_code.py" line="119"/>
         <source>Plugin settings...</source>
         <translation>Paramètres de l'extension...</translation>
     </message>
@@ -841,27 +826,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Décocher pour ne pas importer le champ dans la couche</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="206"/>
+        <location filename="../q_dyna_flow_code.py" line="205"/>
         <source>Loading the project...</source>
         <translation>Chargement du projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="233"/>
+        <location filename="../q_dyna_flow_code.py" line="232"/>
         <source>Creating the project...</source>
         <translation>Création du projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="245"/>
-        <source>Importing the SENSE project...</source>
-        <translation>Import du projet SENSE...</translation>
-    </message>
-    <message>
-        <location filename="../q_dyna_flow_code.py" line="271"/>
+        <location filename="../q_dyna_flow_code.py" line="264"/>
         <source>Renaming the scenario...</source>
         <translation>Renommage du scénario...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="280"/>
+        <location filename="../q_dyna_flow_code.py" line="273"/>
         <source>Loading the scenario...</source>
         <translation>Chargement du scénario...</translation>
     </message>
@@ -1126,12 +1106,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Autoroute</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="122"/>
+        <location filename="../q_dyna_flow_code.py" line="121"/>
         <source>Simulation settings...</source>
         <translation>Paramètres de simulation...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="356"/>
+        <location filename="../q_dyna_flow_code.py" line="349"/>
         <source>Select a scenario first.</source>
         <translation>Sélectionner d'abord un scénario.</translation>
     </message>
@@ -1216,7 +1196,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucune valeur de {field} dans le réseau.</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="125"/>
+        <location filename="../q_dyna_flow_code.py" line="124"/>
         <source>Symbology settings...</source>
         <translation>Paramètres de symbologie...</translation>
     </message>
@@ -1916,27 +1896,27 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>par distance</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="419"/>
+        <location filename="../engine/project.py" line="380"/>
         <source>read the input files</source>
         <translation>lecture des fichiers d'entrée</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="438"/>
+        <location filename="../engine/project.py" line="399"/>
         <source>write the results</source>
         <translation>écriture des résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="439"/>
+        <location filename="../engine/project.py" line="400"/>
         <source>empty the results folder</source>
         <translation>vidage du dossier des résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="441"/>
+        <location filename="../engine/project.py" line="402"/>
         <source>result tables</source>
         <translation>tables de résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="444"/>
+        <location filename="../engine/project.py" line="405"/>
         <source>write {kind}</source>
         <translation>écriture de {kind}</translation>
     </message>
@@ -2071,7 +2051,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Stop and go</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="138"/>
+        <location filename="../q_dyna_flow_code.py" line="137"/>
         <source>Advanced modules</source>
         <translation>Modules avancés</translation>
     </message>
@@ -2466,7 +2446,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Flux opposés</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="472"/>
+        <location filename="../engine/project.py" line="433"/>
         <source>This version of GDAL cannot write Parquet files ({error}): the results are written as GeoPackage files.</source>
         <translation>Cette version de GDAL ne peut pas écrire de fichiers Parquet ({error}) : les résultats sont écrits en fichiers GeoPackage.</translation>
     </message>
@@ -2922,8 +2902,8 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
     </message>
     <message>
         <location filename="../modules/stop_and_go/tab.py" line="348"/>
-        <source>⚠ The scenario also has {count} stop and go rule(s) by section name (older versions, SENSE): they are still applied.</source>
-        <translation>⚠ Le scénario a aussi {count} règle(s) stop and go par nom de section (anciennes versions, SENSE) : elles sont toujours appliquées.</translation>
+        <source>⚠ The scenario also has {count} stop and go rule(s) by section name (older versions): they are still applied.</source>
+        <translation>⚠ Le scénario a aussi {count} règle(s) stop and go par nom de section (anciennes versions) : elles sont toujours appliquées.</translation>
     </message>
     <message>
         <location filename="../modules/stop_and_go/tab.py" line="352"/>
@@ -2991,7 +2971,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Les profils des itinéraires imposés suivent les profils OD.</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="311"/>
+        <location filename="../q_dyna_flow_code.py" line="304"/>
         <source>Scenario type: {type}</source>
         <translation>Type de scénario : {type}</translation>
     </message>
@@ -3161,7 +3141,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Ligne {row} : la description « {text} » est déjà utilisée (ligne {other}).</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="124"/>
+        <location filename="../q_dyna_flow_code.py" line="123"/>
         <source>Network settings...</source>
         <translation>Paramètres du réseau...</translation>
     </message>
@@ -3618,8 +3598,8 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
     </message>
     <message>
         <location filename="../ui/plugin_settings.ui" line="29"/>
-        <source>Colours of the Q Dyna Flow panel (QGIS keeps its own theme)</source>
-        <translation>Couleurs du panneau Q Dyna Flow (QGIS garde son propre thème)</translation>
+        <source>Colours of the QDynaFlow panel (QGIS keeps its own theme)</source>
+        <translation>Couleurs du panneau QDynaFlow (QGIS garde son propre thème)</translation>
     </message>
     <message>
         <location filename="../ui/plugin_settings.ui" line="36"/>
@@ -3628,8 +3608,8 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
     </message>
     <message>
         <location filename="../ui/plugin_settings.ui" line="43"/>
-        <source>Language of the Q Dyna Flow panel, applied at the next start of the plugin</source>
-        <translation>Langue du panneau Q Dyna Flow, appliquée au prochain démarrage de l'extension</translation>
+        <source>Language of the QDynaFlow panel, applied at the next start of the plugin</source>
+        <translation>Langue du panneau QDynaFlow, appliquée au prochain démarrage de l'extension</translation>
     </message>
     <message>
         <location filename="../ui/plugin_settings.ui" line="50"/>
@@ -3709,8 +3689,8 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
     <name>QDynaFlowDialogBase</name>
     <message>
         <location filename="../q_dyna_flow_dialog_base.ui" line="14"/>
-        <source>Q Dyna Flow</source>
-        <translation>Q Dyna Flow</translation>
+        <source>QDynaFlow</source>
+        <translation>QDynaFlow</translation>
     </message>
     <message>
         <location filename="../q_dyna_flow_dialog_base.ui" line="39"/>

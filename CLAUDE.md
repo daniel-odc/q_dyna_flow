@@ -1,7 +1,7 @@
-# Q Dyna Flow – working notes for Claude
+# QDynaFlow – working notes for Claude
 
 QGIS plugin (PyQt5): macroscopic **dynamic assignment of pedestrian and car flows** on a GIS network.
-Python rewrite of SENSE. Works with QGIS 3.34+ (tested on 3.34.12, 3.40.4, 3.44.15).
+Works with QGIS 3.34+ (tested on 3.34.12, 3.40.4, 3.44.15).
 History is in `docs/changelog.md` (very detailed, newest first). Other docs: `docs/dev_guide.md`, `docs/engine_guide.md`, `docs/user_guide.md`, `docs/model.md`, `docs/help/` (EN + `_fr`).
 
 ## Working conventions
@@ -24,14 +24,14 @@ History is in `docs/changelog.md` (very detailed, newest first). Other docs: `do
 ## Data model
 - Project folder: `project.json` (`name`, `path`, CRS, link types). Scenarios in `scenarios/<name>/` with inputs and `results/` inside the scenario folder (so a scenario can be copied whole).
 - Scenario has a `type` (pedestrians | cars), read-only after creation. Cars: `nb_lanes`, `throughput`, `vehicle_length` (default, overridable per scenario); links are one way; results shown in the type's unit.
-- Input layers use template field names; SENSE names only in `sense.py`. OD nodes id field is `od_id`. Connector type is 0. Links are identified by `fid` in all user messages.
+- Input layers use the template field names. OD nodes id field is `od_id`. Connector type is 0. Links are identified by `fid` in all user messages.
 - Settings live in the QGIS profile folder (not the plugin folder). Video settings are per scenario. Dynamic layer is loaded only when the Animated tab is used and unloaded on scenario change.
 - Layers load into a `QDynaFlow` group (`inputs` / `results` subgroups). Option "untick other layers" only unticks layers of the same geometry type; overlays (stop signs, stop-and-go sections) are exempt (`ql.OVERLAY`).
 
 ## Open items (as of 23/11/2026)
 - Re-selecting a scenario unticks its stop-and-go sections layer (left as is).
 - Code optimisation of the simulation: user will ask later.
-- README TO DO: rename to QDynaFlow and remove SENSE references; Parquet for large OD matrices/profiles; tests on OTO model; example models FR/UK; docs as GitHub pages; licence; pro version features.
+- README TO DO: Parquet for large OD matrices/profiles; tests on OTO model; example models FR/UK; docs as GitHub pages; licence; pro version features.
 
 ## Test models
 `...\0159-QDynaFlow\02 Work\99 Projects tests\centaure2\scenarios\`: `sc04_cars_small` (cars), `sc02_ped Le Delta`, `sc_00 Triangle de Bellesmes` (large), `sc_test_empty`.

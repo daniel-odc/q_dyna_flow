@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  UI Network tab: zoom to the network of the scenario, properties of the selected links, defaults of the missing values
                               -------------------
     Project     :   QDynaFlow

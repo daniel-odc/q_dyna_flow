@@ -79,7 +79,7 @@ class Scenario:
             self.link_defaults = link_types.default_values(self.type)
         if self.demand is None:
             self.demand = Demand(None, pd.DataFrame(), pd.DataFrame([[1.0]], columns=[0.0]))
-        if self.network is not None and self.has_sources:       # given with its sources (e.g. read from SENSE files,
+        if self.network is not None and self.has_sources:       # given with its sources (e.g. read from other files,
             self._stamp = self._sources_stamp()                 # converted): not read again until the files change
 
     @property
@@ -252,7 +252,7 @@ class Scenario:
 
     def stop_and_go_rules(self):
         """[stop and go] The rules of the simulation: those of the plan (cycles and phasing, by ``stop_and_go_id``) and the
-        older ones (by section name, e.g. from SENSE files); None if there is none or if the setting ``use_stop_and_go`` is off"""
+        older ones (by section name, e.g. from older files); None if there is none or if the setting ``use_stop_and_go`` is off"""
         if not self.settings.use_stop_and_go:
             return None
         rules = [table for table in (self.stop_and_go, self.stop_and_go_plan.rules()) if table is not None and len(table)]

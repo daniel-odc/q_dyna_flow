@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Generic user interface functions (dialogs, tables, formatting)
                               -------------------
     Project     :   QDynaFlow
@@ -222,7 +222,7 @@ _LOG_LEVELS = {'error': logging.ERROR, 'warning': logging.WARNING}
 
 
 def report(text, level=None):
-    """Feedback of an action in the log console of the plugin (QGIS Log Messages, tab Q Dyna Flow) instead of in the
+    """Feedback of an action in the log console of the plugin (QGIS Log Messages, tab QDynaFlow) instead of in the
     active frame; `level`: 'error', 'warning' or 'ok' / None (information); empty text: nothing"""
     if text:
         logging.getLogger(__package__).log(_LOG_LEVELS.get(level, logging.INFO), text)

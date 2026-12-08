@@ -36,4 +36,4 @@ Dans l'onglet Calcul, *Paramètres dynamiques*, la case **Use Stop & Go** (affic
 les cycles au calcul dynamique ; décochée, ils sont ignorés. Dans l'animation des résultats (onglet *Animé*), un
 **panneau stop** est affiché au milieu de chaque section fermée et retiré pendant son temps de passage.
 
-Les anciennes règles par nom de section (SENSE) sont toujours appliquées ; l'onglet les signale et peut les supprimer.
+Les anciennes règles par nom de section (versions précédentes) sont toujours appliquées ; l'onglet les signale et peut les supprimer.

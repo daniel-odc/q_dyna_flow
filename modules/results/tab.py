@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  UI Results tab: result layers of the current scenario on the map (static and dynamic outputs), routes of an OD pair
                               -------------------
     Project     :   QDynaFlow

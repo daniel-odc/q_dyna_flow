@@ -1,5 +1,5 @@
 """
-Q Dyna Flow engine: route choice and dynamic assignment of pedestrian flows on a GIS network.
+QDynaFlow engine: route choice and dynamic assignment of pedestrian flows on a GIS network.
 
 Pure Python (numpy, pandas, geopandas, shapely, scipy): usable from QGIS, scripts or notebooks.
 """
@@ -18,12 +18,11 @@ from .network import Network
 from .project import Project
 from .routes import Routes
 from .scenario import Results, Scenario
-from .sense import read_sense_scenario
 from .simulation import DynamicResult, Simulation
 
 logging.getLogger(__name__).addHandler(logging.NullHandler())
 
 __all__ = ['config', 'Settings', 'Project', 'Scenario', 'Results', 'Network', 'Demand', 'Routes', 'CellNetwork',
-           'Simulation', 'DynamicResult', 'SpeedCurves', 'FlowDensityCurves', 'read_sense_scenario',
+           'Simulation', 'DynamicResult', 'SpeedCurves', 'FlowDensityCurves',
            'QDynaFlowError', 'InputDataError', 'NoRouteError', 'NotImplementedYetError',
            'SimulationTimeTooShortError']

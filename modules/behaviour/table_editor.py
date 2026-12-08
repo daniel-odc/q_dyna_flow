@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Editable table bound to a pandas DataFrame (used by several tabs)
                               -------------------
     Project     :   QDynaFlow

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  Background runs of scenarios (QGIS task manager)
                               -------------------
     Project     :   QDynaFlow

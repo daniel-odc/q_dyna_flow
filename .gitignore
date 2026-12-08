@@ -163,7 +163,7 @@ cython_debug/
 
 # backup folder
 _bk/
-# Q Dyna Flow test / run outputs
+# QDynaFlow test / run outputs
 tests/**/outputs/
 *.gpkg-journal
 *.gpkg-shm

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 /***************************************************************************
- Q Dyna Flow
+ QDynaFlow
  "Symbology settings" dialog (menu Settings): map styles of the plugin (user settings, all projects)
                               -------------------
     Project     :   QDynaFlow
