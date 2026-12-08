@@ -43,9 +43,10 @@ not connected to the network: no end of a connector section (type 0) within the 
 
 ## Large matrices
 
-Beyond 1000 origins or 10 000 cells, a window of 100 origins x 100 destinations is shown: type an OD id (shown
-from it) or OD ids and ranges (`12, 20-35`) in *Origins* and *Destinations*, then *Show*. The totals are those of
-the whole matrix; the OD profiles tab shows the same origins and destinations.
+Beyond 1000 origins or 10 000 cells, a window of the first 100 origins x 100 destinations (in ascending order of OD
+id) is shown, also right after a matrix file is imported: type an OD id (shown from it) or OD ids and ranges
+(`12, 20-35`) in *Origins* and *Destinations*, then *Show*. The totals are those of the whole matrix. The OD profiles
+tab has its own *Origins* and *Destinations* search boxes.
 
 ## Show nodes attributes
 

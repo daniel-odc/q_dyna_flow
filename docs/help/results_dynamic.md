@@ -41,7 +41,7 @@ shown at its right).
   start time 08:00:00 and a time step of 1 s, the label shows 08:00:00, 08:00:01...) and the *position* of the time
   label on the map (top-right, right, bottom-right, bottom, bottom-left, left, top-left, top) and the *Dots* (below).
   **Clear** (brush):
-  removes the time label from the map.
+  removes the time label and the stop signs from the map (they are also removed when the plugin is closed).
 - Choosing an output of the *Aggregated* tab, or of the static outputs, replaces the video on the map.
 
 **Time series**: the outputs of the cells **selected on the map** (select them in the video layer or in an aggregated

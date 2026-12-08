@@ -43,7 +43,8 @@ choisir un (son heure s'affiche à sa droite).
 - **Paramètres** (engrenage), enregistrés dans le scénario : la *vitesse de la vidéo*, l'*heure de début* (l'étiquette de temps affiche le temps de
   simulation à partir de cette heure : avec une heure de début 08:00:00 et un pas de temps de 1 s, l'étiquette affiche
   08:00:00, 08:00:01...) et la *position* de l'étiquette de temps sur la carte (haut-droite, droite, bas-droite, bas,
-  bas-gauche, gauche, haut-gauche, haut). **Effacer** (pinceau) : retire l'étiquette de temps de la carte.
+  bas-gauche, gauche, haut-gauche, haut). **Effacer** (pinceau) : retire de la carte l'étiquette de temps et les panneaux stop (retirés aussi à la fermeture du
+  plugin).
 - Les cellules sans personne (population ou densité sous la précision de la simulation) n'ont pas de couleur : seul
   le trait fin du réseau est dessiné.
 - Choisir une sortie de l'onglet *Agrégé*, ou des sorties statiques, remplace la vidéo sur la carte.

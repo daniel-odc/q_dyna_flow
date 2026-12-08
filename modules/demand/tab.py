@@ -92,7 +92,6 @@ class TabDemand(TabBase):
         self.node_styles.buttonClicked.connect(self._show_node_attributes)
         self.matrix.changed.connect(self._matrix_changed)
         self.matrix.shape_changed.connect(self._shape_changed)
-        self.matrix.shown_changed.connect(self._show_profile_ids)
         self.profile_ids.changed.connect(self._od_profiles_changed)
         self.profiles.changed.connect(self._profiles_changed)
         self.profiles.ids_changed.connect(self._show_profile_ids)
@@ -190,7 +189,7 @@ class TabDemand(TabBase):
     def _profiles_changed(self):
         """Profiles or their options edited (in the scenario itself): saved; the OD profiles show the undefined
         profiles in red"""
-        self.profile_ids.set_demand(self.scenario.demand, self.matrix.subset)
+        self.profile_ids.set_demand(self.scenario.demand)
         self.save()
 
     def _arrivals_changed(self):
@@ -458,11 +457,9 @@ class TabDemand(TabBase):
         self.profiles.update_warnings()
         self.profile_ids.update_warnings()
 
-    def _show_profile_ids(self):
-        """OD profiles: those of the origins and destinations shown in the matrix when it is shown as a subset"""
-        subset = self.matrix.subset
-        self.profile_ids.set_demand(self.scenario.demand, subset, tr(
-            'Large matrix: OD profiles of the origins and destinations shown in the OD matrix tab.') if subset else '')
+    def _show_profile_ids(self, reset=False):
+        """OD profiles of the scenario (a large matrix: the subset chosen in the OD profiles tab itself)"""
+        self.profile_ids.set_demand(self.scenario.demand, reset)
 
     def _reset_ui(self):
         self.frameUnconnected.hide()
@@ -486,7 +483,7 @@ class TabDemand(TabBase):
         self._shown_for = self.scenario.name
         self.matrix.set_demand(demand, self.scenario.type, reset=other)
         self.profiles.set_scenario(self.scenario)       # first: profile 0 made ASAP if needed (OD profiles follow)
-        self._show_profile_ids()
+        self._show_profile_ids(reset=other)
         if other:                                       # another scenario: no node style chosen yet, no history
             self.matrix.clear_history()
             self.profile_ids.clear_history()

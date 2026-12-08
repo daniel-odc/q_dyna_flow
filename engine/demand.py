@@ -122,6 +122,17 @@ class Demand:
     def total(self):
         return float(np.nansum(self._matrix.to_numpy())) if not self._matrix.empty else 0.0
 
+    def n_pairs(self):
+        """Number of OD pairs with a demand (the pair from a node to itself left out, see :meth:`same_od`)"""
+        matrix = self._matrix
+        if matrix.empty:
+            return 0
+        count = int(np.count_nonzero(matrix.to_numpy(dtype=float) > cfg.MIN_DEMAND))
+        common = matrix.index.intersection(matrix.columns)
+        if len(common):
+            count -= int(np.count_nonzero(np.diag(matrix.loc[common, common].to_numpy(dtype=float)) > cfg.MIN_DEMAND))
+        return count
+
     def set_total(self, total, origin=None, destination=None):
         """Scales the row of an origin (or the column of a destination) so that it sums to ``total``; a row
         summing to 0 gets the total evenly over its pairs (the pair from the node to itself left out)."""

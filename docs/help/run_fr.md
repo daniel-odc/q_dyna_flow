@@ -51,7 +51,8 @@ Les profils de demande ne sont utilisés que par l'affectation dynamique (onglet
   l'affectation statique (total et par sens) et les itinéraires.
 - **Lancer dynamique** : l'affectation statique puis l'affectation dynamique (il n'y a pas de résultats dynamiques
   sans résultats statiques) ; les résultats sont les couches de l'affectation statique, la couche des cellules, la
-  vidéo et les séries temporelles.
+  vidéo et les séries temporelles. Non disponible (grisé) pour un scénario de plus de 1000 paires OD avec une demande
+  (`DYNAMIC_MAX_OD`) : cette limite est provisoire.
 
 Chaque scénario se calcule avec **ses propres paramètres** (ceux enregistrés dans son `scenario.json`), pas avec ceux
 affichés pour le scénario courant. La barre de progression suit les scénarios ; **Annuler** arrête après le scénario

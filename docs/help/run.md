@@ -49,7 +49,8 @@ The demand profiles are used by the dynamic assignment only (*Profiles* and *OD 
   (total and per direction) and the routes.
 - **Run dynamic**: the static assignment then the dynamic assignment (there are no dynamic results without static
   ones); the results are the static assignment layers, the cells layer, which can be animated with the QGIS temporal
-  controller, and the time series.
+  controller, and the time series. Not available (greyed) for a scenario with more than 1000 OD pairs with a demand
+  (`DYNAMIC_MAX_OD`): this limit is temporary.
 
 Each scenario runs with **its own parameters** (those saved in its `scenario.json`), not with the ones shown for
 the current scenario. The progress bar follows the scenarios; **Cancel** stops after the scenario running. The

@@ -140,7 +140,7 @@ class TabResults(TabBase):
         self.pushVideoPrevious.clicked.connect(lambda: self._step_by(-1))
         self.pushVideoNext.clicked.connect(lambda: self._step_by(1))
         self.pushVideoRestart.clicked.connect(self._restart)
-        self.toolVideoClear.clicked.connect(self.time_label.hide)
+        self.toolVideoClear.clicked.connect(self._video_clear)
         self.sliderVideo.valueChanged.connect(self._slider_moved)
         self.tabsDynamic.tabBar().moveTab(1, 0)                  # Animated first
         self.tabsDynamic.setCurrentIndex(0)
@@ -436,8 +436,14 @@ class TabResults(TabBase):
         self.pushVideoPlay.setIcon(QIcon(uicfg.icons['stop' if playing else 'play']))
 
     def shutdown(self):
-        """The plugin is closed: the video stopped, its time label removed from the map canvas"""
+        """The plugin is closed: the video stopped, its time label and stop signs removed from the map canvas"""
         self._video_hide()
+        self.stop_signs.clear()                                 # [stop and go]
+
+    def _video_clear(self):
+        """Clear button: the time label and the stop signs removed from the map"""
+        self.time_label.hide()
+        self.stop_signs.clear()                                 # [stop and go]
 
     def _video_hide(self):
         """Video stopped and its time label hidden (another output is shown)"""

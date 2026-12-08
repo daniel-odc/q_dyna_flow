@@ -45,6 +45,7 @@ class LayerChoice(QtWidgets.QWidget):
         self.radios = {self.PROJECT: self.radioProject, self.COPY: self.radioCopy, self.IMPORT: self.radioImport,
                        self.NEW: self.radioNew}
         self.options = options
+        self._edited = set()                    # name lines the user edited (no longer follow the default name)
         widgets = {self.PROJECT: (self.radioProject, self.comboProject),
                    self.COPY: (self.radioCopy, self.comboCopy, self.labelCopyAs, self.lineCopyName),
                    self.IMPORT: (self.radioImport, self.pushImport, self.lineImportName),
@@ -59,6 +60,8 @@ class LayerChoice(QtWidgets.QWidget):
         self.lineCopyName.textEdited.connect(lambda: self.radioCopy.setChecked(True))
         self.lineImportName.textEdited.connect(lambda: self.radioImport.setChecked(True))
         self.lineNewName.textEdited.connect(lambda: self.radioNew.setChecked(True))
+        for line in (self.lineCopyName, self.lineImportName, self.lineNewName):
+            line.textEdited.connect(lambda _text, line=line: self._edited.add(line))
         self.pushImport.clicked.connect(self._import)
 
     @property
@@ -80,6 +83,7 @@ class LayerChoice(QtWidgets.QWidget):
                 combo.setCurrentText(layer)
         uiu.set_enabled((self.radioProject, self.comboProject, self.radioCopy, self.comboCopy), bool(names),
                         tr('The project has no layer of this kind.'))
+        self._edited.clear()
         for line in (self.lineCopyName, self.lineImportName, self.lineNewName):
             line.clear()
         self.set_stem(stem)
@@ -88,9 +92,12 @@ class LayerChoice(QtWidgets.QWidget):
         self.radios[choice if choice in self.options else self.options[-1]].setChecked(True)
 
     def set_stem(self, stem):
-        """Default name of the new layers (shown until a name is typed)"""
+        """Default name of the new layers: the text of the name boxes (editable) until the user edits one; erased, a box
+        gives the default name"""
         for line in (self.lineCopyName, self.lineImportName, self.lineNewName):
             line.setPlaceholderText(stem)
+            if line not in self._edited:
+                line.setText(stem)
 
     def set_type(self, scenario_type):
         """Scenario type changed: a file matched to the fields of the previous type must be imported again"""

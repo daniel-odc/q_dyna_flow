@@ -49,10 +49,11 @@ nœuds.
 
 ## Grandes matrices
 
-Au-delà de 1000 origines ou 10 000 cellules, une fenêtre de 100 origines x 100 destinations est affichée : saisir
-un id OD (affiché à partir de celui-ci) ou des ids et plages d'ids OD (`12, 20-35`) dans *Origines* et
-*Destinations*, puis *Afficher*. Les totaux sont ceux de toute la matrice ; l'onglet Profils OD affiche les mêmes
-origines et destinations.
+Au-delà de 1000 origines ou 10 000 cellules, une fenêtre des 100 premières origines x 100 premières destinations (par
+id OD croissant) est affichée, aussi juste après l'import d'un fichier de matrice : saisir un id OD (affiché à partir
+de celui-ci) ou des ids et plages d'ids OD (`12, 20-35`) dans *Origines* et *Destinations*, puis *Afficher*. Les
+totaux sont ceux de toute la matrice. L'onglet Profils OD a ses propres champs de recherche *Origines* et
+*Destinations*.
 
 ## Afficher les attributs des nœuds
 

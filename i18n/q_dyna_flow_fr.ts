@@ -9,12 +9,12 @@
         <translation>Un chemin passe deux fois par la même cellule (demi-tour ou boucle).</translation>
     </message>
     <message>
-        <location filename="../engine/demand.py" line="166"/>
+        <location filename="../engine/demand.py" line="177"/>
         <source>Field {field} not found in the OD-node layer.</source>
         <translation>Champ {field} introuvable dans la couche des nœuds OD.</translation>
     </message>
     <message>
-        <location filename="../engine/demand.py" line="198"/>
+        <location filename="../engine/demand.py" line="209"/>
         <source>The profile interval ({interval:.0f} s) is shorter than the time step.</source>
         <translation>L'intervalle des profils ({interval:.0f} s) est plus court que le pas de temps.</translation>
     </message>
@@ -64,7 +64,7 @@
         <translation>Projet {name} : SCR {crs}, repris de ses couches.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="312"/>
+        <location filename="../modules/run/tab.py" line="342"/>
         <source>Scenario {name}: {error}</source>
         <translation>Scénario {name} : {error}</translation>
     </message>
@@ -239,7 +239,7 @@
         <translation>Population initiale</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="248"/>
+        <location filename="../modules/run/tab.py" line="250"/>
         <source>Network not valid: {error}</source>
         <translation>Réseau non valide : {error}</translation>
     </message>
@@ -289,22 +289,22 @@
         <translation>Niveaux de service : les 6 densités maximales de A à F, séparées par des virgules.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="289"/>
+        <location filename="../modules/run/tab.py" line="319"/>
         <source>Running {names}...</source>
         <translation>Calcul de {names}...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="355"/>
+        <location filename="../modules/run/tab.py" line="387"/>
         <source>{name}: failed ({error})</source>
         <translation>{name} : échec ({error})</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="365"/>
+        <location filename="../modules/run/tab.py" line="397"/>
         <source>{name}: static assignment, max {people:,.0f} people on a section</source>
         <translation>{name} : affectation statique, max {people:,.0f} personnes sur un tronçon</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="376"/>
+        <location filename="../modules/run/tab.py" line="408"/>
         <source>Cancelled.</source>
         <translation>Annulé.</translation>
     </message>
@@ -614,17 +614,17 @@
         <translation>{count} entités dans le SCR du projet ({crs}).</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/layer_choice.py" line="114"/>
+        <location filename="../modules/scenario/layer_choice.py" line="121"/>
         <source>File: {file}</source>
         <translation>Fichier : {file}</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/layer_choice.py" line="122"/>
+        <location filename="../modules/scenario/layer_choice.py" line="129"/>
         <source>The project has no layer of this kind: import or create one.</source>
         <translation>Le projet n'a pas de couche de ce genre : en importer ou en créer une.</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/layer_choice.py" line="126"/>
+        <location filename="../modules/scenario/layer_choice.py" line="133"/>
         <source>Select the file to import (&quot;Browse...&quot;).</source>
         <translation>Choisir le fichier à importer (« Parcourir... »).</translation>
     </message>
@@ -866,12 +866,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Calcul des itinéraires...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="322"/>
+        <location filename="../modules/run/tab.py" line="352"/>
         <source>Running {name} ({index}/{count})...</source>
         <translation>Calcul de {name} ({index}/{count})...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="329"/>
+        <location filename="../modules/run/tab.py" line="359"/>
         <source>Stopping after the scenario running...</source>
         <translation>Arrêt après le scénario en cours...</translation>
     </message>
@@ -1321,194 +1321,189 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{what} en double : {ids}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="69"/>
+        <location filename="../modules/demand/matrix_editor.py" line="74"/>
         <source>OD id {id} not found.</source>
         <translation>Id OD {id} introuvable.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="76"/>
+        <location filename="../modules/demand/matrix_editor.py" line="81"/>
         <source>&quot;{text}&quot; is not an OD id or a range of OD ids (e.g. 12, 20-35).</source>
         <translation>« {text} » n'est pas un id OD ni une plage d'ids OD (ex. 12, 20-35).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="81"/>
+        <location filename="../modules/demand/matrix_editor.py" line="86"/>
         <source>No OD id found in {text}.</source>
         <translation>Aucun id OD trouvé dans {text}.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="169"/>
+        <location filename="../modules/demand/matrix_editor.py" line="174"/>
         <source>Warnings on the OD nodes ({count})</source>
         <translation>Avertissements sur les nœuds OD ({count})</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="236"/>
+        <location filename="../modules/demand/matrix_editor.py" line="241"/>
         <source>Total</source>
         <translation>Total</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="237"/>
+        <location filename="../modules/demand/matrix_editor.py" line="242"/>
         <source>Total attracted by each destination</source>
         <translation>Total attiré par chaque destination</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="238"/>
+        <location filename="../modules/demand/matrix_editor.py" line="243"/>
         <source>Total emitted by each origin</source>
         <translation>Total émis par chaque origine</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="258"/>
+        <location filename="../modules/demand/matrix_editor.py" line="263"/>
         <source>Total of the matrix</source>
         <translation>Total de la matrice</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="273"/>
+        <location filename="../modules/demand/matrix_editor.py" line="278"/>
         <source>Total decreased</source>
         <translation>Total diminué</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="273"/>
+        <location filename="../modules/demand/matrix_editor.py" line="278"/>
         <source>Total increased</source>
         <translation>Total augmenté</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="273"/>
+        <location filename="../modules/demand/matrix_editor.py" line="278"/>
         <source>Edit the total to scale the cells of the row or column</source>
         <translation>Modifier le total pour mettre à l’échelle les cellules de la ligne ou de la colonne</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="284"/>
+        <location filename="../modules/demand/matrix_editor.py" line="289"/>
         <source>Total emitted: {total} {unit}</source>
         <translation>Total émis : {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="287"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="132"/>
         <source>Large matrix ({origins} origins x {destinations} destinations): {rows} origins and {columns} destinations shown.</source>
         <translation>Grande matrice ({origins} origines x {destinations} destinations) : {rows} origines et {columns} destinations affichées.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="306"/>
+        <location filename="../modules/demand/matrix_editor.py" line="311"/>
         <source>&quot;{text}&quot; is not a positive number.</source>
         <translation>« {text} » n'est pas un nombre positif.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="338"/>
+        <location filename="../modules/demand/matrix_editor.py" line="343"/>
         <source>Zoom to centroid</source>
         <translation>Zoomer sur le centroïde</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="341"/>
+        <location filename="../modules/demand/matrix_editor.py" line="346"/>
         <source>Add row</source>
         <translation>Ajouter une ligne</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="343"/>
+        <location filename="../modules/demand/matrix_editor.py" line="348"/>
         <source>Add column</source>
         <translation>Ajouter une colonne</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="345"/>
+        <location filename="../modules/demand/matrix_editor.py" line="350"/>
         <source>Delete row {id}</source>
         <translation>Supprimer la ligne {id}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="345"/>
+        <location filename="../modules/demand/matrix_editor.py" line="350"/>
         <source>Delete column {id}</source>
         <translation>Supprimer la colonne {id}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="360"/>
+        <location filename="../modules/demand/matrix_editor.py" line="365"/>
         <source>OD id of the new origin (row):</source>
         <translation>Id OD de la nouvelle origine (ligne) :</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="360"/>
+        <location filename="../modules/demand/matrix_editor.py" line="365"/>
         <source>OD id of the new destination (column):</source>
         <translation>Id OD de la nouvelle destination (colonne) :</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="366"/>
+        <location filename="../modules/demand/matrix_editor.py" line="371"/>
         <source>OD id {id} is already in the matrix.</source>
         <translation>L'id OD {id} est déjà dans la matrice.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="373"/>
+        <location filename="../modules/demand/matrix_editor.py" line="378"/>
         <source>Row {id} added.</source>
         <translation>Ligne {id} ajoutée.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="373"/>
+        <location filename="../modules/demand/matrix_editor.py" line="378"/>
         <source>Column {id} added.</source>
         <translation>Colonne {id} ajoutée.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="378"/>
+        <location filename="../modules/demand/matrix_editor.py" line="383"/>
         <source>Delete the row of origin {id} (total {total})?</source>
         <translation>Supprimer la ligne de l'origine {id} (total {total}) ?</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="378"/>
+        <location filename="../modules/demand/matrix_editor.py" line="383"/>
         <source>Delete the column of destination {id} (total {total})?</source>
         <translation>Supprimer la colonne de la destination {id} (total {total}) ?</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="390"/>
+        <location filename="../modules/demand/matrix_editor.py" line="395"/>
         <source>Row {id} deleted.</source>
         <translation>Ligne {id} supprimée.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="390"/>
+        <location filename="../modules/demand/matrix_editor.py" line="395"/>
         <source>Column {id} deleted.</source>
         <translation>Colonne {id} supprimée.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="446"/>
+        <location filename="../modules/demand/matrix_editor.py" line="451"/>
         <source>Import matrix file</source>
         <translation>Importer un fichier de matrice</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="458"/>
+        <location filename="../modules/demand/matrix_editor.py" line="463"/>
         <source>Replace the current matrix ({origins} origins x {destinations} destinations)?</source>
         <translation>Remplacer la matrice actuelle ({origins} origines x {destinations} destinations) ?</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="463"/>
+        <location filename="../modules/demand/matrix_editor.py" line="468"/>
         <source>Importing the matrix...</source>
         <translation>Import de la matrice...</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="467"/>
+        <location filename="../modules/demand/matrix_editor.py" line="472"/>
         <source>Matrix not imported: {error}</source>
         <translation>Matrice non importée : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="473"/>
+        <location filename="../modules/demand/matrix_editor.py" line="478"/>
         <source>{origins} origins x {destinations} destinations imported.</source>
         <translation>{origins} origines x {destinations} destinations importées.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="247"/>
+        <location filename="../modules/demand/tab.py" line="246"/>
         <source>Layer {layer} not read for the demand checks: {error}</source>
         <translation>Couche {layer} non lue pour les vérifications de la demande : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="260"/>
+        <location filename="../modules/demand/tab.py" line="259"/>
         <source>The OD-node layer of the scenario is not defined or cannot be read: origins and destinations not checked.</source>
         <translation>La couche des nœuds OD du scénario n'est pas définie ou ne peut pas être lue : origines et destinations non vérifiées.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="314"/>
+        <location filename="../modules/demand/tab.py" line="313"/>
         <source>The OD-node layer of the scenario is not found.</source>
         <translation>La couche des nœuds OD du scénario est introuvable.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="280"/>
+        <location filename="../modules/demand/tab.py" line="279"/>
         <source>OD node {id} not found in {layer}.</source>
         <translation>Nœud OD {id} introuvable dans {layer}.</translation>
-    </message>
-    <message>
-        <location filename="../modules/demand/tab.py" line="464"/>
-        <source>Large matrix: OD profiles of the origins and destinations shown in the OD matrix tab.</source>
-        <translation>Grande matrice : profils OD des origines et destinations affichées dans l'onglet Matrice OD.</translation>
     </message>
     <message>
         <location filename="../modules/demand/matrix_editor.py" line="39"/>
@@ -1536,12 +1531,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucune aide trouvée pour « {topic} » (docs/help/{topic}.md).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="133"/>
+        <location filename="../modules/demand/matrix_editor.py" line="138"/>
         <source>OD matrix</source>
         <translation>Matrice OD</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="450"/>
+        <location filename="../modules/demand/matrix_editor.py" line="455"/>
         <source>Reading the file...</source>
         <translation>Lecture du fichier...</translation>
     </message>
@@ -1551,7 +1546,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} cellules copiées.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="529"/>
+        <location filename="../modules/demand/matrix_editor.py" line="534"/>
         <source>Not pasted: &quot;{text}&quot; is not a positive number.</source>
         <translation>Non collé : « {text} » n'est pas un nombre positif.</translation>
     </message>
@@ -1571,17 +1566,17 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Choisir 3 champs différents.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="206"/>
+        <location filename="../modules/demand/tab.py" line="205"/>
         <source>The OD-node layer of the scenario is not defined or cannot be read (Scenario tab).</source>
         <translation>La couche des nœuds OD du scénario n'est pas définie ou ne peut pas être lue (onglet Scénario).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="217"/>
+        <location filename="../modules/demand/tab.py" line="216"/>
         <source>The OD-node layer has no OD node.</source>
         <translation>La couche des nœuds OD n'a aucun nœud OD.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="224"/>
+        <location filename="../modules/demand/tab.py" line="223"/>
         <source>Matrix of {count} OD nodes created.</source>
         <translation>Matrice de {count} nœuds OD créée.</translation>
     </message>
@@ -1641,12 +1636,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} intervalles : {most} au plus (pas de temps plus long ou durée plus courte).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="415"/>
+        <location filename="../modules/demand/matrix_editor.py" line="420"/>
         <source>Restore the matrix saved before the last change ({count} previous versions kept, {most} at most, during the session)</source>
         <translation>Restaurer la matrice enregistrée avant la dernière modification ({count} versions précédentes conservées, {most} au plus, pendant la session)</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="432"/>
+        <location filename="../modules/demand/matrix_editor.py" line="437"/>
         <source>Previous matrix restored ({origins} origins x {destinations} destinations).</source>
         <translation>Matrice précédente restaurée ({origins} origines x {destinations} destinations).</translation>
     </message>
@@ -1661,37 +1656,37 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Premières lignes du fichier :</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="85"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="57"/>
         <source>Profile followed by each OD pair (origins in rows, destinations in columns).</source>
         <translation>Profil suivi par chaque paire OD (origines en lignes, destinations en colonnes).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="64"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="70"/>
         <source>OD profiles</source>
         <translation>Profils OD</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="115"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="164"/>
         <source>Profile {id} is not defined (Profiles tab).</source>
         <translation>Le profil {id} n'est pas défini (onglet Profils).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="134"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="183"/>
         <source>&quot;{text}&quot; is not a profile id (0, 1, 2...).</source>
         <translation>« {text} » n'est pas un id de profil (0, 1, 2...).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="177"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="226"/>
         <source>Not pasted: &quot;{text}&quot; is not a profile id (0, 1, 2...).</source>
         <translation>Non collé : « {text} » n'est pas un id de profil (0, 1, 2...).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="249"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="298"/>
         <source>Restore the OD profiles saved before the last change ({count} previous versions kept, {most} at most, during the session)</source>
         <translation>Restaurer les profils OD enregistrés avant la dernière modification ({count} versions précédentes conservées, {most} au plus, pendant la session)</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="261"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="310"/>
         <source>Previous OD profiles restored.</source>
         <translation>Profils OD précédents restaurés.</translation>
     </message>
@@ -1726,7 +1721,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Départs sur</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="198"/>
+        <location filename="../modules/run/tab.py" line="200"/>
         <source>Sum</source>
         <translation>Somme</translation>
     </message>
@@ -1841,27 +1836,27 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Profil {id} supprimé.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="139"/>
+        <location filename="../modules/demand/tab.py" line="138"/>
         <source>Field {field} (OD ids) not found in {layer}.</source>
         <translation>Champ {field} (ids OD) introuvable dans {layer}.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="146"/>
+        <location filename="../modules/demand/tab.py" line="145"/>
         <source>The matrix has no volume: no OD node shown.</source>
         <translation>La matrice n'a aucun volume : aucun nœud OD affiché.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="147"/>
+        <location filename="../modules/demand/tab.py" line="146"/>
         <source>No OD id of {layer} is in the matrix: no OD node shown.</source>
         <translation>Aucun id OD de {layer} n'est dans la matrice : aucun nœud OD affiché.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="149"/>
+        <location filename="../modules/demand/tab.py" line="148"/>
         <source>The OD nodes of the matrix have no volume: none shown.</source>
         <translation>Les nœuds OD de la matrice n'ont aucun volume : aucun affiché.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="599"/>
+        <location filename="../modules/results/tab.py" line="605"/>
         <source>Static clearance time</source>
         <translation>Temps d'évacuation statique</translation>
     </message>
@@ -1991,37 +1986,37 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couples OD des personnes bloquées : {pairs}.</translation>
     </message>
     <message>
-        <location filename="../modules/scenario/layer_choice.py" line="81"/>
+        <location filename="../modules/scenario/layer_choice.py" line="84"/>
         <source>The project has no layer of this kind.</source>
         <translation>Le projet n'a aucune couche de ce type.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="210"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="259"/>
         <source>Apply profile to all destinations...</source>
         <translation>Appliquer le profil à toutes les destinations...</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="210"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="259"/>
         <source>Apply profile to all origins...</source>
         <translation>Appliquer le profil à toutes les origines...</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="218"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="267"/>
         <source>Profile for all the destinations of origin {id}:</source>
         <translation>Profil de toutes les destinations de l'origine {id} :</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="219"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="268"/>
         <source>Profile for all the origins of destination {id}:</source>
         <translation>Profil de toutes les origines de la destination {id} :</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="220"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="269"/>
         <source>Apply profile</source>
         <translation>Appliquer le profil</translation>
     </message>
     <message>
-        <location filename="../modules/demand/od_profiles_editor.py" line="230"/>
+        <location filename="../modules/demand/od_profiles_editor.py" line="279"/>
         <source>Profile {profile} applied to {count} OD pairs.</source>
         <translation>Profil {profile} appliqué à {count} couples OD.</translation>
     </message>
@@ -2106,7 +2101,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Une copie a le type du scénario dont elle est copiée.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="306"/>
+        <location filename="../modules/run/tab.py" line="336"/>
         <source>Scenario {name}: the input files changed, read again.</source>
         <translation>Scénario {name} : les fichiers d'entrée ont changé, relus.</translation>
     </message>
@@ -2116,117 +2111,117 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Algorithme de choix d'itinéraire : {algorithm} (paramètres dans l'onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="68"/>
+        <location filename="../modules/run/tab.py" line="69"/>
         <source>Not implemented yet</source>
         <translation>Pas encore implémenté</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="90"/>
+        <location filename="../modules/run/tab.py" line="91"/>
         <source>Run</source>
         <translation>Calcul</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="91"/>
+        <location filename="../modules/run/tab.py" line="92"/>
         <source>Route choice</source>
         <translation>Choix d'itinéraire</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="93"/>
+        <location filename="../modules/run/tab.py" line="94"/>
         <source>Split of the demand between the paths</source>
         <translation>Répartition de la demande entre les chemins</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="95"/>
+        <location filename="../modules/run/tab.py" line="96"/>
         <source>Simulation time step and max time</source>
         <translation>Pas de temps et durée max de la simulation</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="150"/>
+        <location filename="../modules/run/tab.py" line="152"/>
         <source>&quot;{text}&quot; is not a positive percentage.</source>
         <translation>« {text} » n'est pas un pourcentage positif.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="161"/>
+        <location filename="../modules/run/tab.py" line="163"/>
         <source>The shares are all 0: nothing to scale.</source>
         <translation>Les parts sont toutes nulles : rien à mettre à l'échelle.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="167"/>
+        <location filename="../modules/run/tab.py" line="169"/>
         <source>The shares of the demand on the paths set to 100 % (from {total} %).</source>
         <translation>Les parts de la demande sur les chemins ont été ramenées à 100 % (au lieu de {total} %).</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="175"/>
+        <location filename="../modules/run/tab.py" line="177"/>
         <source>Scenario {name}: the shares of the demand on the paths must sum to 100 % (now {total} %).</source>
         <translation>Scénario {name} : les parts de la demande sur les chemins doivent totaliser 100 % (actuellement {total} %).</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="198"/>
+        <location filename="../modules/run/tab.py" line="200"/>
         <source>Path {number}</source>
         <translation>Chemin {number}</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="204"/>
+        <location filename="../modules/run/tab.py" line="206"/>
         <source>Sum of the shares: 100 % expected</source>
         <translation>Somme des parts : 100 % attendu</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="270"/>
+        <location filename="../modules/run/tab.py" line="296"/>
         <source>Tick the scenarios to run in the scenario list.</source>
         <translation>Cocher les scénarios à calculer dans la liste des scénarios.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="280"/>
+        <location filename="../modules/run/tab.py" line="310"/>
         <source>Inputs and layers read: {seconds:.2f} s</source>
         <translation>Entrées et couches lues : {seconds:.2f} s</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="300"/>
+        <location filename="../modules/run/tab.py" line="330"/>
         <source>Reading the inputs...</source>
         <translation>Lecture des entrées...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="309"/>
+        <location filename="../modules/run/tab.py" line="339"/>
         <source>Scenario {name}: the layers changed, network built again.</source>
         <translation>Scénario {name} : les couches ont changé, réseau reconstruit.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="309"/>
+        <location filename="../modules/run/tab.py" line="339"/>
         <source>Scenario {name}: network built from the layers.</source>
         <translation>Scénario {name} : réseau construit à partir des couches.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="340"/>
+        <location filename="../modules/run/tab.py" line="372"/>
         <source>Scenarios are running: wait for the end or cancel.</source>
         <translation>Des scénarios sont en cours de calcul : attendre la fin ou annuler.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="335"/>
+        <location filename="../modules/run/tab.py" line="367"/>
         <source>No scenario is running.</source>
         <translation>Aucun scénario en cours de calcul.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="359"/>
+        <location filename="../modules/run/tab.py" line="391"/>
         <source>The last run failed, the results are those of a previous run: {error}</source>
         <translation>Le dernier calcul a échoué, les résultats sont ceux d'un calcul précédent : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="368"/>
+        <location filename="../modules/run/tab.py" line="400"/>
         <source>{name}: execution times (total {total:.1f} s)</source>
         <translation>{name} : temps d'exécution (total {total:.1f} s)</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="385"/>
+        <location filename="../modules/run/tab.py" line="417"/>
         <source>Done, with warnings:</source>
         <translation>Terminé, avec des avertissements :</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="387"/>
+        <location filename="../modules/run/tab.py" line="419"/>
         <source>All good, go to the Results tab.</source>
         <translation>Tout va bien, passer à l'onglet Résultats.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="396"/>
+        <location filename="../modules/run/tab.py" line="428"/>
         <source>Writing the results of {name} ({index}/{count})...</source>
         <translation>Écriture des résultats de {name} ({index}/{count})...</translation>
     </message>
@@ -2306,67 +2301,67 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucun résultat dynamique à lire : lancer d'abord l'affectation dynamique.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="510"/>
+        <location filename="../modules/results/tab.py" line="516"/>
         <source>no unit</source>
         <translation>sans unité</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="517"/>
+        <location filename="../modules/results/tab.py" line="523"/>
         <source>Run the dynamic assignment to plot its outputs.</source>
         <translation>Lancer l'affectation dynamique pour tracer ses sorties.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="521"/>
+        <location filename="../modules/results/tab.py" line="527"/>
         <source>Tick an output.</source>
         <translation>Cocher une sortie.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="523"/>
+        <location filename="../modules/results/tab.py" line="529"/>
         <source>Select cells on the map (show an output of the Aggregated tab or the video).</source>
         <translation>Sélectionner des cellules sur la carte (afficher une sortie de l'onglet Agrégé ou la vidéo).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="541"/>
+        <location filename="../modules/results/tab.py" line="547"/>
         <source>The result layer of the scenario is not found: run the scenario.</source>
         <translation>La couche de résultats du scénario est introuvable : lancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="553"/>
+        <location filename="../modules/results/tab.py" line="559"/>
         <source>Layer {layer} shown.</source>
         <translation>Couche {layer} affichée.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="598"/>
+        <location filename="../modules/results/tab.py" line="604"/>
         <source>Static assignment</source>
         <translation>Affectation statique</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="598"/>
+        <location filename="../modules/results/tab.py" line="604"/>
         <source>Static per direction</source>
         <translation>Statique par sens</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="602"/>
+        <location filename="../modules/results/tab.py" line="608"/>
         <source>Peak time density</source>
         <translation>Densité au pic</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="603"/>
+        <location filename="../modules/results/tab.py" line="609"/>
         <source>Max throughput</source>
         <translation>Débit max</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="625"/>
+        <location filename="../modules/results/tab.py" line="631"/>
         <source>Routes not read: {error}</source>
         <translation>Itinéraires non lus : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="645"/>
+        <location filename="../modules/results/tab.py" line="651"/>
         <source>No route from {origin} to {destination}.</source>
         <translation>Aucun itinéraire de {origin} à {destination}.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="650"/>
+        <location filename="../modules/results/tab.py" line="656"/>
         <source>The routes layer of the scenario is not found: run the scenario.</source>
         <translation>La couche des itinéraires du scénario est introuvable : lancer le scénario.</translation>
     </message>
@@ -2376,42 +2371,42 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couple OD {index} sur {count} : {people:,.0f} {unit}, {paths} chemin(s)</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="690"/>
+        <location filename="../modules/results/tab.py" line="696"/>
         <source>The inputs changed after this run: the results may be out of date, run the scenario again.</source>
         <translation>Les entrées ont changé après ce calcul : les résultats peuvent être périmés, relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="697"/>
+        <location filename="../modules/results/tab.py" line="703"/>
         <source>The static layers were not written by the last run: run the scenario again.</source>
         <translation>Les couches statiques n'ont pas été écrites par le dernier calcul : relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="710"/>
+        <location filename="../modules/results/tab.py" line="716"/>
         <source>No static results: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="711"/>
+        <location filename="../modules/results/tab.py" line="717"/>
         <source>No dynamic results: run the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat dynamique : lancer l'affectation dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="713"/>
+        <location filename="../modules/results/tab.py" line="719"/>
         <source>No static layers: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucune couche statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="715"/>
+        <location filename="../modules/results/tab.py" line="721"/>
         <source>No routes: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucun itinéraire : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="724"/>
+        <location filename="../modules/results/tab.py" line="730"/>
         <source>Scenario {name}: no results, run it first (Run tab).</source>
         <translation>Scénario {name} : aucun résultat, le lancer d'abord (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="726"/>
+        <location filename="../modules/results/tab.py" line="732"/>
         <source>Results of scenario {name}:</source>
         <translation>Résultats du scénario {name} :</translation>
     </message>
@@ -2921,7 +2916,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucun identifiant stop and go dans le réseau : affectez-le aux liens sélectionnés (haut de l'onglet).</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/animation.py" line="83"/>
+        <location filename="../modules/stop_and_go/animation.py" line="91"/>
         <source>Stop</source>
         <translation>Arrêt</translation>
     </message>
@@ -2966,7 +2961,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Motif : passage / arrêt / passage</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="187"/>
+        <location filename="../modules/demand/tab.py" line="186"/>
         <source>The profiles of the forced routes follow the OD profiles.</source>
         <translation>Les profils des itinéraires imposés suivent les profils OD.</translation>
     </message>
@@ -2986,12 +2981,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{layer} ne peut pas être modifiée.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="375"/>
+        <location filename="../modules/demand/tab.py" line="374"/>
         <source>The node could not be added.</source>
         <translation>Le nœud n'a pas pu être ajouté.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="384"/>
+        <location filename="../modules/demand/tab.py" line="383"/>
         <source>Node added ({count} not saved yet).</source>
         <translation>Nœud ajouté ({count} non enregistré(s)).</translation>
     </message>
@@ -3001,17 +2996,17 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucune édition en cours.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="403"/>
+        <location filename="../modules/demand/tab.py" line="402"/>
         <source>Saving the OD nodes...</source>
         <translation>Enregistrement des nœuds OD...</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="415"/>
+        <location filename="../modules/demand/tab.py" line="414"/>
         <source>{count} nodes added.</source>
         <translation>{count} nœuds ajoutés.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="445"/>
+        <location filename="../modules/demand/tab.py" line="444"/>
         <source>⚠ {count} OD node(s) not connected to a connector section of the network: {ids}</source>
         <translation>⚠ {count} nœud(s) OD non connecté(s) à un tronçon connecteur du réseau : {ids}</translation>
     </message>
@@ -3051,7 +3046,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Abandonner les {count} changement(s) non enregistré(s) ?</translation>
     </message>
     <message>
-        <location filename="../modules/demand/tab.py" line="361"/>
+        <location filename="../modules/demand/tab.py" line="360"/>
         <source>Left click on the map to add a node.</source>
         <translation>Clic gauche sur la carte pour ajouter un nœud.</translation>
     </message>
@@ -3331,12 +3326,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>(au-dessus du budget de {budget:,.0f} cellules x pas : le réseau est grand pour ses tronçons courts)</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="422"/>
+        <location filename="../modules/run/tab.py" line="454"/>
         <source>automatic</source>
         <translation>automatique</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="423"/>
+        <location filename="../modules/run/tab.py" line="455"/>
         <source>{name}: route choice {algorithm}, time step {step}, max simulation time {time}</source>
         <translation>{name} : choix d'itinéraire {algorithm}, pas de temps {step}, temps de simulation max {time}</translation>
     </message>
@@ -3359,6 +3354,16 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../q_dyna_flow_code.py" line="126"/>
         <source>Matrix settings...</source>
         <translation>Paramètres des matrices...</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/tab.py" line="269"/>
+        <source>The dynamic assignment is not available for more than {limit} OD pairs yet: {scenarios}.</source>
+        <translation>L'affectation dynamique n'est pas encore disponible au-delà de {limit} paires OD : {scenarios}.</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/tab.py" line="269"/>
+        <source>{name} ({count} OD pairs)</source>
+        <translation>{name} ({count} paires OD)</translation>
     </message>
 </context>
 <context>
@@ -3615,6 +3620,36 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../modules/demand/od_profiles_editor.ui" line="64"/>
         <source>Help on the OD profiles</source>
         <translation>Aide sur les profils OD</translation>
+    </message>
+    <message>
+        <location filename="../modules/demand/od_profiles_editor.ui" line="98"/>
+        <source>Origins:</source>
+        <translation>Origines :</translation>
+    </message>
+    <message>
+        <location filename="../modules/demand/od_profiles_editor.ui" line="105"/>
+        <source>An OD id (rows shown from it), or OD ids and ranges: 12, 20-35</source>
+        <translation>Un id OD (lignes affichées à partir de celui-ci), ou des ids et plages d'ids OD : 12, 20-35</translation>
+    </message>
+    <message>
+        <location filename="../modules/demand/od_profiles_editor.ui" line="115"/>
+        <source>Destinations:</source>
+        <translation>Destinations :</translation>
+    </message>
+    <message>
+        <location filename="../modules/demand/od_profiles_editor.ui" line="122"/>
+        <source>An OD id (columns shown from it), or OD ids and ranges: 12, 20-35</source>
+        <translation>Un id OD (colonnes affichées à partir de celui-ci), ou des ids et plages d'ids OD : 12, 20-35</translation>
+    </message>
+    <message>
+        <location filename="../modules/demand/od_profiles_editor.ui" line="132"/>
+        <source>Show</source>
+        <translation>Afficher</translation>
+    </message>
+    <message>
+        <location filename="../modules/demand/od_profiles_editor.ui" line="135"/>
+        <source>Show the origins and destinations searched (empty: from the first ones)</source>
+        <translation>Afficher les origines et destinations recherchées (vide : à partir des premières)</translation>
     </message>
 </context>
 <context>

@@ -238,9 +238,9 @@ results.
      * Right click on an OD id: *Zoom to centroid* (the map centred on the OD node), *Add row* / *Add
        column* (a new OD id, of zeros) and *Delete row* / *Delete column* (once confirmed).
      * A large matrix (more than `MATRIX_MAX_ROWS` origins or `MATRIX_MAX_CELLS` cells) is shown as a
-       window of `MATRIX_SUBSET` origins and destinations: type an OD id (shown from it) or ids and ranges
-       (`12, 20-35`) in *Origins* and *Destinations*, then *Show*. The totals are those of the whole matrix,
-       and the OD profiles tab shows the same origins and destinations.
+       window of `MATRIX_SUBSET` origins and destinations, the first ones in ascending order of OD id (also right after
+       an import): type an OD id (shown from it) or ids and ranges (`12, 20-35`) in *Origins* and *Destinations*,
+       then *Show*. The totals are those of the whole matrix. The OD profiles tab has its own search boxes.
    * **Profiles** (dynamic assignment only: ignore them for static assignments): how the demand of an OD pair
      is spread over time. Help: `docs/help/profiles.md`.
      * *Departures* or *Arrivals*: profiles of the departures, or of the arrivals at the destinations (each

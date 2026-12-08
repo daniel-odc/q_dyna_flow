@@ -71,6 +71,75 @@
     </layout>
    </item>
    <item>
+    <widget class="QFrame" name="frameSubset">
+     <layout class="QGridLayout" name="layoutSubset">
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item row="0" column="0" colspan="5">
+       <widget class="QLabel" name="labelSubset">
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="labelOrigins">
+        <property name="text">
+         <string>Origins:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QLineEdit" name="lineOrigins">
+        <property name="toolTip">
+         <string>An OD id (rows shown from it), or OD ids and ranges: 12, 20-35</string>
+        </property>
+        <property name="clearButtonEnabled">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="2">
+       <widget class="QLabel" name="labelDestinations">
+        <property name="text">
+         <string>Destinations:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="3">
+       <widget class="QLineEdit" name="lineDestinations">
+        <property name="toolTip">
+         <string>An OD id (columns shown from it), or OD ids and ranges: 12, 20-35</string>
+        </property>
+        <property name="clearButtonEnabled">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="4">
+       <widget class="QPushButton" name="pushShow">
+        <property name="text">
+         <string>Show</string>
+        </property>
+        <property name="toolTip">
+         <string>Show the origins and destinations searched (empty: from the first ones)</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <widget class="QTableWidget" name="tableOdProfiles">
      <property name="selectionMode">
       <enum>QAbstractItemView::ContiguousSelection</enum>

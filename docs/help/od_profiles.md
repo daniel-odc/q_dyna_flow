@@ -27,7 +27,8 @@ The table always has the shape of the OD matrix: rows and columns are added or r
 - **Restore previous OD profiles**: the OD profiles as saved before the last change, one change back per click
   (the last 10 changes of the session).
 
-For a large matrix, the table shows the origins and destinations shown in the *OD matrix* tab.
+For a large matrix, the table shows a window of the first 100 origins x 100 destinations (ascending OD ids); the
+*Origins* and *Destinations* search boxes work as in the *OD matrix* tab (an OD id, or ids and ranges, then *Show*).
 
 The profile of the forced routes (Routes tab) of an OD pair follows its OD profile: changing the OD profile of a pair
 changes the profile of its forced routes.

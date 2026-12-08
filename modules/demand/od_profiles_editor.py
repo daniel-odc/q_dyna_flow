@@ -19,6 +19,7 @@ from qgis.PyQt.QtGui import QIcon, QKeySequence
 
 from ...engine import config as cfg
 from ...help_dialog import HelpDialog
+from .matrix_editor import choose_ids, default_window, is_large
 from .profiles_editor import profile_warnings
 from ...translation import tr
 from ... import ui_utils as uiu
@@ -32,7 +33,8 @@ class OdProfilesEditor(QtWidgets.QWidget):
     Profile (row of the profiles table) followed by each OD pair: origins in rows, destinations in columns, the shape
     of the OD matrix (no row or column added or removed here). Cells edited, copied (Ctrl+C), pasted (Ctrl+V) or
     set to 0 (Delete); the last changes can be undone (Restore previous OD profiles). A profile not defined is shown
-    in red. Emits `changed` after a change.
+    in red. A large matrix is shown as a subset chosen with the Origins / Destinations search boxes (the first 100 ids by
+    default, as in the OD matrix tab). Emits `changed` after a change.
     """
     changed = pyqtSignal()
 
@@ -44,6 +46,7 @@ class OdProfilesEditor(QtWidgets.QWidget):
         # # Attributes:
         self.demand = None
         self.rows, self.columns = [], []        # OD ids shown (all, or the subset of a large matrix)
+        self.frameSubset.hide()
         self.history = []                       # previous OD profiles, last one last
         self._filling = False
 
@@ -61,6 +64,9 @@ class OdProfilesEditor(QtWidgets.QWidget):
 
         # # Connect to actions:
         self.pushRestore.clicked.connect(self.restore)
+        self.pushShow.clicked.connect(self._show_subset)
+        for line in (self.lineOrigins, self.lineDestinations):
+            line.returnPressed.connect(self._show_subset)
         self.toolHelp.clicked.connect(lambda: HelpDialog.show_topic(self, 'od_profiles', tr('OD profiles')))
         self.table.itemChanged.connect(self._item_changed)
         self.table.verticalHeader().customContextMenuRequested.connect(lambda position: self._header_menu(True, position))
@@ -68,23 +74,65 @@ class OdProfilesEditor(QtWidgets.QWidget):
             lambda position: self._header_menu(False, position))
 
     # # Demand -> table ---------------------------------------------------------------------------------
-    def set_demand(self, demand, subset=None, note=''):
+    def set_demand(self, demand, reset=False):
         """
         Shows the OD profiles of a Demand (None: empty)
-        :param subset: (origins, destinations) shown (large matrix), None: all
-        :param note: text added to the title
+        :param reset: another matrix (scenario): the subset is chosen again (the first ids)
         """
         self.demand = demand
-        ids = demand.profile_ids if demand is not None else None
-        if ids is None:
-            self.rows, self.columns = [], []
-        elif subset is not None:
-            self.rows, self.columns = list(subset[0]), list(subset[1])
-        else:
-            self.rows, self.columns = list(ids.index), list(ids.columns)
-        self.labelTitle.setText(tr('Profile followed by each OD pair (origins in rows, destinations in columns).') +
-                                (f' {note}' if note else ''))
+        if reset:
+            self.lineOrigins.clear()
+            self.lineDestinations.clear()
+        self._choose_shown(reset)
         self._fill()
+
+    @property
+    def _ids(self):
+        return self.demand.profile_ids if self.demand is not None else None
+
+    def _choose_shown(self, reset=False):
+        """OD ids shown: all, or a subset of a large matrix (the current one kept if still valid)"""
+        ids = self._ids
+        if ids is None or ids.empty:
+            self.rows, self.columns = [], []
+            self.frameSubset.hide()
+            return
+        large = is_large(ids)
+        self.frameSubset.setVisible(large)
+        if not large:
+            self.rows, self.columns = list(ids.index), list(ids.columns)
+            return
+        rows, columns = cfg.MATRIX_SUBSET
+        kept_rows = [i for i in self.rows if i in ids.index] if not reset else []
+        kept_columns = [i for i in self.columns if i in ids.columns] if not reset else []
+        self.rows = kept_rows or default_window(ids.index, rows)
+        self.columns = kept_columns or default_window(ids.columns, columns)
+        for line, values in ((self.lineOrigins, ids.index), (self.lineDestinations, ids.columns)):
+            completer = QtWidgets.QCompleter([str(i) for i in values], line)
+            completer.setFilterMode(Qt.MatchStartsWith)
+            line.setCompleter(completer)
+
+    def _show_subset(self):
+        """Origins and destinations searched shown"""
+        ids = self._ids
+        if ids is None or ids.empty:
+            return
+        rows, columns = cfg.MATRIX_SUBSET
+        try:
+            self.rows = choose_ids(ids.index, self.lineOrigins.text(), rows)
+            self.columns = choose_ids(ids.columns, self.lineDestinations.text(), columns)
+        except ValueError as error:
+            uiu.report(str(error), 'error')
+            return
+        self._fill()
+
+    def _show_info(self):
+        ids = self._ids
+        if ids is not None and not ids.empty and is_large(ids):
+            self.labelSubset.setText(tr('Large matrix ({origins} origins x {destinations} destinations): '
+                                        '{rows} origins and {columns} destinations shown.').format(
+                origins=len(ids.index), destinations=len(ids.columns), rows=len(self.rows),
+                columns=len(self.columns)))
 
     def _fill(self):
         self._filling = True
@@ -101,6 +149,7 @@ class OdProfilesEditor(QtWidgets.QWidget):
                     self.table.setItem(i, j, self._item(int(values[i, j]), count))
         self.table.resizeColumnsToContents()
         self._filling = False
+        self._show_info()
         self.update_warnings()
 
     def update_warnings(self):

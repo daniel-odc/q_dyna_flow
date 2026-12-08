@@ -411,6 +411,7 @@ FRUIN_LOS = (0.31, 0.43, 0.72, 1.08, 2.17, 4.0)  # upper densities (ppl/m2) of l
 CARS_LOS = (7.0, 11.0, 16.0, 22.0, 28.0, 143.0)  # veh/km/lane, A to E as in the HCM (motorways), F up to jam
 LOS_LABELS = 'ABCDEFQ'  # Q = beyond F
 MIN_DEMAND = 1e-5  # OD demand below this is ignored
+DYNAMIC_MAX_OD = 1000  # the dynamic assignment is not available above this number of OD pairs (with a demand)
 FULL_SHARE = 0.9  # share of its max population above which a cell is full (blocked network: gridlock of cars)
 EMPTY = 1e-3  # people under which a cell or the network is empty
 OCCUPIED = 0.1  # people above which a cell counts as occupied / queuing in indicators

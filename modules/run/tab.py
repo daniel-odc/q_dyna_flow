@@ -50,6 +50,7 @@ class TabRun(TabBase):
 
         # # Attributes:
         self.task = None
+        self._running = False
         self._filling = False
 
         # # UI widgets:
@@ -95,6 +96,7 @@ class TabRun(TabBase):
         self.toolHelpDynamic.clicked.connect(lambda: HelpDialog.show_topic(self, 'run_dynamic_time',
                                                                            tr('Simulation time step and max time')))
         self.checkMultiple.toggled.connect(self._multiple_toggled)
+        self._parent.scenario_list.listScenarios.itemChanged.connect(self._update_dynamic_button)
         self.pushRunStatic.clicked.connect(lambda: self._run(dynamic=False))
         self.pushRunDynamic.clicked.connect(lambda: self._run(dynamic=True))
         self.pushCancel.clicked.connect(self._cancel)
@@ -253,6 +255,30 @@ class TabRun(TabBase):
     def _multiple_toggled(self, multiple):
         """Several scenarios: the scenario list gets a tick box per scenario"""
         self._parent.scenario_list.set_multiple(multiple)
+        self._update_dynamic_button()
+
+    def _too_large(self, names):
+        """[(scenario, OD pairs)] of the scenarios with more OD pairs than the dynamic assignment accepts for now
+        (cfg.DYNAMIC_MAX_OD)"""
+        scenarios = (self.project.scenarios.get(name) for name in names) if self.project is not None else ()
+        pairs = ((scenario.name, scenario.demand.n_pairs()) for scenario in scenarios
+                 if scenario is not None and scenario.demand is not None)
+        return [(name, count) for name, count in pairs if count > cfg.DYNAMIC_MAX_OD]
+
+    def _too_large_text(self, large):
+        return tr('The dynamic assignment is not available for more than {limit} OD pairs yet: {scenarios}.').format(
+            limit=cfg.DYNAMIC_MAX_OD, scenarios=', '.join(tr('{name} ({count} OD pairs)').format(name=name, count=count)
+                                                         for name, count in large))
+
+    def _update_dynamic_button(self, *_):
+        """Run dynamic greyed while a run is going on, or when a scenario to run has too many OD pairs"""
+        if self.scenario is None:
+            return
+        large = self._too_large(self._names())
+        if self._running:
+            uiu.set_enabled([self.pushRunDynamic], False, tr('Scenarios are running: wait for the end or cancel.'))
+        else:
+            uiu.set_enabled([self.pushRunDynamic], not large, self._too_large_text(large) if large else '')
 
     def _names(self):
         """Scenarios to run: the ticked ones (several scenarios), else the current one"""
@@ -268,6 +294,10 @@ class TabRun(TabBase):
         names = self._names()
         if not names:
             uiu.show_message(self, tr('Tick the scenarios to run in the scenario list.'), error=True)
+            return
+        large = self._too_large(names) if dynamic else []
+        if large:
+            uiu.show_message(self, self._too_large_text(large), error=True)
             return
         start = time.perf_counter()
         errors = self._refresh_sources(names)               # the last version of the inputs, before any check
@@ -329,9 +359,11 @@ class TabRun(TabBase):
             uiu.report(tr('Stopping after the scenario running...'), 'warning')
 
     def _set_running(self, running):
+        self._running = running
         uiu.set_enabled((self.groupStatic, self.groupDynamic, self.checkMultiple, self.pushRunStatic,
-                         self.pushRunDynamic, self._parent.scenario_list), not running,
+                         self._parent.scenario_list), not running,
                         tr('Scenarios are running: wait for the end or cancel.'))
+        self._update_dynamic_button()
         uiu.set_enabled([self.pushCancel], running, tr('No scenario is running.'))
         tabs = self._parent.dlg.tabAll                      # no edition of the scenarios while they run
         for index in range(tabs.count()):
@@ -433,3 +465,4 @@ class TabRun(TabBase):
             self._replace_settings(route_algorithm='shortest_path')
         self._show_static()
         self._show_dynamic()
+        self._update_dynamic_button()

@@ -53,6 +53,14 @@ class StopSigns:
             QgsProject.instance().removeMapLayer(layer.id())
         self._state, self._shown = None, None
 
+    def clear(self):
+        """The layers of the stop signs (of every scenario) removed from the project: the video is cleared or closed"""
+        project = QgsProject.instance()
+        for layer in [layer for layer in project.mapLayers().values()
+                      if isinstance(layer, QgsVectorLayer) and layer.customProperty(PROPERTY)]:
+            project.removeMapLayer(layer.id())
+        self._state, self._shown = None, None
+
     def _build(self, scenario, key, rules):
         """The memory layer: a point at the middle of each section of the rules"""
         network = scenario.network

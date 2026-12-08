@@ -55,13 +55,18 @@ def is_large(matrix):
     return len(matrix.index) > cfg.MATRIX_MAX_ROWS or matrix.size > cfg.MATRIX_MAX_CELLS
 
 
+def default_window(ids, size):
+    """The first `size` OD ids, in ascending order (the subset shown by default of a large matrix)"""
+    return sorted(ids)[:size]
+
+
 def choose_ids(ids, text, size):
     """
-    OD ids shown among `ids` (in their order): '' -> the first `size`; 'id' -> `size` ids from this one;
+    OD ids shown among `ids` (in ascending order): '' -> the first `size`; 'id' -> `size` ids from this one;
     'ids and ranges' ('12, 20-35') -> those ids (`size` at most)
     :raise ValueError: text not understood, or no id found (message)
     """
-    ids, text = list(ids), text.strip()
+    ids, text = sorted(ids), text.strip()          # ascending OD ids, whatever the order of the nodes
     if not text:
         return ids[:size]
     if text.lstrip('-').isdigit():
@@ -196,8 +201,8 @@ class MatrixEditor(QtWidgets.QWidget):
         rows, columns = cfg.MATRIX_SUBSET
         kept_rows = [i for i in self.rows if i in matrix.index] if not reset else []
         kept_columns = [i for i in self.columns if i in matrix.columns] if not reset else []
-        self.rows = kept_rows or list(matrix.index[:rows])
-        self.columns = kept_columns or list(matrix.columns[:columns])
+        self.rows = kept_rows or default_window(matrix.index, rows)
+        self.columns = kept_columns or default_window(matrix.columns, columns)
         for line, ids in ((self.lineOrigins, matrix.index), (self.lineDestinations, matrix.columns)):
             completer = QtWidgets.QCompleter([str(i) for i in ids], line)
             completer.setFilterMode(Qt.MatchStartsWith)
