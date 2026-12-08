@@ -135,26 +135,71 @@ class NetworkTest(unittest.TestCase):
         np.testing.assert_array_equal(net.sections[cfg.f_node_to], [2, 0, 4])
 
 
+class ReadLayerTest(unittest.TestCase):
+
+    def test_layer_is_read_once_until_its_file_changes(self):
+        from unittest import mock
+        from q_dyna_flow.engine import network as network_module
+        folder = Path(tempfile.mkdtemp())
+        path = folder / 'lines.gpkg'
+        gpd.GeoDataFrame({'name': ['a', 'b']}, geometry=[LineString([(0, 0), (1, 0)])] * 2, crs='EPSG:2154').to_file(
+            path, driver='GPKG')
+        with mock.patch.object(network_module.pyogrio, 'read_dataframe', wraps=pyogrio.read_dataframe) as read:
+            first = network_module.read_layer(path, fid=True)
+            second = network_module.read_layer(path)
+            self.assertEqual(read.call_count, 1)                          # the second call comes from memory
+            self.assertEqual(list(first[cfg.f_fid]), [1, 2])
+            self.assertNotIn(cfg.f_fid, second.columns)
+            second.loc[0, 'name'] = 'changed'                             # a copy: the cache is not affected
+            self.assertEqual(list(network_module.read_layer(path)['name']), ['a', 'b'])
+            gpd.GeoDataFrame({'name': ['c']}, geometry=[LineString([(0, 0), (1, 0)])], crs='EPSG:2154').to_file(
+                path, driver='GPKG')
+            self.assertEqual(list(network_module.read_layer(path)['name']), ['c'])      # the file changed: read again
+            self.assertEqual(read.call_count, 2)
+
+
 class RoutesTest(unittest.TestCase):
 
     def test_corridor(self):
         routes = corridor().route_choice()
         path = routes.paths.iloc[0]
-        self.assertEqual(path[cfg.f_sections], [0, 1, 2])
+        self.assertEqual(routes.section_lists()[0], [0, 1, 2])
         self.assertAlmostEqual(path[cfg.f_length], 100.0)          # connector sections excluded
         np.testing.assert_allclose(routes.network.sections[cfg.f_static_d1], 60.0)
 
+    def test_routes_layer_follows_the_sections(self):
+        """One line per path, made of its sections in the direction of travel, like the merge of the sections"""
+        for routes in (corridor().route_choice(),
+                       two_routes((5.0, 5.0), one_way=['', '', 'Y']).route_choice()):
+            layer, geometry = routes.to_layer(), routes.network.sections.geometry
+            self.assertEqual(len(layer), len(routes.paths))
+            legs = routes.legs()
+            for path, line in zip(layer[cfg.f_path], layer.geometry):
+                parts = [geometry[s] if d == 1 else geometry[s].reverse()
+                         for s, d in zip(legs.loc[[path], cfg.f_sections], legs.loc[[path], cfg.f_directions])]
+                expected = shapely.line_merge(shapely.MultiLineString(parts), directed=True)
+                self.assertEqual(line.geom_type, 'LineString')
+                self.assertEqual(list(line.coords), list(expected.coords))
+
+    def test_several_iterations_merge_the_same_paths(self):
+        """Multi-paths: a path found by several iterations is one path, with the sum of the shares"""
+        s = two_routes((5.0, 5.0))
+        s.settings = s.settings.replace(route_algorithm='multi_paths', split_coefficients=(0.6, 0.4))
+        routes = s.route_choice()
+        self.assertEqual(routes.section_lists(), [[2], [2]])
+        np.testing.assert_allclose(routes.paths[cfg.f_share], [1.0, 1.0])
+
     def test_shortest_route_and_one_way(self):
-        self.assertEqual(two_routes((5.0, 5.0)).route_choice().paths[cfg.f_sections].tolist(), [[2], [2]])
-        paths = two_routes((5.0, 5.0), one_way=['', '', 'Y']).route_choice().paths.set_index(cfg.f_origin)
-        self.assertEqual(paths[cfg.f_sections][2], [1, 0])       # the straight section only goes eastwards
+        self.assertEqual(two_routes((5.0, 5.0)).route_choice().section_lists(), [[2], [2]])
+        routes = two_routes((5.0, 5.0), one_way=['', '', 'Y']).route_choice()
+        self.assertEqual(routes.section_lists()[routes.paths[cfg.f_origin].tolist().index(2)], [1, 0])       # the straight section only goes eastwards
 
     def test_route_choice_algorithms(self):
         s = two_routes((5.0, 0.0))
         s.network.sections.loc[2, cfg.f_speed] = 0.1                     # the straight section is slow
-        self.assertEqual(s.route_choice().paths[cfg.f_sections].tolist(), [[0, 1]])      # shortest in time
+        self.assertEqual(s.route_choice().section_lists(), [[0, 1]])      # shortest in time
         s.settings = s.settings.replace(shortest_by='distance')
-        self.assertEqual(s.route_choice().paths[cfg.f_sections].tolist(), [[2]])         # shortest in distance
+        self.assertEqual(s.route_choice().section_lists(), [[2]])         # shortest in distance
         s.settings = s.settings.replace(route_algorithm='equilibrium')
         with self.assertRaises(NotImplementedYetError):                  # to be added in route_algorithms.ALGORITHMS
             s.route_choice()
@@ -190,7 +235,7 @@ class RoutesTest(unittest.TestCase):
                     None, matrix, pd.DataFrame([[1.0]], columns=[0.0])),
                     sources={cfg.k_network: f'net{extension}', cfg.k_od_nodes: f'od{extension}',
                              cfg.k_fields: {cfg.f_max_density: max_density}})
-                self.assertEqual(scenario.route_choice().paths[cfg.f_sections].tolist(), [[0, 1]])   # slow line
+                self.assertEqual(scenario.route_choice().section_lists(), [[0, 1]])   # slow line
                 network = scenario.network
                 scenario.route_choice()
                 self.assertIs(scenario.network, network)                 # layers unchanged: not read again
@@ -198,7 +243,7 @@ class RoutesTest(unittest.TestCase):
                 time.sleep(0.05)
                 write(sections, folder / f'net{extension}')
                 self.assertTrue(scenario.sources_changed())
-                self.assertEqual(scenario.route_choice().paths[cfg.f_sections].tolist(), [[2]])
+                self.assertEqual(scenario.route_choice().section_lists(), [[2]])
                 self.assertIsNot(scenario.network, network)
                 if extension == '.shp':                                  # only the .dbf (attributes) changed
                     time.sleep(0.05)
@@ -257,18 +302,20 @@ class RoutesTest(unittest.TestCase):
         s = two_routes()
         s.manual_paths = pd.DataFrame({cfg.f_origin: [1], cfg.f_destination: [2], cfg.f_share: [1.0],
                                        cfg.f_profile: [0], cfg.f_via: [[(5.0, 4.0)]]})
-        self.assertEqual(s.route_choice().paths[cfg.f_sections][0], [0, 1])
+        self.assertEqual(s.route_choice().section_lists()[0], [0, 1])
 
     def test_manual_path_complete_share_and_routes(self):
         s = two_routes()
         manual = pd.DataFrame({cfg.f_origin: [1], cfg.f_destination: [2], cfg.f_share: [0.6], cfg.f_profile: [0],
                                cfg.f_via: [[(5.0, 4.0)]], cfg.f_complete: [False]})
         s.manual_paths = manual
-        paths = s.route_choice().paths                                    # the manual path replaces the paths of the pair
-        self.assertEqual([(p[cfg.f_sections], round(p[cfg.f_share], 3)) for _, p in paths.iterrows()], [([0, 1], 0.6)])
+        routes = s.route_choice()                                         # the manual path replaces the paths of the pair
+        self.assertEqual([(r, round(p[cfg.f_share], 3)) for r, (_, p) in zip(routes.section_lists(), routes.paths.iterrows())],
+                         [([0, 1], 0.6)])
         s.manual_paths = manual.assign(**{cfg.f_complete: [True]})        # the missing 40 % take the path of the algorithm
-        paths = s.route_choice().paths.sort_values(cfg.f_share, ignore_index=True)
-        self.assertEqual([(p[cfg.f_sections], round(p[cfg.f_share], 3)) for _, p in paths.iterrows()],
+        routes = s.route_choice()
+        paths = routes.paths.assign(sections=routes.section_lists()).sort_values(cfg.f_share, ignore_index=True)
+        self.assertEqual([(p['sections'], round(p[cfg.f_share], 3)) for _, p in paths.iterrows()],
                          [([2], 0.4), ([0, 1], 0.6)])
         self.assertAlmostEqual(paths[cfg.f_share].sum(), 1.0)
         routes, network_ = s.manual_routes()
@@ -292,9 +339,9 @@ class RoutesTest(unittest.TestCase):
         s.manual_paths = pd.DataFrame({cfg.f_origin: [1], cfg.f_destination: [2], cfg.f_share: [1.0],
                                        cfg.f_profile: [0], cfg.f_via: [[(5.0, 4.0)]]})
         self.assertEqual(s.settings.use_forced_routes, True)                       # the default: as before
-        self.assertEqual(s.route_choice().paths[cfg.f_sections][0], [0, 1])
+        self.assertEqual(s.route_choice().section_lists()[0], [0, 1])
         s.settings = s.settings.replace(use_forced_routes=False)                  # the algorithm only
-        self.assertEqual(s.route_choice().paths[cfg.f_sections][0], [2])
+        self.assertEqual(s.route_choice().section_lists()[0], [2])
         with tempfile.TemporaryDirectory() as tmp:                                # saved with the scenario
             s.save(tmp)
             self.assertFalse(Scenario.load(tmp, build_network=False).settings.use_forced_routes)
@@ -738,6 +785,28 @@ class ProjectTest(unittest.TestCase):
             self.assertTrue(project.result_path('corridor', cfg.l_dynamic).is_file())
             project.write_results('corridor', project.compute_scenario('corridor', dynamic=False), static_layers=False)
             self.assertEqual([k for k in cfg.RESULT_KINDS if project.result_path('corridor', k).is_file()], [])
+
+    def test_routes_file_optional_and_lighter_above_the_limit(self):
+        """'Save route file' unticked: no routes file; above cfg.ROUTES_GEOMETRY_MAX routes: a table without geometry"""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as folder:
+            project = Project(folder)
+            scenario = corridor()
+            project.add(scenario)
+            self.assertTrue(scenario.settings.save_routes)
+            project.write_results('corridor', project.compute_scenario('corridor', dynamic=False))
+            self.assertGreater(len(gpd.read_file(project.result_path('corridor', cfg.l_routes)).geometry), 0)
+            with mock.patch.object(cfg, 'ROUTES_GEOMETRY_MAX', 0):                  # the one route is "too many"
+                project.write_results('corridor', project.compute_scenario('corridor', dynamic=False))
+            light = pyogrio.read_dataframe(project.result_path('corridor', cfg.l_routes), read_geometry=False)
+            self.assertEqual(len(light), 1)
+            self.assertIn(cfg.f_travel_time, light.columns)
+            self.assertIsNone(pyogrio.read_info(project.result_path('corridor', cfg.l_routes))['geometry_type'])
+            project.scenarios['corridor'].settings = scenario.settings.replace(save_routes=False)
+            project.write_results('corridor', project.compute_scenario('corridor', dynamic=False))
+            self.assertTrue(project.result_path('corridor', cfg.l_sections).is_file())
+            self.assertFalse(project.result_path('corridor', cfg.l_routes).is_file())
+            self.assertFalse(project.results_outdated('corridor'))                  # not an input of the run
 
     def test_static_clearance_time(self):
         """People of a section / its flow rate capacity (seconds); none on the connectors"""

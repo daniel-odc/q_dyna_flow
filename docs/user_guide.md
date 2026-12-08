@@ -290,7 +290,10 @@ results.
      *Shortest path* (*by travel time* or *by distance*), *Multi-paths* (*Max number of paths per OD*, the table
      following it, and the % of the demand on each path: the first x % on the shortest path, the second y % on the
      next one...; the *Sum* column is green at 100 %, red otherwise, and the *100 %* button scales the shares) or
-     *Equilibrium* (not implemented yet: greyed in the list, `config.ROUTE_ALGORITHMS_UNAVAILABLE`).
+     *Equilibrium* (not implemented yet: greyed in the list, `config.ROUTE_ALGORITHMS_UNAVAILABLE`); *Save route file*
+     (`Settings.save_routes`, ticked by default): the routes file of the results, shown by the *Routes* output of the Results
+     tab; above `config.ROUTES_GEOMETRY_MAX` (10,000) routes it is a table without geometry (lighter, not shown on the
+     map); unticked, no file and the *Routes* output is disabled.
    * **Dynamic parameters**: *Use Stop && Go*, and the settings button (gear, *Advanced simulation settings*): *Simulation time
      step* and *Max simulation time*, each *Automatic* (ticked by default: computed at each dynamic run, see below) or set by
      hand; the *ratio* of the automatic max simulation time; levels of service, blocked after (steps), speeds and flow rates

@@ -415,6 +415,8 @@ DYNAMIC_MAX_OD = 1000  # the dynamic assignment is not available above this numb
 FULL_SHARE = 0.9  # share of its max population above which a cell is full (blocked network: gridlock of cars)
 EMPTY = 1e-3  # people under which a cell or the network is empty
 OCCUPIED = 0.1  # people above which a cell counts as occupied / queuing in indicators
+ROUTES_TABLE_MAX = 10000  # paths listed in the table of the Routes tab (filling the table takes minutes for millions)
+ROUTES_GEOMETRY_MAX = 10000  # routes above which the routes file has no geometry (a table of the paths: much lighter)
 TWO_WAY_SHARE = 0.02  # share of the minor direction above which the bi-directional capacity applies
 MIN_AREA = 0.1  # areas below this value are computed as length x width
 GPKG_START = '2000-01-01'  # date of time 0 in the QGIS temporal controller
@@ -429,6 +431,8 @@ class Settings:
     :param split_coefficients: multi-paths: demand shares assigned at each iteration (the first to the shortest
         path, the second to the next one...); their number is the max number of paths per OD pair.
     :param max_paths: equilibrium: max number of paths per OD pair.
+    :param save_routes: the routes (one line per path) are written in the results of the run (a file without geometry
+        above ``ROUTES_GEOMETRY_MAX`` routes); needed to show them in the Results tab.
     :param use_forced_routes: the paths forced through points (manual paths of the scenario) are used by the assignment.
     :param use_stop_and_go: the stop and go rules of the scenario (cycles, see stop_and_go/) are applied by the dynamic
         assignment.
@@ -455,6 +459,7 @@ class Settings:
     shortest_by: str = 'time'
     split_coefficients: tuple = (1.0,)
     max_paths: int = 3
+    save_routes: bool = True
     use_forced_routes: bool = True
     use_stop_and_go: bool = True                     # [stop and go]
     node_tolerance: float = 0.005

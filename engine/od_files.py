@@ -188,9 +188,22 @@ def save(folder, matrix, profile_ids, csv_below=None):
 
 
 # # Fingerprint ------------------------------------------------------------------------------------
+_HASHES = {}        # {(folder, size and modification time of the files): hash}
+
+
 def content_hash(folder):
     """Hash of the records of the OD matrix and OD profiles files (not of their bytes: the same records in CSV or
-    Parquet give the same hash)"""
+    Parquet give the same hash). Kept while the files do not change (reading a large matrix takes a second)"""
+    stamp = (str(Path(folder).resolve()), tuple((path.name, path.stat().st_mtime_ns, path.stat().st_size)
+                                                for stem in TABLES for path in _existing(folder, stem)))
+    if stamp not in _HASHES:
+        if len(_HASHES) >= 16:
+            _HASHES.pop(next(iter(_HASHES)))
+        _HASHES[stamp] = _content_hash(folder)
+    return _HASHES[stamp]
+
+
+def _content_hash(folder):
     digest = hashlib.sha1()
     for stem, column in TABLES.items():
         paths = _existing(folder, stem)

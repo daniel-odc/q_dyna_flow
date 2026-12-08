@@ -20,6 +20,9 @@ settings (the same scale as the labels of the Network tab).
 
 ## Routes
 
+Available if the run saved the routes (*Save route file* ticked in the Run tab) and there are at most 10,000 of them
+(above, the routes file has no geometry).
+
 The **Routes** radio button shows the frame below and replaces the other outputs on the map (choosing another output
 hides the routes). It shows the paths of one OD pair, leaving the zoom of the map as it is: red lines with an arrow head at their end (the destination), each
 labelled with the people taking it (the demand of the OD pair times the share of the path).

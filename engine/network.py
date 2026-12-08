@@ -1,6 +1,7 @@
 """
 The network: sections (lines with capacity attributes), their nodes and shortest paths.
 """
+from collections import OrderedDict
 from pathlib import Path
 
 import numpy as np
@@ -22,21 +23,41 @@ from . import units
 MAX_IDS = 20               # ids listed in an error message
 
 
+_LAYERS = OrderedDict()         # {(file, layer): (stamp of the files, frame)}: the layers read last, see read_layer
+CACHED_ROWS = 600_000           # max number of features of the layers kept (the last one is always kept)
+
+
+def _stamp(path):
+    """Size and modification time of the files of a layer (also the write-ahead log of a GeoPackage and the files
+    next to a shapefile): changes when the layer is edited"""
+    files = [path, Path(f'{path}-wal')] + [path.with_suffix(suffix) for suffix in ('.dbf', '.shx', '.prj', '.cpg')]
+    return tuple((stat.st_mtime_ns, stat.st_size) if (stat := file.stat() if file.exists() else None) else None
+                 for file in files)
+
+
 def read_layer(source, fid=False):
     """GIS layer from a file or a QGIS source (``file.gpkg|layername=name``), or legacy csv (WKT first column).
     :param fid: add the column ``cfg.f_fid`` with the feature ids of the layer (the row numbers of a legacy csv)
 
-    The shapefile of a legacy csv is read when there is one.
+    The shapefile of a legacy csv is read when there is one. The last layers read (up to ``CACHED_ROWS`` features) are kept in memory (reading a large
+    GeoPackage takes seconds, and the tabs and the engine read the same layers) until their files change; every call
+    returns its own copy.
     """
     path, _, layer = str(source).partition('|layername=')
     path = Path(path)
     if path.suffix.lower() == '.csv' and path.with_suffix('.shp').is_file():
         path = path.with_suffix('.shp')
     if path.suffix.lower() != '.csv':
-        if not fid:
-            return gpd.read_file(path, layer=layer.split('|')[0] or None)
-        frame = pyogrio.read_dataframe(path, layer=layer.split('|')[0] or None, fid_as_index=True)
-        frame.insert(0, cfg.f_fid, frame.index.to_numpy())
+        layer = layer.split('|')[0] or None
+        key, stamp = (str(path.resolve()), layer), _stamp(path)
+        if key not in _LAYERS or _LAYERS[key][0] != stamp:
+            _LAYERS[key] = (stamp, pyogrio.read_dataframe(path, layer=layer, fid_as_index=True))
+        _LAYERS.move_to_end(key)
+        while len(_LAYERS) > 1 and sum(len(item[1]) for item in _LAYERS.values()) > CACHED_ROWS:
+            _LAYERS.popitem(last=False)
+        frame = _LAYERS[key][1].copy()
+        if fid:
+            frame.insert(0, cfg.f_fid, frame.index.to_numpy())
         return frame.reset_index(drop=True)
     table = pd.read_csv(path, sep=';', dtype=str, encoding='latin-1')
     table = table.loc[:, ~table.columns.str.startswith('Unnamed')]
@@ -178,9 +199,9 @@ class Network:
         backward = forward[~s[cfg.f_one_way].to_numpy()].rename(columns={cfg.f_u: cfg.f_v, cfg.f_v: cfg.f_u})
         return pd.concat([forward, backward], ignore_index=True)
 
-    def shortest_path_trees(self, speed, origins, by_distance=False):
-        """({origin: predecessor array}, {(u, v): section}) of the shortest paths in travel time (``by_distance``: in
-        length)."""
+    def _graph(self, speed, by_distance=False):
+        """(sparse graph of the directed links weighted by cost, links ``(u, v, section)``), cheapest parallel section
+        kept"""
         links = self.links
         cost = self.sections[cfg.f_length] if by_distance else self.sections[cfg.f_length] / speed
         links[cfg.f_cost] = cost.to_numpy()[links[cfg.f_section]]
@@ -188,8 +209,81 @@ class Network:
         links = links.sort_values(cfg.f_cost).drop_duplicates([cfg.f_u, cfg.f_v])     # cheapest parallel section
         graph = csr_matrix((np.maximum(links[cfg.f_cost], 1e-9), (links[cfg.f_u], links[cfg.f_v])),
                            shape=(len(self.nodes),) * 2)
+        return graph, links
+
+    def shortest_path_trees(self, speed, origins, by_distance=False):
+        """({origin: predecessor array}, {(u, v): section}) of the shortest paths in travel time (``by_distance``: in
+        length)."""
+        graph, links = self._graph(speed, by_distance)
         _, predecessors = dijkstra(graph, indices=origins, return_predecessors=True)
         return dict(zip(origins, predecessors)), dict(zip(zip(links[cfg.f_u], links[cfg.f_v]), links[cfg.f_section]))
+
+    def iter_shortest_paths(self, speed, origins, destinations, by_distance=False, batch=64):
+        """
+        Shortest paths of OD pairs ``(origins[i], destinations[i])`` (node numbers), without a Python loop over the pairs.
+        The pairs of an origin must follow each other. The shortest path trees are computed ``batch`` origins at a time
+        (memory), then followed backwards from all the destinations of an origin at once.
+
+        Yields, for a group of pairs, ``(pairs, counts, sections, directions, no_route)``: the indexes of the pairs with a
+        route, the number of sections of their paths, the sections and the directions (1 = drawing direction of the
+        section, 2 = opposite) of all the paths one after the other (first section first), the indexes of the pairs
+        without route.
+        """
+        origins, destinations = np.asarray(origins), np.asarray(destinations)
+        if not len(origins):
+            return
+        graph, links = self._graph(speed, by_distance)
+        n = len(self.nodes)
+        keys = links[cfg.f_u].to_numpy(np.int64) * n + links[cfg.f_v].to_numpy(np.int64)
+        order = np.argsort(keys)
+        keys, section_of = keys[order], links[cfg.f_section].to_numpy(np.int64)[order]
+        node_from = self.sections[cfg.f_node_from].to_numpy()
+        first = np.flatnonzero(np.r_[True, origins[1:] != origins[:-1]])
+        bounds = np.r_[first, len(origins)]
+        for start in range(0, len(first), batch):
+            group = range(start, min(start + batch, len(first)))
+            _, predecessors = dijkstra(graph, indices=origins[first[list(group)]], return_predecessors=True)
+            for row, g in enumerate(group):
+                a, b = bounds[g], bounds[g + 1]
+                yield self._follow(predecessors[row], origins[a], destinations[a:b], a, keys, section_of, node_from, n)
+
+    @staticmethod
+    def _follow(predecessor, origin, destinations, offset, keys, section_of, node_from, n):
+        """Paths from ``origin`` to ``destinations`` in a shortest path tree (see :meth:`iter_shortest_paths`)"""
+        # section and direction of the link that reaches each node in the tree (one lookup for the whole tree)
+        reached_by = np.flatnonzero(predecessor >= 0)
+        before_node = predecessor[reached_by].astype(np.int64)
+        tree_section = np.zeros(n, dtype=np.int64)
+        tree_section[reached_by] = section_of[np.searchsorted(keys, before_node * n + reached_by)]
+        tree_direction = np.where(node_from[tree_section] == predecessor, 1, 2).astype(np.int8)
+        current, active = destinations.astype(np.int64), np.arange(len(destinations))
+        keep = current != origin
+        active, current = active[keep], current[keep]
+        reached = np.ones(len(destinations), dtype=bool)
+        steps_pair, steps_section, steps_direction = [], [], []
+        while len(active):
+            before = predecessor[current].astype(np.int64)
+            lost = before < 0
+            if lost.any():
+                reached[active[lost]] = False
+                active, current, before = active[~lost], current[~lost], before[~lost]
+            steps_pair.append(active)
+            steps_section.append(tree_section[current])
+            steps_direction.append(tree_direction[current])
+            keep = before != origin
+            active, current = active[keep], before[keep]
+        if steps_pair:
+            pair, section, direction = (np.concatenate(a) for a in (steps_pair, steps_section, steps_direction))
+            step = np.concatenate([np.full(len(a), i) for i, a in enumerate(steps_pair)])
+            good = reached[pair]                                    # paths that were lost half way are dropped
+            pair, section, direction, step = pair[good], section[good], direction[good], step[good]
+            order = np.lexsort((-step, pair))                       # by pair, first section of the path first
+            pair, section, direction = pair[order], section[order], direction[order]
+        else:
+            pair, section, direction = np.empty(0, np.int64), np.empty(0, np.int64), np.empty(0, np.int8)
+        counts = np.bincount(pair, minlength=len(destinations))
+        found = np.flatnonzero(reached & (counts > 0))
+        return offset + found, counts[found], section.astype(np.int32), direction, offset + np.flatnonzero(~reached)
 
     @staticmethod
     def path(predecessors, section_of, origin, destination):

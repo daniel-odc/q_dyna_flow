@@ -20,6 +20,11 @@ its own frame, for the current scenario.
 
 The help button of the row explains the route choice.
 
+**Save route file**: ticked (default), the run writes the routes of the OD pairs (one line per path), which the *Routes*
+output of the Results tab shows on the map. Above 10,000 routes the file is a table without geometry (much lighter: a
+large model has millions of routes), and the routes cannot be shown on the map. Unticked, no routes file is written
+and the *Routes* output is disabled.
+
 Paths forced through points in the *Routes* module (advanced) replace the paths of their OD pair, whatever the
 algorithm.
 

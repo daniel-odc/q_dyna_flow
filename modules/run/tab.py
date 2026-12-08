@@ -86,6 +86,11 @@ class TabRun(TabBase):
         self.tableSplit.itemChanged.connect(self._split_changed)
         self.pushScaleSplit.clicked.connect(self._scale_split)
         self.checkForced.toggled.connect(self._forced_toggled)
+        self.checkSaveRoutes.toggled.connect(self._save_routes_toggled)
+        self.checkSaveRoutes.setToolTip(tr('Write the routes of the OD pairs in the results (needed to show them in the '
+                                           'Results tab). Above {count:,} routes the file is a table without geometry: '
+                                           'much lighter, but the routes cannot be shown on the map. Unticked: no routes '
+                                           'file').format(count=cfg.ROUTES_GEOMETRY_MAX))
         self.checkStopAndGo.toggled.connect(self._stop_and_go_toggled)          # [stop and go]
         self.pushSettings.clicked.connect(self._open_settings)
         self.toolHelp.clicked.connect(lambda: HelpDialog.show_topic(self, 'run', tr('Run')))
@@ -178,6 +183,12 @@ class TabRun(TabBase):
                       ).format(name=scenario.name, total=f'{sum(s.split_coefficients) * 100:.2f}'.rstrip('0').rstrip('.'))
         return None
 
+    def _save_routes_toggled(self, checked):
+        """The routes file written by the runs or not"""
+        if self._filling or self.scenario is None:
+            return
+        self._replace_settings(save_routes=checked)
+
     def _forced_toggled(self, checked):
         """Forced routes used by the assignment or not"""
         if self._filling or self.scenario is None:
@@ -191,6 +202,7 @@ class TabRun(TabBase):
         forced = self.scenario.manual_paths is not None and len(self.scenario.manual_paths) > 0
         self.checkForced.setVisible(forced)                         # only if forced routes are defined (Routes tab)
         self.checkForced.setChecked(s.use_forced_routes)
+        self.checkSaveRoutes.setChecked(s.save_routes)
         self.comboAlgorithm.setCurrentIndex(max(self.comboAlgorithm.findData(s.route_algorithm), 0))
         (self.radioDistance if s.shortest_by == 'distance' else self.radioTime).setChecked(True)
         multi = s.route_algorithm == 'multi_paths'

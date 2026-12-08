@@ -21,6 +21,12 @@ paramètres de chaque étape se règlent dans son propre cadre, pour le scénari
 
 Le bouton d'aide de la ligne explique le choix d'itinéraire.
 
+**Enregistrer le fichier des itinéraires** : coché (par défaut), le calcul écrit les itinéraires des couples OD (une
+ligne par chemin), que la sortie *Itinéraires* de l'onglet Résultats montre sur la carte. Au-delà de 10 000 itinéraires
+le fichier est une table sans géométrie (beaucoup plus léger : un grand modèle a des millions d'itinéraires) et les
+itinéraires ne peuvent pas être montrés sur la carte. Décoché, aucun fichier d'itinéraires n'est écrit et la sortie
+*Itinéraires* est désactivée.
+
 Les chemins forcés par des points dans le module *Itinéraires* (avancé) remplacent les chemins de leur couple OD,
 quel que soit l'algorithme.
 

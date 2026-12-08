@@ -141,7 +141,7 @@ class Scenario:
         return tuple(stamp)
 
     # Settings that are not inputs of a run (changing them does not make the results out of date)
-    NOT_RUN_SETTINGS = ('video_speed', 'video_start_time', 'video_label_position', 'video_dots')
+    NOT_RUN_SETTINGS = ('save_routes', 'video_speed', 'video_start_time', 'video_label_position', 'video_dots')
 
     def inputs_fingerprint(self, folder):
         """What the results depend on, to see later if they are out of date: the hash of the content of each input file of
@@ -500,8 +500,9 @@ class Results:
         """``{kind: table}`` written as result files, with the fields and units of the scenario type:
         ``cfg.l_sections``, ``l_routes`` (static assignment, left out if not ``static_tables``) and, after the
         dynamic assignment, ``l_cells`` (GeoDataFrames) and ``l_dynamic`` (cells at each step, without geometry)."""
-        tables = {cfg.l_sections: self.routes.network.sections, cfg.l_routes: self.routes.to_layer()} \
-            if static_tables else {}
+        tables = {cfg.l_sections: self.routes.network.sections} if static_tables else {}
+        if static_tables and self.scenario.settings.save_routes:
+            tables[cfg.l_routes] = self.routes.to_layer(geometry=len(self.routes.paths) <= cfg.ROUTES_GEOMETRY_MAX)
         if self.dynamic is not None:
             tables[cfg.l_cells] = self.cells_layer()
             if dynamic_table:

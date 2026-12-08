@@ -14,7 +14,7 @@
         <translation>Champ {field} introuvable dans la couche des nœuds OD.</translation>
     </message>
     <message>
-        <location filename="../engine/demand.py" line="209"/>
+        <location filename="../engine/demand.py" line="220"/>
         <source>The profile interval ({interval:.0f} s) is shorter than the time step.</source>
         <translation>L'intervalle des profils ({interval:.0f} s) est plus court que le pas de temps.</translation>
     </message>
@@ -24,32 +24,32 @@
         <translation>Aucun itinéraire pour le(s) couple(s) OD : {pairs}</translation>
     </message>
     <message>
-        <location filename="../engine/network.py" line="71"/>
+        <location filename="../engine/network.py" line="92"/>
         <source>The layers have different CRSs: {layers}.</source>
         <translation>Les couches ont des SCR différents : {layers}.</translation>
     </message>
     <message>
-        <location filename="../engine/network.py" line="75"/>
+        <location filename="../engine/network.py" line="96"/>
         <source>no CRS</source>
         <translation>aucun SCR</translation>
     </message>
     <message>
-        <location filename="../engine/network.py" line="75"/>
+        <location filename="../engine/network.py" line="96"/>
         <source>The layers are in {layers_crs}, the project CRS is {crs}.</source>
         <translation>Les couches sont en {layers_crs}, le SCR du projet est {crs}.</translation>
     </message>
     <message>
-        <location filename="../engine/network.py" line="118"/>
+        <location filename="../engine/network.py" line="139"/>
         <source>Field {field} not found in the network layer.</source>
         <translation>Champ {field} introuvable dans la couche du réseau.</translation>
     </message>
     <message>
-        <location filename="../engine/network.py" line="121"/>
+        <location filename="../engine/network.py" line="142"/>
         <source>The network must contain single lines (a multi-part section was found).</source>
         <translation>Le réseau doit contenir des lignes simples (un tronçon multi-parties a été trouvé).</translation>
     </message>
     <message>
-        <location filename="../engine/network.py" line="143"/>
+        <location filename="../engine/network.py" line="164"/>
         <source>{field} must be positive on every section (section {section}).</source>
         <translation>{field} doit être positif sur chaque tronçon (tronçon {section}).</translation>
     </message>
@@ -64,7 +64,7 @@
         <translation>Projet {name} : SCR {crs}, repris de ses couches.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="342"/>
+        <location filename="../modules/run/tab.py" line="354"/>
         <source>Scenario {name}: {error}</source>
         <translation>Scénario {name} : {error}</translation>
     </message>
@@ -79,7 +79,7 @@
         <translation>« {name} » n'est pas un nom de scénario valide : il ne peut pas être « {reserved} », contenir {characters} ni se terminer par une espace ou un point.</translation>
     </message>
     <message>
-        <location filename="../engine/routes.py" line="214"/>
+        <location filename="../engine/routes.py" line="286"/>
         <source>Paths {paths} go back on the same section (check the manual paths).</source>
         <translation>Les chemins {paths} reviennent sur le même tronçon (vérifier les chemins manuels).</translation>
     </message>
@@ -239,7 +239,7 @@
         <translation>Population initiale</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="250"/>
+        <location filename="../modules/run/tab.py" line="262"/>
         <source>Network not valid: {error}</source>
         <translation>Réseau non valide : {error}</translation>
     </message>
@@ -289,22 +289,22 @@
         <translation>Niveaux de service : les 6 densités maximales de A à F, séparées par des virgules.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="319"/>
+        <location filename="../modules/run/tab.py" line="331"/>
         <source>Running {names}...</source>
         <translation>Calcul de {names}...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="387"/>
+        <location filename="../modules/run/tab.py" line="399"/>
         <source>{name}: failed ({error})</source>
         <translation>{name} : échec ({error})</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="397"/>
+        <location filename="../modules/run/tab.py" line="409"/>
         <source>{name}: static assignment, max {people:,.0f} people on a section</source>
         <translation>{name} : affectation statique, max {people:,.0f} personnes sur un tronçon</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="408"/>
+        <location filename="../modules/run/tab.py" line="420"/>
         <source>Cancelled.</source>
         <translation>Annulé.</translation>
     </message>
@@ -689,7 +689,7 @@
         <translation>Chaque champ obligatoire a un champ du fichier ou une valeur par défaut.</translation>
     </message>
     <message>
-        <location filename="../engine/network.py" line="166"/>
+        <location filename="../engine/network.py" line="187"/>
         <source>{count} OD nodes are closer than the node tolerance ({tolerance:g} m), OD ids: {ids}.</source>
         <translation>{count} nœuds OD sont plus proches que la tolérance des nœuds ({tolerance:g} m), ids OD : {ids}.</translation>
     </message>
@@ -866,12 +866,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Calcul des itinéraires...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="352"/>
+        <location filename="../modules/run/tab.py" line="364"/>
         <source>Running {name} ({index}/{count})...</source>
         <translation>Calcul de {name} ({index}/{count})...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="359"/>
+        <location filename="../modules/run/tab.py" line="371"/>
         <source>Stopping after the scenario running...</source>
         <translation>Arrêt après le scénario en cours...</translation>
     </message>
@@ -911,7 +911,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucun tronçon connecteur (type {type}) : les nœuds OD ne sont pas reliés.</translation>
     </message>
     <message>
-        <location filename="../engine/network.py" line="136"/>
+        <location filename="../engine/network.py" line="157"/>
         <source>{field} must be an integer, {connector} or more, on every section (section {section}).</source>
         <translation>{field} doit être un entier, {connector} ou plus, sur chaque tronçon (tronçon {section}).</translation>
     </message>
@@ -1116,7 +1116,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Sélectionner d'abord un scénario.</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="287"/>
+        <location filename="../qgis_layers.py" line="288"/>
         <source>{layer} not saved: {errors}</source>
         <translation>{layer} non enregistrée : {errors}</translation>
     </message>
@@ -1721,7 +1721,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Départs sur</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="200"/>
+        <location filename="../modules/run/tab.py" line="212"/>
         <source>Sum</source>
         <translation>Somme</translation>
     </message>
@@ -1856,7 +1856,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Les nœuds OD de la matrice n'ont aucun volume : aucun affiché.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="605"/>
+        <location filename="../modules/results/tab.py" line="606"/>
         <source>Static clearance time</source>
         <translation>Temps d'évacuation statique</translation>
     </message>
@@ -1916,27 +1916,27 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>écriture de {kind}</translation>
     </message>
     <message>
-        <location filename="../engine/route_algorithms.py" line="59"/>
+        <location filename="../engine/route_algorithms.py" line="107"/>
         <source>The equilibrium route choice is not implemented yet: choose the shortest path or the multi-paths.</source>
         <translation>Le choix d'itinéraire à l'équilibre n'est pas encore implémenté : choisir le plus court chemin ou les multi-chemins.</translation>
     </message>
     <message>
-        <location filename="../engine/route_algorithms.py" line="69"/>
+        <location filename="../engine/route_algorithms.py" line="118"/>
         <source>Unknown route choice algorithm: {name} (algorithms: {names}).</source>
         <translation>Algorithme de choix d'itinéraire inconnu : {name} (algorithmes : {names}).</translation>
     </message>
     <message>
-        <location filename="../engine/routes.py" line="62"/>
+        <location filename="../engine/routes.py" line="100"/>
         <source>{count} OD ids with demand are not in the OD-node layer: {ids}.</source>
         <translation>{count} ids OD avec une demande ne sont pas dans la couche des nœuds OD : {ids}.</translation>
     </message>
     <message>
-        <location filename="../engine/routes.py" line="67"/>
+        <location filename="../engine/routes.py" line="106"/>
         <source>paths search</source>
         <translation>recherche des chemins</translation>
     </message>
     <message>
-        <location filename="../engine/routes.py" line="88"/>
+        <location filename="../engine/routes.py" line="129"/>
         <source>static volumes</source>
         <translation>volumes statiques</translation>
     </message>
@@ -2051,7 +2051,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Modules avancés</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="524"/>
+        <location filename="../qgis_layers.py" line="532"/>
         <source>Nobody</source>
         <translation>Personne</translation>
     </message>
@@ -2101,7 +2101,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Une copie a le type du scénario dont elle est copiée.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="336"/>
+        <location filename="../modules/run/tab.py" line="348"/>
         <source>Scenario {name}: the input files changed, read again.</source>
         <translation>Scénario {name} : les fichiers d'entrée ont changé, relus.</translation>
     </message>
@@ -2116,112 +2116,112 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Pas encore implémenté</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="91"/>
+        <location filename="../modules/run/tab.py" line="96"/>
         <source>Run</source>
         <translation>Calcul</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="92"/>
+        <location filename="../modules/run/tab.py" line="97"/>
         <source>Route choice</source>
         <translation>Choix d'itinéraire</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="94"/>
+        <location filename="../modules/run/tab.py" line="99"/>
         <source>Split of the demand between the paths</source>
         <translation>Répartition de la demande entre les chemins</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="96"/>
+        <location filename="../modules/run/tab.py" line="101"/>
         <source>Simulation time step and max time</source>
         <translation>Pas de temps et durée max de la simulation</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="152"/>
+        <location filename="../modules/run/tab.py" line="157"/>
         <source>&quot;{text}&quot; is not a positive percentage.</source>
         <translation>« {text} » n'est pas un pourcentage positif.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="163"/>
+        <location filename="../modules/run/tab.py" line="168"/>
         <source>The shares are all 0: nothing to scale.</source>
         <translation>Les parts sont toutes nulles : rien à mettre à l'échelle.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="169"/>
+        <location filename="../modules/run/tab.py" line="174"/>
         <source>The shares of the demand on the paths set to 100 % (from {total} %).</source>
         <translation>Les parts de la demande sur les chemins ont été ramenées à 100 % (au lieu de {total} %).</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="177"/>
+        <location filename="../modules/run/tab.py" line="182"/>
         <source>Scenario {name}: the shares of the demand on the paths must sum to 100 % (now {total} %).</source>
         <translation>Scénario {name} : les parts de la demande sur les chemins doivent totaliser 100 % (actuellement {total} %).</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="200"/>
+        <location filename="../modules/run/tab.py" line="212"/>
         <source>Path {number}</source>
         <translation>Chemin {number}</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="206"/>
+        <location filename="../modules/run/tab.py" line="218"/>
         <source>Sum of the shares: 100 % expected</source>
         <translation>Somme des parts : 100 % attendu</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="296"/>
+        <location filename="../modules/run/tab.py" line="308"/>
         <source>Tick the scenarios to run in the scenario list.</source>
         <translation>Cocher les scénarios à calculer dans la liste des scénarios.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="310"/>
+        <location filename="../modules/run/tab.py" line="322"/>
         <source>Inputs and layers read: {seconds:.2f} s</source>
         <translation>Entrées et couches lues : {seconds:.2f} s</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="330"/>
+        <location filename="../modules/run/tab.py" line="342"/>
         <source>Reading the inputs...</source>
         <translation>Lecture des entrées...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="339"/>
+        <location filename="../modules/run/tab.py" line="351"/>
         <source>Scenario {name}: the layers changed, network built again.</source>
         <translation>Scénario {name} : les couches ont changé, réseau reconstruit.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="339"/>
+        <location filename="../modules/run/tab.py" line="351"/>
         <source>Scenario {name}: network built from the layers.</source>
         <translation>Scénario {name} : réseau construit à partir des couches.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="372"/>
+        <location filename="../modules/run/tab.py" line="384"/>
         <source>Scenarios are running: wait for the end or cancel.</source>
         <translation>Des scénarios sont en cours de calcul : attendre la fin ou annuler.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="367"/>
+        <location filename="../modules/run/tab.py" line="379"/>
         <source>No scenario is running.</source>
         <translation>Aucun scénario en cours de calcul.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="391"/>
+        <location filename="../modules/run/tab.py" line="403"/>
         <source>The last run failed, the results are those of a previous run: {error}</source>
         <translation>Le dernier calcul a échoué, les résultats sont ceux d'un calcul précédent : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="400"/>
+        <location filename="../modules/run/tab.py" line="412"/>
         <source>{name}: execution times (total {total:.1f} s)</source>
         <translation>{name} : temps d'exécution (total {total:.1f} s)</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="417"/>
+        <location filename="../modules/run/tab.py" line="429"/>
         <source>Done, with warnings:</source>
         <translation>Terminé, avec des avertissements :</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="419"/>
+        <location filename="../modules/run/tab.py" line="431"/>
         <source>All good, go to the Results tab.</source>
         <translation>Tout va bien, passer à l'onglet Résultats.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="428"/>
+        <location filename="../modules/run/tab.py" line="440"/>
         <source>Writing the results of {name} ({index}/{count})...</source>
         <translation>Écriture des résultats de {name} ({index}/{count})...</translation>
     </message>
@@ -2236,22 +2236,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Débit, sens 2</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="123"/>
+        <location filename="../modules/results/tab.py" line="124"/>
         <source>Static outputs</source>
         <translation>Sorties statiques</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="123"/>
+        <location filename="../modules/results/tab.py" line="124"/>
         <source>Help on the static outputs</source>
         <translation>Aide sur les sorties statiques</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="125"/>
+        <location filename="../modules/results/tab.py" line="126"/>
         <source>Dynamic outputs</source>
         <translation>Sorties dynamiques</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="125"/>
+        <location filename="../modules/results/tab.py" line="126"/>
         <source>Help on the dynamic outputs</source>
         <translation>Aide sur les sorties dynamiques</translation>
     </message>
@@ -2261,107 +2261,107 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Rechercher...</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="201"/>
+        <location filename="../modules/results/tab.py" line="202"/>
         <source>{name} - {kind}</source>
         <translation>{name} - {kind}</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="218"/>
+        <location filename="../modules/results/tab.py" line="219"/>
         <source>static</source>
         <translation>statique</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="218"/>
+        <location filename="../modules/results/tab.py" line="219"/>
         <source>OD pair routes</source>
         <translation>Itinéraires d'un couple OD</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="218"/>
+        <location filename="../modules/results/tab.py" line="219"/>
         <source>dynamic</source>
         <translation>dynamique</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="239"/>
+        <location filename="../modules/results/tab.py" line="240"/>
         <source>No results to zoom to: run the scenario first.</source>
         <translation>Aucun résultat sur lequel zoomer : lancer d'abord le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="257"/>
+        <location filename="../modules/results/tab.py" line="258"/>
         <source>Dynamic results not read: {error}</source>
         <translation>Résultats dynamiques non lus : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="282"/>
+        <location filename="../modules/results/tab.py" line="283"/>
         <source>{name} - video</source>
         <translation>{name} - vidéo</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="415"/>
+        <location filename="../modules/results/tab.py" line="416"/>
         <source>No dynamic results to play: run the dynamic assignment first.</source>
         <translation>Aucun résultat dynamique à lire : lancer d'abord l'affectation dynamique.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="516"/>
+        <location filename="../modules/results/tab.py" line="517"/>
         <source>no unit</source>
         <translation>sans unité</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="523"/>
+        <location filename="../modules/results/tab.py" line="524"/>
         <source>Run the dynamic assignment to plot its outputs.</source>
         <translation>Lancer l'affectation dynamique pour tracer ses sorties.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="527"/>
+        <location filename="../modules/results/tab.py" line="528"/>
         <source>Tick an output.</source>
         <translation>Cocher une sortie.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="529"/>
+        <location filename="../modules/results/tab.py" line="530"/>
         <source>Select cells on the map (show an output of the Aggregated tab or the video).</source>
         <translation>Sélectionner des cellules sur la carte (afficher une sortie de l'onglet Agrégé ou la vidéo).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="547"/>
+        <location filename="../modules/results/tab.py" line="548"/>
         <source>The result layer of the scenario is not found: run the scenario.</source>
         <translation>La couche de résultats du scénario est introuvable : lancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="559"/>
+        <location filename="../modules/results/tab.py" line="560"/>
         <source>Layer {layer} shown.</source>
         <translation>Couche {layer} affichée.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="604"/>
+        <location filename="../modules/results/tab.py" line="605"/>
         <source>Static assignment</source>
         <translation>Affectation statique</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="604"/>
+        <location filename="../modules/results/tab.py" line="605"/>
         <source>Static per direction</source>
         <translation>Statique par sens</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="608"/>
+        <location filename="../modules/results/tab.py" line="609"/>
         <source>Peak time density</source>
         <translation>Densité au pic</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="609"/>
+        <location filename="../modules/results/tab.py" line="610"/>
         <source>Max throughput</source>
         <translation>Débit max</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="631"/>
+        <location filename="../modules/results/tab.py" line="647"/>
         <source>Routes not read: {error}</source>
         <translation>Itinéraires non lus : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="651"/>
+        <location filename="../modules/results/tab.py" line="667"/>
         <source>No route from {origin} to {destination}.</source>
         <translation>Aucun itinéraire de {origin} à {destination}.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="656"/>
+        <location filename="../modules/results/tab.py" line="672"/>
         <source>The routes layer of the scenario is not found: run the scenario.</source>
         <translation>La couche des itinéraires du scénario est introuvable : lancer le scénario.</translation>
     </message>
@@ -2371,42 +2371,37 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couple OD {index} sur {count} : {people:,.0f} {unit}, {paths} chemin(s)</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="696"/>
+        <location filename="../modules/results/tab.py" line="712"/>
         <source>The inputs changed after this run: the results may be out of date, run the scenario again.</source>
         <translation>Les entrées ont changé après ce calcul : les résultats peuvent être périmés, relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="703"/>
+        <location filename="../modules/results/tab.py" line="719"/>
         <source>The static layers were not written by the last run: run the scenario again.</source>
         <translation>Les couches statiques n'ont pas été écrites par le dernier calcul : relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="716"/>
+        <location filename="../modules/results/tab.py" line="732"/>
         <source>No static results: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="717"/>
+        <location filename="../modules/results/tab.py" line="733"/>
         <source>No dynamic results: run the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat dynamique : lancer l'affectation dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="719"/>
+        <location filename="../modules/results/tab.py" line="735"/>
         <source>No static layers: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucune couche statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="721"/>
-        <source>No routes: run the static or the dynamic assignment (Run tab).</source>
-        <translation>Aucun itinéraire : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
-    </message>
-    <message>
-        <location filename="../modules/results/tab.py" line="730"/>
+        <location filename="../modules/results/tab.py" line="749"/>
         <source>Scenario {name}: no results, run it first (Run tab).</source>
         <translation>Scénario {name} : aucun résultat, le lancer d'abord (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="732"/>
+        <location filename="../modules/results/tab.py" line="751"/>
         <source>Results of scenario {name}:</source>
         <translation>Résultats du scénario {name} :</translation>
     </message>
@@ -2466,7 +2461,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couples OD des véhicules bloqués : {pairs}.</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="354"/>
+        <location filename="../qgis_layers.py" line="355"/>
         <source>The opposite links could not be added.</source>
         <translation>Les liens opposés n'ont pas pu être ajoutés.</translation>
     </message>
@@ -3241,7 +3236,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} liens sont coupés sans raison : ils se rejoignent en un sommet qui n'est pas un carrefour et leurs attributs ne changent pas, ils pourraient former un seul lien plus long (des liens plus courts donnent une plus grande erreur d'arrondi lors du découpage en cellules) (fid : {ids}).</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="719"/>
+        <location filename="../qgis_layers.py" line="727"/>
         <source>No value</source>
         <translation>Sans valeur</translation>
     </message>
@@ -3326,12 +3321,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>(au-dessus du budget de {budget:,.0f} cellules x pas : le réseau est grand pour ses tronçons courts)</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="454"/>
+        <location filename="../modules/run/tab.py" line="466"/>
         <source>automatic</source>
         <translation>automatique</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="455"/>
+        <location filename="../modules/run/tab.py" line="467"/>
         <source>{name}: route choice {algorithm}, time step {step}, max simulation time {time}</source>
         <translation>{name} : choix d'itinéraire {algorithm}, pas de temps {step}, temps de simulation max {time}</translation>
     </message>
@@ -3356,14 +3351,34 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Paramètres des matrices...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="269"/>
+        <location filename="../modules/run/tab.py" line="281"/>
         <source>The dynamic assignment is not available for more than {limit} OD pairs yet: {scenarios}.</source>
         <translation>L'affectation dynamique n'est pas encore disponible au-delà de {limit} paires OD : {scenarios}.</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab.py" line="269"/>
+        <location filename="../modules/run/tab.py" line="281"/>
         <source>{name} ({count} OD pairs)</source>
         <translation>{name} ({count} paires OD)</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="738"/>
+        <source>More than {count:,} routes: the routes file is a table without geometry, the routes cannot be shown on the map.</source>
+        <translation>Plus de {count:,} itinéraires : le fichier des itinéraires est une table sans géométrie, les itinéraires ne peuvent pas être montrés sur la carte.</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="738"/>
+        <source>No routes: tick &quot;Save route file&quot; and run the static or the dynamic assignment (Run tab).</source>
+        <translation>Pas d'itinéraires : cochez &quot;Enregistrer le fichier des itinéraires&quot; et lancez l'affectation statique ou dynamique (onglet Exécution).</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/tab.py" line="90"/>
+        <source>Write the routes of the OD pairs in the results (needed to show them in the Results tab). Above {count:,} routes the file is a table without geometry: much lighter, but the routes cannot be shown on the map. Unticked: no routes file</source>
+        <translation>Écrit les itinéraires des couples OD dans les résultats (nécessaire pour les montrer dans l'onglet Résultats). Au-delà de {count:,} itinéraires, le fichier est une table sans géométrie : beaucoup plus léger, mais les itinéraires ne peuvent pas être montrés sur la carte. Décoché : pas de fichier d'itinéraires</translation>
+    </message>
+    <message>
+        <location filename="../modules/routes/tab.py" line="635"/>
+        <source>(the first {count:,} are listed)</source>
+        <translation>({count:,} premiers listés)</translation>
     </message>
 </context>
 <context>
@@ -4574,7 +4589,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
 <context>
     <name>TabRun</name>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="339"/>
+        <location filename="../modules/run/tab_run.ui" line="346"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
@@ -4619,99 +4634,104 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Plus court chemin en longueur</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="134"/>
+        <location filename="../modules/run/tab_run.ui" line="141"/>
         <source>Max number of paths per OD:</source>
         <translation>Nombre max de chemins par OD :</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="141"/>
+        <location filename="../modules/run/tab_run.ui" line="148"/>
         <source>Maximum number of paths of an OD pair</source>
         <translation>Nombre maximal de chemins d'un couple OD</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="163"/>
+        <location filename="../modules/run/tab_run.ui" line="170"/>
         <source>Share (%) of the demand of each OD pair on its 1st, 2nd... path (sum: 100 %)</source>
         <translation>Part (%) de la demande de chaque couple OD sur son 1er, 2e... chemin (somme : 100 %)</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="170"/>
+        <location filename="../modules/run/tab_run.ui" line="177"/>
         <source>Scale the shares to sum to 100 %, keeping their proportions</source>
         <translation>Mettre les parts à l'échelle pour totaliser 100 %, en gardant leurs proportions</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="173"/>
+        <location filename="../modules/run/tab_run.ui" line="180"/>
         <source>100 %</source>
         <translation>100 %</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="180"/>
+        <location filename="../modules/run/tab_run.ui" line="187"/>
         <source>Help on the split of the demand between the paths</source>
         <translation>Aide sur la répartition de la demande entre les chemins</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="225"/>
+        <location filename="../modules/run/tab_run.ui" line="232"/>
         <source>Dynamic parameters</source>
         <translation>Paramètres dynamiques</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="282"/>
+        <location filename="../modules/run/tab_run.ui" line="289"/>
         <source>Run multiple scenarios?</source>
         <translation>Calculer plusieurs scénarios ?</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="285"/>
+        <location filename="../modules/run/tab_run.ui" line="292"/>
         <source>Tick the scenarios to run in the scenario list</source>
         <translation>Cocher les scénarios à calculer dans la liste des scénarios</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="308"/>
+        <location filename="../modules/run/tab_run.ui" line="315"/>
         <source>Run static</source>
         <translation>Lancer statique</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="311"/>
+        <location filename="../modules/run/tab_run.ui" line="318"/>
         <source>Route choice and static assignment (static assignment layers)</source>
         <translation>Choix d'itinéraire et affectation statique (couches de l'affectation statique)</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="318"/>
+        <location filename="../modules/run/tab_run.ui" line="325"/>
         <source>Run dynamic</source>
         <translation>Lancer dynamique</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="321"/>
+        <location filename="../modules/run/tab_run.ui" line="328"/>
         <source>Static assignment (its layers) then dynamic assignment (dynamic layer: animation, time series)</source>
         <translation>Affectation statique (ses couches) puis affectation dynamique (couche dynamique : animation, séries temporelles)</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="212"/>
+        <location filename="../modules/run/tab_run.ui" line="219"/>
         <source>Use forced routes</source>
         <translation>Utiliser les itinéraires forcés</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="215"/>
+        <location filename="../modules/run/tab_run.ui" line="222"/>
         <source>The paths forced through points (Routes tab) replace the paths of the algorithm for their OD pair. Unticked: the algorithm only</source>
         <translation>Les chemins forcés par des points (onglet Itinéraires) remplacent les chemins de l'algorithme pour leur couple OD. Décoché : l'algorithme seul</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="231"/>
+        <location filename="../modules/run/tab_run.ui" line="238"/>
         <source>Use Stop &amp;&amp; Go</source>
         <translation>Use Stop &amp;&amp; Go</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="234"/>
+        <location filename="../modules/run/tab_run.ui" line="241"/>
         <source>The stop and go cycles defined in the Stop and go tab close and open links during the simulation. Unticked: they are ignored</source>
         <translation>Les cycles stop and go définis dans l'onglet Stop and go ferment et ouvrent des liens pendant la simulation. Décochée : ils sont ignorés</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="257"/>
+        <location filename="../modules/run/tab_run.ui" line="264"/>
         <source>Advanced simulation settings: max simulation time and time step (automatic or set by hand), levels of service...</source>
         <translation>Paramètres avancés de la simulation : temps de simulation max et pas de temps (automatiques ou réglés à la main), niveaux de service...</translation>
     </message>
     <message>
-        <location filename="../modules/run/tab_run.ui" line="267"/>
+        <location filename="../modules/run/tab_run.ui" line="274"/>
         <source>Help on the simulation time step and the max simulation time (automatic: advanced settings)</source>
         <translation>Aide sur le pas de temps et le temps de simulation max (automatiques : paramètres avancés)</translation>
+    </message>
+    <message>
+        <location filename="../modules/run/tab_run.ui" line="125"/>
+        <source>Save route file</source>
+        <translation>Enregistrer le fichier des itinéraires</translation>
     </message>
 </context>
 <context>

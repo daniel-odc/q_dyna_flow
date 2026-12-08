@@ -113,8 +113,10 @@ Route choice algorithms are chosen with `Settings.route_algorithm` (`shortest_pa
 `equilibrium`), `shortest_by` (`time` or `distance`), `split_coefficients` (multi-paths: the shares of the demand
 on the 1st, 2nd... path) and `max_paths`. They are the functions of `engine/route_algorithms.ALGORITHMS`
 (`Routes.compute(..., algorithm=, by_distance=, max_paths=)`); the equilibrium one raises
-`NotImplementedYetError`. To add one: a function with the same arguments there and its label in
-`config.ROUTE_ALGORITHMS`. `Project.run_scenario(..., static_layers=False)` leaves out the static assignment
+`NotImplementedYetError`. To add one: a function with the same arguments there (arrays of the demand and of the
+origin and destination nodes of the OD pairs, returning `route_algorithms.PathArrays`) and its label in
+`config.ROUTE_ALGORITHMS`. `Routes.paths` has one row per path; the sections of the paths are in the flat arrays
+`route_sections` / `route_directions` (`Routes.section_lists()`, `Routes.legs()`). `Project.run_scenario(..., static_layers=False)` leaves out the static assignment
 layers.
 
 `Demand.profile_ids` always has the shape of `Demand.matrix` (new pairs: profile 0).

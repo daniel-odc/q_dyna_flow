@@ -24,7 +24,8 @@ from qgis.core import (NULL, Qgis, QgsCategorizedSymbolRenderer, QgsClassificati
                        QgsWkbTypes, QgsLinearlyInterpolatedDiagramRenderer, QgsVectorLayerJoinInfo,
                        QgsExpressionContextUtils, QgsLineSymbol, QgsMarkerLineSymbolLayer, QgsMarkerSymbol,
                        QgsMapLayerLegendUtils, QgsProperty, QgsRuleBasedLabeling, QgsSimpleLineSymbolLayer, QgsSymbolLayer, QgsSimpleMarkerSymbolLayer,
-                       QgsRendererCategory, QgsSingleSymbolRenderer, QgsLayerTreeGroup, QgsRuleBasedRenderer)
+                       QgsRendererCategory, QgsSingleSymbolRenderer, QgsLayerTreeGroup, QgsRuleBasedRenderer,
+                       QgsExpression, QgsFeatureRequest)
 from qgis.gui import QgsMapToolEmitPoint
 from qgis.PyQt.QtCore import QDateTime, pyqtSignal, Qt, QVariant
 from qgis.PyQt.QtGui import QColor
@@ -363,16 +364,23 @@ def _missing(value):
 def count_missing(layer, fields, status_field=cfg.f_status):
     """Number of features with a missing value in one of `fields` (a field not in the layer: missing everywhere),
     features ignored by their status left out"""
-    indexes = [layer.fields().indexOf(field) for field in fields]
-    absent = any(index < 0 for index in indexes)
-    status = layer.fields().indexOf(status_field)
-    count = 0
-    for feature in layer.getFeatures():
-        if status >= 0 and not _missing(feature[status]):
-            continue
-        if absent or any(_missing(feature[index]) for index in indexes):
-            count += 1
-    return count
+    layer_fields = layer.fields()
+    indexes = [layer_fields.indexOf(field) for field in fields]
+    status = layer_fields.indexOf(status_field)
+
+    def is_missing(index):
+        """Expression: the value of the field is NULL (or blank, for a text field)"""
+        column = QgsExpression.quotedColumnRef(layer_fields.at(index).name())
+        blank = f" OR trim({column}) = ''" if layer_fields.at(index).type() == QVariant.String else ''
+        return f'{column} IS NULL{blank}'
+
+    conditions = [is_missing(status)] if status >= 0 else []
+    if all(index >= 0 for index in indexes):                   # (a field not in the layer: missing everywhere)
+        conditions.append('(' + ' OR '.join(map(is_missing, indexes)) + ')' if indexes else 'FALSE')
+    request = QgsFeatureRequest().setFlags(QgsFeatureRequest.NoGeometry).setNoAttributes()
+    if conditions:
+        request.setFilterExpression(' AND '.join(f'({condition})' for condition in conditions))       # evaluated by QGIS (a loop in Python takes seconds)
+    return sum(1 for _ in layer.getFeatures(request))
 
 
 def fill_missing(layer, defaults, type_field=cfg.f_type):

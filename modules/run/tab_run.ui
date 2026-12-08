@@ -120,6 +120,13 @@
        </layout>
       </item>
       <item>
+       <widget class="QCheckBox" name="checkSaveRoutes">
+        <property name="text">
+         <string>Save route file</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QWidget" name="widgetPaths">
         <layout class="QHBoxLayout" name="layoutPaths">
          <property name="topMargin">

@@ -98,6 +98,7 @@ class TabResults(TabBase):
         self._video_shown = False               # the video layer is the output shown on the map
         self._watched = set()                   # ids of the layers whose selection updates the chart
         self._series_for = None                 # scenario type of the outputs list
+        self._geometry_of = None                # ((file, modification time), has geometry) of the routes file
         self._pairs_of = None                   # (scenario name, modification time of its routes) of the pairs
 
         # # UI widgets:
@@ -232,7 +233,7 @@ class TabResults(TabBase):
                                 cfg.l_sections if shown.objectName() in STATIC_OUTPUTS else cfg.l_cells)
         if layer is None:                       # read only for its extent: not added to the project
             for kind in (cfg.l_sections, cfg.l_cells, cfg.l_routes):
-                if self._has(kind):
+                if self._has(kind) and (kind != cfg.l_routes or self._routes_drawable()):
                     layer = QgsVectorLayer(str(self.project.result_path(self.scenario.name, kind)), 'extent', 'ogr')
                     break
         if layer is None or not layer.isValid():
@@ -615,10 +616,25 @@ class TabResults(TabBase):
             getattr(self, name).setText(units.label(text, field, scenario_type))
 
     # # Routes of an OD pair ---------------------------------------------------------------------------
+    def _routes_drawable(self):
+        """The routes file of the current scenario exists and has a geometry (a file of more than
+        ``cfg.ROUTES_GEOMETRY_MAX`` routes is a table of the paths: it cannot be shown on the map)"""
+        path = self.project.result_path(self.scenario.name, cfg.l_routes) if self.scenario is not None else None
+        if path is None or not path.is_file():
+            return False
+        stamp = (str(path), path.stat().st_mtime_ns)
+        if self._geometry_of is None or self._geometry_of[0] != stamp:
+            try:
+                geometry = bool(pyogrio.read_info(path)['geometry_type'])
+            except (pyogrio.errors.DataSourceError, pyogrio.errors.DataLayerError, ValueError):
+                geometry = False
+            self._geometry_of = (stamp, geometry)
+        return self._geometry_of[1]
+
     def _read_pairs(self):
         """OD pairs of the routes of the current scenario (read again when the file changed)"""
         path = self.project.result_path(self.scenario.name, cfg.l_routes) if self.scenario is not None else None
-        if path is None or not path.is_file():
+        if path is None or not self._routes_drawable():
             self._pair_paths, self._pair_volume, self._pairs_of = {}, {}, None
             return
         stamp = (self.scenario.name, path.stat().st_mtime_ns)
@@ -711,15 +727,18 @@ class TabResults(TabBase):
             return
         name = self.scenario.name
         self._fill_labels()
-        static, cells, routes = self._has(cfg.l_sections), self._has(cfg.l_cells), self._has(cfg.l_routes)
+        static, cells, routes = self._has(cfg.l_sections), self._has(cfg.l_cells), self._routes_drawable()
         dynamic = self._has(cfg.l_dynamic)
         run_static = tr('No static results: run the static or the dynamic assignment (Run tab).')
         run_dynamic = tr('No dynamic results: run the dynamic assignment (Run tab).')
         uiu.set_enabled([self.groupStatic], static or routes, run_static)
         uiu.set_enabled([getattr(self, radio) for radio in STATIC_OUTPUTS], static,
                         tr('No static layers: run the static or the dynamic assignment (Run tab).'))
+        no_geometry = self._has(cfg.l_routes) and not routes
         uiu.set_enabled([self.radioRoutes, self.groupRoutes], routes,
-                        tr('No routes: run the static or the dynamic assignment (Run tab).'))
+                        tr('More than {count:,} routes: the routes file is a table without geometry, the routes cannot '
+                           'be shown on the map.').format(count=cfg.ROUTES_GEOMETRY_MAX) if no_geometry else
+                        tr('No routes: tick "Save route file" and run the static or the dynamic assignment (Run tab).'))
         uiu.set_enabled([self.groupDynamic, self.tabsDynamic, *(getattr(self, radio) for radio in DYNAMIC_OUTPUTS)],
                         cells, run_dynamic)
         uiu.set_enabled([self.pushVideoPrevious, self.pushVideoPlay, self.pushVideoNext, self.pushVideoRestart,

@@ -1,6 +1,8 @@
 # QDynaFlow
 
 ## TO DO
+- add spindialog while simulation is running
+- check bug on routes tab after shortest path without route on oto scenario
 - add max zoom colum to network settings and apply to layer
 - optimise simulation time for large networks
 - routes: zoom to the route only if not included in current zoom

@@ -183,22 +183,33 @@ class Demand:
         """OD ids in node order (node ``i`` of the network is OD node ``ids[i]``)."""
         return self.od_nodes[cfg.f_od_id].tolist()
 
+    def _pairs_where(self, same):
+        """(rows, columns) of the cells of the matrix with a demand, from an OD node to itself (``same``) or to another
+        one, in the order of the rows then the columns"""
+        values = self.matrix.to_numpy(dtype=float)
+        rows, columns = np.nonzero(values > cfg.MIN_DEMAND)                 # NaN (no record) is False
+        equal = self.matrix.index.to_numpy()[rows] == self.matrix.columns.to_numpy()[columns]
+        keep = equal if same else ~equal
+        return rows[keep], columns[keep]
+
     def od_pairs(self):
         """DataFrame (index = (origin, destination) ids) of the pairs with a demand and their profile; the demand
         from an OD node to itself is left out (see :meth:`same_od`)."""
-        demand = self.matrix.stack()
-        demand = demand[(demand > cfg.MIN_DEMAND) & (demand.index.get_level_values(0) !=
-                                                     demand.index.get_level_values(1))]
-        profiles = (self.profile_ids.stack().reindex(demand.index).fillna(0).astype(int)
-                    if self.profile_ids is not None else 0)
-        return pd.DataFrame({cfg.f_demand: demand, cfg.f_profile: profiles})
+        rows, columns = self._pairs_where(False)
+        matrix = self.matrix
+        index = pd.MultiIndex.from_arrays([matrix.index.to_numpy()[rows], matrix.columns.to_numpy()[columns]],
+                                          names=[matrix.index.name, matrix.columns.name])
+        profiles = (self.profile_ids.reindex(index=matrix.index, columns=matrix.columns).fillna(0).to_numpy()[
+                        rows, columns].astype(int) if self.profile_ids is not None else 0)
+        return pd.DataFrame({cfg.f_demand: matrix.to_numpy(dtype=float)[rows, columns], cfg.f_profile: profiles},
+                            index=index)
 
     def same_od(self):
         """``{(od, od): demand}`` of the demand from an OD node to itself (no route: not assigned)"""
-        demand = self.matrix.stack()
-        demand = demand[(demand > cfg.MIN_DEMAND) & (demand.index.get_level_values(0) ==
-                                                     demand.index.get_level_values(1))]
-        return {pair: float(value) for pair, value in demand.items()}
+        rows, columns = self._pairs_where(True)
+        values = self.matrix.to_numpy(dtype=float)[rows, columns]
+        return {(o, d): float(v) for o, d, v in zip(self.matrix.index.to_numpy()[rows].tolist(),
+                                                   self.matrix.columns.to_numpy()[columns].tolist(), values)}
 
     def per_step(self, time_step, n_steps, smooth=False):
         """Share of the demand of each profile entering at each time step: array (profiles, steps)."""

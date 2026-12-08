@@ -626,11 +626,13 @@ class TabRoutes(TabBase):
             self.pairs.reset()
             return
         paths = routes.paths[PATH_COLUMNS].round(2)
-        uiu.fill_table(self.tablePaths, paths)
+        uiu.fill_table(self.tablePaths, paths.head(cfg.ROUTES_TABLE_MAX))      # (millions of rows take minutes)
         people = routes.paths[cfg.f_demand] * routes.paths[cfg.f_share]
         grouped = people.groupby([routes.paths[cfg.f_origin], routes.paths[cfg.f_destination]])
         self._pair_info = {(int(o), int(d)): (int(count), float(total)) for (o, d), count, total in zip(
             grouped.size().index.to_list(), grouped.size().to_list(), grouped.sum().to_list())}
         self.pairs.set_pairs(self._pair_info)
         self.labelInfo.setText(tr('{paths} paths, {people:,.0f} people').format(
-            paths=len(paths), people=paths[cfg.f_demand].mul(paths[cfg.f_share]).sum()))
+            paths=len(paths), people=paths[cfg.f_demand].mul(paths[cfg.f_share]).sum()) +
+            (' ' + tr('(the first {count:,} are listed)').format(count=cfg.ROUTES_TABLE_MAX)
+             if len(paths) > cfg.ROUTES_TABLE_MAX else ''))
