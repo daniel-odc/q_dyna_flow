@@ -34,6 +34,7 @@ DEFAULTS = {
     'advanced_modules': [],     # advanced module tabs shown (keys of the Advanced modules menu)
     'layer_group': 'QDynaFlow',     # group of the layers panel of the layers loaded by the plugin (subgroups inputs, results)
     'max_zoom_labels': 10000,   # labels of the network attributes shown below the scale 1:max_zoom_labels
+    'matrix_csv_below': 1000,       # OD matrix and OD profiles: CSV files under this number of OD pairs, else Parquet (Matrix settings)
     'untick_other_layers': True,    # a layer loaded or shown by the plugin unticks the other layers of its group
 }
 OLD_SETTINGS_GROUP = 'QDynaFlow'      # QGIS user settings group used before this file (moved to it)

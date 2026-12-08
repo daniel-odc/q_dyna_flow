@@ -26,6 +26,7 @@ History is in `docs/changelog.md` (very detailed, newest first). Other docs: `do
 - Scenario has a `type` (pedestrians | cars), read-only after creation. Cars: `nb_lanes`, `throughput`, `vehicle_length` (default, overridable per scenario); links are one way; results shown in the type's unit.
 - Input layers use the template field names. OD nodes id field is `od_id`. Connector type is 0. Links are identified by `fid` in all user messages.
 - Settings live in the QGIS profile folder (not the plugin folder). Video settings are per scenario. Dynamic layer is loaded only when the Animated tab is used and unloaded on scenario change.
+- OD matrix and OD profiles (`engine/od_files.py`): sparse records (`origin`, `destination`, `volume` | `profile_id`), CSV below `matrix_csv_below` OD pairs (Settings > Matrix settings, default 1000), else Parquet via `fastparquet` (pyarrow is broken in QGIS 3.34/3.44). Blank cell = no record (NaN in memory), 0 = record of a null volume; `Demand.od_nodes = ...` expands the matrix to every OD node. Files are converted on `Scenario.load`.
 - Layers load into a `QDynaFlow` group (`inputs` / `results` subgroups). Option "untick other layers" only unticks layers of the same geometry type; overlays (stop signs, stop-and-go sections) are exempt (`ql.OVERLAY`).
 
 ## Open items (as of 23/11/2026)

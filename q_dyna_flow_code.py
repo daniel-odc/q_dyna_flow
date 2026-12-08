@@ -24,6 +24,7 @@ from qgis.PyQt.QtWidgets import QAction, QMenuBar
 from .engine import config as cfg, Project, QDynaFlowError, link_types, units
 from . import plugin_settings
 from .plugin_settings import PluginSettings
+from .matrix_settings import MatrixSettings, apply_settings as apply_matrix_settings
 from .network_settings import NetworkSettings
 from .simulation_settings import SimulationSettings
 from .symbology_settings import SymbologySettings
@@ -76,6 +77,7 @@ class UiLogic:
     def __init__(self, iface=None):
         self.iface = iface
         link_types.set_user_dir(plugin_settings.settings_path().parent)    # link types and curves of the user
+        apply_matrix_settings()                                             # format of the OD matrix files
         self.dlg = QDynaFlowDialog()
         self.dlg.logic = self           # keeps this object alive with the dock widget
         self.project = None
@@ -121,6 +123,8 @@ class UiLogic:
                              (tr('Simulation settings...'), self.menu_simulation_settings,
                               QgsApplication.getThemeIcon('/propertyicons/settings.svg')),
                              (tr('Network settings...'), self.menu_network_settings, 'network'),
+                             (tr('Matrix settings...'), self.menu_matrix_settings,
+                              QgsApplication.getThemeIcon('/mActionOpenTable.svg')),
                              (tr('Symbology settings...'), self.menu_symbology_settings,
                               QgsApplication.getThemeIcon('/propertyicons/symbology.svg'))],
             tr('Advanced modules'): [],
@@ -352,6 +356,9 @@ class UiLogic:
 
     def menu_network_settings(self):
         NetworkSettings(self).exec_()
+
+    def menu_matrix_settings(self):
+        MatrixSettings(self).exec_()
 
     def menu_symbology_settings(self):
         SymbologySettings(self).exec_()

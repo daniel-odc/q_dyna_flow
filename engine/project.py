@@ -6,7 +6,8 @@ Layout (names in [brackets] are free, the others are fixed)::
     <folder>/project.json                                   attributes of the :class:`Project`
     <folder>/layers/[layer].gpkg                            network and OD-node layers (one layer per file)
     <folder>/scenarios/[scenario]/scenario.json             settings, layer file names, fields
-    <folder>/scenarios/[scenario]/od_matrix.csv ...         tables (see :class:`~q_dyna_flow.engine.scenario.Scenario`)
+    <folder>/scenarios/[scenario]/od_matrix.csv ...         tables (see :class:`~q_dyna_flow.engine.scenario.Scenario`;
+                                                            the OD matrix and profiles: csv or parquet, see od_files)
     <folder>/scenarios/[scenario]/results/[scenario]_sections.parquet   results: _sections, _routes, _cells
                                                             (GeoParquet) and _dynamic (no geometry), see
                                                             :meth:`~q_dyna_flow.engine.scenario.Results.tables`

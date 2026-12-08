@@ -11,8 +11,11 @@
     Email       :   dmarin@open-dc.com
  ***************************************************************************/
 """
+import math
 import re
 from os.path import dirname, join
+
+import numpy as np
 
 from qgis.PyQt import uic, QtWidgets
 from qgis.PyQt.QtCore import Qt, pyqtSignal
@@ -39,7 +42,10 @@ def matrix_filters():
 
 
 def value_text(value):
-    """Text of a demand value: at most DECIMALS decimals, no trailing zeros ('12', '3.92')"""
+    """Text of a demand value: at most DECIMALS decimals, no trailing zeros ('12', '3.92'); nothing for a pair
+    without record (NaN)"""
+    if math.isnan(value):
+        return ''
     text = f'{float(value):.{DECIMALS}f}'.rstrip('0').rstrip('.')
     return text if text not in ('-0', '') else '0'
 
@@ -291,9 +297,10 @@ class MatrixEditor(QtWidgets.QWidget):
         if row == 0 and column == 0:
             return
         text = item.text().strip().replace(',', '.')
+        total = row == 0 or column == 0
         try:
-            value = float(text) if text else 0.0
-            if value < 0:
+            value = float(text) if text else (0.0 if total else np.nan)      # blank cell: no record
+            if value < 0 or math.isinf(value):
                 raise ValueError
         except ValueError:
             uiu.report(tr('"{text}" is not a positive number.').format(text=item.text()),
@@ -345,7 +352,7 @@ class MatrixEditor(QtWidgets.QWidget):
         uiu.report(message, 'warning')
 
     def _add(self, axis):
-        """Row (origin) or column (destination) of a new OD id, of zeros"""
+        """Row (origin) or column (destination) of a new OD id, blank"""
         matrix = self._matrix
         existing = list(matrix.index if axis == ORIGIN else matrix.columns) if not matrix.empty else []
         others = list(matrix.columns if axis == ORIGIN else matrix.index) if not matrix.empty else []
@@ -491,7 +498,8 @@ class MatrixEditor(QtWidgets.QWidget):
         if block is None or self.demand is None or self._matrix.empty:
             return
         top, left, bottom, right = block
-        text = '\n'.join('\t'.join(f'{float(self._value(i, j)):.10g}' for j in range(left, right + 1))
+        text = '\n'.join('\t'.join('' if math.isnan(float(self._value(i, j))) else f'{float(self._value(i, j)):.10g}'
+                                   for j in range(left, right + 1))
                          for i in range(top, bottom + 1))
         QtWidgets.QApplication.clipboard().setText(text + '\n')
         uiu.report(tr('{count} cells copied.').format(
@@ -514,8 +522,8 @@ class MatrixEditor(QtWidgets.QWidget):
                     continue
                 cell = cell.strip().replace('\xa0', '').replace(' ', '').replace(',', '.')
                 try:
-                    value = float(cell) if cell else 0.0
-                    if value < 0:
+                    value = float(cell) if cell else np.nan             # blank: no record
+                    if value < 0 or math.isinf(value):
                         raise ValueError
                 except ValueError:
                     uiu.report(tr('Not pasted: "{text}" is not a positive number.').format(
@@ -532,7 +540,7 @@ class MatrixEditor(QtWidgets.QWidget):
         uiu.report(tr('{count} cells pasted.').format(count=len(values)), 'ok')
 
     def clear_cells(self):
-        """Selected cells set to 0 (totals left out)"""
+        """Records of the selected cells deleted: blank cells (totals left out)"""
         block = self._selection()
         if block is None or self.demand is None or self._matrix.empty:
             return
@@ -540,6 +548,6 @@ class MatrixEditor(QtWidgets.QWidget):
         self.remember()
         for i in range(max(top, 1), bottom + 1):
             for j in range(max(left, 1), right + 1):
-                self._matrix.at[self.rows[i - 1], self.columns[j - 1]] = 0.0
+                self._matrix.at[self.rows[i - 1], self.columns[j - 1]] = np.nan
         self._fill()
         self.changed.emit()

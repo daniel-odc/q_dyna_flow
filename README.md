@@ -1,8 +1,12 @@
 # QDynaFlow
 
 ## TO DO
-- use parquet format for OD matrices and profiles for large models
-- Tests on OTO model (`c:\Users\dmarin\Dropbox\Pro\OpenDC\99 Projects\0159-QDynaFlow\02 Work\99 Projects tests\_layers_test\Reseau.DBF` to convert to SIG)
+- clean stop layer on clean push or module quit
+- enable edit of default network or od nodes name
+- add max zoom colum to network settings and apply to layer
+- disable `Run dynamic` button for too large files
+- optimise simulation time for large networks
+- routes: zoom to the route only if not included in current zoom
 - Create base models examples in France and UK
 - Documentation as github doc: help buttons open webpages
 - Define Plugin License

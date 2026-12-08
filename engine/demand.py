@@ -20,19 +20,44 @@ class Demand:
     """OD nodes, demand and profiles.
 
     :param od_nodes: point GeoDataFrame with an id column ``cfg.f_od_id``.
-    :param matrix: demand, index = origin ids, columns = destination ids.
+    :param matrix: demand, index = origin ids, columns = destination ids; NaN: the pair has no record (no demand,
+        blank cell in the interface), 0: a record of a null demand.
     :param profiles: one row per profile, columns = interval start times (minutes).
     :param profile_ids: profile of each OD pair, same layout as ``matrix`` (default: profile 0).
 
     ``profile_ids`` always has the shape of the matrix: rows and columns added (profile 0) or removed with those of
     the matrix (None with an empty matrix).
+
+    Giving the OD nodes afterwards (``od_nodes = ...``) shows every node as origin and destination: the matrix gets a
+    row and a column for each (blank), and keeps those of the ids that are not nodes only if they have records.
     """
 
     def __init__(self, od_nodes, matrix, profiles, profile_ids=None):
-        self.od_nodes = od_nodes.reset_index(drop=True) if od_nodes is not None else None
+        self._od_nodes = od_nodes.reset_index(drop=True) if od_nodes is not None else None
         self._profile_ids = profile_ids
         self.matrix = matrix
         self.profiles = profiles
+
+    @property
+    def od_nodes(self):
+        return self._od_nodes
+
+    @od_nodes.setter
+    def od_nodes(self, od_nodes):
+        self._od_nodes = od_nodes.reset_index(drop=True) if od_nodes is not None else None
+        self.fit_to_nodes()
+
+    def fit_to_nodes(self):
+        """Every OD node is a row and a column of the matrix (blank cells: no record); the ids that are not nodes are kept
+        if they have records"""
+        if self._od_nodes is None or self._od_nodes.empty:
+            return
+        ids = list(dict.fromkeys(self._od_nodes[cfg.f_od_id].tolist()))
+        known, matrix = set(ids), self._matrix
+        index = ids + [i for i in matrix.index[matrix.notna().any(axis=1)] if i not in known]
+        columns = ids + [i for i in matrix.columns[matrix.notna().any(axis=0)] if i not in known]
+        if list(matrix.index) != index or list(matrix.columns) != columns:
+            self.matrix = matrix.reindex(index=index, columns=columns).astype(float)
 
     # # Matrix and profile of each OD pair -----------------------------------------------------------
     @property
@@ -70,13 +95,17 @@ class Demand:
             :func:`~q_dyna_flow.engine.matrix_files_import.grid_to_matrix`
         :return: the matrix"""
         from .matrix_files_import import read_matrix
-        self.matrix = read_matrix(path, layout, columns)
-        return self.matrix
+        return self._set_imported(read_matrix(path, layout, columns))
 
     def load_from_grid(self, grid, layout=None, columns=None):
         """OD matrix of a grid already read (:func:`~q_dyna_flow.engine.matrix_files_import.read_grid`)"""
         from .matrix_files_import import grid_to_matrix
-        self.matrix = grid_to_matrix(grid, layout, columns)
+        return self._set_imported(grid_to_matrix(grid, layout, columns))
+
+    def _set_imported(self, matrix):
+        """Matrix of a file: the zeros are no records (the file lists the pairs that have a demand)"""
+        self.matrix = matrix.where(matrix != 0)
+        self.fit_to_nodes()
         return self.matrix
 
     @property
@@ -91,7 +120,7 @@ class Demand:
 
     @property
     def total(self):
-        return float(self._matrix.to_numpy().sum()) if not self._matrix.empty else 0.0
+        return float(np.nansum(self._matrix.to_numpy())) if not self._matrix.empty else 0.0
 
     def set_total(self, total, origin=None, destination=None):
         """Scales the row of an origin (or the column of a destination) so that it sums to ``total``; a row
@@ -104,7 +133,7 @@ class Demand:
             values = cells * (total / current)
         else:
             others = [od for od in cells.index if od != node] or list(cells.index)
-            values = pd.Series(0.0, index=cells.index)
+            values = pd.Series(np.nan, index=cells.index)
             values[others] = total / len(others)
         if origin is not None:
             matrix.loc[origin] = values
@@ -113,15 +142,15 @@ class Demand:
         self.matrix = matrix
 
     def add_od(self, od_id, origin=True):
-        """Row (origin) or column (destination) of zeros for an OD id, at the end (an empty matrix gets the id
+        """Row (origin) or column (destination) without records for an OD id, at the end (an empty matrix gets the id
         as origin and destination)"""
         matrix = self._matrix.astype(float)
         if matrix.index.empty or matrix.columns.empty:
-            matrix = pd.DataFrame(0.0, index=[od_id], columns=[od_id])
+            matrix = pd.DataFrame(np.nan, index=[od_id], columns=[od_id])
         elif origin:
-            matrix.loc[od_id] = 0.0
+            matrix.loc[od_id] = np.nan
         else:
-            matrix[od_id] = 0.0
+            matrix[od_id] = np.nan
         self.matrix = matrix
 
     def remove_od(self, od_id, origin=True):

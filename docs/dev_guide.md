@@ -177,6 +177,7 @@ and a `QgsApplication`).
   simulation is vectorised with numpy.
 * Column names only through the `config.f_*` variables (``cfg.f_width``), never as literal strings.
 * Use the libraries shipped with QGIS (numpy 1.26 in QGIS 3.40: no numpy 2-only API).
-* Never use `pyarrow` (e.g. `DataFrame.to_parquet`): it cannot be imported in QGIS (DLL conflict with
-  GDAL). Read and write Parquet files with `pyogrio` (driver `Parquet`).
+* Never use `pyarrow` (default engine of `DataFrame.to_parquet`): it cannot be imported in QGIS 3.34 (DLL conflict with
+  GDAL) and fails to write in 3.44. Read and write the geometry tables with `pyogrio` (driver `Parquet`), the plain tables
+  (OD matrix and OD profiles, `engine/od_files.py`) with `engine='fastparquet'`, which works in the three versions.
 * Columns are accessed with brackets: `length`, `area` or `type` are also geometry properties of GeoDataFrames.

@@ -40,8 +40,8 @@ RAW_STYLE = ''              # node attributes: base style of the OD nodes (other
 
 class TabDemand(TabBase):
     """
-    Demand tab: the OD matrix (saved at each change, `od_matrix.csv`), the profile of each OD pair (same shape as
-    the matrix, `od_profiles.csv`) and the demand profiles
+    Demand tab: the OD matrix (saved at each change, `od_matrix.csv` or `.parquet`), the profile of each OD pair (same
+    shape as the matrix, `od_profiles.csv` or `.parquet`) and the demand profiles
     :param parent: main UI logic (`UiLogic`)
     """
     UI_FILE = 'tab_demand.ui'
@@ -198,8 +198,8 @@ class TabDemand(TabBase):
         self._parent.update_all_tabs(exclude=self)
 
     def _tables_from_od_nodes(self):
-        """Square matrix of zeros with one row and one column per node of the OD-node layer (button shown while the
-        matrix is empty or has no volume); the OD profiles follow (profile 0)"""
+        """Matrix with one row and one column per node of the OD-node layer, blank (button shown while the matrix is
+        empty or has no volume); the OD profiles follow (profile 0)"""
         source = self._source(cfg.k_od_nodes)
         layer = self._read(source) if source else None
         if layer is None:
@@ -217,7 +217,7 @@ class TabDemand(TabBase):
             uiu.show_message(self, tr('The OD-node layer has no OD node.'), error=True)
             return
         self.matrix.remember()
-        self.scenario.demand.matrix = pd.DataFrame(0.0, index=ids, columns=ids)
+        self.scenario.demand.matrix = pd.DataFrame(np.nan, index=ids, columns=ids)
         self.save()
         self.matrix.set_demand(self.scenario.demand, self.scenario.type, reset=True)
         self._shape_changed()

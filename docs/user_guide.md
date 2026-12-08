@@ -52,7 +52,7 @@ Names in [brackets] are free, the others are fixed:
     scenarios/
         [scenario]/
             scenario.json           type, settings, layer file names (in layers/) and fields of the scenario
-            od_matrix.csv           OD matrix, profiles, curves, manual paths, stop and go...
+            od_matrix.csv           OD matrix (or od_matrix.parquet), profiles, curves, manual paths, stop and go...
             results/
                 [scenario]_sections.parquet   sections with the static assignment (GeoParquet)
                 [scenario]_routes.parquet     paths (GeoParquet)
@@ -193,10 +193,16 @@ results.
    profile of each OD pair and the profiles (share of the demand per interval, columns labelled with the
    interval start in minutes). The help button (?) of the OD matrix tab opens its documentation
    (`docs/help/od_matrix.md`, `_fr` in French).
-   * **OD matrix**: every change is saved at once in `od_matrix.csv`, and `od_profiles.csv` keeps the
-     shape of the matrix (rows and columns added with profile 0, or removed, with those of the matrix).
-     * *Tables from OD nodes* (shown while the matrix is empty or has no volume): square matrix of zeros with
-       one row and one column per node of the OD-node layer.
+   * **OD matrix**: every OD node is an origin and a destination. A blank cell is an OD pair with no record, 0 a
+     record of a null demand; a value typed in a blank cell creates the record, an emptied cell deletes it. Every
+     change is saved at once, as records only: `od_matrix` (columns `origin`, `destination`, `volume`) and
+     `od_profiles` (columns `origin`, `destination`, `profile_id`: the pairs that do not follow profile 0). The
+     files are `.csv` below a number of OD pairs and `.parquet` (written with `fastparquet`) from it on: *Settings >
+     Matrix settings*, *Use CSV format under [n] OD* (1000 by default). A scenario whose files are not in the format
+     its size and this setting ask for is converted when it is opened (the old files are deleted once the new ones
+     are written and checked; the older csv files laid out as a grid are read and converted too).
+     * *Tables from OD nodes* (shown while the matrix is empty or has no volume): blank matrix with one row
+       and one column per node of the OD-node layer.
      * *Restore previous matrix*: the matrix and OD profiles as saved before the last change, one change
        back per click (the last `MATRIX_HISTORY` changes of the session, per scenario).
      * *Import matrix file* replaces the matrix with the one of a csv, xls, xlsx or dbf file

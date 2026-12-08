@@ -1,13 +1,20 @@
 # Matrice OD
 
 La demande de chaque **origine** (lignes) vers chaque **destination** (colonnes), identifiées par leur id OD
-(champ `od_id` de la couche des nœuds OD). Chaque modification est enregistrée aussitôt dans `od_matrix.csv`, et
-`od_profiles.csv` garde la forme de la matrice (nouvelles paires OD : profil 0).
+(champ `od_id` de la couche des nœuds OD). Chaque nœud OD est une origine et une destination. Une **cellule vide**
+est une paire OD sans enregistrement (pas de demande) ; **0** est un enregistrement d'une demande nulle. Saisir une
+valeur dans une cellule vide crée l'enregistrement ; vider une cellule (texte vide ou *Suppr*) le supprime.
+
+Seuls les enregistrements sont sauvegardés, aussitôt après chaque modification, dans `od_matrix` (colonnes `origin`,
+`destination`, `volume`) et `od_profiles` (colonnes `origin`, `destination`, `profile_id`, les paires qui ne suivent
+pas le profil 0). Les fichiers sont des fichiers CSV en dessous d'un nombre de paires OD et des fichiers Parquet à
+partir de ce nombre (*Paramètres > Paramètres des matrices*, 1000 par défaut) ; un scénario ouvert avec des fichiers
+dans l'autre format est converti.
 
 ## Créer la matrice
 
-- **Tables depuis les nœuds OD** (affiché tant que la matrice est vide ou sans volume) : une matrice carrée de
-  zéros, avec une ligne et une colonne par nœud de la couche des nœuds OD.
+- **Tables depuis les nœuds OD** (affiché tant que la matrice est vide ou sans volume) : une matrice vide, avec
+  une ligne et une colonne par nœud de la couche des nœuds OD.
 - **Importer un fichier de matrice** : fichier csv, xls, xlsx ou dbf, soit
   - **en colonnes** : une ligne par paire OD, avec un champ des origines, un champ des destinations et un champ
     des volumes, choisis dans la boîte de dialogue (autres champs ignorés ; une paire donnée deux fois est

@@ -9,12 +9,12 @@
         <translation>Un chemin passe deux fois par la même cellule (demi-tour ou boucle).</translation>
     </message>
     <message>
-        <location filename="../engine/demand.py" line="137"/>
+        <location filename="../engine/demand.py" line="166"/>
         <source>Field {field} not found in the OD-node layer.</source>
         <translation>Champ {field} introuvable dans la couche des nœuds OD.</translation>
     </message>
     <message>
-        <location filename="../engine/demand.py" line="169"/>
+        <location filename="../engine/demand.py" line="198"/>
         <source>The profile interval ({interval:.0f} s) is shorter than the time step.</source>
         <translation>L'intervalle des profils ({interval:.0f} s) est plus court que le pas de temps.</translation>
     </message>
@@ -54,12 +54,12 @@
         <translation>{field} doit être positif sur chaque tronçon (tronçon {section}).</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="115"/>
+        <location filename="../engine/project.py" line="116"/>
         <source>{folder} is not a QDynaFlow project ({file} not found).</source>
         <translation>{folder} n'est pas un projet QDynaFlow ({file} introuvable).</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="122"/>
+        <location filename="../engine/project.py" line="123"/>
         <source>Project {name}: CRS {crs}, from its layers.</source>
         <translation>Projet {name} : SCR {crs}, repris de ses couches.</translation>
     </message>
@@ -69,12 +69,12 @@
         <translation>Scénario {name} : {error}</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="306"/>
+        <location filename="../engine/project.py" line="307"/>
         <source>A scenario named &quot;{name}&quot; already exists.</source>
         <translation>Un scénario nommé « {name} » existe déjà.</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="309"/>
+        <location filename="../engine/project.py" line="310"/>
         <source>&quot;{name}&quot; is not a valid scenario name: it cannot be &quot;{reserved}&quot;, contain {characters} or end with a space or a dot.</source>
         <translation>« {name} » n'est pas un nom de scénario valide : il ne peut pas être « {reserved} », contenir {characters} ni se terminer par une espace ou un point.</translation>
     </message>
@@ -89,17 +89,17 @@
         <translation>Type de scénario inconnu « {type} » (types : {types}).</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="226"/>
+        <location filename="../engine/scenario.py" line="227"/>
         <source>Scenario {name}: the network and OD-node layers are not defined.</source>
         <translation>Scénario {name} : les couches du réseau et des nœuds OD ne sont pas définies.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="392"/>
+        <location filename="../engine/scenario.py" line="396"/>
         <source>Profile {profile} is not in the profile list.</source>
         <translation>Le profil {profile} n'est pas dans la liste des profils.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="423"/>
+        <location filename="../engine/scenario.py" line="427"/>
         <source>{name}: clearance time {time:.0f} s</source>
         <translation>{name} : temps d'évacuation {time:.0f} s</translation>
     </message>
@@ -119,17 +119,17 @@
         <translation>QDynaFlow</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="115"/>
+        <location filename="../q_dyna_flow_code.py" line="117"/>
         <source>Project</source>
         <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="115"/>
+        <location filename="../q_dyna_flow_code.py" line="117"/>
         <source>New project...</source>
         <translation>Nouveau projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="116"/>
+        <location filename="../q_dyna_flow_code.py" line="118"/>
         <source>Open project...</source>
         <translation>Ouvrir un projet...</translation>
     </message>
@@ -139,52 +139,52 @@
         <translation>Fermer</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="127"/>
+        <location filename="../q_dyna_flow_code.py" line="131"/>
         <source>Help</source>
         <translation>Aide</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="127"/>
+        <location filename="../q_dyna_flow_code.py" line="131"/>
         <source>User guide</source>
         <translation>Guide d'utilisation</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="135"/>
+        <location filename="../q_dyna_flow_code.py" line="139"/>
         <source>View</source>
         <translation>Affichage</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="136"/>
+        <location filename="../q_dyna_flow_code.py" line="140"/>
         <source>Scenario list</source>
         <translation>Liste des scénarios</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="209"/>
+        <location filename="../q_dyna_flow_code.py" line="213"/>
         <source>Project not loaded: {error}</source>
         <translation>Projet non chargé : {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="212"/>
+        <location filename="../q_dyna_flow_code.py" line="216"/>
         <source>Project {folder}: {count} scenario(s)</source>
         <translation>Projet {folder} : {count} scénario(s)</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="229"/>
+        <location filename="../q_dyna_flow_code.py" line="233"/>
         <source>This folder already holds a project: replace its project file?</source>
         <translation>Ce dossier contient déjà un projet : remplacer son fichier projet ?</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="236"/>
+        <location filename="../q_dyna_flow_code.py" line="240"/>
         <source>Folder of the project</source>
         <translation>Dossier du projet</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="250"/>
+        <location filename="../q_dyna_flow_code.py" line="254"/>
         <source>Project not saved: {error}</source>
         <translation>Projet non enregistré : {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="289"/>
+        <location filename="../q_dyna_flow_code.py" line="293"/>
         <source>No project: create or open one.</source>
         <translation>Aucun projet : en créer ou en ouvrir un.</translation>
     </message>
@@ -224,17 +224,17 @@
         <translation>{count} scénario(s). Sélectionner un scénario dans la liste pour le modifier.</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="94"/>
+        <location filename="../engine/config.py" line="99"/>
         <source>Id</source>
         <translation>Id</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="97"/>
+        <location filename="../engine/config.py" line="102"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="130"/>
+        <location filename="../engine/config.py" line="135"/>
         <source>Initial population</source>
         <translation>Population initiale</translation>
     </message>
@@ -264,7 +264,7 @@
         <translation>densité \ type</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="231"/>
+        <location filename="../modules/routes/tab.py" line="232"/>
         <source>Invalid value: {error}</source>
         <translation>Valeur non valide : {error}</translation>
     </message>
@@ -279,7 +279,7 @@
         <translation>{name} - itinéraires</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="634"/>
+        <location filename="../modules/routes/tab.py" line="635"/>
         <source>{paths} paths, {people:,.0f} people</source>
         <translation>{paths} chemins, {people:,.0f} personnes</translation>
     </message>
@@ -384,57 +384,57 @@
         <translation>Durée avec files d'attente</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="56"/>
+        <location filename="../plugin_settings.py" line="57"/>
         <source>Settings file {path} not read ({error}): default settings.</source>
         <translation>Fichier de paramètres {path} non lu ({error}) : paramètres par défaut.</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="71"/>
+        <location filename="../plugin_settings.py" line="72"/>
         <source>Settings not saved in {path}: {error}</source>
         <translation>Paramètres non enregistrés dans {path} : {error}</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="127"/>
+        <location filename="../plugin_settings.py" line="128"/>
         <source>Same as QGIS</source>
         <translation>Comme QGIS</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="125"/>
+        <location filename="../plugin_settings.py" line="126"/>
         <source>Light</source>
         <translation>Clair</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="125"/>
+        <location filename="../plugin_settings.py" line="126"/>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="133"/>
+        <location filename="../plugin_settings.py" line="134"/>
         <source>Saved in:</source>
         <translation>Enregistrés dans :</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="145"/>
+        <location filename="../plugin_settings.py" line="146"/>
         <source>The language will change at the next start of the plugin (Plugin Reloader or QGIS restart).</source>
         <translation>La langue changera au prochain démarrage de l'extension (Plugin Reloader ou redémarrage de QGIS).</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="119"/>
+        <location filename="../q_dyna_flow_code.py" line="121"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="119"/>
+        <location filename="../q_dyna_flow_code.py" line="121"/>
         <source>Plugin settings...</source>
         <translation>Paramètres de l'extension...</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="106"/>
+        <location filename="../engine/config.py" line="111"/>
         <source>Width</source>
         <translation>Largeur</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="110"/>
+        <location filename="../engine/config.py" line="115"/>
         <source>Number of lanes</source>
         <translation>Nombre de voies</translation>
     </message>
@@ -444,32 +444,32 @@
         <translation>Densité max</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="115"/>
+        <location filename="../engine/config.py" line="120"/>
         <source>Flow rate 1 way</source>
         <translation>Débit 1 sens</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="118"/>
+        <location filename="../engine/config.py" line="123"/>
         <source>Flow rate 2 ways</source>
         <translation>Débit 2 sens</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="124"/>
+        <location filename="../engine/config.py" line="129"/>
         <source>Free speed</source>
         <translation>Vitesse libre</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="127"/>
+        <location filename="../engine/config.py" line="132"/>
         <source>Area</source>
         <translation>Surface</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="136"/>
+        <location filename="../engine/config.py" line="141"/>
         <source>Z start</source>
         <translation>Z début</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="139"/>
+        <location filename="../engine/config.py" line="144"/>
         <source>Z end</source>
         <translation>Z fin</translation>
     </message>
@@ -504,47 +504,47 @@
         <translation>File d'attente max</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="381"/>
+        <location filename="../engine/config.py" line="386"/>
         <source>ppl</source>
         <translation>pers.</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="381"/>
+        <location filename="../engine/config.py" line="386"/>
         <source>veh</source>
         <translation>véh.</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="381"/>
+        <location filename="../engine/config.py" line="386"/>
         <source>lane</source>
         <translation>voie</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="381"/>
+        <location filename="../engine/config.py" line="386"/>
         <source>ppl/m/min</source>
         <translation>pers./m/min</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="381"/>
+        <location filename="../engine/config.py" line="386"/>
         <source>veh/km/lane</source>
         <translation>véh./km/voie</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="381"/>
+        <location filename="../engine/config.py" line="386"/>
         <source>veh/h/lane</source>
         <translation>véh./h/voie</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="381"/>
+        <location filename="../engine/config.py" line="386"/>
         <source>ppl/sqm</source>
         <translation>pers./m2</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="164"/>
+        <location filename="../engine/project.py" line="165"/>
         <source>&quot;{name}&quot; is not a valid layer name.</source>
         <translation>« {name} » n'est pas un nom de couche valide.</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="166"/>
+        <location filename="../engine/project.py" line="167"/>
         <source>The layer {name} already exists in the project.</source>
         <translation>La couche {name} existe déjà dans le projet.</translation>
     </message>
@@ -826,22 +826,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Décocher pour ne pas importer le champ dans la couche</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="205"/>
+        <location filename="../q_dyna_flow_code.py" line="209"/>
         <source>Loading the project...</source>
         <translation>Chargement du projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="232"/>
+        <location filename="../q_dyna_flow_code.py" line="236"/>
         <source>Creating the project...</source>
         <translation>Création du projet...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="264"/>
+        <location filename="../q_dyna_flow_code.py" line="268"/>
         <source>Renaming the scenario...</source>
         <translation>Renommage du scénario...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="273"/>
+        <location filename="../q_dyna_flow_code.py" line="277"/>
         <source>Loading the scenario...</source>
         <translation>Chargement du scénario...</translation>
     </message>
@@ -876,7 +876,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Arrêt après le scénario en cours...</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="432"/>
+        <location filename="../engine/scenario.py" line="436"/>
         <source>{count} OD pairs without route, {people:,.0f} people not assigned: {pairs}</source>
         <translation>{count} couples OD sans itinéraire, {people:,.0f} personnes non affectées : {pairs}</translation>
     </message>
@@ -886,7 +886,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couples OD sans itinéraire</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="436"/>
+        <location filename="../engine/scenario.py" line="440"/>
         <source>{count} OD pairs with the same origin and destination, {people:,.0f} people not assigned: {pairs}</source>
         <translation>{count} couples OD avec la même origine et destination, {people:,.0f} personnes non affectées : {pairs}</translation>
     </message>
@@ -916,57 +916,57 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{field} doit être un entier, {connector} ou plus, sur chaque tronçon (tronçon {section}).</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="95"/>
+        <location filename="../engine/config.py" line="100"/>
         <source>Identifier of the section</source>
         <translation>Identifiant du tronçon</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="98"/>
+        <location filename="../engine/config.py" line="103"/>
         <source>Name of the section (used by the stop and go rules)</source>
         <translation>Nom du tronçon (utilisé par les règles stop and go)</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="100"/>
+        <location filename="../engine/config.py" line="105"/>
         <source>Status</source>
         <translation>Statut</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="101"/>
+        <location filename="../engine/config.py" line="106"/>
         <source>Status: the section is ignored when it is set</source>
         <translation>Statut : le tronçon est ignoré quand il est renseigné</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="103"/>
+        <location filename="../engine/config.py" line="108"/>
         <source>Type</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="104"/>
+        <location filename="../engine/config.py" line="109"/>
         <source>Type of link (0: connector between an OD node and the network)</source>
         <translation>Type de lien (0 : connecteur entre un nœud OD et le réseau)</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="107"/>
+        <location filename="../engine/config.py" line="112"/>
         <source>Width of the section</source>
         <translation>Largeur du tronçon</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="109"/>
+        <location filename="../engine/config.py" line="114"/>
         <source>Lanes</source>
         <translation>Voies</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="113"/>
+        <location filename="../engine/config.py" line="118"/>
         <source>Maximum density</source>
         <translation>Densité maximale</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="116"/>
+        <location filename="../engine/config.py" line="121"/>
         <source>Maximum flow rate, flows in one direction</source>
         <translation>Débit maximal, flux dans un sens</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="119"/>
+        <location filename="../engine/config.py" line="124"/>
         <source>Maximum flow rate, flows in both directions</source>
         <translation>Débit maximal, flux dans les deux sens</translation>
     </message>
@@ -976,142 +976,142 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Débit</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="122"/>
+        <location filename="../engine/config.py" line="127"/>
         <source>Maximum throughput per lane</source>
         <translation>Débit maximal par voie</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="125"/>
+        <location filename="../engine/config.py" line="130"/>
         <source>Free speed (without congestion)</source>
         <translation>Vitesse libre (sans congestion)</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="128"/>
+        <location filename="../engine/config.py" line="133"/>
         <source>Area of the section (default: length x width)</source>
         <translation>Surface du tronçon (par défaut : longueur x largeur)</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="131"/>
+        <location filename="../engine/config.py" line="136"/>
         <source>People or vehicles in the section at time 0</source>
         <translation>Personnes ou véhicules sur le tronçon à l'instant 0</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="133"/>
+        <location filename="../engine/config.py" line="138"/>
         <source>One way</source>
         <translation>Sens unique</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="134"/>
+        <location filename="../engine/config.py" line="139"/>
         <source>One way: drawing direction only when it is set</source>
         <translation>Sens unique : sens de saisie seulement quand il est renseigné</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="137"/>
+        <location filename="../engine/config.py" line="142"/>
         <source>Altitude of the start of the section</source>
         <translation>Altitude du début du tronçon</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="140"/>
+        <location filename="../engine/config.py" line="145"/>
         <source>Altitude of the end of the section</source>
         <translation>Altitude de la fin du tronçon</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="142"/>
+        <location filename="../engine/config.py" line="147"/>
         <source>Static</source>
         <translation>Statique</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="143"/>
+        <location filename="../engine/config.py" line="148"/>
         <source>Static assignment, both directions</source>
         <translation>Affectation statique, deux sens</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="145"/>
+        <location filename="../engine/config.py" line="150"/>
         <source>Static 1</source>
         <translation>Statique 1</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="146"/>
+        <location filename="../engine/config.py" line="151"/>
         <source>Static assignment, drawing direction</source>
         <translation>Affectation statique, sens de saisie</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="148"/>
+        <location filename="../engine/config.py" line="153"/>
         <source>Static 2</source>
         <translation>Statique 2</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="149"/>
+        <location filename="../engine/config.py" line="154"/>
         <source>Static assignment, opposite direction</source>
         <translation>Affectation statique, sens opposé</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="154"/>
+        <location filename="../engine/config.py" line="159"/>
         <source>OD id</source>
         <translation>Id OD</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="155"/>
+        <location filename="../engine/config.py" line="160"/>
         <source>Id of the OD node (ids of the OD matrix)</source>
         <translation>Id du nœud OD (ids de la matrice OD)</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="395"/>
+        <location filename="../engine/config.py" line="400"/>
         <source>Connector</source>
         <translation>Connecteur</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="388"/>
+        <location filename="../engine/config.py" line="393"/>
         <source>Flat ground</source>
         <translation>Plat</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="389"/>
+        <location filename="../engine/config.py" line="394"/>
         <source>Ramp</source>
         <translation>Rampe</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="390"/>
+        <location filename="../engine/config.py" line="395"/>
         <source>Stairs</source>
         <translation>Escalier</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="391"/>
+        <location filename="../engine/config.py" line="396"/>
         <source>Escalator</source>
         <translation>Escalator</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="392"/>
+        <location filename="../engine/config.py" line="397"/>
         <source>Lift</source>
         <translation>Ascenseur</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="396"/>
+        <location filename="../engine/config.py" line="401"/>
         <source>Local road</source>
         <translation>Route locale</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="397"/>
+        <location filename="../engine/config.py" line="402"/>
         <source>Urban road</source>
         <translation>Route urbaine</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="398"/>
+        <location filename="../engine/config.py" line="403"/>
         <source>Main road</source>
         <translation>Route principale</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="399"/>
+        <location filename="../engine/config.py" line="404"/>
         <source>Highway</source>
         <translation>Autoroute</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="121"/>
+        <location filename="../q_dyna_flow_code.py" line="123"/>
         <source>Simulation settings...</source>
         <translation>Paramètres de simulation...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="349"/>
+        <location filename="../q_dyna_flow_code.py" line="353"/>
         <source>Select a scenario first.</source>
         <translation>Sélectionner d'abord un scénario.</translation>
     </message>
@@ -1196,7 +1196,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucune valeur de {field} dans le réseau.</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="124"/>
+        <location filename="../q_dyna_flow_code.py" line="128"/>
         <source>Symbology settings...</source>
         <translation>Paramètres de symbologie...</translation>
     </message>
@@ -1236,32 +1236,32 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{what} non reliées à un tronçon connecteur du réseau ({count}) : {ids}</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="223"/>
+        <location filename="../engine/config.py" line="228"/>
         <source>CSV files</source>
         <translation>Fichiers CSV</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="224"/>
+        <location filename="../engine/config.py" line="229"/>
         <source>Excel 97-2003 files</source>
         <translation>Fichiers Excel 97-2003</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="225"/>
+        <location filename="../engine/config.py" line="230"/>
         <source>Excel files</source>
         <translation>Fichiers Excel</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="226"/>
+        <location filename="../engine/config.py" line="231"/>
         <source>dBase files</source>
         <translation>Fichiers dBase</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="240"/>
+        <location filename="../engine/config.py" line="245"/>
         <source>pedestrians</source>
         <translation>piétons</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="240"/>
+        <location filename="../engine/config.py" line="245"/>
         <source>cars</source>
         <translation>voitures</translation>
     </message>
@@ -1321,167 +1321,167 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{what} en double : {ids}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="63"/>
+        <location filename="../modules/demand/matrix_editor.py" line="69"/>
         <source>OD id {id} not found.</source>
         <translation>Id OD {id} introuvable.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="70"/>
+        <location filename="../modules/demand/matrix_editor.py" line="76"/>
         <source>&quot;{text}&quot; is not an OD id or a range of OD ids (e.g. 12, 20-35).</source>
         <translation>« {text} » n'est pas un id OD ni une plage d'ids OD (ex. 12, 20-35).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="75"/>
+        <location filename="../modules/demand/matrix_editor.py" line="81"/>
         <source>No OD id found in {text}.</source>
         <translation>Aucun id OD trouvé dans {text}.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="163"/>
+        <location filename="../modules/demand/matrix_editor.py" line="169"/>
         <source>Warnings on the OD nodes ({count})</source>
         <translation>Avertissements sur les nœuds OD ({count})</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="230"/>
+        <location filename="../modules/demand/matrix_editor.py" line="236"/>
         <source>Total</source>
         <translation>Total</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="231"/>
+        <location filename="../modules/demand/matrix_editor.py" line="237"/>
         <source>Total attracted by each destination</source>
         <translation>Total attiré par chaque destination</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="232"/>
+        <location filename="../modules/demand/matrix_editor.py" line="238"/>
         <source>Total emitted by each origin</source>
         <translation>Total émis par chaque origine</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="252"/>
+        <location filename="../modules/demand/matrix_editor.py" line="258"/>
         <source>Total of the matrix</source>
         <translation>Total de la matrice</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="267"/>
+        <location filename="../modules/demand/matrix_editor.py" line="273"/>
         <source>Total decreased</source>
         <translation>Total diminué</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="267"/>
+        <location filename="../modules/demand/matrix_editor.py" line="273"/>
         <source>Total increased</source>
         <translation>Total augmenté</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="267"/>
+        <location filename="../modules/demand/matrix_editor.py" line="273"/>
         <source>Edit the total to scale the cells of the row or column</source>
         <translation>Modifier le total pour mettre à l’échelle les cellules de la ligne ou de la colonne</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="278"/>
+        <location filename="../modules/demand/matrix_editor.py" line="284"/>
         <source>Total emitted: {total} {unit}</source>
         <translation>Total émis : {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="281"/>
+        <location filename="../modules/demand/matrix_editor.py" line="287"/>
         <source>Large matrix ({origins} origins x {destinations} destinations): {rows} origins and {columns} destinations shown.</source>
         <translation>Grande matrice ({origins} origines x {destinations} destinations) : {rows} origines et {columns} destinations affichées.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="299"/>
+        <location filename="../modules/demand/matrix_editor.py" line="306"/>
         <source>&quot;{text}&quot; is not a positive number.</source>
         <translation>« {text} » n'est pas un nombre positif.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="331"/>
+        <location filename="../modules/demand/matrix_editor.py" line="338"/>
         <source>Zoom to centroid</source>
         <translation>Zoomer sur le centroïde</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="334"/>
+        <location filename="../modules/demand/matrix_editor.py" line="341"/>
         <source>Add row</source>
         <translation>Ajouter une ligne</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="336"/>
+        <location filename="../modules/demand/matrix_editor.py" line="343"/>
         <source>Add column</source>
         <translation>Ajouter une colonne</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="338"/>
+        <location filename="../modules/demand/matrix_editor.py" line="345"/>
         <source>Delete row {id}</source>
         <translation>Supprimer la ligne {id}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="338"/>
+        <location filename="../modules/demand/matrix_editor.py" line="345"/>
         <source>Delete column {id}</source>
         <translation>Supprimer la colonne {id}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="353"/>
+        <location filename="../modules/demand/matrix_editor.py" line="360"/>
         <source>OD id of the new origin (row):</source>
         <translation>Id OD de la nouvelle origine (ligne) :</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="353"/>
+        <location filename="../modules/demand/matrix_editor.py" line="360"/>
         <source>OD id of the new destination (column):</source>
         <translation>Id OD de la nouvelle destination (colonne) :</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="359"/>
+        <location filename="../modules/demand/matrix_editor.py" line="366"/>
         <source>OD id {id} is already in the matrix.</source>
         <translation>L'id OD {id} est déjà dans la matrice.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="366"/>
+        <location filename="../modules/demand/matrix_editor.py" line="373"/>
         <source>Row {id} added.</source>
         <translation>Ligne {id} ajoutée.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="366"/>
+        <location filename="../modules/demand/matrix_editor.py" line="373"/>
         <source>Column {id} added.</source>
         <translation>Colonne {id} ajoutée.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="371"/>
+        <location filename="../modules/demand/matrix_editor.py" line="378"/>
         <source>Delete the row of origin {id} (total {total})?</source>
         <translation>Supprimer la ligne de l'origine {id} (total {total}) ?</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="371"/>
+        <location filename="../modules/demand/matrix_editor.py" line="378"/>
         <source>Delete the column of destination {id} (total {total})?</source>
         <translation>Supprimer la colonne de la destination {id} (total {total}) ?</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="383"/>
+        <location filename="../modules/demand/matrix_editor.py" line="390"/>
         <source>Row {id} deleted.</source>
         <translation>Ligne {id} supprimée.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="383"/>
+        <location filename="../modules/demand/matrix_editor.py" line="390"/>
         <source>Column {id} deleted.</source>
         <translation>Colonne {id} supprimée.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="439"/>
+        <location filename="../modules/demand/matrix_editor.py" line="446"/>
         <source>Import matrix file</source>
         <translation>Importer un fichier de matrice</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="451"/>
+        <location filename="../modules/demand/matrix_editor.py" line="458"/>
         <source>Replace the current matrix ({origins} origins x {destinations} destinations)?</source>
         <translation>Remplacer la matrice actuelle ({origins} origines x {destinations} destinations) ?</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="456"/>
+        <location filename="../modules/demand/matrix_editor.py" line="463"/>
         <source>Importing the matrix...</source>
         <translation>Import de la matrice...</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="460"/>
+        <location filename="../modules/demand/matrix_editor.py" line="467"/>
         <source>Matrix not imported: {error}</source>
         <translation>Matrice non importée : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="466"/>
+        <location filename="../modules/demand/matrix_editor.py" line="473"/>
         <source>{origins} origins x {destinations} destinations imported.</source>
         <translation>{origins} origines x {destinations} destinations importées.</translation>
     </message>
@@ -1511,7 +1511,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Grande matrice : profils OD des origines et destinations affichées dans l'onglet Matrice OD.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="36"/>
+        <location filename="../modules/demand/matrix_editor.py" line="39"/>
         <source>Matrix files</source>
         <translation>Fichiers de matrice</translation>
     </message>
@@ -1536,12 +1536,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucune aide trouvée pour « {topic} » (docs/help/{topic}.md).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="127"/>
+        <location filename="../modules/demand/matrix_editor.py" line="133"/>
         <source>OD matrix</source>
         <translation>Matrice OD</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="443"/>
+        <location filename="../modules/demand/matrix_editor.py" line="450"/>
         <source>Reading the file...</source>
         <translation>Lecture du fichier...</translation>
     </message>
@@ -1551,7 +1551,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} cellules copiées.</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="521"/>
+        <location filename="../modules/demand/matrix_editor.py" line="529"/>
         <source>Not pasted: &quot;{text}&quot; is not a positive number.</source>
         <translation>Non collé : « {text} » n'est pas un nombre positif.</translation>
     </message>
@@ -1586,37 +1586,37 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Matrice de {count} nœuds OD créée.</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="264"/>
+        <location filename="../engine/config.py" line="269"/>
         <source>ASAP</source>
         <translation>ASAP</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="265"/>
+        <location filename="../engine/config.py" line="270"/>
         <source>Uniform</source>
         <translation>Uniforme</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="266"/>
+        <location filename="../engine/config.py" line="271"/>
         <source>Exponential</source>
         <translation>Exponentiel</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="267"/>
+        <location filename="../engine/config.py" line="272"/>
         <source>Gaussian</source>
         <translation>Gaussien</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="272"/>
+        <location filename="../engine/config.py" line="277"/>
         <source>Hours</source>
         <translation>Heures</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="272"/>
+        <location filename="../engine/config.py" line="277"/>
         <source>Minutes</source>
         <translation>Minutes</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="273"/>
+        <location filename="../engine/config.py" line="278"/>
         <source>Seconds</source>
         <translation>Secondes</translation>
     </message>
@@ -1641,12 +1641,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} intervalles : {most} au plus (pas de temps plus long ou durée plus courte).</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="408"/>
+        <location filename="../modules/demand/matrix_editor.py" line="415"/>
         <source>Restore the matrix saved before the last change ({count} previous versions kept, {most} at most, during the session)</source>
         <translation>Restaurer la matrice enregistrée avant la dernière modification ({count} versions précédentes conservées, {most} au plus, pendant la session)</translation>
     </message>
     <message>
-        <location filename="../modules/demand/matrix_editor.py" line="425"/>
+        <location filename="../modules/demand/matrix_editor.py" line="432"/>
         <source>Previous matrix restored ({origins} origins x {destinations} destinations).</source>
         <translation>Matrice précédente restaurée ({origins} origines x {destinations} destinations).</translation>
     </message>
@@ -1866,57 +1866,57 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Temps d'évacuation statique</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="152"/>
+        <location filename="../engine/config.py" line="157"/>
         <source>Time to clear the static assignment of the section at its flow rate capacity</source>
         <translation>Temps pour évacuer l'affectation statique du tronçon à son débit de capacité</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="253"/>
+        <location filename="../engine/config.py" line="258"/>
         <source>Shortest path</source>
         <translation>Plus court chemin</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="254"/>
+        <location filename="../engine/config.py" line="259"/>
         <source>Multi-paths</source>
         <translation>Multi-chemins</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="255"/>
+        <location filename="../engine/config.py" line="260"/>
         <source>Equilibrium</source>
         <translation>Équilibre</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="258"/>
+        <location filename="../engine/config.py" line="263"/>
         <source>by travel time</source>
         <translation>par temps de parcours</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="258"/>
+        <location filename="../engine/config.py" line="263"/>
         <source>by distance</source>
         <translation>par distance</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="380"/>
+        <location filename="../engine/project.py" line="381"/>
         <source>read the input files</source>
         <translation>lecture des fichiers d'entrée</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="399"/>
+        <location filename="../engine/project.py" line="400"/>
         <source>write the results</source>
         <translation>écriture des résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="400"/>
+        <location filename="../engine/project.py" line="401"/>
         <source>empty the results folder</source>
         <translation>vidage du dossier des résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="402"/>
+        <location filename="../engine/project.py" line="403"/>
         <source>result tables</source>
         <translation>tables de résultats</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="405"/>
+        <location filename="../engine/project.py" line="406"/>
         <source>write {kind}</source>
         <translation>écriture de {kind}</translation>
     </message>
@@ -1951,42 +1951,42 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Scénario {name} : fichiers d'entrée non lus : {error}</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="245"/>
+        <location filename="../engine/scenario.py" line="246"/>
         <source>route choice</source>
         <translation>choix d'itinéraire</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="399"/>
+        <location filename="../engine/scenario.py" line="403"/>
         <source>dynamic assignment</source>
         <translation>affectation dynamique</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="404"/>
+        <location filename="../engine/scenario.py" line="408"/>
         <source>demand profiles</source>
         <translation>profils de demande</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="400"/>
+        <location filename="../engine/scenario.py" line="404"/>
         <source>cells</source>
         <translation>cellules</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="410"/>
+        <location filename="../engine/scenario.py" line="414"/>
         <source>simulation</source>
         <translation>simulation</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="451"/>
+        <location filename="../engine/scenario.py" line="455"/>
         <source>The network is blocked by opposite flows at {time:.0f} s: the dynamic assignment stopped.</source>
         <translation>Le réseau est bloqué par des flux opposés à {time:.0f} s : l'affectation dynamique s'est arrêtée.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="464"/>
+        <location filename="../engine/scenario.py" line="468"/>
         <source>Blocked sections (fid): {sections}.</source>
         <translation>Tronçons bloqués (fid) : {sections}.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="468"/>
+        <location filename="../engine/scenario.py" line="472"/>
         <source>OD pairs of the people stuck there: {pairs}.</source>
         <translation>Couples OD des personnes bloquées : {pairs}.</translation>
     </message>
@@ -2031,27 +2031,27 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucun scénario sélectionné.</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="56"/>
+        <location filename="../q_dyna_flow_code.py" line="57"/>
         <source>Static behaviour</source>
         <translation>Comportement statique</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="57"/>
+        <location filename="../q_dyna_flow_code.py" line="58"/>
         <source>Dynamic behaviour</source>
         <translation>Comportement dynamique</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="58"/>
+        <location filename="../q_dyna_flow_code.py" line="59"/>
         <source>Routes</source>
         <translation>Itinéraires</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="59"/>
+        <location filename="../q_dyna_flow_code.py" line="60"/>
         <source>Stop and go</source>
         <translation>Stop and go</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="137"/>
+        <location filename="../q_dyna_flow_code.py" line="141"/>
         <source>Advanced modules</source>
         <translation>Modules avancés</translation>
     </message>
@@ -2446,27 +2446,27 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Flux opposés</translation>
     </message>
     <message>
-        <location filename="../engine/project.py" line="433"/>
+        <location filename="../engine/project.py" line="434"/>
         <source>This version of GDAL cannot write Parquet files ({error}): the results are written as GeoPackage files.</source>
         <translation>Cette version de GDAL ne peut pas écrire de fichiers Parquet ({error}) : les résultats sont écrits en fichiers GeoPackage.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="448"/>
+        <location filename="../engine/scenario.py" line="452"/>
         <source>The network is gridlocked at {time:.0f} s (the vehicles block each other and cannot move any more): the dynamic assignment stopped.</source>
         <translation>Le réseau est en situation de blocage total à {time:.0f} s (les véhicules se bloquent mutuellement et ne peuvent plus avancer) : l'affectation dynamique s'est arrêtée.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="466"/>
+        <location filename="../engine/scenario.py" line="470"/>
         <source>{count:,.0f} veh</source>
         <translation>{count:,.0f} véh.</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="466"/>
+        <location filename="../engine/scenario.py" line="470"/>
         <source>{count:,.0f} people</source>
         <translation>{count:,.0f} personnes</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="468"/>
+        <location filename="../engine/scenario.py" line="472"/>
         <source>OD pairs of the vehicles stuck there: {pairs}.</source>
         <translation>Couples OD des véhicules bloqués : {pairs}.</translation>
     </message>
@@ -2631,12 +2631,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Réordonner les points intermédiaires</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="396"/>
+        <location filename="../modules/routes/tab.py" line="397"/>
         <source>{name} - forced path</source>
         <translation>{name} - chemin forcé</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="396"/>
+        <location filename="../modules/routes/tab.py" line="397"/>
         <source>{name} - forced route</source>
         <translation>{name} - itinéraire forcé</translation>
     </message>
@@ -2671,92 +2671,92 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couple OD suivant</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="278"/>
+        <location filename="../modules/routes/tab.py" line="279"/>
         <source>Path {index} of {count}</source>
         <translation>Chemin {index} sur {count}</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="278"/>
+        <location filename="../modules/routes/tab.py" line="279"/>
         <source>{count} forced paths</source>
         <translation>{count} chemins forcés</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="281"/>
+        <location filename="../modules/routes/tab.py" line="282"/>
         <source>No forced path: add one.</source>
         <translation>Aucun chemin forcé : en ajouter un.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="318"/>
+        <location filename="../modules/routes/tab.py" line="319"/>
         <source>Complete share on shortest path</source>
         <translation>Compléter la part sur le plus court chemin</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="319"/>
+        <location filename="../modules/routes/tab.py" line="320"/>
         <source>The share missing to 100 % takes the route(s) returned by the route choice algorithm</source>
         <translation>La part manquante pour atteindre 100 % prend le ou les itinéraires renvoyés par l'algorithme de choix d'itinéraire</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="323"/>
+        <location filename="../modules/routes/tab.py" line="324"/>
         <source>OD {origin} -&gt; {destination}: the shares of the forced paths sum to {total:g} %, not 100 %.</source>
         <translation>OD {origin} -&gt; {destination} : les parts des chemins forcés totalisent {total:g} %, pas 100 %.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="326"/>
+        <location filename="../modules/routes/tab.py" line="327"/>
         <source>OD {origin} -&gt; {destination}: the shares of the forced paths sum to {total:g} %, more than 100 %.</source>
         <translation>OD {origin} -&gt; {destination} : les parts des chemins forcés totalisent {total:g} %, plus de 100 %.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="332"/>
+        <location filename="../modules/routes/tab.py" line="333"/>
         <source>Path {index} (OD {origin} -&gt; {destination}): no route with its via points.</source>
         <translation>Chemin {index} (OD {origin} -&gt; {destination}) : aucun itinéraire avec ses points intermédiaires.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="363"/>
+        <location filename="../modules/routes/tab.py" line="364"/>
         <source>Looking for the forced routes...</source>
         <translation>Recherche des itinéraires forcés...</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="368"/>
+        <location filename="../modules/routes/tab.py" line="369"/>
         <source>Forced routes not checked: {error}</source>
         <translation>Itinéraires forcés non vérifiés : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="435"/>
+        <location filename="../modules/routes/tab.py" line="436"/>
         <source>Origin {id}</source>
         <translation>Origine {id}</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="435"/>
+        <location filename="../modules/routes/tab.py" line="436"/>
         <source>Destination {id}</source>
         <translation>Destination {id}</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="504"/>
+        <location filename="../modules/routes/tab.py" line="505"/>
         <source>Click on the map to add via points to path {n} (right-click: done, Esc: stop).</source>
         <translation>Cliquer sur la carte pour ajouter des points intermédiaires au chemin {n} (clic droit : terminé, Échap : arrêter).</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="507"/>
+        <location filename="../modules/routes/tab.py" line="508"/>
         <source>Click on the map near the OD node to use as the {kind} of path {n} (Esc: cancel).</source>
         <translation>Cliquer sur la carte près du nœud OD à utiliser comme {kind} du chemin {n} (Échap : annuler).</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="507"/>
+        <location filename="../modules/routes/tab.py" line="508"/>
         <source>origin</source>
         <translation>origine</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="507"/>
+        <location filename="../modules/routes/tab.py" line="508"/>
         <source>destination</source>
         <translation>destination</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="518"/>
+        <location filename="../modules/routes/tab.py" line="519"/>
         <source>The scenario has no OD node.</source>
         <translation>Le scénario n'a aucun nœud OD.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="556"/>
+        <location filename="../modules/routes/tab.py" line="557"/>
         <source>Click the via points of path {n} on the map in their new order (right-click: apply, Esc: cancel).</source>
         <translation>Cliquer sur la carte les points intermédiaires du chemin {n} dans leur nouvel ordre (clic droit : appliquer, Échap : annuler).</translation>
     </message>
@@ -2796,17 +2796,17 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Afficher le ou les itinéraires pour :</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="204"/>
+        <location filename="../modules/routes/tab.py" line="205"/>
         <source>The demand of the OD pair {origin} -&gt; {destination} was not updated (not in the OD matrix, or negative).</source>
         <translation>La demande du couple OD {origin} -&gt; {destination} n'a pas été mise à jour (absent de la matrice OD, ou négative).</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="213"/>
+        <location filename="../modules/routes/tab.py" line="214"/>
         <source>Demand of the OD pair {origin} -&gt; {destination} set to {value:g} in the OD matrix.</source>
         <translation>Demande du couple OD {origin} -&gt; {destination} fixée à {value:g} dans la matrice OD.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="340"/>
+        <location filename="../modules/routes/tab.py" line="341"/>
         <source>Path {index}: with its via points it goes back through section(s) {sections} (a U-turn): the simulation does not allow it, move or delete a via point.</source>
         <translation>Chemin {index} : avec ses points intermédiaires il repasse par le ou les tronçons {sections} (un demi-tour) : la simulation ne l'autorise pas, déplacer ou supprimer un point intermédiaire.</translation>
     </message>
@@ -2971,7 +2971,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Les profils des itinéraires imposés suivent les profils OD.</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="304"/>
+        <location filename="../q_dyna_flow_code.py" line="308"/>
         <source>Scenario type: {type}</source>
         <translation>Type de scénario : {type}</translation>
     </message>
@@ -3141,7 +3141,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Ligne {row} : la description « {text} » est déjà utilisée (ligne {other}).</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="123"/>
+        <location filename="../q_dyna_flow_code.py" line="125"/>
         <source>Network settings...</source>
         <translation>Paramètres du réseau...</translation>
     </message>
@@ -3301,12 +3301,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Info : {message}</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="395"/>
+        <location filename="../engine/scenario.py" line="399"/>
         <source>time settings</source>
         <translation>paramètres de temps</translation>
     </message>
     <message>
-        <location filename="../engine/scenario.py" line="418"/>
+        <location filename="../engine/scenario.py" line="422"/>
         <source>{name}: the network is not empty after {time:.0f} s (the congestion lasts longer than estimated): max simulation time raised to {longer:.0f} s.</source>
         <translation>{name} : le réseau n'est pas vide après {time:.0f} s (la congestion dure plus longtemps que prévu) : temps de simulation max porté à {longer:.0f} s.</translation>
     </message>
@@ -3354,6 +3354,11 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../modules/run/run_settings.py" line="157"/>
         <source>The time step and the max simulation time are hours:minutes:seconds (H:mm:ss).</source>
         <translation>Le pas de temps et le temps de simulation max s'écrivent heures:minutes:secondes (H:mm:ss).</translation>
+    </message>
+    <message>
+        <location filename="../q_dyna_flow_code.py" line="126"/>
+        <source>Matrix settings...</source>
+        <translation>Paramètres des matrices...</translation>
     </message>
 </context>
 <context>
@@ -3546,6 +3551,34 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../modules/demand/matrix_import.ui" line="81"/>
         <source>First rows of the file:</source>
         <translation>Premières lignes du fichier :</translation>
+    </message>
+</context>
+<context>
+    <name>MatrixSettings</name>
+    <message>
+        <location filename="../ui/matrix_settings.ui" line="14"/>
+        <source>Matrix settings</source>
+        <translation>Paramètres des matrices</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_settings.ui" line="22"/>
+        <source>Use CSV format under</source>
+        <translation>Utiliser le format CSV en dessous de</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_settings.ui" line="29"/>
+        <source>Number of OD pairs (records of the OD matrix) under which the OD matrix and OD profiles are CSV files, instead of Parquet files</source>
+        <translation>Nombre de paires OD (enregistrements de la matrice OD) en dessous duquel la matrice OD et les profils OD sont des fichiers CSV, au lieu de fichiers Parquet</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_settings.ui" line="48"/>
+        <source>OD</source>
+        <translation>OD</translation>
+    </message>
+    <message>
+        <location filename="../ui/matrix_settings.ui" line="67"/>
+        <source>The OD matrix and the OD profiles of a scenario are converted to the format that suits their number of OD pairs the next time the scenario is opened.</source>
+        <translation>La matrice OD et les profils OD d'un scénario sont convertis au format qui convient à leur nombre de paires OD à la prochaine ouverture du scénario.</translation>
     </message>
 </context>
 <context>

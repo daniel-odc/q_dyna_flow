@@ -194,7 +194,8 @@ class TabRoutes(TabBase):
         matrix = self.scenario.demand.matrix if self.scenario is not None and self.scenario.demand is not None else None
         if matrix is None or origin not in matrix.index or destination not in matrix.columns:
             return None
-        return float(matrix.at[origin, destination])
+        value = float(matrix.at[origin, destination])
+        return None if value != value else value                # NaN: no record
 
     def _demand_edited(self, row, value):
         """The demand of the OD pair of a row updated: the OD matrix changed accordingly (saved, the other tabs refreshed)"""

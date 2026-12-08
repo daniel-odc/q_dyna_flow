@@ -1,7 +1,8 @@
 # QDynaFlow only uses libraries shipped with QGIS 3.34+ (OSGeo4W / standalone installers):
 #   numpy, pandas, scipy, shapely (2.x), geopandas, pyogrio, matplotlib
 # Nothing needs to be installed to use the plugin. Parquet files are written with GDAL (pyogrio), not pyarrow
-# (pyarrow cannot be imported in QGIS: DLL conflict with GDAL).
+# (pyarrow cannot be imported in QGIS: DLL conflict with GDAL); the OD matrix and OD profiles (plain tables) are
+# written with fastparquet, shipped with the QGIS packages (3.34, 3.40 and 3.44).
 #
 # Optional, for development only:
 pytest>=7        # nicer test runner (the tests also run with the standard unittest module)

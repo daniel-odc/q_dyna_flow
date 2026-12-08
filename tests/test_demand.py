@@ -32,7 +32,7 @@ class MatrixImportTest(unittest.TestCase):
         return path
 
     def check(self, matrix):
-        pd.testing.assert_frame_equal(matrix.reindex(index=EXPECTED.index, columns=EXPECTED.columns, fill_value=0.0),
+        pd.testing.assert_frame_equal(matrix.reindex(index=EXPECTED.index, columns=EXPECTED.columns).fillna(0.0),
                                       EXPECTED, check_dtype=False)
 
     def test_csv_layouts(self):
@@ -128,7 +128,7 @@ class MatrixShapeTest(unittest.TestCase):
         self.assertEqual(demand.matrix[3].tolist(), [10.0, 0.0])
         demand.matrix.loc[2] = 0.0
         demand.set_total(8.0, origin=2)                                     # from 0: evenly, not to itself
-        self.assertEqual(demand.matrix.loc[2].tolist(), [4.0, 0.0, 4.0])
+        np.testing.assert_array_equal(demand.matrix.loc[2].to_numpy(), [4.0, np.nan, 4.0])     # no record to itself
 
 
 class DemandCheckTest(unittest.TestCase):

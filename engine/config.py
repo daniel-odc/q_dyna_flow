@@ -43,8 +43,13 @@ s_n_steps, s_clearance_time, s_stuck, s_peak_time = 'n_steps', 'clearance_time',
 s_peak_population, s_max_queue, s_time_with_queue = 'peak_population', 'max_queue', 'time_with_queue'
 s_warnings, s_inputs = 'warnings', 'inputs'
 SCENARIO_FILE = 'scenario.json'
-MATRIX_FILE = 'od_matrix.csv'
-PROFILE_IDS_FILE = 'od_profiles.csv'
+MATRIX_STEM, PROFILE_IDS_STEM = 'od_matrix', 'od_profiles'       # files: <stem>.csv or <stem>.parquet (see od_files)
+MATRIX_FILE = f'{MATRIX_STEM}.csv'
+PROFILE_IDS_FILE = f'{PROFILE_IDS_STEM}.csv'
+MATRIX_FILES = (MATRIX_FILE, f'{MATRIX_STEM}.parquet')
+PROFILE_IDS_FILES = (PROFILE_IDS_FILE, f'{PROFILE_IDS_STEM}.parquet')
+MATRIX_CSV_BELOW = 1000         # the OD matrix and OD profiles are CSV files below this number of OD pairs (records of the
+                                # matrix), Parquet files from it on (Settings > Matrix settings, set by the plugin)
 PROFILES_FILE = 'profiles.csv'
 SPEED_CURVES_FILE = 'speed_curves.csv'
 FLOW_DENSITY_FILE = 'flow_density_type_{}.csv'
@@ -53,7 +58,7 @@ MANUAL_PATHS_FILE = 'manual_paths.csv'
 STOP_AND_GO_FILE = 'stop_and_go.csv'
 # #     input files of a scenario folder (read again at run time if they changed outside the plugin; the flow / density
 # #     curves: FLOW_DENSITY_FILE, one per section type, or FLOW_DENSITY_CARS_FILE for the cars)
-INPUT_FILES = (SCENARIO_FILE, MATRIX_FILE, PROFILE_IDS_FILE, PROFILES_FILE, SPEED_CURVES_FILE, FLOW_DENSITY_CARS_FILE,
+INPUT_FILES = (SCENARIO_FILE, *MATRIX_FILES, *PROFILE_IDS_FILES, PROFILES_FILE, SPEED_CURVES_FILE, FLOW_DENSITY_CARS_FILE,
                MANUAL_PATHS_FILE, STOP_AND_GO_FILE)
 
 # # Sections (network) ---------------------------------------------------------------------------

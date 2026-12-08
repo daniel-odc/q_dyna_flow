@@ -18,7 +18,7 @@ from .cells import CellNetwork
 from .curves import FlowDensityCurves, SpeedCurves, cars_columns_to_tables, cars_tables_to_columns
 from .demand import Demand
 from .errors import InputDataError, SimulationTimeTooShortError
-from . import link_types
+from . import link_types, od_files
 from .network import Network, check_crs, read_layer
 from .routes import Routes
 from .simulation import Simulation
@@ -149,10 +149,10 @@ class Scenario:
         network and OD-node layers (modification time and size of the file, size of its pending changes (`-wal`))"""
         folder = Path(folder)
         names = [*cfg.INPUT_FILES, *StopAndGo.FILES, *sorted(p.name for p in folder.glob(cfg.FLOW_DENSITY_FILE.format('*')))]
-        files = {}
+        files = {'od': od_files.content_hash(folder)}          # the records, not the bytes: CSV or Parquet
         for name in names:
             path = folder / name
-            if not path.is_file():
+            if name in (*cfg.MATRIX_FILES, *cfg.PROFILE_IDS_FILES) or not path.is_file():
                 continue
             content = path.read_bytes()
             if name == cfg.SCENARIO_FILE:
@@ -213,6 +213,7 @@ class Scenario:
         self.demand.matrix = fresh.demand.matrix
         self.demand.profiles = fresh.demand.profiles
         self.demand.profile_ids = fresh.demand.profile_ids
+        self.demand.fit_to_nodes()                                  # every OD node is an origin and a destination
         self._inputs_stamp = fresh._inputs_stamp
         return True
 
@@ -297,8 +298,9 @@ class Scenario:
         tables = {cfg.SPEED_CURVES_FILE: self.speed_curves.table if self.speed_curves is not None else None,
                   cfg.STOP_AND_GO_FILE: self.stop_and_go}
         if self.demand is not None:
-            tables.update({cfg.MATRIX_FILE: self.demand.matrix, cfg.PROFILES_FILE: self.demand.profiles,
-                           cfg.PROFILE_IDS_FILE: self.demand.profile_ids})
+            tables[cfg.PROFILES_FILE] = self.demand.profiles
+            if not curves_only:
+                od_files.save(folder, self.demand.matrix, self.demand.profile_ids)       # CSV or Parquet
         if self.manual_paths is not None:
             tables[cfg.MANUAL_PATHS_FILE] = self.manual_paths.assign(
                 **{cfg.f_via: self.manual_paths[cfg.f_via].map(lambda via: json.dumps([list(p) for p in via]))})
@@ -332,6 +334,9 @@ class Scenario:
         data = json.loads((folder / cfg.SCENARIO_FILE).read_text(encoding='utf-8'))
         read = lambda name, **options: pd.read_csv(folder / name, **options) if (folder / name).is_file() else None
         grid = lambda name, index_type, column_type: _typed(read(name, index_col=0), index_type, column_type)
+        matrix, profile_ids = od_files.load(folder)         # converts the files that are not in the format wanted
+        if cls._inputs_stamp_of(folder) != stamp:
+            stamp = cls._inputs_stamp_of(folder)                # a conversion of ours is not an outside change
         manual = read(cfg.MANUAL_PATHS_FILE)
         if manual is not None:
             manual[cfg.f_via] = manual[cfg.f_via].map(lambda text: [tuple(p) for p in json.loads(text)])
@@ -349,10 +354,9 @@ class Scenario:
             settings.setdefault(key, True)
         scenario_type = data.get(cfg.k_type, cfg.SCENARIO_TYPES[0])
         scenario = cls(name=data[cfg.k_name], type=scenario_type,
-                       demand=Demand(None, grid(cfg.MATRIX_FILE, int, int) if (folder / cfg.MATRIX_FILE).is_file()
-                                     else pd.DataFrame(), grid(cfg.PROFILES_FILE, int, float)
+                       demand=Demand(None, matrix, grid(cfg.PROFILES_FILE, int, float)
                                      if (folder / cfg.PROFILES_FILE).is_file() else pd.DataFrame([[1.0]], columns=[0.0]),
-                                     grid(cfg.PROFILE_IDS_FILE, int, int)),
+                                     profile_ids),
                        speed_curves=SpeedCurves(speed_curves) if speed_curves is not None else None,
                        flow_density=FlowDensityCurves(flow_density) if flow_density else None,
                        manual_paths=manual, stop_and_go=read(cfg.STOP_AND_GO_FILE),

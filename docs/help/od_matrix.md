@@ -1,13 +1,19 @@
 # OD matrix
 
 The demand from each **origin** (rows) to each **destination** (columns), identified by their OD id (field
-`od_id` of the OD-node layer). Every change is saved at once in `od_matrix.csv`, and `od_profiles.csv` keeps
-the shape of the matrix (new OD pairs: profile 0).
+`od_id` of the OD-node layer). Every OD node is an origin and a destination. A **blank cell** is an OD pair with no
+record (no demand); **0** is a record of a null demand. Typing a value in a blank cell creates the record; clearing
+a cell (empty text or *Delete*) deletes it.
+
+Only the records are saved, at once after every change, in `od_matrix` (columns `origin`, `destination`, `volume`)
+and `od_profiles` (columns `origin`, `destination`, `profile_id`, the pairs that do not follow profile 0). The files
+are CSV files below a number of OD pairs and Parquet files from it on (*Settings > Matrix settings*, 1000 by
+default); a scenario opened with files in the other format is converted.
 
 ## Creating the matrix
 
-- **Tables from OD nodes** (shown while the matrix is empty or has no volume): a square matrix of zeros, with one
-  row and one column per node of the OD-node layer.
+- **Tables from OD nodes** (shown while the matrix is empty or has no volume): a blank matrix, with one row and one
+  column per node of the OD-node layer.
 - **Import matrix file**: csv, xls, xlsx or dbf file, either
   - **columns**: one row per OD pair, with a field of origins, a field of destinations and a field of volumes,
     chosen in the dialog (other fields ignored; a pair given twice is summed);
