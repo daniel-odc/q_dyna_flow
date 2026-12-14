@@ -26,6 +26,7 @@ from ...pair_browser import PairBrowser, show_pair_routes
 from .results_widgets import VIDEO_FRAME, DynamicTable, MapTimeLabel, SeriesChart
 from ...tab_base import TabBase
 from .video_settings import VideoSettings
+from ...engine.translation import QT_TR_NOOP
 from ...translation import tr
 from ... import plugin_settings
 from ... import qgis_layers as ql
@@ -37,15 +38,17 @@ STYLED_PROPERTY = 'q_dyna_flow/routes_styled'
 VIDEO_KIND = 'video'                        # kind of the layer of the video (the cells layer with its own style)
 VIDEO_EXPRESSION = f'qdf_video_level("{cfg.f_cell}")'    # level of service of the cell at the time shown (results_widgets)
 ALL_KINDS = (cfg.l_sections, cfg.l_cells, cfg.l_routes, VIDEO_KIND)     # layers shown one output at a time
-# # Outputs of the time series: (field of the dynamic table, label, field giving its unit)
-SERIES_OUTPUTS = ((cfg.f_density, 'Density', cfg.f_density), (cfg.f_queue, 'Queue', cfg.f_queue),
-                  (cfg.f_pop, 'Population', cfg.f_pop),
-                  (cfg.f_pop_d1, 'Population, direction 1', cfg.f_pop), (cfg.f_pop_d2, 'Population, direction 2', cfg.f_pop),
-                  (cfg.f_flow_rate, 'Flow rate', cfg.f_flow_rate),
-                  (cfg.f_flow_rate_d1, 'Flow rate, direction 1', cfg.f_flow_rate),
-                  (cfg.f_flow_rate_d2, 'Flow rate, direction 2', cfg.f_flow_rate),
-                  (cfg.f_speed, 'Speed', cfg.f_speed),
-                  (cfg.f_speed_d1, 'Speed, direction 1', cfg.f_speed), (cfg.f_speed_d2, 'Speed, direction 2', cfg.f_speed))
+# # Outputs of the time series: (field of the dynamic table, label (translated by series_label), field giving its unit)
+SERIES_OUTPUTS = ((cfg.f_density, QT_TR_NOOP('Density'), cfg.f_density), (cfg.f_queue, QT_TR_NOOP('Queue'), cfg.f_queue),
+                  (cfg.f_pop, QT_TR_NOOP('Population'), cfg.f_pop),
+                  (cfg.f_pop_d1, QT_TR_NOOP('Population, direction 1'), cfg.f_pop),
+                  (cfg.f_pop_d2, QT_TR_NOOP('Population, direction 2'), cfg.f_pop),
+                  (cfg.f_flow_rate, QT_TR_NOOP('Flow rate'), cfg.f_flow_rate),
+                  (cfg.f_flow_rate_d1, QT_TR_NOOP('Flow rate, direction 1'), cfg.f_flow_rate),
+                  (cfg.f_flow_rate_d2, QT_TR_NOOP('Flow rate, direction 2'), cfg.f_flow_rate),
+                  (cfg.f_speed, QT_TR_NOOP('Speed'), cfg.f_speed),
+                  (cfg.f_speed_d1, QT_TR_NOOP('Speed, direction 1'), cfg.f_speed),
+                  (cfg.f_speed_d2, QT_TR_NOOP('Speed, direction 2'), cfg.f_speed))
 
 
 def series_outputs(cars):

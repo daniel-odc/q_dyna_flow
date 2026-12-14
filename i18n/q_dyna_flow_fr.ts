@@ -971,7 +971,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Débit maximal, flux dans les deux sens</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="60"/>
+        <location filename="../modules/results/tab.py" line="63"/>
         <source>Throughput</source>
         <translation>Débit</translation>
     </message>
@@ -1856,7 +1856,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Les nœuds OD de la matrice n'ont aucun volume : aucun affiché.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="606"/>
+        <location filename="../modules/results/tab.py" line="609"/>
         <source>Static clearance time</source>
         <translation>Temps d'évacuation statique</translation>
     </message>
@@ -2226,32 +2226,32 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Écriture des résultats de {name} ({index}/{count})...</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="60"/>
+        <location filename="../modules/results/tab.py" line="63"/>
         <source>Throughput, direction 1</source>
         <translation>Débit, sens 1</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="61"/>
+        <location filename="../modules/results/tab.py" line="64"/>
         <source>Throughput, direction 2</source>
         <translation>Débit, sens 2</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="124"/>
+        <location filename="../modules/results/tab.py" line="127"/>
         <source>Static outputs</source>
         <translation>Sorties statiques</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="124"/>
+        <location filename="../modules/results/tab.py" line="127"/>
         <source>Help on the static outputs</source>
         <translation>Aide sur les sorties statiques</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="126"/>
+        <location filename="../modules/results/tab.py" line="129"/>
         <source>Dynamic outputs</source>
         <translation>Sorties dynamiques</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="126"/>
+        <location filename="../modules/results/tab.py" line="129"/>
         <source>Help on the dynamic outputs</source>
         <translation>Aide sur les sorties dynamiques</translation>
     </message>
@@ -2261,107 +2261,107 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Rechercher...</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="202"/>
+        <location filename="../modules/results/tab.py" line="205"/>
         <source>{name} - {kind}</source>
         <translation>{name} - {kind}</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="219"/>
+        <location filename="../modules/results/tab.py" line="222"/>
         <source>static</source>
         <translation>statique</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="219"/>
+        <location filename="../modules/results/tab.py" line="222"/>
         <source>OD pair routes</source>
         <translation>Itinéraires d'un couple OD</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="219"/>
+        <location filename="../modules/results/tab.py" line="222"/>
         <source>dynamic</source>
         <translation>dynamique</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="240"/>
+        <location filename="../modules/results/tab.py" line="243"/>
         <source>No results to zoom to: run the scenario first.</source>
         <translation>Aucun résultat sur lequel zoomer : lancer d'abord le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="258"/>
+        <location filename="../modules/results/tab.py" line="261"/>
         <source>Dynamic results not read: {error}</source>
         <translation>Résultats dynamiques non lus : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="283"/>
+        <location filename="../modules/results/tab.py" line="286"/>
         <source>{name} - video</source>
         <translation>{name} - vidéo</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="416"/>
+        <location filename="../modules/results/tab.py" line="419"/>
         <source>No dynamic results to play: run the dynamic assignment first.</source>
         <translation>Aucun résultat dynamique à lire : lancer d'abord l'affectation dynamique.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="517"/>
+        <location filename="../modules/results/tab.py" line="520"/>
         <source>no unit</source>
         <translation>sans unité</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="524"/>
+        <location filename="../modules/results/tab.py" line="527"/>
         <source>Run the dynamic assignment to plot its outputs.</source>
         <translation>Lancer l'affectation dynamique pour tracer ses sorties.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="528"/>
+        <location filename="../modules/results/tab.py" line="531"/>
         <source>Tick an output.</source>
         <translation>Cocher une sortie.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="530"/>
+        <location filename="../modules/results/tab.py" line="533"/>
         <source>Select cells on the map (show an output of the Aggregated tab or the video).</source>
         <translation>Sélectionner des cellules sur la carte (afficher une sortie de l'onglet Agrégé ou la vidéo).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="548"/>
+        <location filename="../modules/results/tab.py" line="551"/>
         <source>The result layer of the scenario is not found: run the scenario.</source>
         <translation>La couche de résultats du scénario est introuvable : lancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="560"/>
+        <location filename="../modules/results/tab.py" line="563"/>
         <source>Layer {layer} shown.</source>
         <translation>Couche {layer} affichée.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="605"/>
+        <location filename="../modules/results/tab.py" line="608"/>
         <source>Static assignment</source>
         <translation>Affectation statique</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="605"/>
+        <location filename="../modules/results/tab.py" line="608"/>
         <source>Static per direction</source>
         <translation>Statique par sens</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="609"/>
+        <location filename="../modules/results/tab.py" line="612"/>
         <source>Peak time density</source>
         <translation>Densité au pic</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="610"/>
+        <location filename="../modules/results/tab.py" line="613"/>
         <source>Max throughput</source>
         <translation>Débit max</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="647"/>
+        <location filename="../modules/results/tab.py" line="650"/>
         <source>Routes not read: {error}</source>
         <translation>Itinéraires non lus : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="667"/>
+        <location filename="../modules/results/tab.py" line="670"/>
         <source>No route from {origin} to {destination}.</source>
         <translation>Aucun itinéraire de {origin} à {destination}.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="672"/>
+        <location filename="../modules/results/tab.py" line="675"/>
         <source>The routes layer of the scenario is not found: run the scenario.</source>
         <translation>La couche des itinéraires du scénario est introuvable : lancer le scénario.</translation>
     </message>
@@ -2371,37 +2371,37 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couple OD {index} sur {count} : {people:,.0f} {unit}, {paths} chemin(s)</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="713"/>
+        <location filename="../modules/results/tab.py" line="716"/>
         <source>The inputs changed after this run: the results may be out of date, run the scenario again.</source>
         <translation>Les entrées ont changé après ce calcul : les résultats peuvent être périmés, relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="720"/>
+        <location filename="../modules/results/tab.py" line="723"/>
         <source>The static layers were not written by the last run: run the scenario again.</source>
         <translation>Les couches statiques n'ont pas été écrites par le dernier calcul : relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="733"/>
+        <location filename="../modules/results/tab.py" line="736"/>
         <source>No static results: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="734"/>
+        <location filename="../modules/results/tab.py" line="737"/>
         <source>No dynamic results: run the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat dynamique : lancer l'affectation dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="736"/>
+        <location filename="../modules/results/tab.py" line="739"/>
         <source>No static layers: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucune couche statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="750"/>
+        <location filename="../modules/results/tab.py" line="753"/>
         <source>Scenario {name}: no results, run it first (Run tab).</source>
         <translation>Scénario {name} : aucun résultat, le lancer d'abord (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="752"/>
+        <location filename="../modules/results/tab.py" line="755"/>
         <source>Results of scenario {name}:</source>
         <translation>Résultats du scénario {name} :</translation>
     </message>
@@ -3361,12 +3361,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{name} ({count} paires OD)</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="739"/>
+        <location filename="../modules/results/tab.py" line="742"/>
         <source>More than {count:,} routes: the routes file is a table without geometry, the routes cannot be shown on the map.</source>
         <translation>Plus de {count:,} itinéraires : le fichier des itinéraires est une table sans géométrie, les itinéraires ne peuvent pas être montrés sur la carte.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="739"/>
+        <location filename="../modules/results/tab.py" line="742"/>
         <source>No routes: tick &quot;Save route file&quot; and run the static or the dynamic assignment (Run tab).</source>
         <translation>Pas d'itinéraires : cochez &quot;Enregistrer le fichier des itinéraires&quot; et lancez l'affectation statique ou dynamique (onglet Exécution).</translation>
     </message>
@@ -3384,6 +3384,61 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../modules/routes/tab.py" line="169"/>
         <source>Compute the routes first (Compute routes).</source>
         <translation>Calculez d'abord les itinéraires (Calculer les itinéraires).</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="42"/>
+        <source>Density</source>
+        <translation>Densité</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="42"/>
+        <source>Queue</source>
+        <translation>File d'attente</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="42"/>
+        <source>Population</source>
+        <translation>Population</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="42"/>
+        <source>Population, direction 1</source>
+        <translation>Population, sens 1</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="42"/>
+        <source>Population, direction 2</source>
+        <translation>Population, sens 2</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="42"/>
+        <source>Flow rate</source>
+        <translation>Débit</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="42"/>
+        <source>Flow rate, direction 1</source>
+        <translation>Débit, sens 1</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="42"/>
+        <source>Flow rate, direction 2</source>
+        <translation>Débit, sens 2</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="42"/>
+        <source>Speed</source>
+        <translation>Vitesse</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="42"/>
+        <source>Speed, direction 1</source>
+        <translation>Vitesse, sens 1</translation>
+    </message>
+    <message>
+        <location filename="../modules/results/tab.py" line="42"/>
+        <source>Speed, direction 2</source>
+        <translation>Vitesse, sens 2</translation>
     </message>
 </context>
 <context>
@@ -4716,7 +4771,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
     <message>
         <location filename="../modules/run/tab_run.ui" line="238"/>
         <source>Use Stop &amp;&amp; Go</source>
-        <translation>Use Stop &amp;&amp; Go</translation>
+        <translation>Utiliser le Stop &amp;&amp; Go</translation>
     </message>
     <message>
         <location filename="../modules/run/tab_run.ui" line="241"/>

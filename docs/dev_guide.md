@@ -159,6 +159,22 @@ To change a translation, or translate new texts:
 To add a language, add its code (`de`, `es`...) to `LANGUAGES` in `i18n/update_translations.py` and run the
 batch file: it creates `q_dyna_flow_<language>.ts` with every text to translate.
 
+## Screenshots
+
+The images of the user interface used by the documentation are in `docs/images/<language>/` (one set per language
+of the UI). They are made by `docs/make_screenshots.py`, once per language, with the test project `centaure2`:
+
+```
+"C:\Program Files\QGIS 3.40.4\bin\python-qgis-ltr.bat" docs\make_screenshots.py fr "<...>\99 Projects tests\centaure2"
+```
+
+The script works on a copy of the project, with a temporary QGIS profile, in a window that is not shown (QGIS map
+on the left, plugin panel on the right). It runs the scenario `sc02_ped Le Delta`, then saves the plugin panel for
+every tab (foldable boxes open) and outputs of the Results tab (`<name>.png`), the settings dialogs, and the map
+apart, cut to what is drawn, where it shows what the tab does (`<name>_map.png`: network, routes, results). The
+images of an older set are removed first. Run it again after a change of the UI,
+and for a new language once its translation is compiled.
+
 ## Tests
 
 ```bat
