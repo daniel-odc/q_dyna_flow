@@ -24,7 +24,7 @@ Available if the run saved the routes (*Save route file* ticked in the Run tab) 
 (above, the routes file has no geometry).
 
 The **Routes** radio button shows the frame below and replaces the other outputs on the map (choosing another output
-hides the routes). It shows the paths of one OD pair, leaving the zoom of the map as it is: red lines with an arrow head at their end (the destination), each
+hides the routes). It shows the paths of one OD pair, keeping the zoom of the map when they are all in view (else the map moves to them): red lines with an arrow head at their end (the destination), each
 labelled with the people taking it (the demand of the OD pair times the share of the path).
 
 - Type in the **Origin** and **Destination** boxes to search them (choosing an origin lists its destinations and

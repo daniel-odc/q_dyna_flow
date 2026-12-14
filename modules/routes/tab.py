@@ -12,7 +12,7 @@
  ***************************************************************************/
 """
 import pandas as pd
-from qgis.core import QgsCoordinateTransform, QgsProject, QgsRectangle
+from qgis.core import QgsProject
 from qgis.PyQt.QtCore import QSize, QTimer, Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAbstractItemView, QCheckBox, QFrame, QHBoxLayout, QLabel, QSplitter, QWidget
@@ -62,6 +62,7 @@ class TabRoutes(TabBase):
 
         # # UI widgets:
         self.pairs = PairBrowser()              # as in the Results tab
+        self.pairs.reset(self._compute_first())
         self.layoutPairs.addWidget(self.pairs)
         self.forced = ForcedPathsTable()
         self.layoutTable.addWidget(self.forced)
@@ -163,6 +164,10 @@ class TabRoutes(TabBase):
             name=self.scenario.name), replace=True)
         return self.routes_layer
 
+    @staticmethod
+    def _compute_first():
+        return tr('Compute the routes first (Compute routes).')
+
     def _show_pair(self, pair):
         """Routes of an OD pair alone on the map (the layer loaded and ticked)"""
         routes = self._parent.routes.get(self.scenario.name) if self.scenario is not None else None
@@ -171,6 +176,7 @@ class TabRoutes(TabBase):
         layer = self._routes_layer(routes)
         show_pair_routes(layer, pair, self.scenario.type)
         ql.make_visible(layer)
+        ql.ensure_visible([layer], self.iface.mapCanvas())              # zoom changed only if not all in view
         paths, people = self._pair_info[pair]
         self.pairs.set_text(tr('OD pair {index} of {count}: {people:,.0f} {unit}, {paths} path(s)').format(
             index=self.pairs.pairs.index(pair) + 1, count=len(self.pairs.pairs), people=people,
@@ -451,23 +457,7 @@ class TabRoutes(TabBase):
             for layer in layers:
                 ql.make_visible(layer)
         if zoom:
-            self._ensure_visible(layers)
-
-    def _ensure_visible(self, layers):
-        """The map moved to show the layers if they are not (all) in view"""
-        canvas = self.iface.mapCanvas()
-        box = QgsRectangle()
-        for layer in layers:
-            if layer.featureCount():
-                transform = QgsCoordinateTransform(layer.crs(), canvas.mapSettings().destinationCrs(),
-                                                   QgsProject.instance())
-                box.combineExtentWith(transform.transformBoundingBox(layer.extent()))
-        if box.isNull():
-            return
-        if not canvas.extent().contains(box):
-            box.scale(1.4)
-            canvas.setExtent(box)
-            canvas.refresh()
+            ql.ensure_visible(layers, self.iface.mapCanvas())
 
     # # Forced routes: picking on the map ------------------------------------------------------------------
     def _start_picker(self, callback, hint):
@@ -593,7 +583,7 @@ class TabRoutes(TabBase):
         self.labelAlgorithm.clear()
         self.forced.set_frame(None, [0])
         self.tablePaths.setRowCount(0)
-        self.pairs.reset()
+        self.pairs.reset(self._compute_first())
         self.labelInfo.setText('')
         self._routes, self._network, self._complete, self._row = [], None, set(), -1
 
@@ -623,7 +613,7 @@ class TabRoutes(TabBase):
             self.tablePaths.setRowCount(0)
             self.labelInfo.setText('')
             self._pair_info = {}
-            self.pairs.reset()
+            self.pairs.reset(self._compute_first())
             return
         paths = routes.paths[PATH_COLUMNS].round(2)
         uiu.fill_table(self.tablePaths, paths.head(cfg.ROUTES_TABLE_MAX))      # (millions of rows take minutes)

@@ -2,6 +2,11 @@
 
 One section per working day, the latest first.
 
+## 14/12/2026
+
+- Routes tab: the previous / next OD pair buttons are greyed until the routes are computed, with the tooltip *Compute the routes first (Compute routes).* (`PairBrowser.reset(reason)`; the Results tab keeps *No OD pair with a route.*).
+- Routes of an OD pair (Routes tab and *Routes* output of the Results tab): the map moves to them only if they are not all in view, the zoom of the user is kept otherwise (`qgis_layers.ensure_visible`, also used for the forced paths; the Results tab never moved the map before). Tests: `tests/test_layers.py` (`EnsureVisibleTest`, `PairBrowserTest`).
+
 ## 08/12/2026
 
 - Faster scenario selection and run end, measured with the whole plugin (headless QGIS, `sc03_cars_from OTO`: 14 s to select the scenario, now 3 s): `qgis_layers.count_missing` (links with missing values, called 3 times when a scenario is selected) filters with a QGIS expression instead of looping over the 97,000 features in Python (8.4 s -> 0.2 s); `read_layer` keeps the layers up to `network.CACHED_ROWS` features (600,000) instead of the last 4 (opening a project reads the layers of all its scenarios, which evicted the one selected later); `od_files.content_hash` is kept while the files do not change (the *out of date* check of the Results tab read the 10 MB matrix at each refresh). The Routes tab listed all the paths of a run in its table after the run (2.8 million rows: about 4 minutes): it lists the first `cfg.ROUTES_TABLE_MAX` (10,000) and says so. Test: `tests/test_layers.py` (new).

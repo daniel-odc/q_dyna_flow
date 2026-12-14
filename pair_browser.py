@@ -112,10 +112,12 @@ class PairBrowser(QWidget):
         index = self._pairs.index(self.pair) + step if self.pair in self._pairs else 0 if step > 0 else -1
         self.select(self._pairs[index % len(self._pairs)])
 
-    def reset(self):
+    def reset(self, reason=None):
+        """No OD pair: the previous / next buttons disabled, `reason` as their tooltip"""
         self._pairs, self.pair = [], None
         self._fill_origins()
         self.label.clear()
+        uiu.set_enabled([self.pushPrevious, self.pushNext], False, reason or tr('No OD pair with a route.'))
 
     def _fill_origins(self):
         self.comboOrigin.blockSignals(True)

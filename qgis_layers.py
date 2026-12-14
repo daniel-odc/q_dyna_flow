@@ -25,7 +25,7 @@ from qgis.core import (NULL, Qgis, QgsCategorizedSymbolRenderer, QgsClassificati
                        QgsExpressionContextUtils, QgsLineSymbol, QgsMarkerLineSymbolLayer, QgsMarkerSymbol,
                        QgsMapLayerLegendUtils, QgsProperty, QgsRuleBasedLabeling, QgsSimpleLineSymbolLayer, QgsSymbolLayer, QgsSimpleMarkerSymbolLayer,
                        QgsRendererCategory, QgsSingleSymbolRenderer, QgsLayerTreeGroup, QgsRuleBasedRenderer,
-                       QgsExpression, QgsFeatureRequest)
+                       QgsExpression, QgsFeatureRequest, QgsRectangle)
 from qgis.gui import QgsMapToolEmitPoint
 from qgis.PyQt.QtCore import QDateTime, pyqtSignal, Qt, QVariant
 from qgis.PyQt.QtGui import QColor
@@ -253,6 +253,23 @@ def zoom_to(layer, canvas):
     extent = transform.transformBoundingBox(layer.extent())
     extent.scale(1.05)
     canvas.setExtent(extent)
+    canvas.refresh()
+
+
+
+def ensure_visible(layers, canvas, margin=1.4):
+    """The map moved to the features of the layers (their subset, if any) only if they are not all in view already:
+    the zoom of the user is kept otherwise"""
+    box = QgsRectangle()
+    for layer in layers:
+        transform = QgsCoordinateTransform(layer.crs(), canvas.mapSettings().destinationCrs(), QgsProject.instance())
+        for feature in layer.getFeatures(QgsFeatureRequest().setNoAttributes()):
+            if feature.hasGeometry() and not feature.geometry().isEmpty():
+                box.combineExtentWith(transform.transformBoundingBox(feature.geometry().boundingBox()))
+    if box.isNull() or canvas.extent().contains(box):
+        return
+    box.scale(margin)
+    canvas.setExtent(box)
     canvas.refresh()
 
 

@@ -4,7 +4,8 @@ import unittest
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
-from qgis.core import QgsApplication, QgsFeature, QgsVectorLayer
+from qgis.core import (QgsApplication, QgsCoordinateReferenceSystem, QgsFeature, QgsGeometry, QgsRectangle,
+                       QgsVectorLayer)
 
 _app = QgsApplication.instance() or QgsApplication([], True)
 
@@ -44,6 +45,51 @@ class CountMissingTest(unittest.TestCase):
         self.assertEqual(ql.count_missing(layer, ['speed', 'nb_lanes'], 'status'), 5)    # all but the ignored one
         self.assertEqual(ql.count_missing(layer, [], 'status'), 0)
         self.assertEqual(ql.count_missing(layer, ['speed'], 'no_status'), 2)             # no status field: nothing ignored
+
+
+class EnsureVisibleTest(unittest.TestCase):
+
+    def setUp(self):
+        from qgis.gui import QgsMapCanvas
+        self.canvas = QgsMapCanvas()
+        self.canvas.resize(400, 400)
+        self.canvas.setDestinationCrs(QgsCoordinateReferenceSystem('EPSG:2154'))
+        self.layer = QgsVectorLayer('LineString?crs=EPSG:2154&field=origin:integer', 'routes', 'memory')
+        features = []
+        for origin, wkt in ((1, 'LINESTRING(10 10, 20 20)'), (2, 'LINESTRING(500 500, 600 600)')):
+            feature = QgsFeature(self.layer.fields())
+            feature.setAttributes([origin])
+            feature.setGeometry(QgsGeometry.fromWkt(wkt))
+            features.append(feature)
+        self.layer.dataProvider().addFeatures(features)
+
+    def test_zoom_kept_when_the_route_is_in_view(self):
+        self.canvas.setExtent(QgsRectangle(0, 0, 100, 100))
+        before = self.canvas.extent()
+        self.layer.setSubsetString('"origin" = 1')
+        ql.ensure_visible([self.layer], self.canvas)
+        self.assertEqual(self.canvas.extent(), before)
+
+    def test_map_moved_to_a_route_out_of_view(self):
+        self.canvas.setExtent(QgsRectangle(0, 0, 100, 100))
+        self.layer.setSubsetString('"origin" = 2')                  # only the route of the pair shown counts
+        ql.ensure_visible([self.layer], self.canvas)
+        extent = self.canvas.extent()
+        self.assertTrue(extent.contains(QgsRectangle(500, 500, 600, 600)))
+        self.assertFalse(extent.contains(QgsRectangle(10, 10, 20, 20)))
+
+
+class PairBrowserTest(unittest.TestCase):
+
+    def test_buttons_disabled_without_pairs_with_the_reason(self):
+        from q_dyna_flow.pair_browser import PairBrowser
+        browser = PairBrowser()
+        browser.reset('Compute the routes first.')
+        self.assertFalse(browser.pushNext.isEnabled())
+        self.assertTrue(browser.pushPrevious.toolTip().startswith('Compute the routes first.'))
+        browser.set_pairs({(1, 2): None, (1, 3): None})
+        self.assertTrue(browser.pushNext.isEnabled())
+        self.assertEqual(browser.pushNext.toolTip(), 'Next OD pair')
 
 
 if __name__ == '__main__':

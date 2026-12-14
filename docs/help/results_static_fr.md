@@ -25,7 +25,7 @@ Disponible si le calcul a enregistré les itinéraires (*Enregistrer le fichier 
 Exécution) et s'il y en a au plus 10 000 (au-delà, le fichier des itinéraires n'a pas de géométrie).
 
 Le bouton radio **Itinéraires** affiche le cadre ci-dessous et remplace les autres sorties sur la carte (choisir une
-autre sortie masque les itinéraires). Il montre les chemins d'un couple OD, sans changer le zoom de la carte : des
+autre sortie masque les itinéraires). Il montre les chemins d'un couple OD, sans changer le zoom de la carte s'ils sont tous visibles (sinon la carte se déplace vers eux) : des
 lignes rouges avec une pointe de flèche à leur extrémité (la destination), chacune étiquetée avec les personnes qui
 la prennent (la demande du couple OD multipliée par la part du chemin).
 

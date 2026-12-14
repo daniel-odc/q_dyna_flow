@@ -674,7 +674,8 @@ class TabResults(TabBase):
         show_pair_routes(layer, pair, self.scenario.type)               # red arrows, the people of each path as label
         layer.setCustomProperty(LAYER_PROPERTY, f'{self.scenario.name}|{cfg.l_routes}')
         self.pairs.pair = pair
-        self._tick(layer, ALL_KINDS)                                    # the zoom is left as it is
+        self._tick(layer, ALL_KINDS)
+        ql.ensure_visible([layer], self.iface.mapCanvas())              # zoom changed only if not all in view
         self._video_hide()
         unit = units.unit_text(cfg.f_static, self.scenario.type)
         self.pairs.set_text(tr('OD pair {index} of {count}: {people:,.0f} {unit}, {paths} path(s)').format(

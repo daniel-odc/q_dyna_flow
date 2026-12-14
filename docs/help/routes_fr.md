@@ -10,7 +10,9 @@ les itinéraires trouvés par l'algorithme (*Itinéraires courants*) et les chem
 origine, destination, personnes, part, profil, longueur et temps de parcours. Chercher l'**origine** et la
 **destination** d'un couple OD (saisir pour chercher), parcourir les couples OD un par un avec les boutons
 **précédent / suivant**, ou sélectionner une ligne du tableau : les itinéraires du couple sont dessinés sur la carte
-(lignes rouges avec une pointe de flèche à la destination, étiquetées avec les personnes qui prennent chaque chemin).
+(lignes rouges avec une pointe de flèche à la destination, étiquetées avec les personnes qui prennent chaque chemin ; le
+zoom est conservé s'ils sont tous visibles, sinon la carte se déplace vers eux). Les boutons précédent / suivant sont grisés
+tant que les itinéraires ne sont pas calculés.
 C'est le même outil que la sortie *Itinéraires* de l'onglet Résultats.
 
 ## Itinéraires forcés

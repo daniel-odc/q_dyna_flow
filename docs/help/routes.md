@@ -9,7 +9,8 @@ algorithm found (*Current routes*) and the paths you force through points (*Forc
 destination, people, share, profile, length and travel time. Search the **origin** and the **destination** of an OD pair
 (type to search), browse the OD pairs one by one with the **previous / next** buttons, or select a row of the table: the
 routes of the pair are drawn on the map (red lines with an arrow head at the destination, labelled with the people
-taking each path). It is the same widget as in the *Routes* output of the Results tab.
+taking each path; the zoom is kept when they are all in view, else the map moves to them). The previous / next buttons are
+greyed until the routes are computed. It is the same widget as in the *Routes* output of the Results tab.
 
 ## Forced routes
 

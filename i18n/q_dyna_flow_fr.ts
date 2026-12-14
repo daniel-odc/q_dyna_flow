@@ -264,22 +264,22 @@
         <translation>densité \ type</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="232"/>
+        <location filename="../modules/routes/tab.py" line="238"/>
         <source>Invalid value: {error}</source>
         <translation>Valeur non valide : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="138"/>
+        <location filename="../modules/routes/tab.py" line="139"/>
         <source>Route choice failed: {error}</source>
         <translation>Échec du choix d'itinéraire : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="162"/>
+        <location filename="../modules/routes/tab.py" line="163"/>
         <source>{name} - routes</source>
         <translation>{name} - itinéraires</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="635"/>
+        <location filename="../modules/routes/tab.py" line="625"/>
         <source>{paths} paths, {people:,.0f} people</source>
         <translation>{paths} chemins, {people:,.0f} personnes</translation>
     </message>
@@ -861,7 +861,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Suppression des doublons...</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="134"/>
+        <location filename="../modules/routes/tab.py" line="135"/>
         <source>Computing the routes...</source>
         <translation>Calcul des itinéraires...</translation>
     </message>
@@ -891,7 +891,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} couples OD avec la même origine et destination, {people:,.0f} personnes non affectées : {pairs}</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="149"/>
+        <location filename="../modules/routes/tab.py" line="150"/>
         <source>{people:,.0f} people are not assigned: {no_route} OD pairs without route, {same_od} with the same origin and destination (OD pairs listed in the log).</source>
         <translation>{people:,.0f} personnes ne sont pas affectées : {no_route} couples OD sans itinéraire, {same_od} avec la même origine et destination (couples OD listés dans le journal).</translation>
     </message>
@@ -1116,7 +1116,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Sélectionner d'abord un scénario.</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="288"/>
+        <location filename="../qgis_layers.py" line="305"/>
         <source>{layer} not saved: {errors}</source>
         <translation>{layer} non enregistrée : {errors}</translation>
     </message>
@@ -2051,7 +2051,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Modules avancés</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="532"/>
+        <location filename="../qgis_layers.py" line="549"/>
         <source>Nobody</source>
         <translation>Personne</translation>
     </message>
@@ -2106,7 +2106,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Scénario {name} : les fichiers d'entrée ont changé, relus.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="120"/>
+        <location filename="../modules/routes/tab.py" line="121"/>
         <source>Route choice algorithm: {algorithm} (parameters in the Run tab).</source>
         <translation>Algorithme de choix d'itinéraire : {algorithm} (paramètres dans l'onglet Calcul).</translation>
     </message>
@@ -2366,47 +2366,47 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>La couche des itinéraires du scénario est introuvable : lancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="175"/>
+        <location filename="../modules/routes/tab.py" line="181"/>
         <source>OD pair {index} of {count}: {people:,.0f} {unit}, {paths} path(s)</source>
         <translation>Couple OD {index} sur {count} : {people:,.0f} {unit}, {paths} chemin(s)</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="712"/>
+        <location filename="../modules/results/tab.py" line="713"/>
         <source>The inputs changed after this run: the results may be out of date, run the scenario again.</source>
         <translation>Les entrées ont changé après ce calcul : les résultats peuvent être périmés, relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="719"/>
+        <location filename="../modules/results/tab.py" line="720"/>
         <source>The static layers were not written by the last run: run the scenario again.</source>
         <translation>Les couches statiques n'ont pas été écrites par le dernier calcul : relancer le scénario.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="732"/>
+        <location filename="../modules/results/tab.py" line="733"/>
         <source>No static results: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="733"/>
+        <location filename="../modules/results/tab.py" line="734"/>
         <source>No dynamic results: run the dynamic assignment (Run tab).</source>
         <translation>Aucun résultat dynamique : lancer l'affectation dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="735"/>
+        <location filename="../modules/results/tab.py" line="736"/>
         <source>No static layers: run the static or the dynamic assignment (Run tab).</source>
         <translation>Aucune couche statique : lancer l'affectation statique ou dynamique (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="749"/>
+        <location filename="../modules/results/tab.py" line="750"/>
         <source>Scenario {name}: no results, run it first (Run tab).</source>
         <translation>Scénario {name} : aucun résultat, le lancer d'abord (onglet Calcul).</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="751"/>
+        <location filename="../modules/results/tab.py" line="752"/>
         <source>Results of scenario {name}:</source>
         <translation>Résultats du scénario {name} :</translation>
     </message>
     <message>
-        <location filename="../pair_browser.py" line="90"/>
+        <location filename="../pair_browser.py" line="120"/>
         <source>No OD pair with a route.</source>
         <translation>Aucun couple OD avec un itinéraire.</translation>
     </message>
@@ -2461,7 +2461,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couples OD des véhicules bloqués : {pairs}.</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="355"/>
+        <location filename="../qgis_layers.py" line="372"/>
         <source>The opposite links could not be added.</source>
         <translation>Les liens opposés n'ont pas pu être ajoutés.</translation>
     </message>
@@ -2621,12 +2621,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Réordonner les points intermédiaires</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="397"/>
+        <location filename="../modules/routes/tab.py" line="403"/>
         <source>{name} - forced path</source>
         <translation>{name} - chemin forcé</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="397"/>
+        <location filename="../modules/routes/tab.py" line="403"/>
         <source>{name} - forced route</source>
         <translation>{name} - itinéraire forcé</translation>
     </message>
@@ -2661,92 +2661,92 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Couple OD suivant</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="279"/>
+        <location filename="../modules/routes/tab.py" line="285"/>
         <source>Path {index} of {count}</source>
         <translation>Chemin {index} sur {count}</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="279"/>
+        <location filename="../modules/routes/tab.py" line="285"/>
         <source>{count} forced paths</source>
         <translation>{count} chemins forcés</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="282"/>
+        <location filename="../modules/routes/tab.py" line="288"/>
         <source>No forced path: add one.</source>
         <translation>Aucun chemin forcé : en ajouter un.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="319"/>
+        <location filename="../modules/routes/tab.py" line="325"/>
         <source>Complete share on shortest path</source>
         <translation>Compléter la part sur le plus court chemin</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="320"/>
+        <location filename="../modules/routes/tab.py" line="326"/>
         <source>The share missing to 100 % takes the route(s) returned by the route choice algorithm</source>
         <translation>La part manquante pour atteindre 100 % prend le ou les itinéraires renvoyés par l'algorithme de choix d'itinéraire</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="324"/>
+        <location filename="../modules/routes/tab.py" line="330"/>
         <source>OD {origin} -&gt; {destination}: the shares of the forced paths sum to {total:g} %, not 100 %.</source>
         <translation>OD {origin} -&gt; {destination} : les parts des chemins forcés totalisent {total:g} %, pas 100 %.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="327"/>
+        <location filename="../modules/routes/tab.py" line="333"/>
         <source>OD {origin} -&gt; {destination}: the shares of the forced paths sum to {total:g} %, more than 100 %.</source>
         <translation>OD {origin} -&gt; {destination} : les parts des chemins forcés totalisent {total:g} %, plus de 100 %.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="333"/>
+        <location filename="../modules/routes/tab.py" line="339"/>
         <source>Path {index} (OD {origin} -&gt; {destination}): no route with its via points.</source>
         <translation>Chemin {index} (OD {origin} -&gt; {destination}) : aucun itinéraire avec ses points intermédiaires.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="364"/>
+        <location filename="../modules/routes/tab.py" line="370"/>
         <source>Looking for the forced routes...</source>
         <translation>Recherche des itinéraires forcés...</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="369"/>
+        <location filename="../modules/routes/tab.py" line="375"/>
         <source>Forced routes not checked: {error}</source>
         <translation>Itinéraires forcés non vérifiés : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="436"/>
+        <location filename="../modules/routes/tab.py" line="442"/>
         <source>Origin {id}</source>
         <translation>Origine {id}</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="436"/>
+        <location filename="../modules/routes/tab.py" line="442"/>
         <source>Destination {id}</source>
         <translation>Destination {id}</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="505"/>
+        <location filename="../modules/routes/tab.py" line="495"/>
         <source>Click on the map to add via points to path {n} (right-click: done, Esc: stop).</source>
         <translation>Cliquer sur la carte pour ajouter des points intermédiaires au chemin {n} (clic droit : terminé, Échap : arrêter).</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="508"/>
+        <location filename="../modules/routes/tab.py" line="498"/>
         <source>Click on the map near the OD node to use as the {kind} of path {n} (Esc: cancel).</source>
         <translation>Cliquer sur la carte près du nœud OD à utiliser comme {kind} du chemin {n} (Échap : annuler).</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="508"/>
+        <location filename="../modules/routes/tab.py" line="498"/>
         <source>origin</source>
         <translation>origine</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="508"/>
+        <location filename="../modules/routes/tab.py" line="498"/>
         <source>destination</source>
         <translation>destination</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="519"/>
+        <location filename="../modules/routes/tab.py" line="509"/>
         <source>The scenario has no OD node.</source>
         <translation>Le scénario n'a aucun nœud OD.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="557"/>
+        <location filename="../modules/routes/tab.py" line="547"/>
         <source>Click the via points of path {n} on the map in their new order (right-click: apply, Esc: cancel).</source>
         <translation>Cliquer sur la carte les points intermédiaires du chemin {n} dans leur nouvel ordre (clic droit : appliquer, Échap : annuler).</translation>
     </message>
@@ -2786,17 +2786,17 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Afficher le ou les itinéraires pour :</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="205"/>
+        <location filename="../modules/routes/tab.py" line="211"/>
         <source>The demand of the OD pair {origin} -&gt; {destination} was not updated (not in the OD matrix, or negative).</source>
         <translation>La demande du couple OD {origin} -&gt; {destination} n'a pas été mise à jour (absent de la matrice OD, ou négative).</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="214"/>
+        <location filename="../modules/routes/tab.py" line="220"/>
         <source>Demand of the OD pair {origin} -&gt; {destination} set to {value:g} in the OD matrix.</source>
         <translation>Demande du couple OD {origin} -&gt; {destination} fixée à {value:g} dans la matrice OD.</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="341"/>
+        <location filename="../modules/routes/tab.py" line="347"/>
         <source>Path {index}: with its via points it goes back through section(s) {sections} (a U-turn): the simulation does not allow it, move or delete a via point.</source>
         <translation>Chemin {index} : avec ses points intermédiaires il repasse par le ou les tronçons {sections} (un demi-tour) : la simulation ne l'autorise pas, déplacer ou supprimer un point intermédiaire.</translation>
     </message>
@@ -3236,7 +3236,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} liens sont coupés sans raison : ils se rejoignent en un sommet qui n'est pas un carrefour et leurs attributs ne changent pas, ils pourraient former un seul lien plus long (des liens plus courts donnent une plus grande erreur d'arrondi lors du découpage en cellules) (fid : {ids}).</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="727"/>
+        <location filename="../qgis_layers.py" line="744"/>
         <source>No value</source>
         <translation>Sans valeur</translation>
     </message>
@@ -3361,12 +3361,12 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{name} ({count} paires OD)</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="738"/>
+        <location filename="../modules/results/tab.py" line="739"/>
         <source>More than {count:,} routes: the routes file is a table without geometry, the routes cannot be shown on the map.</source>
         <translation>Plus de {count:,} itinéraires : le fichier des itinéraires est une table sans géométrie, les itinéraires ne peuvent pas être montrés sur la carte.</translation>
     </message>
     <message>
-        <location filename="../modules/results/tab.py" line="738"/>
+        <location filename="../modules/results/tab.py" line="739"/>
         <source>No routes: tick &quot;Save route file&quot; and run the static or the dynamic assignment (Run tab).</source>
         <translation>Pas d'itinéraires : cochez &quot;Enregistrer le fichier des itinéraires&quot; et lancez l'affectation statique ou dynamique (onglet Exécution).</translation>
     </message>
@@ -3376,9 +3376,14 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Écrit les itinéraires des couples OD dans les résultats (nécessaire pour les montrer dans l'onglet Résultats). Au-delà de {count:,} itinéraires, le fichier est une table sans géométrie : beaucoup plus léger, mais les itinéraires ne peuvent pas être montrés sur la carte. Décoché : pas de fichier d'itinéraires</translation>
     </message>
     <message>
-        <location filename="../modules/routes/tab.py" line="635"/>
+        <location filename="../modules/routes/tab.py" line="625"/>
         <source>(the first {count:,} are listed)</source>
         <translation>({count:,} premiers listés)</translation>
+    </message>
+    <message>
+        <location filename="../modules/routes/tab.py" line="169"/>
+        <source>Compute the routes first (Compute routes).</source>
+        <translation>Calculez d'abord les itinéraires (Calculer les itinéraires).</translation>
     </message>
 </context>
 <context>
