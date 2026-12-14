@@ -568,7 +568,9 @@ A scenario is converted the next time it is opened.
 
 ![Symbology settings](images/en/24_symbology_settings.png)
 
-[^crs]: **CRS** (Coordinate Reference System): the system that turns the coordinates of the layers into positions on
-    the Earth. QDynaFlow measures the lengths of the links in the units of the project CRS, so choose a *projected* CRS
-    in metres, such as the official one of your country (EPSG:2154, Lambert-93, in France; EPSG:27700, British National
-    Grid, in the United Kingdom), not a geographic one in degrees such as EPSG:4326 (WGS 84).
+[^crs]: **CRS** (Coordinate Reference System): the system that links the coordinates of a layer to positions on the
+    Earth. It combines a model of the Earth (the datum) and, for a projected CRS, a projection onto a plane (see
+    [Spatial reference system](https://en.wikipedia.org/wiki/Spatial_reference_system) on Wikipedia). QDynaFlow measures
+    the lengths of the links in the units of the project CRS, so choose a *projected* CRS in metres, such as the
+    official CRS of your country. For example, EPSG:2154 (RGF93 / Lambert-93) in France and EPSG:27700 (OSGB36 /
+    British National Grid) in the United Kingdom. Avoid geographic CRSs in degrees, such as EPSG:4326 (WGS 84).

@@ -22,8 +22,8 @@ les voitures, avec quelques différences dans la saisie du réseau par rapport a
 
 Les données d'entrée sont celles des outils classiques de modélisation statique :
 
-* une couche **réseau** ;
-* une couche de **nœuds OD** (les origines et destinations) ;
+* une couche **réseau**
+* une couche de **nœuds OD** (les origines et destinations)
 * une **matrice OD**, qui donne la demande entre chaque couple de nœuds OD.
 
 La dimension dynamique vient des **profils de demande** : les départs (ou les arrivées) de chaque couple OD au cours du
@@ -36,9 +36,9 @@ anglais).
 Ce guide contient :
 
 * une [prise en main rapide](#prise-en-main-rapide) : une vidéo montrant comment créer un projet de zéro, construire
-  un modèle piéton et analyser ses résultats ;
-* les [fonctions principales](#fonctions-principales) et les [modules avancés](#modules-avancés) de l'extension ;
-* [comment l'outil fonctionne](#comment-loutil-fonctionne) ;
+  un modèle piéton et analyser ses résultats
+* les [fonctions principales](#fonctions-principales) et les [modules avancés](#modules-avancés) de l'extension
+* [comment l'outil fonctionne](#comment-loutil-fonctionne)
 * les [paramètres](#paramètres).
 
 # Prise en main rapide
@@ -59,9 +59,9 @@ En bref, un modèle se construit en six étapes, une par onglet :
 
 *Extensions > QDynaFlow* ouvre la fenêtre de l'extension :
 
-* les menus en haut ;
-* la **liste des scénarios** à gauche ;
-* **un onglet par étape** à droite ;
+* les menus en haut
+* la **liste des scénarios** à gauche
+* **un onglet par étape** à droite
 * les **messages** en bas.
 
 Chaque modification est enregistrée aussitôt dans le dossier du projet : il n'y a pas de bouton *Enregistrer*.
@@ -80,15 +80,15 @@ Les opérations longues affichent une fenêtre d'attente ; les calculs, une barr
 **Projet > Nouveau projet...** ouvre dans l'onglet Projet un cadre pour choisir :
 
 * le **SCR** : choisissez un SCR projeté (en mètres). Il ne peut plus être changé ensuite. Par défaut, c'est le SCR du
-  projet QGIS s'il est projeté, sinon le SCR officiel du pays des paramètres régionaux de Windows, sinon EPSG:3857 ;
-* le **nom** (par défaut, celui du dossier) ;
+  projet QGIS s'il est projeté, sinon le SCR officiel du pays des paramètres régionaux de Windows, sinon EPSG:3857
+* le **nom** (par défaut, celui du dossier)
 * un **dossier vide**.
 
 **Projet > Ouvrir un projet...** ouvre un dossier contenant un `project.json`.
 
 L'onglet **Projet** montre :
 
-* le nom, le client et la description de l'étude (modifiables) ;
+* le nom, le client et la description de l'étude (modifiables)
 * le dossier et le SCR (en lecture seule).
 
 ![Onglet Projet](images/fr/01_project.png)
@@ -121,9 +121,9 @@ Un scénario est un jeu de données (réseau, nœuds OD, demande, paramètres) a
 
 La **liste des scénarios**, à gauche, choisit le scénario que les onglets modifient. Ses boutons :
 
-* **ajoutent** un scénario ;
-* **copient** un scénario : ses données, pas ses résultats ;
-* **renomment** un scénario ;
+* **ajoutent** un scénario
+* **copient** un scénario : ses données, pas ses résultats
+* **renomment** un scénario
 * **suppriment** un scénario : son dossier est effacé, résultats compris.
 
 Les scénarios sont triés par nom jusqu'à ce que vous en déplaciez un par un clic droit (*Monter*, *Descendre*). Faites
@@ -143,26 +143,26 @@ Chaque scénario a un **type**, choisi à la création et non modifiable ensuite
 
 **Nouveau scénario** (*Ajouter* ou *Copier* dans la liste) demande :
 
-* un nom ;
-* le type ;
+* un nom
+* le type
 * le point de départ : un scénario vide, ou la copie d'un autre scénario.
 
 La couche réseau (lignes) et la couche de nœuds OD (points) peuvent chacune être :
 
-* une **couche du projet** (dossier `layers`), partagée avec les autres scénarios qui l'utilisent ;
-* une **copie** d'une couche du projet ;
+* une **couche du projet** (dossier `layers`), partagée avec les autres scénarios qui l'utilisent
+* une **copie** d'une couche du projet
 * **importée d'un fichier** (shapefile, GeoPackage, GeoJSON, GeoParquet...) : le fichier est reprojeté dans le SCR du
   projet et ses champs sont associés aux champs standards (les obligatoires en gras). Un champ standard absent du
-  fichier prend une valeur par défaut ;
+  fichier prend une valeur par défaut
 * une **nouvelle couche vide** avec les champs standards.
 
 L'onglet **Scénario** montre le type, le nom et les couches du scénario :
 
-* le bouton à côté du nom renomme le scénario ;
-* le bouton à côté d'une couche la remplace ;
+* le bouton à côté du nom renomme le scénario
+* le bouton à côté d'une couche la remplace
 * sous chaque couche, **Contrôles** liste les erreurs qui empêchent un calcul (champ obligatoire manquant, valeurs non
   positives, lignes en plusieurs parties, ids OD en double, nœuds OD trop proches, SCR incorrect...) et les
-  avertissements ;
+  avertissements
 * les ids OD en double peuvent être supprimés avec le bouton clé (*Supprimer les doublons*).
 
 Les noms de scénarios sont des noms de dossiers : ils ne peuvent pas être `results`, contenir `< > : " / \ | ? *` ni se
@@ -173,14 +173,14 @@ terminer par une espace ou un point.
 Le réseau est fait de **liens** (lignes) :
 
 * les **connecteurs** (type 0) relient les nœuds OD au réseau : tout lien qui touche un nœud OD doit être un
-  connecteur ;
+  connecteur
 * les autres types sont sol plat, rampe, escalier, escalator et ascenseur pour les piétons, et route locale, route
   urbaine, route principale et autoroute pour les voitures. Ils se gèrent dans *Paramètres > Paramètres du réseau*.
 
 Les champs standards sont :
 
-* pour tous les scénarios : `id`, `name`, `status`, `type`, `speed`, `pop_init`, `z_start` et `z_end` ;
-* pour les piétons : `width`, `max_density`, `fr_1w`, `fr_2w`, `area` et `one_way` ;
+* pour tous les scénarios : `id`, `name`, `status`, `type`, `speed`, `pop_init`, `z_start` et `z_end`
+* pour les piétons : `width`, `max_density`, `fr_1w`, `fr_2w`, `area` et `one_way`
 * pour les voitures : `nb_lanes` et `throughput`.
 
 Dans tous les messages, les liens sont désignés par leur `fid` (dans QGIS : *Sélectionner par expression* `$id`).
@@ -193,10 +193,10 @@ L'onglet **Réseau** modifie la couche réseau du scénario ; les modifications 
 
 Le **contrôle** (bouton loupe) liste les problèmes de la couche enregistrée :
 
-* **erreurs** (rouge) : un attribut obligatoire est vide, ou un lien qui touche un nœud OD n'est pas un connecteur ;
+* **erreurs** (rouge) : un attribut obligatoire est vide, ou un lien qui touche un nœud OD n'est pas un connecteur
 * **avertissements** (orange) :
   * liens coupés sans raison : un lien ne devrait finir qu'à un carrefour, à un nœud OD ou là où ses attributs
-    changent ;
+    changent
   * liens dont le débit est inatteignable par l'affectation dynamique (voir
     [bonnes pratiques de modélisation](#bonnes-pratiques-de-modélisation)).
 
@@ -209,9 +209,9 @@ des étiquettes en zoomant, ou dans son *Style brut* (une flèche au bout de cha
 
 **Ajouter des liens** :
 
-* *Éditer* (crayon) passe en édition, avec l'accrochage sur les extrémités des liens et les nœuds OD ;
+* *Éditer* (crayon) passe en édition, avec l'accrochage sur les extrémités des liens et les nœuds OD
 * *Ajouter* (+) numérise un lien : clic gauche pour chaque sommet, clic droit pour finir, Échap pour annuler, Retour
-  arrière pour enlever le dernier sommet. Le lien reçoit les valeurs du tableau ;
+  arrière pour enlever le dernier sommet. Le lien reçoit les valeurs du tableau
 * *Enregistrer* (disquette, rouge tant que des modifications sont en attente) enregistre et quitte l'édition.
 
 **Propriétés des liens sélectionnés** écrit les valeurs du tableau sur les liens sélectionnés sur la carte (cellules
@@ -226,7 +226,7 @@ lien. *Appliquer* remplit toutes les valeurs manquantes. Son titre donne le nomb
 
 L'onglet **Demande** a trois sous-onglets :
 
-* la **Matrice OD**, utilisée par les affectations statique et dynamique ;
+* la **Matrice OD**, utilisée par les affectations statique et dynamique
 * les **Profils** et les **Profils OD**, qui ajoutent la dimension temporelle de l'affectation dynamique.
 
 ### Matrice OD
@@ -280,9 +280,9 @@ L'onglet **Calcul** règle les paramètres du scénario courant et le lance.
 **Paramètres statiques**
 
 * **Algorithme de choix d'itinéraire** :
-  * *Plus court chemin*, par temps de parcours ou par distance ;
+  * *Plus court chemin*, par temps de parcours ou par distance
   * *Multi-chemins* : la demande répartie entre plusieurs chemins (voir
-    [Multi-chemins](#multi-chemins---comportement-statique)) ;
+    [Multi-chemins](#multi-chemins---comportement-statique))
   * *Équilibre* : pas encore implémenté.
 * **Enregistrer le fichier des itinéraires** : écrit les itinéraires pour l'onglet Résultats. Au-delà de 10 000
   itinéraires, le fichier est sans géométrie (beaucoup plus léger) et les itinéraires ne peuvent pas être affichés sur
@@ -296,12 +296,12 @@ L'onglet **Calcul** règle les paramètres du scénario courant et le lance.
   [Gestion du stop and go](#gestion-du-stop-and-go)).
 * Le bouton engrenage ouvre les **paramètres avancés de simulation** :
   * **pas de temps de la simulation** et **temps de simulation max**, automatiques par défaut (voir
-    [bonnes pratiques de modélisation](#bonnes-pratiques-de-modélisation)) ;
-  * les densités des **niveaux de service** A à F ;
-  * *Bloqué après (pas)* : la simulation s'arrête quand personne n'a bougé pendant ce nombre de pas ;
+    [bonnes pratiques de modélisation](#bonnes-pratiques-de-modélisation))
+  * les densités des **niveaux de service** A à F
+  * *Bloqué après (pas)* : la simulation s'arrête quand personne n'a bougé pendant ce nombre de pas
   * *Vitesses et débits dépendant de la densité* : les
-    [courbes débit / densité](#relations-débit-densité---comportement-dynamique) ;
-  * *Lisser les profils de demande* et *Profils donnés en arrivées* ;
+    [courbes débit / densité](#relations-débit-densité---comportement-dynamique)
+  * *Lisser les profils de demande* et *Profils donnés en arrivées*
   * la *longueur des véhicules* (voitures).
 
 **Lancement**
@@ -319,8 +319,8 @@ calcul précédent.
 
 L'onglet **Résultats** montre les résultats du scénario sélectionné. Chaque sortie :
 
-* charge sa couche dans le groupe `QDynaFlow > results` ;
-* la met en forme et l'affiche seule parmi les couches de résultats ;
+* charge sa couche dans le groupe `QDynaFlow > results`
+* la met en forme et l'affiche seule parmi les couches de résultats
 * étiquette ses valeurs en zoomant.
 
 ### Sorties statiques
@@ -342,9 +342,9 @@ parcourez les couples avec précédent / suivant. La carte ne bouge que si les i
 
 Onglet **Agrégé**, par cellule :
 
-* *Densité max* et *Densité au pic*, aux couleurs des niveaux de service ;
-* *File d'attente max* ;
-* *Débit max* ;
+* *Densité max* et *Densité au pic*, aux couleurs des niveaux de service
+* *File d'attente max*
+* *Débit max*
 * *Temps d'évacuation*.
 
 ![Densité max](images/fr/14_results_dynamic_map.png)
@@ -368,9 +368,9 @@ Onglet **Animé** :
 
 Un avertissement s'affiche quand :
 
-* les données ont changé après le calcul (les résultats peuvent ne plus être à jour) ;
-* des couples OD n'avaient pas d'itinéraire ;
-* le réseau s'est bloqué ;
+* les données ont changé après le calcul (les résultats peuvent ne plus être à jour)
+* des couples OD n'avaient pas d'itinéraire
+* le réseau s'est bloqué
 * le dernier calcul a échoué.
 
 Chaque cadre a un bouton d'aide (?) qui décrit ses sorties.
@@ -408,8 +408,8 @@ l'algorithme pour leur couple OD.
 Avec l'algorithme *Multi-chemins* (onglet Calcul), la demande de chaque couple OD est répartie entre plusieurs chemins,
 par exemple 60 % / 30 % / 10 % :
 
-1. la première part prend le plus court chemin ;
-2. les liens qu'elle charge sont ralentis ;
+1. la première part prend le plus court chemin
+2. les liens qu'elle charge sont ralentis
 3. la part suivante prend le nouveau plus court chemin, et ainsi de suite.
 
 Les chemins identiques sont fusionnés.
@@ -431,7 +431,7 @@ utilisées quand *Vitesses et débits dépendant de la densité* est coché dans
 
 Pour chaque type de lien, un facteur multiplie la vitesse et le débit d'une cellule, en fonction de :
 
-* sa densité ;
+* sa densité
 * pour les piétons, la part des personnes qui marchent en sens opposé.
 
 Les voitures ont une courbe par type de route : diagramme triangulaire par défaut, Greenshields en alternative (voir le
@@ -482,14 +482,14 @@ L'affectation dynamique est un **modèle de transmission cellulaire**. Chaque li
 longueur `vitesse libre × pas de temps` : une personne qui marche à vitesse libre traverse une cellule par pas de
 temps. Une cellule :
 
-* contient au plus `densité max × largeur × longueur` personnes (connecteurs : sans limite) ;
+* contient au plus `densité max × largeur × longueur` personnes (connecteurs : sans limite)
 * en laisse sortir au plus `débit × largeur × pas de temps` par pas.
 
 À chaque pas de temps :
 
-1. les personnes entrent dans le réseau selon leur profil ;
+1. les personnes entrent dans le réseau selon leur profil
 2. chaque cellule envoie ses personnes vers la cellule suivante de leur chemin, dans la limite de sa capacité et de la
-   place restante dans la cellule suivante ;
+   place restante dans la cellule suivante
 3. des files d'attente se forment là où une cellule ne peut pas tout envoyer.
 
 Quand des personnes marchent dans les deux sens sur un lien (plus de 2 % dans le sens minoritaire), le débit double
@@ -512,8 +512,8 @@ arrondi au pas de temps, avec jusqu'à un demi-pas d'erreur par lien.
 
 **Pas de temps automatique.** Le plus grand pas « rond » (1 s, 2 s, 5 s, 10 s, 15 s, 30 s, 1 min...) qui :
 
-* divise les intervalles des profils ;
-* ne dépasse pas le temps de traversée des liens courts (5e centile) ;
+* divise les intervalles des profils
+* ne dépasse pas le temps de traversée des liens courts (5e centile)
 * garde l'erreur d'arrondi moyenne sous 5 %.
 
 Le journal explique la valeur retenue.
@@ -545,8 +545,8 @@ les résultats en donnent le nombre.
 
 *Paramètres > Paramètres de l'extension...* s'applique à tous les projets :
 
-* **Mode** : *Comme QGIS*, *Clair* ou *Sombre*, les couleurs de la fenêtre de l'extension ;
-* **Langue** : *Comme QGIS*, *English* ou *Français*, appliquée au prochain démarrage de l'extension ;
+* **Mode** : *Comme QGIS*, *Clair* ou *Sombre*, les couleurs de la fenêtre de l'extension
+* **Langue** : *Comme QGIS*, *English* ou *Français*, appliquée au prochain démarrage de l'extension
 * **Groupe de couches** : le groupe du panneau des couches où l'extension charge ses couches (`QDynaFlow` par défaut).
 
 Ils sont enregistrés dans le dossier du profil QGIS : ils sont conservés lors des mises à jour de l'extension.
@@ -568,7 +568,7 @@ Les paramètres de l'affectation dynamique sont dans l'onglet Calcul (bouton eng
 piétons.
 
 * **+** ajoute un type :
-  * *Nouveau type vierge* : les valeurs par défaut de l'extension, sans effet de la densité ;
+  * *Nouveau type vierge* : les valeurs par défaut de l'extension, sans effet de la densité
   * *Copier du type* : les valeurs par défaut et les courbes d'un type existant.
 * La colonne *Valeurs par défaut* règle les valeurs données aux nouveaux liens du type.
 * La dernière colonne supprime un type (sauf le connecteur).
@@ -581,7 +581,7 @@ piétons.
 
 *Paramètres > Paramètres des matrices...* règle le format des fichiers de la matrice OD et des profils OD :
 
-* csv en dessous d'un nombre de couples OD (1 000 par défaut) ;
+* csv en dessous d'un nombre de couples OD (1 000 par défaut)
 * Parquet au-delà.
 
 Un scénario est converti à sa prochaine ouverture.
@@ -592,12 +592,16 @@ Un scénario est converti à sa prochaine ouverture.
 
 *Paramètres > Paramètres de symbologie...* règle :
 
-* l'échelle en dessous de laquelle les liens et les résultats sont étiquetés (1:10 000 par défaut) ;
+* l'échelle en dessous de laquelle les liens et les résultats sont étiquetés (1:10 000 par défaut)
 * si l'affichage d'une couche décoche les autres couches QDynaFlow de même géométrie.
 
 ![Paramètres de symbologie](images/fr/24_symbology_settings.png)
 
-[^scr]: **SCR** (système de coordonnées de référence) : le système qui fait correspondre les coordonnées des couches à
-    des positions sur la Terre. QDynaFlow mesure les longueurs des liens dans les unités du SCR du projet : choisissez
-    donc un SCR *projeté* en mètres, comme le SCR officiel de votre pays (EPSG:2154, Lambert-93, en France ;
-    EPSG:27700, British National Grid, au Royaume-Uni), et non un SCR géographique en degrés comme EPSG:4326 (WGS 84).
+[^scr]: **SCR** (système de coordonnées de référence, en anglais *CRS*) : le système qui relie les coordonnées d'une
+    couche à des positions sur la Terre. Il associe un modèle de la Terre (le système géodésique) et, pour un SCR
+    projeté, une projection sur un plan (voir
+    [Système de coordonnées (cartographie)](https://fr.wikipedia.org/wiki/Syst%C3%A8me_de_coordonn%C3%A9es_%28cartographie%29)
+    sur Wikipédia). QDynaFlow mesure les longueurs des liens dans les unités du SCR du projet : choisissez donc un SCR
+    *projeté* en mètres, comme le SCR officiel de votre pays. Par exemple, EPSG:2154 (RGF93 / Lambert-93) en France et
+    EPSG:27700 (OSGB36 / British National Grid) au Royaume-Uni. Évitez les SCR géographiques en degrés, comme EPSG:4326
+    (WGS 84).

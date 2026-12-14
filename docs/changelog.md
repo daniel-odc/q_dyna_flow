@@ -4,6 +4,7 @@ One section per working day, the latest first.
 
 ## 14/12/2026
 
+- User guides: the CRS footnote defines the CRS (datum and projection), links to Wikipedia (English and French pages) and gives the official CRS of France (EPSG:2154) and the United Kingdom (EPSG:27700); French guide: list items no longer end with a semicolon.
 - Documentation site: a link to the home page (*Home page* / *Page d'accueil*) at the bottom of the section menu.
 - User guides (English and French) made less compact: menu entries, options and steps on their own lines or in lists, sub-sections for the demand and results; footnote explaining the CRS (SCR in French).
 - Documentation site: a menu of the sections of each page (h1 and h2 headings), fixed on the left on wide screens and folded at the top otherwise, with the section read highlighted (`docs/_includes/head-custom.html`, included by the theme; the home page, with few headings, has none).
