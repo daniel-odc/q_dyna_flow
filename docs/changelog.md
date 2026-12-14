@@ -4,6 +4,8 @@ One section per working day, the latest first.
 
 ## 14/12/2026
 
+- Documentation site: a link to the home page (*Home page* / *Page d'accueil*) at the bottom of the section menu.
+- User guides (English and French) made less compact: menu entries, options and steps on their own lines or in lists, sub-sections for the demand and results; footnote explaining the CRS (SCR in French).
 - Documentation site: a menu of the sections of each page (h1 and h2 headings), fixed on the left on wide screens and folded at the top otherwise, with the section read highlighted (`docs/_includes/head-custom.html`, included by the theme; the home page, with few headings, has none).
 - Screenshots made again (`docs/make_screenshots.py`): the project of the images has only the scenario shown, its Project tab is shown first without scenario (as just created), and the tabs of the advanced modules are hidden except in their own images.
 - Documentation site on its own domain, https://qdynaflow.doc.opendc.app/ (`ui_config.docs_url`, opened by *Help > User guide*); `docs/_config.yml` gives the site its title (QDynaFlow) and description and leaves `make_screenshots.py` out of it.
