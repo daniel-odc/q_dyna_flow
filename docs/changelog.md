@@ -4,6 +4,8 @@ One section per working day, the latest first.
 
 ## 14/12/2026
 
+- Home page of the documentation site (`docs/index.md`): links to the user guides (English, French), the model and the engine guide.
+- Documentation on GitHub Pages (`docs/` folder, https://daniel-odc.github.io/q_dyna_flow/): *Help > User guide* opens the web page of the guide in the language of the plugin (`ui_config.docs_url`, `help_dialog.user_guide_url`) instead of the local Markdown file.
 - *Help > User guide* opens the guide in the language of the plugin (`docs/user_guide_<language>.md`, else the English one: `help_dialog.user_guide_path`).
 - French user guide (`docs/user_guide_fr.md`, screenshots of `docs/images/fr`, wording of the French interface); the two guides link to each other; the section *Demand settings* of the English guide renamed *Matrix settings* (the menu entry).
 - User guide (`docs/user_guide.md`) rewritten: introduction, quickstart (video to come), main features (project, scenarios, network, demand, runs, results), advanced modules, how it really works (static and dynamic assignment, best modelling practices), settings; screenshots of `docs/images/en` added; outdated parts updated (stop and go cycles, scenario types), developer details left to the help pages and the dev guide.

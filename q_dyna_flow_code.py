@@ -364,4 +364,4 @@ class UiLogic:
         SymbologySettings(self).exec_()
 
     def menu_help(self):
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(help_dialog.user_guide_path())))  # in the plugin language
+        QDesktopServices.openUrl(QUrl(help_dialog.user_guide_url()))                  # in the plugin language

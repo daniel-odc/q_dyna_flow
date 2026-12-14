@@ -100,8 +100,10 @@ class UserGuideTest(unittest.TestCase):
         from q_dyna_flow import help_dialog
         with mock.patch.object(help_dialog, 'language', return_value='fr'):
             self.assertEqual(help_dialog.user_guide_path().name, 'user_guide_fr.md')
+            self.assertEqual(help_dialog.user_guide_url(), 'https://daniel-odc.github.io/q_dyna_flow/user_guide_fr.html')
         with mock.patch.object(help_dialog, 'language', return_value='pt'):     # (no guide in Portuguese yet)
             self.assertEqual(help_dialog.user_guide_path().name, 'user_guide.md')
+            self.assertEqual(help_dialog.user_guide_url(), 'https://daniel-odc.github.io/q_dyna_flow/user_guide.html')
         self.assertTrue(help_dialog.user_guide_path().is_file())
 
 

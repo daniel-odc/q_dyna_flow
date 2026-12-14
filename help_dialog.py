@@ -30,6 +30,11 @@ def user_guide_path():
     return path if path.is_file() else DOCS_DIR / 'user_guide.md'
 
 
+def user_guide_url():
+    """Web page of the user guide in the language of the plugin (GitHub Pages: docs/<page>.md is <page>.html)"""
+    return uicfg.docs_url + user_guide_path().with_suffix('.html').name
+
+
 def help_text(topic):
     """Markdown of a topic: docs/help/<topic>_<language>.md, else docs/help/<topic>.md (None if neither)"""
     for path in (HELP_DIR / f'{topic}_{language()}.md', HELP_DIR / f'{topic}.md'):
