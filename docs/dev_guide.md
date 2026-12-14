@@ -169,7 +169,9 @@ of the UI). They are made by `docs/make_screenshots.py`, once per language, with
 ```
 
 The script works on a copy of the project, with a temporary QGIS profile, in a window that is not shown (QGIS map
-on the left, plugin panel on the right). It runs the scenario `sc02_ped Le Delta`, then saves the plugin panel for
+on the left, plugin panel on the right). It keeps the scenario `sc02_ped Le Delta` only and runs it; the Project tab is
+shown first without the scenario (as just created), and the tabs of the advanced modules are hidden, except the one
+of the module in its own image. It saves the plugin panel for
 every tab (foldable boxes open) and outputs of the Results tab (`<name>.png`), the settings dialogs, and the map
 apart, cut to what is drawn, where it shows what the tab does (`<name>_map.png`: network, routes, results). The
 images of an older set are removed first. Run it again after a change of the UI,

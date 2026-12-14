@@ -1,0 +1,5 @@
+# GitHub Pages (Jekyll) settings of the documentation site: https://qdynaflow.doc.opendc.app/
+title: QDynaFlow
+description: Static and dynamic simulation of pedestrian and car flows in QGIS
+exclude:
+  - make_screenshots.py

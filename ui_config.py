@@ -43,7 +43,7 @@ if user != 'dmarin':
 
 author = "OpenDC"
 app_name = 'QDynaFlow'
-docs_url = 'https://daniel-odc.github.io/q_dyna_flow/'   # documentation (docs/ folder on GitHub Pages)
+docs_url = 'https://qdynaflow.doc.opendc.app/'   # documentation (docs/ folder on GitHub Pages)
 log_tag = 'QDynaFlow'     # tab of the QGIS log messages panel
 
 # # Default styles of the scenario layers (used when the layer has no .qml of its own) ----:

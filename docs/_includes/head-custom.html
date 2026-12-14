@@ -1,0 +1,69 @@
+<!-- Added to the <head> of every page by the theme (jekyll-theme-primer): a menu of the sections of the page, built
+     from its headings (h1 and h2), fixed on the left on wide screens, foldable at the top of the page otherwise.
+     Pages with fewer than 4 headings (the home page) have none. -->
+<style>
+  #qdf-toc { font-size: 14px; line-height: 1.4; }
+  #qdf-toc summary { cursor: pointer; font-weight: 600; padding: 4px 8px; }
+  #qdf-toc ul { list-style: none; padding-left: 0; margin: 0; }
+  #qdf-toc li { margin: 1px 0; }
+  #qdf-toc li.qdf-h1 { margin-top: 10px; font-weight: 600; }
+  #qdf-toc li.qdf-h2 a { padding-left: 22px; }
+  #qdf-toc a { display: block; padding: 2px 8px; color: #24292e; border-left: 2px solid transparent; text-decoration: none; }
+  #qdf-toc a:hover { color: #0366d6; }
+  #qdf-toc a.qdf-active { color: #0366d6; border-left-color: #0366d6; background: #f1f8ff; }
+  #qdf-toc .qdf-home { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  @media (max-width: 1199px) {
+    #qdf-toc { border: 1px solid #e1e4e8; border-radius: 6px; padding: 6px; margin-bottom: 24px; }
+    #qdf-toc .qdf-home { display: none; }
+  }
+  @media (min-width: 1200px) {
+    body.qdf-with-toc { padding-left: 300px; }
+    #qdf-toc { position: fixed; top: 0; left: 0; bottom: 0; width: 280px; overflow-y: auto; padding: 32px 12px;
+               border-right: 1px solid #e1e4e8; background: #fafbfc; }
+    #qdf-toc summary { display: none; }
+  }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var body = document.querySelector('.markdown-body');
+    var headings = body ? body.querySelectorAll('h1[id], h2[id]') : [];
+    if (headings.length < 4) return;
+    var french = /_fr\.html$/.test(location.pathname);
+    var wide = window.matchMedia('(min-width: 1200px)');
+    var nav = document.createElement('nav');
+    nav.id = 'qdf-toc';
+    var home = '<div class="qdf-home"><a href="{{ "/" | relative_url }}">{{ site.title | escape }}</a></div>';
+    var items = Array.prototype.map.call(headings, function (h) {
+      var text = h.textContent.trim().replace(/[<>&]/g, function (c) { return {'<': '&lt;', '>': '&gt;', '&': '&amp;'}[c]; });
+      return '<li class="qdf-' + h.tagName.toLowerCase() + '"><a href="#' + h.id + '">' + text + '</a></li>';
+    }).join('');
+    nav.innerHTML = home + '<details' + (wide.matches ? ' open' : '') + '><summary>' + (french ? 'Sommaire' : 'Contents')
+                    + '</summary><ul>' + items + '</ul></details>';
+    var title = body.querySelector('h1:not([id])');           // (the site title of the theme, above the page)
+    body.insertBefore(nav, title ? title.nextSibling : body.firstChild);
+    document.body.classList.add('qdf-with-toc');
+    wide.addEventListener('change', function (e) { if (e.matches) nav.querySelector('details').open = true; });
+
+    // the section shown highlighted in the menu
+    var links = nav.querySelectorAll('li a'), active = null, waiting = false;
+    function highlight() {
+      waiting = false;
+      var current = 0;
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].getBoundingClientRect().top < 120) current = i; else break;
+      }
+      if (active === links[current]) return;
+      if (active) active.classList.remove('qdf-active');
+      active = links[current];
+      active.classList.add('qdf-active');
+      if (wide.matches) {                                     // (kept in view in the menu)
+        var top = active.offsetTop - nav.scrollTop;
+        if (top < 40 || top > nav.clientHeight - 40) nav.scrollTop = active.offsetTop - nav.clientHeight / 2;
+      }
+    }
+    window.addEventListener('scroll', function () {
+      if (!waiting) { waiting = true; window.requestAnimationFrame(highlight); }
+    }, { passive: true });
+    highlight();
+  });
+</script>

@@ -6,6 +6,10 @@ Screenshots of the QDynaFlow user interface, for the documentation, in one langu
 <language>: en, fr... (a translation in i18n/). <project folder>: a QDynaFlow project with the scenario SCENARIO
 (the test project centaure2). Run it once per language.
 
+The images follow the user guide: the Project tab of a project without scenario (as just created), then the tabs of
+its only scenario, SCENARIO (the other scenarios of the project are left out). The tabs of the advanced modules are
+hidden, except the one of the module shown in their own images.
+
 The project is copied to a temporary folder first (nothing of the original is changed) and the QGIS settings are
 those of a temporary profile (the user's settings are neither read nor written). The plugin runs in a window that is
 not shown on screen: QGIS map canvas on the left, the plugin panel on the right, as in QGIS.
@@ -130,13 +134,24 @@ window.addDockWidget(Qt.RightDockWidgetArea, panel)
 window.resize(*WINDOW)
 window.resizeDocks([panel], [PANEL_WIDTH], Qt.Horizontal)
 window.show()
-for key in code.ADVANCED_MODULES:                                        # every tab shown (not saved)
-    logic._set_tab_visible(code.ADVANCED_MODULES[key][1], True)
 
-# # Project: a copy ----------------------------------------------------------------------------------
+
+def show_advanced(key=None):
+    """Only the tab of the advanced module `key` shown (none: the tabs of the advanced modules hidden; not saved)"""
+    for module, (_, tab) in code.ADVANCED_MODULES.items():
+        logic._set_tab_visible(tab, module == key)
+
+
+show_advanced()
+
+# # Project: a copy with the scenario SCENARIO only -------------------------------------------------------
 folder = TEMPORARY / 'project'
-shutil.copytree(SOURCE, folder)
+shutil.copytree(SOURCE, folder, ignore=lambda path, names: [name for name in names if Path(path).name == 'scenarios'
+                                                             and name != SCENARIO])
 Project.load(folder).run_scenario(SCENARIO)                              # results up to date
+held = TEMPORARY / 'held'                                                # (the scenario, out of the project at first)
+held.mkdir()
+shutil.move(str(folder / 'scenarios' / SCENARIO), str(held / SCENARIO))
 refresh_ui = logic.refresh_ui
 
 
@@ -146,13 +161,6 @@ def refresh_shown_path():
 
 
 logic.refresh_ui = refresh_shown_path
-logic._set_project(lambda: Project.load(folder))
-QgsProject.instance().setCrs(canvas.mapSettings().destinationCrs())
-logic.select_scenario(SCENARIO)
-logic.scenario_list.refresh_ui()
-settle()
-logic.dlg.textLog.clear()                                                # (paths of the temporary copy)
-
 tabs, d = logic.tabs, logic.dlg
 
 
@@ -164,8 +172,21 @@ def show_tab(widget):
     settle()
 
 
+# # The project as just created: no scenario
+logic._set_project(lambda: Project.load(folder))
+QgsProject.instance().setCrs(canvas.mapSettings().destinationCrs())
+settle()
+logic.dlg.textLog.clear()                                                # (paths of the temporary copy)
 show_tab(d.tabProject)
 shot('01_project')
+
+# # Its scenario
+shutil.move(str(held / SCENARIO), str(folder / 'scenarios' / SCENARIO))
+logic._set_project(lambda: Project.load(folder))
+logic.select_scenario(SCENARIO)
+logic.scenario_list.refresh_ui()
+settle()
+logic.dlg.textLog.clear()
 show_tab(d.tabScenario)
 shot('02_scenario')
 show_tab(d.tabNetwork)
@@ -176,18 +197,23 @@ demand_names = ['04_demand_od_matrix', '05_demand_od_profiles', '06_demand_profi
 for index in range(tabs['demand'].tabsDemand.count()):
     tabs['demand'].tabsDemand.setCurrentIndex(index)
     shot(demand_names[index] if index < len(demand_names) else f'06_demand_{index}')
+show_advanced('static_behaviour')
 show_tab(d.tabStaticBehaviour)
 shot('07_static_behaviour')
+show_advanced('dynamic_behaviour')
 show_tab(d.tabDynamicBehaviour)
 shot('08_dynamic_behaviour')
+show_advanced('routes')
 show_tab(d.tabRoutes)
 tabs['routes']._compute()
 settle()
 if tabs['routes'].pairs.pairs:
     tabs['routes'].pairs.select(tabs['routes'].pairs.pairs[0])
 shot('09_routes', with_map=True)
+show_advanced('stop_and_go')
 show_tab(d.tabStopGo)
 shot('10_stop_and_go')
+show_advanced()
 show_tab(d.tabRun)
 shot('11_run')
 
