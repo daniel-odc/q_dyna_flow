@@ -8,7 +8,7 @@
     Version     :   0.1
     Date        :   2026-11-02
     Author      :   OpenDC
-    Email       :   dmarin@open-dc.com
+    Email       :   info@open-dc.com
  ***************************************************************************/
 """
 from os.path import dirname, join

@@ -704,7 +704,7 @@
         <translation>La couche n'a aucun tronçon.</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="279"/>
+        <location filename="../engine/checks.py" line="307"/>
         <source>Required field {field} not found.</source>
         <translation>Champ obligatoire {field} introuvable.</translation>
     </message>
@@ -1126,7 +1126,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Scénario : {name}</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="641"/>
+        <location filename="../modules/network/tab.py" line="642"/>
         <source>The network layer of the scenario is not found.</source>
         <translation>La couche réseau du scénario est introuvable.</translation>
     </message>
@@ -2891,22 +2891,22 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>L'identifiant stop and go « {id} » est déjà dans le cycle « {cycle} ».</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="348"/>
+        <location filename="../modules/stop_and_go/tab.py" line="351"/>
         <source>⚠ The scenario also has {count} stop and go rule(s) by section name (older versions): they are still applied.</source>
         <translation>⚠ Le scénario a aussi {count} règle(s) stop and go par nom de section (anciennes versions) : elles sont toujours appliquées.</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="352"/>
+        <location filename="../modules/stop_and_go/tab.py" line="355"/>
         <source>Remove the stop and go rules by section name of the scenario?</source>
         <translation>Supprimer les règles stop and go par nom de section du scénario ?</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="360"/>
+        <location filename="../modules/stop_and_go/tab.py" line="363"/>
         <source>Define a cycle first.</source>
         <translation>Définissez d'abord un cycle.</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="360"/>
+        <location filename="../modules/stop_and_go/tab.py" line="363"/>
         <source>No stop and go id in the network: set it on selected links (top of the tab).</source>
         <translation>Aucun identifiant stop and go dans le réseau : affectez-le aux liens sélectionnés (haut de l'onglet).</translation>
     </message>
@@ -3051,7 +3051,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Édition de {layer} : {changes}</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="682"/>
+        <location filename="../modules/network/tab.py" line="683"/>
         <source>Edition of {layer} stopped: {count} change(s) not saved.</source>
         <translation>Édition de {layer} arrêtée : {count} changement(s) non enregistré(s).</translation>
     </message>
@@ -3201,37 +3201,37 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Autres liens</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="644"/>
+        <location filename="../modules/network/tab.py" line="645"/>
         <source>The changes not saved are not checked: save the links first.</source>
         <translation>Les modifications non enregistrées ne sont pas contrôlées : enregistrez d'abord les liens.</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="646"/>
+        <location filename="../modules/network/tab.py" line="647"/>
         <source>Checking the network...</source>
         <translation>Contrôle du réseau...</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="649"/>
+        <location filename="../modules/network/tab.py" line="650"/>
         <source>The network could not be checked: {error}</source>
         <translation>Le réseau n'a pas pu être contrôlé : {error}</translation>
     </message>
     <message>
-        <location filename="../modules/network/tab.py" line="660"/>
+        <location filename="../modules/network/tab.py" line="661"/>
         <source>Network checked: {errors} error(s), {warnings} warning(s).</source>
         <translation>Réseau contrôlé : {errors} erreur(s), {warnings} avertissement(s).</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="288"/>
+        <location filename="../engine/checks.py" line="316"/>
         <source>{field}: {count} links without a value (fid: {ids}).</source>
         <translation>{field} : {count} liens sans valeur (fid : {ids}).</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="305"/>
+        <location filename="../engine/checks.py" line="333"/>
         <source>{count} links connected to an OD node are not connectors (type {type}) (fid: {ids}).</source>
         <translation>{count} liens connectés à un nœud OD ne sont pas des connecteurs (type {type}) (fid : {ids}).</translation>
     </message>
     <message>
-        <location filename="../engine/checks.py" line="341"/>
+        <location filename="../engine/checks.py" line="382"/>
         <source>{count} links are split for no reason: they meet at a vertex that is not a crossroad and their attributes do not change, so they could be one longer link (shorter links make a larger rounding error when they are split into cells) (fid: {ids}).</source>
         <translation>{count} liens sont coupés sans raison : ils se rejoignent en un sommet qui n'est pas un carrefour et leurs attributs ne changent pas, ils pourraient former un seul lien plus long (des liens plus courts donnent une plus grande erreur d'arrondi lors du découpage en cellules) (fid : {ids}).</translation>
     </message>
@@ -3439,6 +3439,11 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../modules/results/tab.py" line="42"/>
         <source>Speed, direction 2</source>
         <translation>Vitesse, sens 2</translation>
+    </message>
+    <message>
+        <location filename="../engine/checks.py" line="343"/>
+        <source>{count} links have a flow rate the dynamic assignment cannot reach: their max density x free speed is less than twice their flow rate (cars: 1 / vehicle length x free speed). The model passes at most max density x free speed / 2 on them, and their densities alternate from a time step to the next (fid: {ids}).</source>
+        <translation>{count} liens ont un débit que l'affectation dynamique ne peut pas atteindre : leur densité max x vitesse libre est inférieure à deux fois leur débit (voitures : 1 / longueur de véhicule x vitesse libre). Le modèle y fait passer au plus densité max x vitesse libre / 2, et leurs densités alternent d'un pas de temps au suivant (fid : {ids}).</translation>
     </message>
 </context>
 <context>

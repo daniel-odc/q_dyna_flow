@@ -8,7 +8,7 @@
     Version     :   0.1
     Date        :   2026-11-02
     Author      :   OpenDC
-    Email       :   dmarin@open-dc.com
+    Email       :   info@open-dc.com
  ***************************************************************************/
 
 The settings are saved in <QGIS profile>/q_dyna_flow/user_settings.json: outside the plugin folder, which is

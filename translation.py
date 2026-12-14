@@ -9,7 +9,7 @@
     Version     :   0.1
     Date        :   2026-11-02
     Author      :   OpenDC
-    Email       :   dmarin@open-dc.com
+    Email       :   info@open-dc.com
  ***************************************************************************/
 
 Texts of the .ui files are translated by Qt. Texts of the Python code (plugin and engine) are written in English

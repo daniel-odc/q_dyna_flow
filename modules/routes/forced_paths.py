@@ -8,7 +8,7 @@
     Version     :   0.1
     Date        :   2026-11-20
     Author      :   OpenDC
-    Email       :   dmarin@open-dc.com
+    Email       :   info@open-dc.com
  ***************************************************************************/
 """
 import numpy as np

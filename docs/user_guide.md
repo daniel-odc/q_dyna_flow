@@ -1,354 +1,416 @@
-# User guide
+# QDynaFlow user guide
 
-*Plugins > QDynaFlow* opens a dock widget: the project name at the top, the **scenario list** on the
-left, one **tab per step** on the right and the **log** at the bottom. Every change is saved to the
-project folder at once: there is no *Save* button.
+*[Version française](user_guide_fr.md)*
 
-The modelling concepts (sections, connector sections, OD matrix and profiles, curves) are described in
-the [model](model.md) and the [engine guide](engine_guide.md).
+# Introduction
 
-## Settings
+`QDynaFlow` is a static and dynamic simulation tool for **pedestrian and car flows**. It is a free and open source
+alternative to commercial software such as [PTV Visum](https://www.ptvgroup.com/en/products/ptv-visum),
+[Aimsun](https://www.aimsun.com/), [Legion](https://www.bentley.com/software/legion/) or
+[Pathfinder](https://www.thunderheadeng.com/pathfinder). It does not aim to replace these complete and well-established
+tools: it is a simpler option for users who want light, low-cost models whose assumptions and outputs are easy to
+share.
 
-*Settings > Plugin settings* sets, for every project:
+`QDynaFlow` is designed mostly for pedestrians, to model crowd movements in closed environments (buildings, stadiums,
+train stations) or open ones (amusement parks, neighbourhoods, tourist areas...). It is not optimised for very large
+models such as strategic regional models. It can also model cars, with a few differences in the network editing
+compared with pedestrian models.
 
-* **Mode**: *Same as QGIS* (default), *Light* or *Dark*: colours of the QDynaFlow panel only (QGIS keeps
-  its own theme), applied at once;
-* **Language**: *Same as QGIS* (default: the language of *QGIS Settings > Options > General > Locale* if the
-  plugin is translated in it, else English), *English* or *Français*. Applied at the next start of the
-  plugin (QGIS restart, or *Plugin Reloader*);
-* *Settings > Network settings*: the link types of each scenario type (tabs *Cars* and *Pedestrians*): the table lists
-  the types and their description (the description can be changed). The **+** button adds a row where the type (a whole
-  number from 1: 0 is the connector) and the description are to be set; *Raw new type* gives the new type the default
-  values of the plugin and curves with a ratio of 1 everywhere (the density has no effect), *Copy from type* gives it
-  the default values and the curves (static and dynamic) of the type chosen. *Apply* checks that no type and no
-  description is used twice, then saves the types in the plugin settings (they are used by the new projects) and in the
-  project file (`project.json` and its `curves/` folder: the types go with the project when it is copied), adds their
-  curves and default values to the scenarios of the project that have the scenario type, and refreshes the tabs
-  (the type lists of the Network tab...). The last column deletes a type (not the connector) once confirmed, with its
-  curves and default values (also in the scenarios of the project, applied with *Apply*; the links of the network keep
-  their type value). A wait box shows while the changes are saved. The *Default values* column opens the table of
-  the *Add links* frame for the type of the row (the type is shown, not editable): the free speed, throughput... given
-  to the links of this type, kept with *Apply* for the new scenarios and written to the scenarios of the project (the
-  values of the Network tab tables when the type is chosen);
-* **Layers group**: the group of the QGIS layers panel where the plugin loads its layers (`QDynaFlow` by default),
-  created if it is not in the project. It has two subgroups, also created when needed: `inputs` (the network and
-  OD-node layers) and `results` (the result layers, the video layer, the routes). Applies to the layers loaded from
-  now on; those already on the map stay where they are.
+The inputs are those of traditional static modelling tools: a **network** layer, an **OD nodes** layer and an **OD
+matrix** giving the demand between each pair of OD nodes. The dynamic part comes from **demand profiles**: the
+departures (or arrivals) of each OD pair over time.
 
-The settings are kept in `q_dyna_flow/user_settings.json` of the QGIS profile folder (e.g.
-`%APPDATA%\QGIS\QGIS3\profiles\default\q_dyna_flow\user_settings.json`), with the last folder of the file
-dialogs: they are kept when the plugin is updated.
+The tool runs inside QGIS to make the most of its editing and mapping capabilities. The engine can also be used without
+QGIS, with another front-end or from the command line (see the [engine guide](engine_guide.md)).
 
-## Project folder
+This guide starts with a [quickstart overview](#quickstart-overview): a video showing how to create a project from
+scratch, build a pedestrian model and analyse its outputs. It then details the [main features](#main-features) and the
+[advanced modules](#advanced-modules) of the plugin, explains [how it really works](#how-it-really-works), and ends with
+the [settings](#settings).
 
-Names in [brackets] are free, the others are fixed:
+# Quickstart overview
+
+*Video to come.*
+
+In short, a model is built in six steps, one tab each:
+
+1. **Project**: *Project > New project...*, choose a CRS and an empty folder.
+2. **Scenario**: add a scenario (pedestrians or cars) with a network layer and an OD nodes layer.
+3. **Network**: draw or import the links, fill in their attributes, then *Check*.
+4. **Demand**: fill in the OD matrix and, for a dynamic run, the profiles.
+5. **Run**: choose the route choice algorithm, then *Run static* or *Run dynamic*.
+6. **Results**: show the static assignment, the routes, the dynamic indicators and the animation on the map.
+
+# Main features
+
+*Plugins > QDynaFlow* opens the plugin window: the menus at the top, the **scenario list** on the left, **one tab per
+step** on the right and the **messages** at the bottom. Every change is saved to the project folder at once: there is
+no *Save* button.
+
+![The plugin window](images/en/02_scenario.png)
+
+The messages panel (and the *QDynaFlow* tab of the QGIS *Log Messages* panel) shows what the plugin and the engine do:
+layers read, cells pasted, links updated, runs started, warnings in orange and errors in red. The brush button at its
+top right clears it. Long operations show a wait box; runs show a progress bar with a *Cancel* button.
+
+## Project creation
+
+*Project > New project...* opens a frame in the Project tab to choose the **CRS**, the **name** (the folder name by
+default) and an **empty folder**. Choose a projected CRS (in metres): it cannot be changed later. By default it is
+the CRS of the QGIS project if it is projected, else the official CRS of the country of your Windows regional settings,
+else EPSG:3857. *Project > Open project...* opens a folder that holds a `project.json`.
+
+The **Project** tab shows the name, client and description of the study (editable), and the folder and CRS (read only).
+
+![Project tab](images/en/01_project.png)
+
+A project is a self-contained folder that can be moved or shared. Names in [brackets] are free:
 
 ```
 [project]/
-    project.json                    name, crs, client, description
+    project.json                    name, CRS, client, description, link types
     layers/
         [network].gpkg              GIS layers of the project, one layer per GeoPackage
         [od_nodes].gpkg
     scenarios/
         [scenario]/
-            scenario.json           type, settings, layer file names (in layers/) and fields of the scenario
-            od_matrix.csv           OD matrix (or od_matrix.parquet), profiles, curves, manual paths, stop and go...
+            scenario.json           type, settings and layers of the scenario
+            od_matrix.csv           OD matrix (.parquet for large matrices), profiles, curves, forced routes...
             results/
-                [scenario]_sections.parquet   sections with the static assignment (GeoParquet)
-                [scenario]_routes.parquet     paths (GeoParquet)
-                [scenario]_cells.parquet      cells with their indicators (GeoParquet)
-                [scenario]_dynamic.parquet    cell id, time (s) and indicators at each step (no geometry)
+                [scenario]_sections.parquet   static assignment per section
+                [scenario]_routes.parquet     routes
+                [scenario]_cells.parquet      dynamic indicators per cell
+                [scenario]_dynamic.parquet    every cell at every time step
                 [scenario]_summary.json       network indicators
 ```
 
-A project folder is self-contained (it can be moved or shared), and a scenario folder holds its inputs
-and its results (it can be copied at once). Each scenario has a **type** (`pedestrians`, `cars`,
-`abstracts`, listed in `SCENARIO_TYPES` of `engine/config.py`; `pedestrians` for now, the choice will be
-added to the scenario creation): it will set the standard flow rates, curves...
+A scenario folder holds its inputs and its results, so it can be copied as a whole.
 
-The project **CRS** is also chosen at creation and cannot be changed. The network and OD-node layers of a
-scenario must have this CRS: a layer without CRS, in another CRS, or a network and OD nodes in different
-CRSs, are refused when the network is built. By default, the CRS of a new project is the CRS of the QGIS
-project if it is projected, else the official CRS of the country of the Windows regional settings
-(`OFFICIAL_CRS` of `engine/config.py`), else EPSG:3857.
+## Scenarios
 
-Scenario names are folder names: they cannot be `results`, contain `< > : " / \ | ? *` or end with a
-space or a dot.
+A scenario is one set of inputs (network, OD nodes, demand, parameters) and its results. The **scenario list** on the
+left selects the scenario that the tabs edit. Its buttons **add**, **copy**, **rename** and **remove** scenarios
+(removing deletes the folder, results included; copying copies the inputs, not the results). Scenarios are sorted by
+name until you move one with a right-click (*Move up*, *Move down*). Drag the splitter to resize the list, or hide it
+with *View > Scenario list*.
 
-## Scenario list
+Selecting a scenario adds its network and OD nodes layers to the map, in the `QDynaFlow > inputs` group of the layers
+panel, with their own style if they have one, else the plugin style.
 
-Scenarios are sorted by name (numbers in order: `sc_2` before `sc_10`) until you move one: right-click a scenario
-and choose *Move up* or *Move down*; the order is saved in the project file (`order`), new scenarios come last and a
-copy right after its source. *Add* and *Copy* open the
-*New scenario* frame of the Scenario tab; *Rename*, *Remove* scenarios; the selected scenario is the one
-edited by the tabs. Operations taking time (loading a project or a scenario, importing, building the
-network, computing routes, loading results) show a wait box; runs show a progress box with *Cancel* (the
-runs stop after the scenario running).
-Drag the splitter to resize or collapse the list, or hide / show it with *View > Scenario list*; the
-list is never wider than its longest scenario name.
-Selecting a scenario adds its network and OD-node layers to the map (if not loaded yet), with their
-own style (`.qml` next to the file, or style saved in the GeoPackage) or else the plugin styles
-(`styles/network.qml`, `styles/od_nodes.qml`).
-Removing a scenario deletes its folder, with its results. Copying a scenario copies its inputs, not its
-results.
+Each scenario has a **type**, chosen at creation and read only afterwards:
 
-## Tabs
+| | Pedestrians | Cars |
+|---|---|---|
+| Links | two way (or one way) | one way: draw both directions |
+| Capacity | width (m), max density (ppl/m²), flow rates one way and two way (ppl/m/min) | number of lanes, throughput (veh/h/lane) |
+| Free speed | m/s | km/h |
+| Densities in results | ppl/m² | veh/km/lane |
 
-1. **Project**: name, client and description of the study; folder and CRS are shown but cannot be
-   changed. Projects are created and opened from the *Project* menu:
-   * *New project* closes the current project and opens a frame in this tab to choose the CRS, the name
-     (the folder name by default) and the (empty) folder of the project;
-   * *Open project* opens a folder with a `project.json` (a project without CRS takes the CRS of its
-     layers);
-2. **Scenario**: name, type and layers of the selected scenario.
-   * The update button (*Change scenario name*) next to the name renames the scenario (its folder and result
-     files); next to a layer (*Change source*), it replaces the layer by another layer of the project or by a
-     file imported (see below).
-   * Under each layer, **Checks** lists its errors (the network cannot be built: required field missing,
-     values not positive, sections in several parts, duplicated OD ids, OD nodes closer than the node
-     tolerance, CRS...) and warnings (duplicated section ids, sections ignored by their status, no
-     connector section...). Unfolded when there are errors. When OD ids are duplicated, the *Drop duplicates*
-     button (wrench icon) keeps the first node of each OD id in the layer, once confirmed (the confirmation
-     lists the duplicated ids found at different locations, whose other nodes would be lost).
+**New scenario** (*Add* or *Copy* in the list) asks for a name, the type, and starts empty or from a copy of another
+scenario. The network layer (lines) and the OD nodes layer (points) can each be:
 
-   *Add* or *Copy* in the scenario list opens the *New scenario* frame:
-   * name, type (pedestrians, cars or abstracts: read only once created, the layers depend on it) and start:
-     an empty scenario, or a copy of a scenario (inputs and settings, not its results; its type is kept);
-   * the network layer (lines) and the OD-node layer (points), each:
-     * a **layer of the project** (GeoPackages of the `layers` folder; the layer of the copied scenario by
-       default): shared with the scenarios using it;
-     * a **copy** of a layer of the project, as a new layer;
-     * **imported from a file** (shapefile, GeoPackage, GeoJSON, GeoParquet...): the dialog checks the
-       geometry and the CRS (reprojected in the project CRS; the project CRS is assumed when the file has
-       none) and matches the fields of the file with the standard fields (by name, required fields in bold; a
-       field of the file can give several standard fields). A standard field missing from the file takes
-       its **default value** (pre-filled with the defaults of the scenario type, e.g. type 2; an empty cell
-       leaves it empty). Untick *Keep field* to leave a standard field out of the layer, with the field of the file
-       matched to it (required fields are always kept). The layer is copied to `layers/` with the standard
-       fields first, the other fields of the file kept;
-     * a **new empty layer** with the standard fields of the type (`templates/`), in the project CRS.
+* a **layer of the project** (the `layers` folder), shared with the other scenarios that use it;
+* a **copy** of a layer of the project;
+* **imported from a file** (shapefile, GeoPackage, GeoJSON, GeoParquet...): the file is reprojected into the project
+  CRS and its fields are matched with the standard fields (required ones in bold). A standard field missing from the
+  file takes a default value;
+* a **new empty layer** with the standard fields.
 
-   The standard fields are those of the templates: `id`, `name`, `status`, `type`, `width`,
-   `max_density`, `fr_1w`, `fr_2w`, `speed`, `area`, `pop_init`, `one_way`, `z_start`, `z_end` for
-   pedestrians; `nb_lanes` and `throughput` instead of the width, densities and flow rates for cars;
-   `od_id` and `name` for the OD nodes. *Create* adds the scenario and opens the Network tab.
-3. **Network**: edits the network layer of the scenario (the changes are saved in the layer at once). The
-   fields and their units depend on the scenario type: width (m), max density (ppl/m²), flow rates
-   (ppl/m/min) and speed (m/s) for pedestrians; number of lanes, throughput per lane (veh/h/lane) and speed
-   (km/h) for cars, whose sections are all one way. Results are written in the same units (densities in
-   ppl/m² or veh/km/lane, flow rates in ppl/m/min or veh/h/lane). The link types (field `type`, 0 =
-   connector) are listed in `LINK_TYPES` of `engine/config.py`.
-   * *Zoom to current network* shows only the network of the scenario among the networks of the project
-     loaded in QGIS (the others are unticked) and zooms to it;
-   * The foldable box *Checks* above *Show network attributes* shows the checks of the network layer of the Scenario tab (same
-     messages and colours), so they can be seen while the network is edited, and the result of *Check*. *Add links*, *Set
-     properties for selected links* and *Set default for missing values* are foldable boxes too (the last one folded, with the
-     number of links with missing values in its title);
-   * *Check* (the `query` button, right of *Zoom to current network*): checks the network layer saved and adds the issues to the box: **errors** (red) when a required attribute is not
-     filled in or when a link connected to an OD node is not a connector (type 0), **warnings** (orange) for the links split
-     for no reason: the cells of a link have the length of a time step, so the shorter the links, the larger the rounding
-     error; a link should end only at a crossroad (at least 3 links, connectors included, meet there; cars, whose links are
-     one way: at least 3 neighbouring nodes) or where its attributes change (type, speed, width / lanes, density, flow
-     rates, one way), and at the OD nodes. When there are issues the radio *Links to check* is added to *Show network
-     attributes* and selected: the links with errors in red, with warnings in orange, the others thin and grey (the
-     result is forgotten when the network is changed from the tab). The links are identified by their `fid` (the feature id
-     of the layer: *Select by expression* `$id` in QGIS). In the attributes shown on the map, the links without value keep
-     the symbology of the raw network (legend entry *No value*);
-   * *Add links* (below *Show network attributes*): *Edit* (pencil), *Add* and *Save* are on the row of the table (the one of *Set properties for
-     selected links*: the values of the links added): *Edit* puts the network layer in edit mode, switches
-     the snapping on to the network and the OD nodes, and makes the pointer a **+** that is highlighted over the first
-     or last vertex of a link and over an OD node (not over the vertices in between). *Add* (+) makes the map digitize a link:
-     left click for each vertex, right click for the last one (Escape cancels the link, Backspace removes the last
-     vertex); the link gets the values of the table and the next free id and stays in the edit buffer. *Save* (disk)
-     saves the changes and leaves the edit mode (the snapping and the map tool are restored); it is red while changes
-     are not saved, and the comment below lists them (added, deleted, modified: also when made on the canvas). The
-     edit button also gives the edition up, once confirmed if changes were not saved;
-   * *Set properties for selected links*: one value per field (the type chosen in its list fills the
-     others with the defaults of the link type); *Apply* writes them to the links selected on the map in
-     the network of the scenario, once the values to write are confirmed (empty cells: fields not changed);
-   * *Set default for missing values*: the default value of each field for each link type, saved with the
-     scenario (`scenario.json`, initial values `DEFAULT_VALUES` of `engine/config.py`); *Apply* sets them on
-     every missing value of the network, by link type. Next to it, the number of links with a missing value
-     in a mandatory field (`REQUIRED_FIELDS` of `engine/config.py`; links ignored by their status left out),
-     green when there is none, red otherwise;
-   * *Opposite direction* (cars scenarios only, whose links are all one way): *Generate opposite direction for
-     selected links* adds, for each link selected on the map, a link with the same attribute values and all its
-     vertices reversed (the layer is saved). A link that already has its opposite gets none; the id of a new link is
-     the next free one (left empty if the source link has none);
-   * *Show network attributes*: the network of the scenario on the map styled by one attribute (line width
-     for the width, lanes and throughput, colours for the others, categories for the type; classes computed
-     from the values of the layer, again after each change) or its *Raw style* (an arrow head at the end of each
-     link; for cars, `styles/network_cars.qml`: a plain half arrow on the right-hand side of the direction of the link (also on the connectors and
-     the links ignored by their status), and
-     the link drawn slightly to the right so that the two links of a two-way road are side by side). Each link is labelled with
-     its value and unit (the name of its type), when zoomed in beyond the scale set in *Settings >
-     Symbology settings* (1:10000 by default). The same dialog sets whether a layer shown by the plugin unticks the
-     other layers of the QDynaFlow group of the layers panel **with the same geometry type** (`untick_other_layers`, on by
-     default): showing a network attribute unticks the other network layers and results lines, not the OD nodes (points);
-     the layers shown by the same action stay ticked). The styles are the `styles/network_<field>.qml` files (their
-     renderer, colours or sizes and number of classes, and the look of their labels, are used).
+The **Scenario** tab shows the type, the name and the layers of the scenario. The button next to the name renames the
+scenario; the button next to a layer replaces it. Under each layer, **Checks** lists the errors that prevent a run
+(missing required field, non-positive values, multipart lines, duplicated OD ids, OD nodes too close, wrong CRS...) and
+the warnings. Duplicated OD ids can be dropped with the wrench button.
 
-   In the tables, an empty cell is no value. The node tolerance is set in *Settings > Simulation settings*.
-4. **Demand**: the OD matrix (people from each origin, in rows, to each destination, in columns), the
-   profile of each OD pair and the profiles (share of the demand per interval, columns labelled with the
-   interval start in minutes). The help button (?) of the OD matrix tab opens its documentation
-   (`docs/help/od_matrix.md`, `_fr` in French).
-   * **OD matrix**: every OD node is an origin and a destination. A blank cell is an OD pair with no record, 0 a
-     record of a null demand; a value typed in a blank cell creates the record, an emptied cell deletes it. Every
-     change is saved at once, as records only: `od_matrix` (columns `origin`, `destination`, `volume`) and
-     `od_profiles` (columns `origin`, `destination`, `profile_id`: the pairs that do not follow profile 0). The
-     files are `.csv` below a number of OD pairs and `.parquet` (written with `fastparquet`) from it on: *Settings >
-     Matrix settings*, *Use CSV format under [n] OD* (1000 by default). A scenario whose files are not in the format
-     its size and this setting ask for is converted when it is opened (the old files are deleted once the new ones
-     are written and checked; the older csv files laid out as a grid are read and converted too).
-     * *Tables from OD nodes* (shown while the matrix is empty or has no volume): blank matrix with one row
-       and one column per node of the OD-node layer.
-     * *Restore previous matrix*: the matrix and OD profiles as saved before the last change, one change
-       back per click (the last `MATRIX_HISTORY` changes of the session, per scenario).
-     * *Import matrix file* replaces the matrix with the one of a csv, xls, xlsx or dbf file
-       (`MATRIX_IMPORT_FORMATS` of `engine/config.py`). A dialog shows the first rows of the file and asks its
-       layout: **columns** (one row per OD pair: *Field origin*, *Field destination*, *Field volume* chosen
-       among the fields of the file, e.g. `DEPUIS`, `VERS`, `MATRICE2`; guessed from `MATRIX_COLUMNS`; a
-       pair given twice is summed) or **square** (first column: origins, first row: destinations, cells:
-       volumes). The OD ids must be integers and the volumes positive numbers (empty cells: 0; decimal
-       comma accepted). The matrix is then saved in the QDynaFlow format.
-     * *Ctrl+C* copies the selected cells (tab-separated, to paste in a spreadsheet); *Ctrl+V* pastes a block
-       copied from a spreadsheet from the current cell (totals left out); *Delete* sets the selected cells
-       to 0.
-     * *Show nodes attributes* (below the matrix): the OD-node layer on the map in its *Raw style*, or from
-       the totals of the matrix: *Emissions/Attractions* (pies of the emitted and attracted shares, area
-       proportional to their total), *Origins* (nodes emitting), *Destinations* (nodes attracting). Styles
-       `styles/od_nodes_totals.qml`, `_origins`, `_destinations`; the totals are joined to the layer
-       (fields `qdf_emitted`, `qdf_attracted`, `qdf_total`, not written in the layer; the join is removed
-       with the raw style).
-     * *Add nodes* (below *Show nodes attributes*): *Edit*, *Add*, *Save* and *Increment node Ids*, then *Start node:* (the
-       OD id of the next node: the next free one when the edition starts). *Edit* puts the OD-node layer in edit mode with the
-       same snapping and **+** pointer as the network; *Increment node Ids*, when ticked, gives each node added the start node
-       id and adds one to it; *Add* (+) makes a left click on the map add a node (not ticked: the attributes table of the
-       node opens, as in the QGIS tool); *Save* saves the changes and leaves the edit mode (red while they are not saved;
-       the comment lists the nodes added, deleted or modified, also on the canvas). An orange box lists the OD nodes of the layer
-       that are not connected to a connector section of the network.
-     * *Total emitted* above the matrix: the sum of its cells, in pedestrians or cars.
-     * An orange box (click it to unfold) lists the origins and destinations not in the OD-node layer, and
-       those not connected to the network (no end of a connector section within the node tolerance).
-     * The first column gives the total emitted by each origin and the first row the total attracted by each
-       destination (blue). Editing a total scales the cells of its row or column to reach it (a row of zeros
-       gets it evenly, the pair from the node to itself left out); the total turns green if it was
-       decreased, red if increased.
-     * Right click on an OD id: *Zoom to centroid* (the map centred on the OD node), *Add row* / *Add
-       column* (a new OD id, of zeros) and *Delete row* / *Delete column* (once confirmed).
-     * A large matrix (more than `MATRIX_MAX_ROWS` origins or `MATRIX_MAX_CELLS` cells) is shown as a
-       window of `MATRIX_SUBSET` origins and destinations, the first ones in ascending order of OD id (also right after
-       an import): type an OD id (shown from it) or ids and ranges (`12, 20-35`) in *Origins* and *Destinations*,
-       then *Show*. The totals are those of the whole matrix. The OD profiles tab has its own search boxes.
-   * **Profiles** (dynamic assignment only: ignore them for static assignments): how the demand of an OD pair
-     is spread over time. Help: `docs/help/profiles.md`.
-     * *Departures* or *Arrivals*: profiles of the departures, or of the arrivals at the destinations (each
-       path then leaves earlier by its walk time: Run tab option *Profiles given as arrivals*).
-     * *Departures (Arrivals) over* a duration and *Time step*, each in hours, minutes or seconds (the time step
-       in the unit of the duration or a smaller one): one column per interval (`PROFILE_OPTIONS`, saved in
-       `scenario.json`, `MAX_PROFILE_STEPS` intervals at most). Changing them resamples the profiles (each share
-       spread evenly over its interval; demand beyond a shorter duration is lost: its profile then sums to less
-       than 100 %).
-     * *Add profile* of a *Profile type* (`PROFILE_TYPES` of `engine/config.py`, generators in
-       `engine/profiles.py`): ASAP, uniform, exponential (decreasing) or gaussian (bell); its values can then be
-       edited.
-     * The table: one row per profile (its id, numbered automatically; profile 0 is always ASAP, not editable),
-       the *Sum* of the row (green at 100 %, red otherwise), then the shares of the intervals, typed in %
-       (20 = 20 %, 0.5 = 0.5 %). *Ctrl+C* / *Ctrl+V* copy and paste percentages (spreadsheets), *Delete* sets
-       cells to 0 %. Right click on a profile id: *Set to 100 %* (scaled, same distribution), *Move up*, *Move
-       down*, *Delete profile* (the OD pairs following it follow profile 0); the OD profiles follow the new ids.
-     * A chart of the profiles (profile 0 left out) against the time, below a splitter, and the warnings:
-       profiles used by OD pairs but not defined (red), profiles defined but used by no OD pair (orange).
-   * **OD profiles** (dynamic assignment only): the profile followed by each OD pair (shape of the OD matrix),
-     with the same warnings as the Profiles tab: cells edited, copied
-     (*Ctrl+C*), pasted (*Ctrl+V*) or set to 0 (*Delete*); undefined profiles in red; *Restore previous OD
-     profiles* undoes the last changes (10 in the session). Help: `docs/help/od_profiles.md`.
-5. **Advanced modules** (menu *Advanced modules*, for specific users): each entry shows its tab when ticked (and
-   hides it when unticked; the choice is kept in the plugin settings). They are hidden by default.
-   * **Static behaviour**: speed / density curves (route choice, per section type);
-   * **Dynamic behaviour**: flow / density curves (dynamic assignment, one table per section type);
-     for the cars scenarios, ready-made curves (speed / density and flow / density, with their sources) are in
-     `templates/curves/` (`cars` and `pedestrians`, each with `static` and `dynamic`): see *Cars: density curves* in `docs/model.md`;
-   * **Routes** (help button: `docs/help/routes.md`): the route choice algorithm of the scenario, then *Current routes*
-     (*Compute routes* runs the route choice with the algorithm chosen in the Run tab: the paths are listed and drawn in a
-     temporary layer; search an OD pair, browse them with previous / next, or select a row of the table: its routes are
-     drawn on the map, as in the *Routes* output of the Results tab) and *Forced routes* (paths forced through via points,
-     replacing the paths of the algorithm for their OD pair: shown one by one on the map with previous / next or by clicking
-     their number; origin, destination and via points picked on the map with a right-click; share in %, profile chosen
-     among the profiles; warning boxes for the OD pairs whose shares do not sum to 100 %, with *Complete share on
-     shortest path* to give the missing share to the algorithm, and for the paths without route). OD pairs without route (OD nodes not connected), and the demand from an OD node to
-   itself (diagonal of the OD matrix), are not assigned: a warning gives their number and people (pairs
-   listed in the log), the run goes on with the other pairs, and the results show *OD pairs without
-   route*, *OD pairs with the same origin and destination* and *People not assigned*. It fails only when
-   no pair has a route. The status messages can be selected and copied.
-   * **Stop and go**: sections periodically closed (traffic lights, gates). Each rule applies to the
-     sections with the given name, from *start* to *end* (minutes, `inf` = until the end): closed during
-     *stop* minutes then open during *go* minutes.
-6. **Run**: the parameters of the current scenario, then the runs (help button: `docs/help/run.md`).
-   * **Static parameters**: *Route choice algorithm* (`config.ROUTE_ALGORITHMS`, help button on its row):
-     *Shortest path* (*by travel time* or *by distance*), *Multi-paths* (*Max number of paths per OD*, the table
-     following it, and the % of the demand on each path: the first x % on the shortest path, the second y % on the
-     next one...; the *Sum* column is green at 100 %, red otherwise, and the *100 %* button scales the shares) or
-     *Equilibrium* (not implemented yet: greyed in the list, `config.ROUTE_ALGORITHMS_UNAVAILABLE`); *Save route file*
-     (`Settings.save_routes`, ticked by default): the routes file of the results, shown by the *Routes* output of the Results
-     tab; above `config.ROUTES_GEOMETRY_MAX` (10,000) routes it is a table without geometry (lighter, not shown on the
-     map); unticked, no file and the *Routes* output is disabled.
-   * **Dynamic parameters**: *Use Stop && Go*, and the settings button (gear, *Advanced simulation settings*): *Simulation time
-     step* and *Max simulation time*, each *Automatic* (ticked by default: computed at each dynamic run, see below) or set by
-     hand; the *ratio* of the automatic max simulation time; levels of service, blocked after (steps), speeds and flow rates
-     depending on the density, smoothing of the profiles, profiles given as arrivals, vehicle length (cars). The automatic
-     *max simulation time* is (max static clearance time + longest travel time + end of the last interval of the profiles
-     used) x ratio (1.5), the routes being computed first; if the network is not empty at its end, the dynamic assignment is run
-     again with a time 50 % longer (4 times at most). The automatic *time step* is the largest round step (0.1 ... 60 s) that
-     divides the profile interval, does not exceed the time to cross the short sections (5th percentile) and keeps the mean
-     rounding error of the sections under 5 %, never shorter than 1 s (a shorter step is set by hand), with no upper limit (30
-     minutes for trains across a continent), larger if the run would have more than 20 million cells x steps. The *Default* button
-     next to each of the two (advanced settings, at the top) computes the automatic value now and ticks *Automatic*; the 5 % and the
-     20 million are at the top of `engine/time_settings.py`. The log
-     says what was computed and why; the values are kept with the scenario (shown in the advanced settings).
-   * **Runs**: *Run multiple scenarios?* gives the scenario list a tick box per scenario (the buttons then
-     run the ticked scenarios, else the current one, each with its own parameters, those of its
-     `scenario.json`). *Run static* writes the static assignment layers, *Run dynamic* runs the static
-     assignment then the dynamic one and writes all the layers. They run in the background (QGIS task manager, *Cancel* stops after
-     the running scenario) and write the results to the `results` folder of the scenario (previous results of
-     the scenario are replaced). The *dynamic layer* (the `_dynamic` table) holds every cell at every time
-     step. The Run tab stays shown at the end of the runs.
-7. **Results**: the results of the scenario selected in the scenario list. Choosing an output loads its
-   layer on the map (if not loaded yet), styles it and shows it alone among the result layers:
-   * **Static outputs**: *Static assignment* (people on each section, line width by class), *Static per
-     direction* (one line on each side of the section, labelled with its volume) and *Static clearance time*
-     (time to clear the people assigned to a section at its flow rate capacity, in classes). The **Routes**
-     frame (shown by the *Routes* radio button, which hides the other outputs) shows the routes of one OD pair (search its origin and destination, or browse the OD pairs one by
-     one with the previous / next buttons): red lines with an arrow head at the destination, labelled with
-     the people taking each path;
-   * **Dynamic outputs** (after a dynamic assignment), tab *Aggregated*: *Max density* and *Peak time
-     density* (level of service colours), *Max queue*, *Max flow rate* (*Max throughput* for cars) and
-     *Clearance time*, by cell. The *Animated* tab plays the density along the simulation on the map (*Video*) and
-     plots the outputs of the cells selected on the map along the simulation (*Time series*). The *Dots* box of the video settings (gear; off by
-     default, a setting of the scenario) adds dots moving along the links beside the colours, faster when the flow is free,
-     nearly still in a jam: schematic, see the help of the dynamic outputs.
+Scenario names are folder names: they cannot be `results`, contain `< > : " / \ | ? *` or end with a space or a dot.
 
-   The result layers are labelled with the value shown, below the scale of the Network tab labels (symbology
-   settings). Each frame has a help button (top right) explaining its outputs.
+## Network edition
 
-   The frames are greyed only when the scenario has no static or dynamic results. Results written in a previous
-   session are shown; if an input changed after them (the content of a file of the scenario, or the network or OD-node
-   layer: the run keeps a fingerprint of its inputs in its summary, `inputs`; the video speed and rewriting a file
-   without changing it do not count), a warning says they may be out of date. Results written before the fingerprint
-   existed are compared by modification time: run the scenario again. The warnings of the last run (OD pairs without route, network blocked by
-   opposite flows, run failed: the results are those of the run before) are shown in the frame concerned.
+The network is made of **links** (lines). The **connectors** (type 0) join the OD nodes to the network: every link
+touching an OD node must be a connector. The other types (flat ground, ramp, stairs, escalator, lift for pedestrians;
+local road, urban road, main road, highway for cars) are managed in *Settings > Network settings*.
 
-## Log
+The standard fields are `id`, `name`, `status`, `type`, `speed`, `pop_init`, `z_start` and `z_end`, plus `width`,
+`max_density`, `fr_1w`, `fr_2w`, `area` and `one_way` for pedestrians, or `nb_lanes` and `throughput` for cars. In every message,
+links are identified by their `fid` (in QGIS: *Select by expression* `$id`).
 
-The log console at the bottom of the dock widget (button at its top right to clear it) and the *QDynaFlow* tab
-of the QGIS *Log Messages* panel show the messages of the engine (layers read, clearance times, errors) and the
-feedback of the actions made in the tabs (cells pasted, profile added, links updated, runs started...), instead of
-messages in the frames; warnings are orange and errors red.
+![Network tab](images/en/03_network.png)
 
-## Tips
+The **Network** tab edits the network layer of the scenario; changes are saved in the layer at once.
 
-* The time step sets the cell length (`free speed × time step`; automatic by default, see the Run tab): smaller steps give finer results but
-  longer runs, and counter flows are more likely to block (a blocked network has no
-  clearance time).
-* A scenario can be run without the interface: see the [engine guide](engine_guide.md).
+* **Zoom to current network** shows only this scenario's network and zooms to it.
+* **Check** (query button) lists the issues of the saved layer:
+  * **errors** (red): a required attribute is empty, or a link touching an OD node is not a connector;
+  * **warnings** (orange): links split for no reason (a link should end only at a crossroad, at an OD node or where its
+    attributes change), and links whose flow rate the dynamic assignment cannot reach (see
+    [best modelling practices](#best-modelling-practices)).
+
+  The *Links to check* view then shows the links with errors in red and those with warnings in orange.
+* **Show network attributes** styles the network by one attribute (width, speed, type, flow rate...), with labels when
+  zoomed in, or in its *Raw style* (an arrow at the end of each link).
+
+![Network attributes on the map](images/en/03_network_map.png)
+
+* **Add links**: *Edit* (pencil) starts editing with snapping on the link ends and the OD nodes; *Add* (+) digitises a
+  link (left click per vertex, right click to finish, Escape to cancel, Backspace to remove the last vertex), which gets
+  the values of the table; *Save* (disk, red while changes are pending) saves and stops editing.
+* **Set properties for selected links**: writes the values of the table (empty cells: unchanged) to the links selected
+  on the map. Choosing a type fills in its default values.
+* **Set default for missing values**: the default value of each field per link type; *Apply* fills in every missing
+  value. Its title gives the number of links with missing values.
+* **Opposite direction** (cars): creates the reverse link of each selected link, with the same attributes.
+
+## Demand management
+
+The **Demand** tab has three sub-tabs. Only the OD matrix is used by the static assignment; the profiles add the time
+dimension of the dynamic assignment.
+
+**OD matrix**: the people (or vehicles) from each origin (rows) to each destination (columns).
+
+![OD matrix](images/en/04_demand_od_matrix.png)
+
+* A **blank cell** is an OD pair without demand; **0** is a recorded null demand. Every change is saved at once.
+* *Tables from OD nodes* creates an empty matrix with one row and one column per OD node.
+* *Import matrix file* reads a csv, xls, xlsx or dbf file, laid out in **columns** (origin, destination, volume) or as
+  a **square** table.
+* The blue first row and column are the **totals**: editing one scales its row or column.
+* *Ctrl+C* / *Ctrl+V* copy and paste with a spreadsheet; *Delete* sets cells to 0; *Restore previous matrix* undoes the
+  last changes (10 per session).
+* Right-click an OD id to zoom to its node, add or delete a row or column.
+* Large matrices are shown by windows of OD ids: type ids or ranges (`12, 20-35`) in *Origins* and *Destinations*.
+* *Show nodes attributes* maps the emissions and attractions of the OD nodes; *Add nodes* digitises new OD nodes.
+* Orange boxes list the OD ids that are not in the OD nodes layer or not connected to the network.
+
+**Profiles** (dynamic assignment only): how the demand of an OD pair is spread over time, as **departures** or as
+**arrivals** at the destination (each path then leaves earlier by its walk time). Set the duration and the time step
+of the intervals, then *Add profile* of a type: ASAP, uniform, exponential or gaussian. Shares are typed in % and must
+sum to 100 % (green). Profile 0 (ASAP: everyone at the start) cannot be edited.
+
+![Profiles](images/en/06_demand_profiles.png)
+
+**OD profiles** (dynamic assignment only): the profile followed by each OD pair, laid out like the OD matrix. Pairs
+without a value follow profile 0.
+
+![OD profiles](images/en/05_demand_od_profiles.png)
+
+## Runs
+
+The **Run** tab sets the parameters of the current scenario and runs it.
+
+![Run tab](images/en/11_run.png)
+
+**Static parameters**
+
+* **Route choice algorithm**: *Shortest path* (by travel time or by distance) or *Multi-paths* (the demand split
+  between several paths, see [Multi-path](#multi-path---static-behaviour)). *Equilibrium* is not implemented yet.
+* **Save route file**: writes the routes for the Results tab. Above 10,000 routes the file has no geometry (much
+  lighter) and the routes cannot be shown on the map.
+* **Use forced routes** (when forced routes exist, see [Routes selection](#routes-selection)).
+
+**Dynamic parameters**
+
+* **Use Stop & Go** (when stop and go is defined, see [Stop and go management](#stop-and-go-management)).
+* The gear button opens the **advanced simulation settings**:
+  * **simulation time step** and **max simulation time**, automatic by default (see
+    [best modelling practices](#best-modelling-practices));
+  * the densities of the **levels of service** A to F;
+  * *Blocked after (steps)*: the simulation stops when nobody has moved for this many steps;
+  * *Speeds and flow rates depending on the density* (the [flow / density curves](#flow-density-relationships---dynamic-behaviour));
+  * *Smooth the demand profiles*, *Profiles given as arrivals*, and the *vehicle length* (cars).
+
+**Running**: *Run static* computes the routes and the static assignment; *Run dynamic* adds the dynamic assignment.
+Tick *Run multiple scenarios?* to run the scenarios ticked in the list, each with its own parameters. Runs go in the
+background; *Cancel* stops after the scenario running. Results replace those of the previous run. The dynamic
+assignment is limited to 1,000 OD pairs with a demand for now.
+
+## Results
+
+The **Results** tab shows the results of the selected scenario. Each output loads its layer in the
+`QDynaFlow > results` group, styles it and shows it alone among the result layers. Values are labelled when zoomed in.
+
+**Static outputs**: *Static assignment* (people per link), *Static per direction* (one line on each side of the link)
+and *Static clearance time* (time to clear the people assigned to a link at its capacity).
+
+![Static outputs](images/en/12_results_static.png)
+
+![Static assignment on the map](images/en/12_results_static_map.png)
+
+**Routes**: the paths of one OD pair, labelled with their people. Search the origin and destination, or browse the
+pairs with previous / next. The map moves only if the routes are not all in view.
+
+![Routes of an OD pair](images/en/13_results_routes_map.png)
+
+**Dynamic outputs**, *Aggregated* tab: *Max density* and *Peak time density* (in level of service colours), *Max queue*,
+*Max flow rate* (*Max throughput* for cars) and *Clearance time*, per cell.
+
+![Max density](images/en/14_results_dynamic_map.png)
+
+**Dynamic outputs**, *Animated* tab:
+
+* **Video**: the density of every cell along the simulation, with play, previous / next and a time slider. The gear
+  button sets the video speed, the start time of the clock shown on the map, and the optional **dots** moving along
+  the links (fast in free flow, almost still in a jam). Closed stop and go links show a stop sign.
+* **Time series**: the density, queue, population, flow rate and speed of the cells selected on the map, over time.
+
+![Animated results](images/en/15_results_animated.png)
+
+![A frame of the video](images/en/15_results_animated_map.png)
+
+A warning shows when the inputs changed after the run (the results may be out of date), when OD pairs had no route,
+when the network got blocked, or when the last run failed. Each frame has a help button (?) describing its outputs.
+
+# Advanced modules
+
+The *Advanced modules* menu shows or hides four tabs for experienced users (hidden by default; the choice is kept).
+
+## Routes selection
+
+The **Routes** tab shows the route choice algorithm of the scenario and two frames.
+
+* **Current routes**: *Compute routes* runs the route choice and lists the paths (origin, destination, people, share,
+  profile, length, travel time). Select an OD pair, or browse with previous / next, to draw its routes on the map.
+* **Forced routes**: paths forced through **via points**, which replace the paths of the algorithm for their OD pair.
+  Pick the origin, destination and via points on the map (right-click a cell, *Pick on map*), and give each path a
+  share and a profile. A warning shows the OD pairs whose shares do not sum to 100 %; *Complete share on shortest
+  path* gives the missing share to the algorithm.
+
+![Routes tab](images/en/09_routes.png)
+
+![Routes on the map](images/en/09_routes_map.png)
+
+## Multi-path - Static behaviour
+
+With the *Multi-paths* algorithm (Run tab), the demand of each OD pair is split between several paths, for example
+60 % / 30 % / 10 %. The first share takes the shortest path; the links it loads are then slowed down, and the next
+share takes the new shortest path, and so on. Identical paths are merged.
+
+The **Static behaviour** tab holds the **speed / density curves** that slow the loaded links down: the share of the
+free speed kept, per link type, as a function of the static density (the people assigned to a link per m², or the
+vehicles per km and lane, as if the whole demand were in the network at once). Without curves, every share takes the
+same path. *Default* loads the curves of the scenario type (BPR curves for cars), *Import* and *Export* read and write
+csv files.
+
+![Static behaviour](images/en/07_static_behaviour.png)
+
+## Flow density relationships - Dynamic behaviour
+
+The **Dynamic behaviour** tab holds the **flow / density curves** of the dynamic assignment, used when *Speeds and flow
+rates depending on the density* is ticked in the advanced simulation settings. For each link type, a factor multiplies
+the speed and the flow of a cell, as a function of its density and, for pedestrians, of the share of people walking the
+opposite way. Cars have one curve per road type (triangular diagram by default, Greenshields as an alternative: see
+[model](model.md)).
+
+![Dynamic behaviour](images/en/08_dynamic_behaviour.png)
+
+## Stop and go management
+
+The **Stop and go** tab closes and opens links in cycles, to model traffic lights or gates that let people through in
+turns.
+
+1. Select links on the map, type an id and click *Set id to selected links*: links with the same id open and close
+   together.
+2. Add a **cycle**: name, start, duration and end (empty: until the end of the simulation).
+3. Add an id to a cycle: in the phasing chart, the **green** part is the go time and the **red** part the stop time.
+   Drag the green rectangle or its edges to set them.
+
+A warning shows when an id is in two cycles running at the same time, or when no link has an id of the plan. Tick *Use
+Stop & Go* in the Run tab to apply the plan.
+
+![Stop and go](images/en/10_stop_and_go.png)
+
+# How it really works
+
+The formulas and references are in the [model](model.md) page.
+
+## Static assignment
+
+Each OD pair takes its **shortest path**, in travel time at free speed (length / speed, the slope included) or in
+distance. With *Multi-paths*, the assignment is repeated for each share, the links loaded by the previous shares being
+slowed down by the speed / density curves. Forced routes replace the paths of their OD pair. The whole demand is put on
+the paths at once, without time: the static assignment shows **where** people go, not when.
+
+The **static clearance time** of a link is the time to let its assigned people through at its capacity:
+`people / (flow rate × width)`. It ignores queues and interactions, so it is a lower bound.
+
+## Dynamic assignment
+
+The dynamic assignment is a **cell transmission model**. Each link is cut into **cells** of length
+`free speed × time step`: someone walking at free speed crosses one cell per time step. A cell holds at most
+`max density × width × length` people (connectors: unlimited) and lets out at most `flow rate × width × time step`
+people per step.
+
+At each time step, people enter the network following their profile, then each cell sends its people to the next cell
+of their path, within its capacity and the space left in the next cell. When people walk both ways on a link (more than
+2 % in the minor direction), the two-way flow rate applies. The flow / density curves and the stop and go cycles
+multiply these capacities. Queues form where a cell cannot send everybody.
+
+The simulation stops when everybody has arrived, or when nobody has moved for a number of steps (the network is
+blocked, for instance by opposite flows). The results give, per cell, the maximum density, queue and flow, the
+clearance time and the time spent at each level of service (Fruin for pedestrians, HCM for cars).
+
+## Best modelling practices
+
+* **Link length and time step.** A link holds a whole number of cells, so its crossing time is rounded to the time
+  step: up to half a step of error per link. Avoid splitting links for no reason (the network check warns about them),
+  and keep the automatic time step unless you need a finer one. A smaller step is more accurate, but the run time and
+  the result files grow as 1 / step².
+* **Automatic time step.** The largest round step (1 s, 2 s, 5 s, 10 s, 15 s, 30 s, 1 min...) that divides the profile intervals, is not
+  longer than the time to cross the short links (5th percentile) and keeps the mean rounding error under 5 %. The log
+  explains the value chosen.
+* **Automatic max simulation time.** (largest static clearance time + longest travel time + end of the profiles) × 1.5.
+  If people are still in the network at the end, the simulation runs again with 50 % more time (4 times at most).
+* **Capacity and storage.** A link passes its flow rate only if `max density × free speed ≥ 2 × flow rate`
+  (cars: `1 / vehicle length` per lane for the max density). Otherwise it passes at most
+  `max density × free speed / 2`, and its densities alternate from one time step to the next. Example: stairs at
+  0.5 m/s with 3 ppl/m² pass at most 45 ppl/m/min, whatever the flow rate entered. The network check warns about these
+  links: raise the max density or lower the flow rate.
+* **Opposite flows.** Narrow two-way links with heavy flows in both directions can block each other. The run then stops
+  and lists the blocked links and the OD pairs concerned.
+* **Connectors** should only link the OD nodes to the network: a connector is a single cell with no storage limit (it
+  stands for the outside), and its length is left out of path lengths and travel times.
+* **Unassigned demand.** OD pairs without a route and the demand from a node to itself are not assigned: the results
+  give their number.
+
+# Settings
+
+## Plugin settings
+
+*Settings > Plugin settings...* applies to all projects:
+
+* **Mode**: *Same as QGIS*, *Light* or *Dark* colours of the plugin window;
+* **Language**: *Same as QGIS*, *English* or *Français*, applied when the plugin restarts;
+* **Layers group**: the group of the layers panel where the plugin loads its layers (`QDynaFlow` by default).
+
+They are saved in the QGIS profile folder, so they are kept when the plugin is updated.
+
+![Plugin settings](images/en/20_plugin_settings.png)
+
+## Simulation settings
+
+*Settings > Simulation settings...* sets the **node tolerance** of the scenario: link ends closer than this distance
+(5 mm by default) are the same node. The parameters of the dynamic assignment are in the Run tab (gear button).
+
+![Simulation settings](images/en/21_simulation_settings.png)
+
+## Network settings
+
+*Settings > Network settings...* manages the **link types**, with a tab for cars and one for pedestrians. **+** adds a
+type: *Raw new type* (plugin defaults, no effect of the density) or *Copy from type* (the default values and curves of
+an existing type). The *Default values* column sets the values given to new links of the type. The last column deletes
+a type (not the connector). *Apply* saves the types in the plugin settings (for new projects) and in the project, and
+updates its scenarios.
+
+![Network settings](images/en/22_network_settings.png)
+
+## Matrix settings
+
+*Settings > Matrix settings...* sets the file format of the OD matrix and OD profiles: csv below a number of OD pairs
+(1,000 by default), Parquet above. A scenario is converted the next time it is opened.
+
+![Matrix settings](images/en/23_matrix_settings.png)
+
+## Symbology settings
+
+*Settings > Symbology settings...* sets the scale below which links and results are labelled (1:10,000 by default),
+and whether showing a layer unticks the other QDynaFlow layers of the same geometry type.
+
+![Symbology settings](images/en/24_symbology_settings.png)

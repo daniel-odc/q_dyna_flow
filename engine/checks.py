@@ -242,8 +242,34 @@ def _node_ids(points, tolerance):
     return connected_components(graph, directed=False)[1]
 
 
+def unreachable_flow_rate(values, scenario_type, vehicle_length=cfg.VEHICLE_LENGTH):
+    """Links whose flow rate the dynamic assignment cannot reach (array of bool): the cells are as long as a time step
+    at free speed, so a cell holds at most max density x free speed x time step (per size unit) and accepts only its
+    free space; when this is less than twice what it passes in a step (flow rate x time step), the model passes at
+    most half of it: max density x free speed / 2. Pedestrians: the larger of the one-way and two-way flow rates (two
+    ways share the space); cars: max density 1 / vehicle length per lane. Connectors (no storage limit) are not checked.
+    :param values: ``{cfg.f_*: array}`` of the section fields, in the units of the type (missing values: not checked;
+        without ``cfg.f_type``, every link is checked)
+    """
+    t = units.base_type(scenario_type)
+    speed = units.to_internal(values[cfg.f_speed], cfg.f_speed, t)
+    if t == cfg.k_cars:
+        flow_rate = units.to_internal(values[cfg.f_throughput], cfg.f_throughput, t)
+        max_density = np.full(len(speed), 1.0 / vehicle_length)
+    else:
+        flow_rate = units.to_internal(values[cfg.f_fr_1w], cfg.f_fr_1w, t)
+        if cfg.f_fr_2w in values:
+            flow_rate = np.fmax(flow_rate, units.to_internal(values[cfg.f_fr_2w], cfg.f_fr_2w, t))
+        max_density = units.to_internal(values[cfg.f_max_density], cfg.f_max_density, t)
+    with np.errstate(invalid='ignore'):
+        wrong = np.nan_to_num(max_density * speed < 2 * flow_rate * (1 - 1e-9), nan=False).astype(bool)
+    if cfg.f_type in values:
+        wrong &= np.asarray(values[cfg.f_type]) != cfg.CONNECTOR_TYPE
+    return wrong
+
+
 def check_network_links(layer, od_nodes=None, scenario_type=cfg.k_ped, tolerance=0.005, fields=None,
-                        id_field=cfg.f_od_id):
+                        id_field=cfg.f_od_id, vehicle_length=cfg.VEHICLE_LENGTH):
     """
     Issues of the links of a network (those without status), by link: the links are identified by their fid, the
     feature id of the layer (column ``cfg.f_fid``, else the row numbers), to select them in QGIS
@@ -252,10 +278,12 @@ def check_network_links(layer, od_nodes=None, scenario_type=cfg.k_ped, tolerance
     * warnings: a link split for no reason. The links are split into cells of the length of a time step: the shorter the
       links, the larger the rounding error. A link should end where there is a crossroad (at least 3 links, connectors
       included, meet at its end; cars, whose links are one way: at least 3 neighbouring nodes) or where the attributes
-      change (``COMPARED_FIELDS``); the OD nodes are ends too.
+      change (``COMPARED_FIELDS``); the OD nodes are ends too;
+    * warnings: a flow rate the dynamic assignment cannot reach (:func:`unreachable_flow_rate`).
     :param layer: GeoDataFrame of the links
     :param od_nodes: GeoDataFrame of the OD nodes (None: the connectors are not checked)
     :param fields: ``{cfg.f_*: field}`` for the fields not named as the standard fields
+    :param vehicle_length: cars: length of a vehicle (m), giving the max density
     :return: list of (level, message, feature ids)
     """
     section_type, fields = units.base_type(scenario_type), fields or {}
@@ -304,6 +332,19 @@ def check_network_links(layer, od_nodes=None, scenario_type=cfg.k_ped, tolerance
         if wrong.any():
             issue(ERROR, tr('{count} links connected to an OD node are not connectors (type {type}) (fid: {ids}).').format(
                 count='{count}', ids='{ids}', type=cfg.CONNECTOR_TYPE), wrong)
+
+    # # Flow rates the dynamic assignment cannot reach
+    if all(column[field] for field in cfg.REQUIRED_FIELDS[section_type]):
+        values = {field: pd.to_numeric(layer[column[field]], errors='coerce').to_numpy()
+                  for field in (cfg.f_type, cfg.f_speed, cfg.f_max_density, cfg.f_fr_1w, cfg.f_fr_2w, cfg.f_throughput)
+                  if column.get(field)}
+        wrong = unreachable_flow_rate(values, section_type, vehicle_length) & active
+        if wrong.any():
+            issue(WARNING, tr('{count} links have a flow rate the dynamic assignment cannot reach: their max density x '
+                              'free speed is less than twice their flow rate (cars: 1 / vehicle length x free speed). '
+                              'The model passes at most max density x free speed / 2 on them, and their densities '
+                              'alternate from a time step to the next (fid: {ids}).').format(
+                count='{count}', ids='{ids}'), wrong)
 
     # # Links split for no reason
     index = np.flatnonzero(valid)

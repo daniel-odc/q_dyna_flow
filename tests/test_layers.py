@@ -92,5 +92,18 @@ class PairBrowserTest(unittest.TestCase):
         self.assertEqual(browser.pushNext.toolTip(), 'Next OD pair')
 
 
+
+class UserGuideTest(unittest.TestCase):
+
+    def test_user_guide_in_the_language_of_the_plugin_else_english(self):
+        from unittest import mock
+        from q_dyna_flow import help_dialog
+        with mock.patch.object(help_dialog, 'language', return_value='fr'):
+            self.assertEqual(help_dialog.user_guide_path().name, 'user_guide_fr.md')
+        with mock.patch.object(help_dialog, 'language', return_value='pt'):     # (no guide in Portuguese yet)
+            self.assertEqual(help_dialog.user_guide_path().name, 'user_guide.md')
+        self.assertTrue(help_dialog.user_guide_path().is_file())
+
+
 if __name__ == '__main__':
     unittest.main()

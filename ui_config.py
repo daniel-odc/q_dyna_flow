@@ -11,7 +11,7 @@
     Version     :   0.1
     Date        :   2026-09-30
     Author      :   OpenDC
-    Email       :   dmarin@open-dc.com
+    Email       :   info@open-dc.com
  ***************************************************************************/
 
 """

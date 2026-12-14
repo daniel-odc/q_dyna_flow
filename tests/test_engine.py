@@ -595,6 +595,33 @@ class DynamicTest(unittest.TestCase):
         crossroad = frame([([(0, 0), (10, 0)], 2, 1), ([(10, 0), (20, 0)], 2, 1), ([(10, 0), (10, 10)], 2, 1)], cfg.k_cars)
         self.assertEqual(checks.check_network_links(crossroad, None, cfg.k_cars), [])
 
+    def test_unreachable_flow_rate_check(self):
+        """Warning for the links whose max density x free speed is less than twice their flow rate: the model cannot
+        reach their flow rate (cells holding less than twice what they pass in a step)"""
+        def links(scenario_type, **data):
+            n = len(next(iter(data.values())))
+            geometry = [LineString([(0, 10 * i), (10, 10 * i)]) for i in range(n)]       # separate links
+            return gpd.GeoDataFrame({cfg.f_fid: range(n), cfg.f_type: [1] * n, **data}, geometry=geometry)
+
+        def flagged(layer, scenario_type, **options):
+            return [ids for level, text, ids in checks.check_network_links(layer, None, scenario_type, **options)
+                    if level == checks.WARNING and 'cannot reach' in text]
+
+        # pedestrians: flat ground 4 x 1 m/s >= 2 x 82 ppl/m/min; stairs 3 x 0.5 < 2 x 66 ppl/m/min (1.1 ppl/m/s);
+        # 4.4 x 0.5 = 2 x 1.1 (limit, accepted); two-way flow rate higher than one-way; missing speed: not checked
+        peds = links(cfg.k_ped, **{cfg.f_width: [1.0] * 5, cfg.f_max_density: [4.0, 3.0, 4.4, 4.0, 3.0],
+                                   cfg.f_speed: [1.0, 0.5, 0.5, 0.5, np.nan], cfg.f_fr_1w: [82, 66, 66, 40, 66],
+                                   cfg.f_fr_2w: [66, 49, 49, 70, 49]})
+        self.assertEqual(flagged(peds, cfg.k_ped), [[1, 3]])
+        status = peds.assign(**{cfg.f_status: ['', 'closed', '', '', '']})
+        self.assertEqual(flagged(status, cfg.k_ped), [[3]])                     # closed links are not checked
+        connector = peds.assign(**{cfg.f_type: [1, 0, 1, 1, 1]})
+        self.assertEqual(flagged(connector, cfg.k_ped), [[3]])                  # connectors: no storage limit
+        # cars, 7 m vehicles: 50 km/h passes 1800 veh/h/lane, 20 km/h does not (max 2857 / 2 = 1429 veh/h/lane)
+        cars = links(cfg.k_cars, **{cfg.f_nb_lanes: [1, 1], cfg.f_speed: [50.0, 20.0], cfg.f_throughput: [1800, 1800]})
+        self.assertEqual(flagged(cars, cfg.k_cars), [[1]])
+        self.assertEqual(flagged(cars, cfg.k_cars, vehicle_length=4.0), [])     # denser queues: 20 km/h passes 1800
+
     def test_automatic_time_settings(self):
         """Max simulation time (clearance + longest travel + last entry) x ratio, and a time step that suits the sections"""
         from q_dyna_flow.engine import time_settings as ts

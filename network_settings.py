@@ -8,7 +8,7 @@
     Version     :   0.1
     Date        :   2026-11-23
     Author      :   OpenDC
-    Email       :   dmarin@open-dc.com
+    Email       :   info@open-dc.com
  ***************************************************************************/
 
 One tab per scenario type (cars, pedestrians): the link types and their description, and the means to add a type, new

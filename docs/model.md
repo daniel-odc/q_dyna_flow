@@ -38,6 +38,15 @@ People are tracked per (cell, path). At each step:
 The simulation stops when all the demand has entered and the network is empty, or when nobody has
 moved for 10 steps outside stop and go closures (opposite flows blocking each other).
 
+**Flow rates the model cannot reach.** A cell accepts only its spare space at the start of the step,
+so a cell passing `FR × width × dt` people (with `FR` per second) must hold at least twice as many:
+`max density × free speed ≥ 2 × FR`. Otherwise the model passes at most `max density × free speed / 2`
+on the section, and in a queue the populations alternate from one cell and one time step to the next
+(a cell holding what it passes leaves the next cell little space), a pattern carried unchanged
+downstream. Example: stairs at 0.5 m/s, max density 3 ppl/sqm and 66 ppl/m/min pass at most
+45 ppl/m/min. The time step does not change this. The Network tab check warns about these sections
+(connectors excepted; cars: max density `1 / vehicle length` per lane).
+
 ## Demand profiles
 
 A profile gives the share of the OD demand entering in each interval. A share of 100 % enters at the

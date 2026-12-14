@@ -8,7 +8,7 @@
     Version     :   0.1
     Date        :   2026-09-30
     Author      :   OpenDC
-    Email       :   dmarin@open-dc.com
+    Email       :   info@open-dc.com
  ***************************************************************************/
 """
 import logging
@@ -632,7 +632,8 @@ class TabNetwork(TabBase):
         source = scenario.sources.get(cfg.k_od_nodes)
         od_nodes = read_layer(ql.absolute_source(source, folder)) if source else None
         return checks.check_network_links(network, od_nodes, scenario.type, scenario.settings.node_tolerance,
-                                          scenario.sources.get(cfg.k_fields))
+                                          scenario.sources.get(cfg.k_fields),
+                                          vehicle_length=scenario.settings.vehicle_length)
 
     def _check_network(self):
         """Checks the network of the scenario (saved layer): the issues are listed in the box above the attributes, and the

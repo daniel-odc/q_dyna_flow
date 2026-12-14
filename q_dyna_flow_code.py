@@ -8,12 +8,11 @@
     Version     :   0.1
     Date        :   2026-09-30
     Author      :   OpenDC
-    Email       :   dmarin@open-dc.com
+    Email       :   info@open-dc.com
  ***************************************************************************/
 """
 import html
 import logging
-from os.path import join
 from pathlib import Path
 
 from qgis.core import Qgis, QgsApplication, QgsMessageLog
@@ -41,6 +40,7 @@ from .modules.run.tab import TabRun
 from .modules.results.tab import TabResults
 from .engine.translation import QT_TR_NOOP
 from .translation import tr
+from . import help_dialog
 from . import qgis_layers as ql
 from . import ui_utils as uiu
 from . import ui_config as uicfg
@@ -364,4 +364,4 @@ class UiLogic:
         SymbologySettings(self).exec_()
 
     def menu_help(self):
-        QDesktopServices.openUrl(QUrl.fromLocalFile(join(uicfg.path_plugin, 'docs', 'user_guide.md')))
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(help_dialog.user_guide_path())))  # in the plugin language

@@ -8,7 +8,7 @@
     Version     :   0.1
     Date        :   2026-11-12
     Author      :   OpenDC
-    Email       :   dmarin@open-dc.com
+    Email       :   info@open-dc.com
  ***************************************************************************/
 """
 from pathlib import Path
@@ -20,7 +20,14 @@ from qgis.PyQt.QtGui import QIcon
 from .translation import language, tr
 from . import ui_config as uicfg
 
-HELP_DIR = Path(uicfg.path_plugin) / 'docs' / 'help'
+DOCS_DIR = Path(uicfg.path_plugin) / 'docs'
+HELP_DIR = DOCS_DIR / 'help'
+
+
+def user_guide_path():
+    """The user guide in the language of the plugin: docs/user_guide_<language>.md, else docs/user_guide.md"""
+    path = DOCS_DIR / f'user_guide_{language()}.md'
+    return path if path.is_file() else DOCS_DIR / 'user_guide.md'
 
 
 def help_text(topic):
