@@ -1,5 +1,6 @@
 """Tests of the Demand tab widgets (OD matrix and OD profiles subsets), the layer name suggested in the Scenario tab,
-the stop signs layer and the limit of the dynamic assignment. Qt widgets, run offscreen."""
+the stop signs layer, the Stop and go tab without scenario and
+the limit of the dynamic assignment. Qt widgets, run offscreen."""
 import os
 import tempfile
 import unittest
@@ -135,6 +136,14 @@ class StopSignsTest(unittest.TestCase):
         StopSigns().clear()
         self.assertEqual([layer.name() for layer in project.mapLayers().values()], ['other'])
         project.removeAllMapLayers()
+
+    def test_stop_and_go_tab_without_scenario(self):
+        """New project: the tab is refreshed with no scenario, its warnings are hidden (was an AttributeError)"""
+        from unittest.mock import MagicMock
+        from q_dyna_flow.modules.stop_and_go.tab import TabStopAndGo
+        fake = SimpleNamespace(scenario=None, labelProblems=MagicMock())
+        TabStopAndGo._show_problems(fake)
+        fake.labelProblems.setVisible.assert_called_once_with(False)
 
 
 class DynamicLimitTest(unittest.TestCase):

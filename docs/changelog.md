@@ -4,6 +4,7 @@ One section per working day, the latest first.
 
 ## 14/12/2026
 
+- Fix: *Project > New project* raised an `AttributeError` in the Stop and go tab (warnings of the plan checked with no scenario); the warnings are now hidden when there is no scenario. Test: `test_stop_and_go_tab_without_scenario` (`tests/test_demand_ui.py`).
 - French translation: the outputs of the time series (Results tab, *Animated*: density, queue, population, flow rate, speed and their directions) were not translated (labels of `SERIES_OUTPUTS` now marked with `QT_TR_NOOP`); *Use Stop && Go* (Run tab) is *Utiliser le Stop && Go*. 1016 / 1017 texts translated (left: `HH:mm:ss`).
 - Screenshots of the user interface in English and French (`docs/images/en`, `docs/images/fr`: the plugin panel for each tab and outputs of the Results tab, the settings dialogs, and the map apart where it shows something: network, routes, results), made by `docs/make_screenshots.py` (see the dev guide, *Screenshots*).
 - Routes tab: the previous / next OD pair buttons are greyed until the routes are computed, with the tooltip *Compute the routes first (Compute routes).* (`PairBrowser.reset(reason)`; the Results tab keeps *No OD pair with a route.*).

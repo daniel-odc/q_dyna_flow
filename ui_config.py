@@ -36,7 +36,7 @@ path_ui = join(path_plugin, 'ui')
 
 version = 0.1
 # # To run tests at startup. For debugging only
-run_tests = True #False  #
+run_tests = False  #True #
 user = path_plugin.split('\\')[2]
 if user != 'dmarin':
     run_tests = False

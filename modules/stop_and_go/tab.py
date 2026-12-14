@@ -289,6 +289,9 @@ class TabStopAndGo(TabBase):
 
     def _show_problems(self):
         """The inconsistencies of the plan (an id in cycles running at the same time, an id no link has)"""
+        if self.scenario is None:                               # (no project, or new project)
+            self.labelProblems.setVisible(False)
+            return
         known = self._network_ids() if self._network_layer() is not None or self.scenario.network is not None else None
         texts = self.plan.problems(known)
         uiu.set_status(self.labelProblems, '\n'.join('⚠ ' + text for text in texts), 'warning')

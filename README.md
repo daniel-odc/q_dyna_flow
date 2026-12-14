@@ -1,6 +1,8 @@
 # QDynaFlow
 
 ## TO DO
+- change emails for info@open-dc.com
+- remove abstract scenario from UI
 - add spindialog while simulation is running
 - check bug on routes tab after shortest path without route on oto scenario
 - add max zoom column to network settings and apply to layer
