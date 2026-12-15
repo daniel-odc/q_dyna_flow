@@ -44,7 +44,9 @@ Ce guide contient :
 
 # Prise en main rapide
 
-*Vidéo à venir.*
+Regardez la vidéo de prise en main sur YouTube (13 min, sous-titrée en français) :
+
+[![Vidéo de prise en main de QDynaFlow](https://img.youtube.com/vi/Psk9GFKJVvI/maxresdefault.jpg)](https://www.youtube.com/watch?v=Psk9GFKJVvI&cc_load_policy=1&cc_lang_pref=fr)
 
 En bref, un modèle se construit en six étapes, une par onglet :
 

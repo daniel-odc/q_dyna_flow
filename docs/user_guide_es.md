@@ -44,7 +44,9 @@ Esta guía contiene:
 
 # Presentación rápida
 
-*Vídeo próximamente.*
+Vea el vídeo de presentación rápida en YouTube (13 min, subtitulado en español):
+
+[![Vídeo de presentación rápida de QDynaFlow](https://img.youtube.com/vi/Psk9GFKJVvI/maxresdefault.jpg)](https://www.youtube.com/watch?v=Psk9GFKJVvI&cc_load_policy=1&cc_lang_pref=es)
 
 En resumen, un modelo se construye en seis pasos, una pestaña cada uno:
 

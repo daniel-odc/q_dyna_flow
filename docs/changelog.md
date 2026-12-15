@@ -4,6 +4,7 @@ One section per working day, the latest first.
 
 ## 15/12/2026
 
+- User guides (EN, FR, ES, IT, PT), *Quickstart overview*: the "video to come" note is replaced by the quickstart video on YouTube (thumbnail linking to it). The translated guides open it with the subtitles of their language; the subtitle files are in `docs/video/`.
 - User guide, *Network edition*: the standard fields are a table (type, scenario type, description, required), the link types are listed by scenario type; same section in the French, Spanish, Italian and Portuguese guides.
 - Video layer (Results tab, *Animated*): with the dots ticked, the legend of the Layers panel listed every level of service three times (one category per state of the flows: direction 1, 2, both). The legend order is now set before the renderer (`qgis_layers.style_los_or_empty`), so the panel lists A to Q once, then *Nobody*; test `test_legend_lists_each_level_once`. The user guide test now expects the Portuguese guide.
 - Help pages (? buttons) in Spanish, Italian and Brazilian Portuguese: the 14 pages of `docs/help/` translated (`<topic>_es.md`, `_it.md`, `_pt.md`), with the names of the interface in each language; `help_dialog.help_text` picks them by the plugin language.

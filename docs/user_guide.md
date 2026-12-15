@@ -42,7 +42,9 @@ This guide contains:
 
 # Quickstart overview
 
-*Video to come.*
+Watch the quickstart video on YouTube (13 min, subtitles in English, French, Spanish, Italian and Portuguese):
+
+[![QDynaFlow quickstart video](https://img.youtube.com/vi/Psk9GFKJVvI/maxresdefault.jpg)](https://www.youtube.com/watch?v=Psk9GFKJVvI)
 
 In short, a model is built in six steps, one tab each:
 

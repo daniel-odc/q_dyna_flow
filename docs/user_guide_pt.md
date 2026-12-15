@@ -43,7 +43,9 @@ Este guia contém:
 
 # Apresentação rápida
 
-*Vídeo em breve.*
+Assista ao vídeo de apresentação rápida no YouTube (13 min, legendado em português):
+
+[![Vídeo de apresentação rápida do QDynaFlow](https://img.youtube.com/vi/Psk9GFKJVvI/maxresdefault.jpg)](https://www.youtube.com/watch?v=Psk9GFKJVvI&cc_load_policy=1&cc_lang_pref=pt)
 
 Em resumo, um modelo é construído em seis etapas, uma aba cada:
 

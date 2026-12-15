@@ -1,0 +1,596 @@
+﻿1
+00:00:02,200 --> 00:00:07,210
+Ciao a tutti, oggi vi farò una
+breve introduzione a QDynaFlow,
+
+2
+00:00:07,260 --> 00:00:12,450
+un plugin QGIS libero e gratuito per costruire
+modelli di assegnazione di pedoni e auto.
+
+3
+00:00:12,500 --> 00:00:15,830
+È uno strumento di simulazione
+sia statica sia dinamica,
+
+4
+00:00:15,880 --> 00:00:21,030
+e un'alternativa molto leggera a strumenti
+commerciali riconosciuti come PTV Visum,
+
+5
+00:00:21,080 --> 00:00:26,130
+Aimsun, o anche Legion o Pathfinder
+per la simulazione pedonale.
+
+6
+00:00:26,180 --> 00:00:30,150
+Non vuole sostituire questi
+strumenti affermati.
+
+7
+00:00:30,200 --> 00:00:34,660
+Offre invece un'alternativa gratuita e semplice
+a chi vuole costruire modelli semplici
+
+8
+00:00:34,710 --> 00:00:39,460
+e condividere ipotesi e risultati
+con le parti interessate
+
+9
+00:00:39,510 --> 00:00:44,590
+che magari non possiedono o non sanno
+usare strumenti di simulazione pesanti.
+
+10
+00:00:44,640 --> 00:00:49,760
+Il primo passo è caricare uno
+sfondo nella mappa di QGIS.
+
+11
+00:00:49,810 --> 00:00:53,610
+Qui carico una mappa CartoDB,
+
+12
+00:00:53,660 --> 00:01:00,410
+ma potete anche usare un file
+CAD se modellate una stazione,
+
+13
+00:01:00,460 --> 00:01:03,680
+uno stadio o qualsiasi tipo di edificio.
+
+14
+00:01:03,880 --> 00:01:09,890
+Dopo aver installato il plugin QDynaFlow
+dal gestore dei plugin di QGIS,
+
+15
+00:01:09,940 --> 00:01:14,660
+apritelo premendo la sua icona, qui.
+
+16
+00:01:14,760 --> 00:01:16,380
+Si apre una finestra.
+
+17
+00:01:16,430 --> 00:01:20,290
+Poi, la prima cosa da fare
+è creare un nuovo progetto.
+
+18
+00:01:20,340 --> 00:01:22,990
+Progetto > Nuovo progetto.
+
+19
+00:01:23,040 --> 00:01:27,010
+Occorre definire il sistema
+di coordinate del progetto.
+
+20
+00:01:27,060 --> 00:01:29,870
+Chi lavora con i GIS lo conosce bene.
+
+21
+00:01:29,920 --> 00:01:31,370
+Se non lo conoscete,
+
+22
+00:01:31,420 --> 00:01:37,670
+cercate online il sistema di riferimento
+ufficiale del luogo che modellate.
+
+23
+00:01:37,720 --> 00:01:43,640
+Nel mio caso, costruirò un esempio di
+evacuazione del Giardino del Lussemburgo
+
+24
+00:01:43,690 --> 00:01:47,380
+nel centro di Parigi, qui.
+
+25
+00:01:50,530 --> 00:01:58,710
+Il sistema di coordinate ufficiale
+francese è Lambert 93, EPSG:2154,
+
+26
+00:01:58,760 --> 00:02:03,070
+il sistema proiettato che
+userò per il mio modello.
+
+27
+00:02:03,120 --> 00:02:20,020
+Do un nome al progetto e scelgo una nuova
+cartella in cui creare i suoi file.
+
+28
+00:02:23,740 --> 00:02:26,640
+Poi premete Crea.
+
+29
+00:02:28,660 --> 00:02:33,170
+Poi aggiungiamo un nuovo
+scenario con il pulsante +.
+
+30
+00:02:33,220 --> 00:02:37,120
+Ci sono due scelte: auto o pedoni.
+
+31
+00:02:37,500 --> 00:02:42,340
+La maggior parte dei concetti
+è la stessa per auto e pedoni,
+
+32
+00:02:42,390 --> 00:02:47,010
+con differenze nel modo
+di modellare la rete.
+
+33
+00:02:47,060 --> 00:02:49,150
+Qui ci concentriamo sui pedoni.
+
+34
+00:02:49,200 --> 00:02:54,720
+Chiamo il mio scenario sc00_evacuation.
+
+35
+00:02:58,560 --> 00:03:03,110
+Si dà un nome allo scenario, poi
+si scelgono i layer di input.
+
+36
+00:03:03,160 --> 00:03:10,270
+Potete importare i layer, rete e nodi OD,
+da un file, o partire da layer vuoti,
+
+37
+00:03:10,320 --> 00:03:14,230
+come facciamo qui: layer vuoti, Crea.
+
+38
+00:03:14,280 --> 00:03:22,140
+Qui vedete, in QGIS, che è stato
+creato un gruppo QDynaFlow
+
+39
+00:03:22,190 --> 00:03:27,100
+con un gruppo inputs che contiene il
+layer dei nodi OD e il layer della rete.
+
+40
+00:03:29,960 --> 00:03:34,230
+Per prima cosa, aggiungiamo
+archi alla rete.
+
+41
+00:03:34,280 --> 00:03:42,450
+Modellerò una rete molto semplice
+del Giardino del Lussemburgo.
+
+42
+00:03:42,500 --> 00:03:44,390
+Comincio dagli archi di tipo piano.
+
+43
+00:03:44,440 --> 00:03:54,350
+Qui ho diversi tipi di arco: connettore,
+rampa, scale, scala mobile, ascensore,
+
+44
+00:03:54,400 --> 00:03:59,620
+e potete creare tutti i
+tipi di arco che volete.
+
+45
+00:03:59,860 --> 00:04:07,140
+Creo un arco di tipo piano con
+una larghezza di base di 4 m.
+
+46
+00:04:08,460 --> 00:04:14,840
+Prima, un arco verso ovest,
+
+47
+00:04:15,440 --> 00:04:21,620
+un arco verso sud,
+
+48
+00:04:24,140 --> 00:04:29,220
+uno verso est,
+
+49
+00:04:29,800 --> 00:04:36,480
+e uno verso nord.
+
+50
+00:04:42,300 --> 00:04:46,570
+Ora creo le uscite del
+Giardino del Lussemburgo,
+
+51
+00:04:46,620 --> 00:04:51,870
+che costituiscono colli di bottiglia:
+hanno una larghezza diversa.
+
+52
+00:04:51,920 --> 00:05:00,910
+Seleziono il mio arco e posso usare
+tutti gli strumenti di modifica di QGIS.
+
+53
+00:05:00,960 --> 00:05:06,000
+Qui divido l'arco.
+
+54
+00:05:08,800 --> 00:05:16,580
+Lo stesso per questo: un'altra
+divisione all'uscita del giardino.
+
+55
+00:05:18,460 --> 00:05:32,340
+Lo stesso all'uscita
+sud e all'uscita ovest.
+
+56
+00:05:40,120 --> 00:05:49,000
+Ora seleziono questi archi di uscita
+per dare loro un'altra larghezza.
+
+57
+00:05:52,160 --> 00:05:58,160
+Imposta le proprietà degli archi
+selezionati: qui la larghezza sarà di 1 m.
+
+58
+00:06:02,640 --> 00:06:15,750
+Controllo qui le larghezze:
+4 m, 1 m, 1 m, 1 m, 1 m.
+
+59
+00:06:15,800 --> 00:06:18,630
+Ora creo i connettori.
+
+60
+00:06:18,680 --> 00:06:28,480
+Torno allo stile grezzo.
+Connettori, larghi anch'essi 4 m.
+
+61
+00:06:29,940 --> 00:06:32,030
+Uscita sud.
+
+62
+00:06:32,080 --> 00:06:38,310
+Gli archi devono essere collegati tra
+loro: l'aggancio deve essere attivo.
+
+63
+00:06:38,360 --> 00:06:42,540
+Il plugin lo attiva per
+impostazione predefinita.
+
+64
+00:06:46,040 --> 00:06:50,700
+Connettore: connettore ovest.
+
+65
+00:06:51,120 --> 00:07:01,890
+Poi modello tutte le persone al
+centro del giardino da un solo nodo.
+
+66
+00:07:01,940 --> 00:07:06,330
+Come ho detto, un modello
+teorico molto semplice.
+
+67
+00:07:06,380 --> 00:07:10,380
+Bene, salvo le modifiche.
+
+68
+00:07:13,880 --> 00:07:16,370
+Ora modelliamo la domanda.
+
+69
+00:07:16,420 --> 00:07:23,350
+Ecco gli archi della rete con il loro tipo:
+piano, connettori; la velocità libera:
+
+70
+00:07:23,400 --> 00:07:26,470
+è la stessa ovunque.
+
+71
+00:07:26,520 --> 00:07:29,030
+Il flusso è lo stesso ovunque.
+
+72
+00:07:29,080 --> 00:07:33,420
+Anche il flusso nei due
+sensi è lo stesso ovunque.
+
+73
+00:07:33,470 --> 00:07:36,510
+Densità massima, in persone
+per metro quadrato.
+
+74
+00:07:36,560 --> 00:07:41,340
+La larghezza cambia solo alle uscite.
+
+75
+00:07:43,480 --> 00:07:47,230
+Passiamo alla domanda.
+Aggiungiamo i nodi OD.
+
+76
+00:07:47,280 --> 00:08:00,690
+Potete aggiungere i nodi modificando il layer in
+QGIS, o dal plugin per un maggiore controllo,
+
+77
+00:08:00,740 --> 00:08:04,840
+per esempio sulla numerazione dei nodi.
+
+78
+00:08:04,960 --> 00:08:08,430
+Iniziamo con il nostro primo nodo.
+
+79
+00:08:08,480 --> 00:08:14,570
+La popolazione del giardino sarà
+il nodo 1, che aggiungiamo qui.
+
+80
+00:08:14,620 --> 00:08:25,590
+Poi le uscite partiranno dal nodo
+10, per distinguerle dagli altri:
+
+81
+00:08:25,640 --> 00:08:32,000
+1, 10, 11,
+
+82
+00:08:38,440 --> 00:08:45,530
+12 e 13.
+
+83
+00:08:45,580 --> 00:08:51,710
+Torniamo allo stile grezzo
+della rete, è più leggibile.
+
+84
+00:08:51,760 --> 00:08:56,270
+I nodi sono modellati, ora
+modelliamo la domanda.
+
+85
+00:08:56,320 --> 00:09:02,170
+Possiamo creare una matrice quadrata
+dai nodi OD con Tabelle dai nodi OD.
+
+86
+00:09:02,220 --> 00:09:10,470
+Si suppone allora che ogni nodo OD possa
+inviare domanda a tutti gli altri.
+
+87
+00:09:10,520 --> 00:09:18,450
+Qui modelliamo un'evacuazione, quindi
+aggiungiamo solo una riga, dal nodo 1,
+
+88
+00:09:18,500 --> 00:09:28,800
+e poi colonne per i nodi da 10 a 13.
+
+89
+00:09:29,120 --> 00:09:37,640
+Qui lo facciamo a mano, ma si può anche
+fare in Excel e importare la matrice.
+
+90
+00:09:38,220 --> 00:09:41,050
+Eliminiamo la colonna 1.
+
+91
+00:09:41,100 --> 00:09:51,970
+Mando 100 persone a 10, 200
+a 11, 300 a 12 e 400 a 13.
+
+92
+00:09:52,020 --> 00:10:00,470
+E diciamo che voglio portare
+il totale a 1500 persone.
+
+93
+00:10:00,520 --> 00:10:03,270
+Ora vogliamo definire dei profili.
+
+94
+00:10:03,320 --> 00:10:10,750
+Vogliamo che le persone lascino il
+giardino in, diciamo, 10 minuti,
+
+95
+00:10:10,800 --> 00:10:19,570
+con un passo temporale di 10 secondi,
+per un profilo molto preciso.
+
+96
+00:10:19,620 --> 00:10:24,330
+Aggiungiamo un primo profilo,
+uniforme, per un gruppo di persone,
+
+97
+00:10:24,380 --> 00:10:29,170
+e un profilo esponenziale per gli altri.
+
+98
+00:10:29,220 --> 00:10:35,910
+Anche qui, potete creare i profili nel
+plugin, o in Excel e poi importarli.
+
+99
+00:10:35,960 --> 00:10:40,090
+Poi assegniamo questi profili a
+ogni coppia origine-destinazione:
+
+100
+00:10:40,140 --> 00:10:43,990
+le persone dirette a 10
+seguono il profilo 0,
+
+101
+00:10:44,040 --> 00:10:48,170
+a 11, il profilo 1, quello uniforme,
+
+102
+00:10:48,220 --> 00:10:53,130
+a 12, il profilo esponenziale,
+
+103
+00:10:53,180 --> 00:10:57,340
+e a 13, anche il profilo 1.
+
+104
+00:11:00,280 --> 00:11:04,150
+Controlliamo emissioni e attrazioni.
+
+105
+00:11:04,200 --> 00:11:14,590
+Abbiamo un nodo che emette soltanto, e tutti
+i nodi di uscita, che attraggono soltanto.
+
+106
+00:11:14,640 --> 00:11:19,130
+Bene, ora eseguiamo la simulazione.
+
+107
+00:11:19,180 --> 00:11:23,340
+Possiamo scegliere l'algoritmo di scelta del
+percorso: percorso minimo o multi-percorso,
+
+108
+00:11:23,390 --> 00:11:27,970
+e definire i percorsi
+usati a ogni iterazione.
+
+109
+00:11:28,020 --> 00:11:35,020
+Altri algoritmi arriveranno
+nelle prossime versioni.
+
+110
+00:11:35,100 --> 00:11:44,720
+Eseguiamo il percorso minimo, statico
+e dinamico, con Calcola dinamico.
+
+111
+00:11:46,900 --> 00:11:50,170
+Il calcolo dinamico è terminato.
+Passiamo ai risultati.
+
+112
+00:11:50,220 --> 00:11:54,170
+Guardiamo l'assegnazione statica.
+Qui il modello è molto semplice:
+
+113
+00:11:54,220 --> 00:12:03,890
+sapevamo già che 450 persone sarebbero
+andate da 1 a 12, 300 da 1 a 11, ecc.
+
+114
+00:12:03,940 --> 00:12:08,060
+L'assegnazione statica per senso:
+qui il flusso va in un solo senso,
+
+115
+00:12:08,110 --> 00:12:16,730
+ma se andasse nei due sensi, vedreste
+il flusso in ogni senso degli archi.
+
+116
+00:12:16,780 --> 00:12:22,380
+Il tempo di sgombero statico, e i percorsi:
+si possono controllare uno per uno.
+
+117
+00:12:25,320 --> 00:12:31,230
+Poi possiamo guardare i risultati animati.
+
+118
+00:12:31,280 --> 00:12:36,710
+Premete play e guardate qui.
+
+119
+00:12:36,760 --> 00:12:43,600
+Si vede il livello di servizio della
+densità su ogni arco durante l'evacuazione.
+
+120
+00:12:45,200 --> 00:12:48,970
+Ci vogliono 19 minuti per
+sgomberare tutta la rete.
+
+121
+00:12:49,020 --> 00:12:57,620
+Ecco le serie temporali: si ottiene un
+riepilogo selezionando alcuni archi,
+
+122
+00:12:57,980 --> 00:13:04,300
+e vedere il profilo delle persone su
+ogni arco, ogni punto della rete.
+
+123
+00:13:04,620 --> 00:13:11,320
+Poi i risultati aggregati: la densità
+massima osservata su ogni arco.
+
+124
+00:13:11,370 --> 00:13:20,820
+Qui la coda all'uscita ovest
+risale per pochi metri,
+
+125
+00:13:20,870 --> 00:13:31,470
+mentre quella all'uscita
+est è molto più lunga.
+
+126
+00:13:31,520 --> 00:13:39,440
+Densità all'ora di punta, tempo di sgombero
+di ogni arco, coda max e flusso max.
+
+127
+00:13:43,820 --> 00:13:44,770
+Grazie mille.
+
+128
+00:13:44,820 --> 00:13:48,440
+Ora potete provarlo voi stessi,
+e fatemi sapere cosa ne pensate!

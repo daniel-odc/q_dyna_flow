@@ -1,0 +1,594 @@
+﻿1
+00:00:02,200 --> 00:00:07,210
+Olá a todos, hoje vou fazer uma
+breve introdução ao QDynaFlow,
+
+2
+00:00:07,260 --> 00:00:12,450
+um plugin do QGIS livre e gratuito para construir
+modelos de alocação de pedestres e carros.
+
+3
+00:00:12,500 --> 00:00:15,830
+É uma ferramenta de simulação
+estática e dinâmica ao mesmo tempo,
+
+4
+00:00:15,880 --> 00:00:21,030
+e uma alternativa muito leve a ferramentas
+comerciais reconhecidas como PTV Visum,
+
+5
+00:00:21,080 --> 00:00:26,130
+Aimsun, ou até Legion ou Pathfinder
+para a simulação de pedestres.
+
+6
+00:00:26,180 --> 00:00:30,150
+Ele não pretende substituir
+essas ferramentas consolidadas.
+
+7
+00:00:30,200 --> 00:00:34,660
+Ele oferece uma alternativa gratuita e simples
+para quem quer construir modelos simples
+
+8
+00:00:34,710 --> 00:00:39,460
+e compartilhar hipóteses e resultados
+com as partes interessadas
+
+9
+00:00:39,510 --> 00:00:44,590
+que talvez não tenham ou não saibam
+usar ferramentas de simulação pesadas.
+
+10
+00:00:44,640 --> 00:00:49,760
+O primeiro passo é carregar um
+mapa de fundo na tela do QGIS.
+
+11
+00:00:49,810 --> 00:00:53,610
+Aqui estou carregando um mapa do CartoDB,
+
+12
+00:00:53,660 --> 00:01:00,410
+mas você também pode usar um arquivo
+CAD se estiver modelando uma estação,
+
+13
+00:01:00,460 --> 00:01:03,680
+um estádio ou qualquer tipo de edifício.
+
+14
+00:01:03,880 --> 00:01:09,890
+Depois de instalar o plugin QDynaFlow
+pelo gerenciador de complementos do QGIS,
+
+15
+00:01:09,940 --> 00:01:14,660
+abra-o clicando no seu ícone, aqui.
+
+16
+00:01:14,760 --> 00:01:16,380
+Uma janela se abre.
+
+17
+00:01:16,430 --> 00:01:20,290
+Em seguida, a primeira coisa
+é criar um novo projeto.
+
+18
+00:01:20,340 --> 00:01:22,990
+Projeto > Novo projeto.
+
+19
+00:01:23,040 --> 00:01:27,010
+É preciso definir o sistema
+de coordenadas do projeto.
+
+20
+00:01:27,060 --> 00:01:29,870
+Isso será familiar para
+os analistas de SIG.
+
+21
+00:01:29,920 --> 00:01:31,370
+Se não for o seu caso,
+
+22
+00:01:31,420 --> 00:01:37,670
+procure na internet o sistema de referência
+oficial do local que você vai modelar.
+
+23
+00:01:37,720 --> 00:01:43,640
+No meu caso, vou construir um exemplo
+de evacuação do Jardim de Luxemburgo
+
+24
+00:01:43,690 --> 00:01:47,380
+no centro de Paris, aqui.
+
+25
+00:01:50,530 --> 00:01:58,710
+O sistema de coordenadas oficial da
+França é o Lambert 93, EPSG:2154,
+
+26
+00:01:58,760 --> 00:02:03,070
+o sistema projetado que
+vou usar no meu modelo.
+
+27
+00:02:03,120 --> 00:02:20,020
+Dou um nome ao projeto e escolho uma
+pasta nova para criar os seus arquivos.
+
+28
+00:02:23,740 --> 00:02:26,640
+Depois clique em Criar.
+
+29
+00:02:28,660 --> 00:02:33,170
+Depois adicionamos um novo
+cenário com o botão +.
+
+30
+00:02:33,220 --> 00:02:37,120
+Há duas opções: carros ou pedestres.
+
+31
+00:02:37,500 --> 00:02:42,340
+A maioria dos conceitos é a
+mesma para carros e pedestres,
+
+32
+00:02:42,390 --> 00:02:47,010
+com diferenças na forma de modelar a rede.
+
+33
+00:02:47,060 --> 00:02:49,150
+Aqui vamos nos concentrar nos pedestres.
+
+34
+00:02:49,200 --> 00:02:54,720
+Vou chamar meu cenário de sc00_evacuation.
+
+35
+00:02:58,560 --> 00:03:03,110
+Você dá um nome ao cenário e depois
+escolhe as camadas de entrada.
+
+36
+00:03:03,160 --> 00:03:10,270
+Você pode importar as camadas, rede e nós OD,
+de um arquivo, ou começar com camadas vazias,
+
+37
+00:03:10,320 --> 00:03:14,230
+que é o que fazemos aqui:
+camadas vazias, Criar.
+
+38
+00:03:14,280 --> 00:03:22,140
+Aqui você vê, no QGIS, que um
+grupo QDynaFlow foi criado
+
+39
+00:03:22,190 --> 00:03:27,100
+com um grupo inputs contendo a
+camada de nós OD e a camada de rede.
+
+40
+00:03:29,960 --> 00:03:34,230
+Primeiro, vamos adicionar
+links à nossa rede.
+
+41
+00:03:34,280 --> 00:03:42,450
+Vou modelar uma rede bem simples
+do Jardim de Luxemburgo.
+
+42
+00:03:42,500 --> 00:03:44,390
+Primeiro adiciono os
+links de terreno plano.
+
+43
+00:03:44,440 --> 00:03:54,350
+Aqui tenho vários tipos de link: conector,
+rampa, escada, escada rolante, elevador,
+
+44
+00:03:54,400 --> 00:03:59,620
+e você pode criar quantos
+tipos de link quiser.
+
+45
+00:03:59,860 --> 00:04:07,140
+Vou criar um link de terreno
+plano com largura base de 4 m.
+
+46
+00:04:08,460 --> 00:04:14,840
+Primeiro, um link para o oeste,
+
+47
+00:04:15,440 --> 00:04:21,620
+um link para o sul,
+
+48
+00:04:24,140 --> 00:04:29,220
+um para o leste,
+
+49
+00:04:29,800 --> 00:04:36,480
+e um para o norte.
+
+50
+00:04:42,300 --> 00:04:46,570
+Agora vou criar as saídas
+do Jardim de Luxemburgo,
+
+51
+00:04:46,620 --> 00:04:51,870
+que formam gargalos: elas
+têm uma largura diferente.
+
+52
+00:04:51,920 --> 00:05:00,910
+Seleciono meu link e posso usar todas
+as ferramentas de edição do QGIS.
+
+53
+00:05:00,960 --> 00:05:06,000
+Aqui divido o link.
+
+54
+00:05:08,800 --> 00:05:16,580
+O mesmo com este: outra
+divisão na saída do jardim.
+
+55
+00:05:18,460 --> 00:05:32,340
+O mesmo na saída sul e na saída oeste.
+
+56
+00:05:40,120 --> 00:05:49,000
+Agora seleciono esses links de
+saída para definir outra largura.
+
+57
+00:05:52,160 --> 00:05:58,160
+Definir propriedades dos links
+selecionados: aqui a largura será de 1 m.
+
+58
+00:06:02,640 --> 00:06:15,750
+Confiro aqui as larguras:
+4 m, 1 m, 1 m, 1 m, 1 m.
+
+59
+00:06:15,800 --> 00:06:18,630
+Agora vou criar os conectores.
+
+60
+00:06:18,680 --> 00:06:28,480
+Volto ao estilo bruto. Conectores,
+também com 4 m de largura.
+
+61
+00:06:29,940 --> 00:06:32,030
+Saída sul.
+
+62
+00:06:32,080 --> 00:06:38,310
+Os links precisam estar conectados
+entre si: o snap deve estar ativado.
+
+63
+00:06:38,360 --> 00:06:42,540
+O plugin o ativa por padrão.
+
+64
+00:06:46,040 --> 00:06:50,700
+Conector: conector oeste.
+
+65
+00:06:51,120 --> 00:07:01,890
+Depois modelo todas as pessoas no centro
+do jardim a partir de um único nó.
+
+66
+00:07:01,940 --> 00:07:06,330
+Como eu disse, um modelo
+teórico bem simples.
+
+67
+00:07:06,380 --> 00:07:10,380
+Certo, salvo as alterações.
+
+68
+00:07:13,880 --> 00:07:16,370
+Agora vamos modelar a demanda.
+
+69
+00:07:16,420 --> 00:07:23,350
+Temos os links da rede com seu tipo: terreno
+plano, conectores; a velocidade livre:
+
+70
+00:07:23,400 --> 00:07:26,470
+é a mesma em toda a rede.
+
+71
+00:07:26,520 --> 00:07:29,030
+A vazão é a mesma em toda a rede.
+
+72
+00:07:29,080 --> 00:07:33,420
+A vazão nos dois sentidos também
+é a mesma em toda a rede.
+
+73
+00:07:33,470 --> 00:07:36,510
+Densidade máxima, em
+pessoas por metro quadrado.
+
+74
+00:07:36,560 --> 00:07:41,340
+A largura só muda nas saídas.
+
+75
+00:07:43,480 --> 00:07:47,230
+Vamos à demanda. Vamos adicionar nós OD.
+
+76
+00:07:47,280 --> 00:08:00,690
+Você pode adicionar os nós editando a camada no
+QGIS, ou pelo plugin para ter mais controle,
+
+77
+00:08:00,740 --> 00:08:04,840
+por exemplo na numeração dos nós.
+
+78
+00:08:04,960 --> 00:08:08,430
+Começamos pelo nosso primeiro nó.
+
+79
+00:08:08,480 --> 00:08:14,570
+A população do jardim será o
+nó 1, que adicionamos aqui.
+
+80
+00:08:14,620 --> 00:08:25,590
+Depois as saídas começarão no nó
+10, para distingui-las dos outros:
+
+81
+00:08:25,640 --> 00:08:32,000
+1, 10, 11,
+
+82
+00:08:38,440 --> 00:08:45,530
+12 e 13.
+
+83
+00:08:45,580 --> 00:08:51,710
+Vamos voltar ao estilo bruto da
+rede, fica mais fácil de ver.
+
+84
+00:08:51,760 --> 00:08:56,270
+Os nós estão modelados; agora
+vamos modelar a demanda.
+
+85
+00:08:56,320 --> 00:09:02,170
+Podemos criar uma matriz quadrada a partir
+dos nós OD com Tabelas a partir dos nós OD.
+
+86
+00:09:02,220 --> 00:09:10,470
+Supomos então que cada nó OD pode
+enviar demanda para todos os outros.
+
+87
+00:09:10,520 --> 00:09:18,450
+Aqui modelamos uma evacuação, então
+adicionamos só uma linha, a partir do nó 1,
+
+88
+00:09:18,500 --> 00:09:28,800
+e depois colunas para os nós 10 a 13.
+
+89
+00:09:29,120 --> 00:09:37,640
+Aqui fazemos à mão, mas também dá para
+fazer no Excel e importar a matriz.
+
+90
+00:09:38,220 --> 00:09:41,050
+Vamos excluir a coluna 1.
+
+91
+00:09:41,100 --> 00:09:51,970
+Vou mandar 100 pessoas para 10, 200
+para 11, 300 para 12 e 400 para 13.
+
+92
+00:09:52,020 --> 00:10:00,470
+E digamos que eu queira ajustar
+o total para 1.500 pessoas.
+
+93
+00:10:00,520 --> 00:10:03,270
+Agora queremos definir perfis.
+
+94
+00:10:03,320 --> 00:10:10,750
+Queremos que as pessoas saiam do
+jardim em, digamos, 10 minutos,
+
+95
+00:10:10,800 --> 00:10:19,570
+com um passo de tempo de 10 segundos,
+para um perfil bem preciso.
+
+96
+00:10:19,620 --> 00:10:24,330
+Adicionamos um primeiro perfil,
+uniforme, para um grupo de pessoas,
+
+97
+00:10:24,380 --> 00:10:29,170
+e um perfil exponencial para os outros.
+
+98
+00:10:29,220 --> 00:10:35,910
+De novo, você pode criar esses perfis no
+plugin, ou no Excel e depois importá-los.
+
+99
+00:10:35,960 --> 00:10:40,090
+Depois atribuímos esses perfis
+a cada par origem-destino:
+
+100
+00:10:40,140 --> 00:10:43,990
+as pessoas que vão para
+10 seguem o perfil 0,
+
+101
+00:10:44,040 --> 00:10:48,170
+para 11, o perfil 1, o uniforme,
+
+102
+00:10:48,220 --> 00:10:53,130
+para 12, o perfil exponencial,
+
+103
+00:10:53,180 --> 00:10:57,340
+e para 13, também o perfil 1.
+
+104
+00:11:00,280 --> 00:11:04,150
+Vamos revisar as emissões e atrações.
+
+105
+00:11:04,200 --> 00:11:14,590
+Temos um nó que só emite, e todos
+os nós de saída, que só atraem.
+
+106
+00:11:14,640 --> 00:11:19,130
+Certo, agora vamos executar a simulação.
+
+107
+00:11:19,180 --> 00:11:23,340
+Podemos escolher o algoritmo de escolha
+de rota: caminho mínimo ou multicaminhos,
+
+108
+00:11:23,390 --> 00:11:27,970
+e definir os caminhos
+usados em cada iteração.
+
+109
+00:11:28,020 --> 00:11:35,020
+Outros algoritmos virão
+nas próximas versões.
+
+110
+00:11:35,100 --> 00:11:44,720
+Vamos executar o caminho mínimo, estático
+e dinâmico, com Calcular dinâmico.
+
+111
+00:11:46,900 --> 00:11:50,170
+O cálculo dinâmico terminou.
+Vamos aos resultados.
+
+112
+00:11:50,220 --> 00:11:54,170
+Podemos ver a alocação estática.
+Aqui é um modelo bem simples:
+
+113
+00:11:54,220 --> 00:12:03,890
+já sabíamos que 450 pessoas iriam
+de 1 para 12, 300 de 1 para 11 etc.
+
+114
+00:12:03,940 --> 00:12:08,060
+A alocação estática por sentido:
+aqui o fluxo vai num só sentido,
+
+115
+00:12:08,110 --> 00:12:16,730
+mas se fosse nos dois sentidos, você
+veria o fluxo em cada sentido dos links.
+
+116
+00:12:16,780 --> 00:12:22,380
+O tempo de esvaziamento estático, e as
+rotas: dá para conferi-las uma a uma.
+
+117
+00:12:25,320 --> 00:12:31,230
+Depois podemos ver os resultados animados.
+
+118
+00:12:31,280 --> 00:12:36,710
+Clique em reproduzir e veja aqui.
+
+119
+00:12:36,760 --> 00:12:43,600
+Você vê o nível de serviço da densidade
+em cada link durante a evacuação.
+
+120
+00:12:45,200 --> 00:12:48,970
+Leva 19 minutos para esvaziar toda a rede.
+
+121
+00:12:49,020 --> 00:12:57,620
+Aqui estão as séries temporais: você tem
+um resumo selecionando alguns links,
+
+122
+00:12:57,980 --> 00:13:04,300
+e ver o perfil de pessoas em
+cada link, cada ponto da rede.
+
+123
+00:13:04,620 --> 00:13:11,320
+Depois, os resultados agregados: a
+densidade máxima observada em cada link.
+
+124
+00:13:11,370 --> 00:13:20,820
+Aqui a fila na saída oeste se
+estende por poucos metros,
+
+125
+00:13:20,870 --> 00:13:31,470
+enquanto a da saída
+leste é bem mais longa.
+
+126
+00:13:31,520 --> 00:13:39,440
+Densidade no horário de pico, tempo de
+esvaziamento de cada link, fila máx. e vazão máx.
+
+127
+00:13:43,820 --> 00:13:44,770
+Muito obrigado.
+
+128
+00:13:44,820 --> 00:13:48,440
+Agora experimente você mesmo,
+e me diga o que achou!

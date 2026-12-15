@@ -1,0 +1,598 @@
+﻿1
+00:00:02,200 --> 00:00:07,210
+Hi everyone, today I am going to give
+you a short introduction to QDynaFlow,
+
+2
+00:00:07,260 --> 00:00:12,450
+a free and open-source QGIS plugin to build
+pedestrian and car assignment models.
+
+3
+00:00:12,500 --> 00:00:15,830
+It is both a static and
+dynamic simulation tool,
+
+4
+00:00:15,880 --> 00:00:21,030
+and a very light substitute for recognised
+commercial tools such as PTV Visum,
+
+5
+00:00:21,080 --> 00:00:26,130
+Aimsun, or even Legion or Pathfinder
+for pedestrian simulation.
+
+6
+00:00:26,180 --> 00:00:30,150
+It is not meant to replace
+those established tools.
+
+7
+00:00:30,200 --> 00:00:34,660
+Instead, it offers a free and simple alternative
+for people who want to build simple models
+
+8
+00:00:34,710 --> 00:00:39,460
+and share both assumptions
+and results with stakeholders
+
+9
+00:00:39,510 --> 00:00:44,590
+who might not own or be able
+to use heavy simulation tools.
+
+10
+00:00:44,640 --> 00:00:49,760
+The first step is to load a
+background onto your QGIS canvas.
+
+11
+00:00:49,810 --> 00:00:53,610
+Here, I am loading a CartoDB map,
+
+12
+00:00:53,660 --> 00:01:00,410
+but you can also use a CAD file if
+you are modelling a train station,
+
+13
+00:01:00,460 --> 00:01:03,680
+a stadium, or any kind of building.
+
+14
+00:01:03,880 --> 00:01:09,890
+After installing the QDynaFlow plugin
+through the QGIS plugin manager,
+
+15
+00:01:09,940 --> 00:01:14,660
+open it by pressing its icon here.
+
+16
+00:01:14,760 --> 00:01:16,380
+You can see a window.
+
+17
+00:01:16,430 --> 00:01:20,290
+Next, the first thing is
+to create a new project.
+
+18
+00:01:20,340 --> 00:01:22,990
+Project > New project.
+
+19
+00:01:23,040 --> 00:01:27,010
+You need to define your
+project's coordinate system.
+
+20
+00:01:27,060 --> 00:01:29,870
+This will be familiar to GIS analysts.
+
+21
+00:01:29,920 --> 00:01:31,370
+If you're not familiar with it,
+
+22
+00:01:31,420 --> 00:01:37,670
+search online for the official coordinate
+reference system of the place you are modelling.
+
+23
+00:01:37,720 --> 00:01:43,640
+In my case, I'm going to build an example
+of an evacuation of the Luxembourg Garden
+
+24
+00:01:43,690 --> 00:01:47,380
+in the centre of Paris, here.
+
+25
+00:01:50,530 --> 00:01:58,710
+The official French coordinate
+system is Lambert 93, EPSG:2154,
+
+26
+00:01:58,760 --> 00:02:03,070
+the projected coordinate system
+I'm going to use for my model.
+
+27
+00:02:03,120 --> 00:02:20,020
+I give my project a name and choose a new
+folder to create my project files in.
+
+28
+00:02:23,740 --> 00:02:26,640
+Then press Create.
+
+29
+00:02:28,660 --> 00:02:33,170
+Then we'll add a new scenario
+by pressing the + button.
+
+30
+00:02:33,220 --> 00:02:37,120
+There are two choices:
+cars or pedestrians.
+
+31
+00:02:37,500 --> 00:02:42,340
+Most of the concepts are the
+same for cars and pedestrians,
+
+32
+00:02:42,390 --> 00:02:47,010
+with differences in the way
+the network is modelled.
+
+33
+00:02:47,060 --> 00:02:49,150
+We'll focus here on pedestrians.
+
+34
+00:02:49,200 --> 00:02:54,720
+I'm going to call my
+scenario sc00_evacuation.
+
+35
+00:02:58,560 --> 00:03:03,110
+You give the scenario a name,
+then you choose the input layers.
+
+36
+00:03:03,160 --> 00:03:10,270
+You can either import the layers, network and OD
+nodes, from a file, or start with empty layers,
+
+37
+00:03:10,320 --> 00:03:14,230
+which is what we do here:
+empty layers, Create.
+
+38
+00:03:14,280 --> 00:03:22,140
+You can see here, in QGIS, that a
+QDynaFlow group has been created
+
+39
+00:03:22,190 --> 00:03:27,100
+with an inputs group holding the OD
+nodes layer and the network layer.
+
+40
+00:03:29,960 --> 00:03:34,230
+First, we'll add links to our network.
+
+41
+00:03:34,280 --> 00:03:42,450
+I'm going to model a very simple
+network of the Luxembourg Garden.
+
+42
+00:03:42,500 --> 00:03:44,390
+First, I'm going to add
+the flat ground links.
+
+43
+00:03:44,440 --> 00:03:54,350
+Here I have different kinds of links:
+connector, ramp, stairs, escalator, lift,
+
+44
+00:03:54,400 --> 00:03:59,620
+and you can create as many
+link types as you want.
+
+45
+00:03:59,860 --> 00:04:07,140
+Here I'm going to create a flat
+ground link with a base width of 4 m.
+
+46
+00:04:08,460 --> 00:04:14,840
+First, a link going west,
+
+47
+00:04:15,440 --> 00:04:21,620
+a link going south,
+
+48
+00:04:24,140 --> 00:04:29,220
+one to the east,
+
+49
+00:04:29,800 --> 00:04:36,480
+and one to the north.
+
+50
+00:04:42,300 --> 00:04:46,570
+Now I'm going to create the
+exits of the Luxembourg Garden,
+
+51
+00:04:46,620 --> 00:04:51,870
+which are pinch points in terms of
+width: they have a different width.
+
+52
+00:04:51,920 --> 00:05:00,910
+I select my link, and I can use
+all the QGIS editing tools.
+
+53
+00:05:00,960 --> 00:05:06,000
+Here I'm splitting the link.
+
+54
+00:05:08,800 --> 00:05:16,580
+Same with this one: another
+split at the garden exit.
+
+55
+00:05:18,460 --> 00:05:32,340
+Same at the southern exit
+and at the western exit.
+
+56
+00:05:40,120 --> 00:05:49,000
+Now I'm going to select those exit
+links to set a different width.
+
+57
+00:05:52,160 --> 00:05:58,160
+Set properties for selected links:
+here the width will be 1 m.
+
+58
+00:06:02,640 --> 00:06:15,750
+I can check the widths here:
+4 m, 1 m, 1 m, 1 m, 1 m.
+
+59
+00:06:15,800 --> 00:06:18,630
+Now I'm going to create the connectors.
+
+60
+00:06:18,680 --> 00:06:28,480
+Back to the raw style.
+Connectors, 4 m wide as well.
+
+61
+00:06:29,940 --> 00:06:32,030
+Southern exit.
+
+62
+00:06:32,080 --> 00:06:38,310
+The links need to be connected to each
+other, so snapping must be enabled.
+
+63
+00:06:38,360 --> 00:06:42,540
+The plugin enables it by default.
+
+64
+00:06:46,040 --> 00:06:50,700
+Connector: west connector.
+
+65
+00:06:51,120 --> 00:07:01,890
+Then I'm going to model all the people in
+the centre of the garden from one node only.
+
+66
+00:07:01,940 --> 00:07:06,330
+As I said, a very simple
+theoretical model.
+
+67
+00:07:06,380 --> 00:07:10,380
+OK, I save the changes.
+
+68
+00:07:13,880 --> 00:07:16,370
+Let's now model the demand.
+
+69
+00:07:16,420 --> 00:07:23,350
+We've got the network links with their type:
+flat ground, connectors; the free speed:
+
+70
+00:07:23,400 --> 00:07:26,470
+it is the same everywhere.
+
+71
+00:07:26,520 --> 00:07:29,030
+The flow rate is the same everywhere.
+
+72
+00:07:29,080 --> 00:07:33,420
+The two-way flow rate is
+also the same everywhere.
+
+73
+00:07:33,470 --> 00:07:36,510
+Max density, in people per square metre.
+
+74
+00:07:36,560 --> 00:07:41,340
+The width is different only at the exits.
+
+75
+00:07:43,480 --> 00:07:47,230
+So let's move to the
+demand. Let's add OD nodes.
+
+76
+00:07:47,280 --> 00:08:00,690
+You can add the nodes either by editing the layer
+in QGIS, or from the plugin for more control,
+
+77
+00:08:00,740 --> 00:08:04,840
+for example on how the nodes are numbered.
+
+78
+00:08:04,960 --> 00:08:08,430
+So here we'll start with our first node.
+
+79
+00:08:08,480 --> 00:08:14,570
+The population inside the garden
+will be node 1, which we add here.
+
+80
+00:08:14,620 --> 00:08:25,590
+Then the exits will start at node 10,
+to tell them apart from the others:
+
+81
+00:08:25,640 --> 00:08:32,000
+1, 10, 11,
+
+82
+00:08:38,440 --> 00:08:45,530
+12 and 13.
+
+83
+00:08:45,580 --> 00:08:51,710
+OK, let's go back to the raw style of
+the network, so it's easier to see.
+
+84
+00:08:51,760 --> 00:08:56,270
+Now we've got the nodes modelled,
+and we're going to model the demand.
+
+85
+00:08:56,320 --> 00:09:02,170
+We can create a square matrix from the OD
+nodes by pressing Tables from OD nodes.
+
+86
+00:09:02,220 --> 00:09:10,470
+We then assume that every OD node can
+send demand to every other OD node.
+
+87
+00:09:10,520 --> 00:09:18,450
+Here we're modelling an evacuation,
+so we just add one row, from node 1,
+
+88
+00:09:18,500 --> 00:09:28,800
+and then add columns for nodes 10 to 13.
+
+89
+00:09:29,120 --> 00:09:37,640
+We do it by hand here, but we can also
+do it in Excel and import the matrix.
+
+90
+00:09:38,220 --> 00:09:41,050
+Let's delete column 1.
+
+91
+00:09:41,100 --> 00:09:51,970
+I'm going to send 100 people to 10,
+200 to 11, 300 to 12 and 400 to 13.
+
+92
+00:09:52,020 --> 00:10:00,470
+And let's say I want to adjust
+the total to 1,500 people.
+
+93
+00:10:00,520 --> 00:10:03,270
+Now we want to define profiles.
+
+94
+00:10:03,320 --> 00:10:10,750
+We want the people to leave the
+garden over, say, 10 minutes,
+
+95
+00:10:10,800 --> 00:10:19,570
+with a time step of 10 seconds,
+for a very accurate profile.
+
+96
+00:10:19,620 --> 00:10:24,330
+We add a first, uniform profile
+for one group of people,
+
+97
+00:10:24,380 --> 00:10:29,170
+and an exponential
+profile for other groups.
+
+98
+00:10:29,220 --> 00:10:35,910
+Again, you can create those profiles in the
+plugin, or in Excel and then import them.
+
+99
+00:10:35,960 --> 00:10:40,090
+Then we allocate those profiles
+to each origin-destination pair:
+
+100
+00:10:40,140 --> 00:10:43,990
+people going to 10 follow profile 0,
+
+101
+00:10:44,040 --> 00:10:48,170
+to 11, profile 1, the uniform one,
+
+102
+00:10:48,220 --> 00:10:53,130
+to 12, the exponential profile,
+
+103
+00:10:53,180 --> 00:10:57,340
+and to 13, profile 1 as well.
+
+104
+00:11:00,280 --> 00:11:04,150
+Let's review our emissions
+and attractions.
+
+105
+00:11:04,200 --> 00:11:14,590
+We've got one node that only emits, and
+all the exit nodes, which only attract.
+
+106
+00:11:14,640 --> 00:11:19,130
+OK, let's now run the simulation.
+
+107
+00:11:19,180 --> 00:11:23,340
+We can choose the route choice
+algorithm: shortest path or multi-path,
+
+108
+00:11:23,390 --> 00:11:27,970
+and we can define the paths
+used at each iteration.
+
+109
+00:11:28,020 --> 00:11:35,020
+Other algorithms will come in
+the next versions of the tool.
+
+110
+00:11:35,100 --> 00:11:44,720
+Let's run the shortest path, both static
+and dynamic, by pressing Run dynamic.
+
+111
+00:11:46,900 --> 00:11:50,170
+The dynamic run is done.
+Let's go to the results.
+
+112
+00:11:50,220 --> 00:11:54,170
+We can look at the static assignment.
+Here it's a very simple model:
+
+113
+00:11:54,220 --> 00:12:03,890
+we already knew that 450 people would
+go from 1 to 12, 300 from 1 to 11, etc.
+
+114
+00:12:03,940 --> 00:12:08,060
+The static assignment per direction:
+here the flow goes one way,
+
+115
+00:12:08,110 --> 00:12:16,730
+but if it went both ways, you would see
+the flow in each direction of the links.
+
+116
+00:12:16,780 --> 00:12:22,380
+Static clearance time, and the routes:
+you can check them one by one.
+
+117
+00:12:25,320 --> 00:12:31,230
+Then we can look at the animated results.
+
+118
+00:12:31,280 --> 00:12:36,710
+Press play and have a look here.
+
+119
+00:12:36,760 --> 00:12:43,600
+You can see the density level of service
+on each link during the evacuation.
+
+120
+00:12:45,200 --> 00:12:48,970
+It takes 19 minutes to
+evacuate the whole network.
+
+121
+00:12:49,020 --> 00:12:57,620
+Here are the time series: you can see
+a summary by selecting some links,
+
+122
+00:12:57,980 --> 00:13:04,300
+and see the profile of people at each
+link, each location of your network.
+
+123
+00:13:04,620 --> 00:13:11,320
+Then you can look at the aggregated results:
+the max density observed on each link.
+
+124
+00:13:11,370 --> 00:13:20,820
+Here the queue at the western
+exit stretches back a few metres,
+
+125
+00:13:20,870 --> 00:13:31,470
+whereas the one at the
+eastern exit is much longer.
+
+126
+00:13:31,520 --> 00:13:39,440
+Peak time density, clearance time of
+each link, max queue and max flow rate.
+
+127
+00:13:43,820 --> 00:13:44,770
+Thank you very much.
+
+128
+00:13:44,820 --> 00:13:48,440
+You can now try it yourself,
+and let me know what you think.
