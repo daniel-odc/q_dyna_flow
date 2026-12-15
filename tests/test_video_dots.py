@@ -7,7 +7,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')         # (the icons of ui
 
 import numpy as np
 from qgis.core import (NULL, QgsApplication, QgsProject, QgsExpression, QgsExpressionContext, QgsExpressionContextUtils, QgsFeature,
-                       QgsGeometry, QgsSymbolLayer, QgsVectorLayer)
+                       QgsGeometry, QgsLayerTreeModel, QgsSymbolLayer, QgsVectorLayer)
 
 _app = QgsApplication.instance() or QgsApplication([], True)
 _app.initQgis()
@@ -101,6 +101,20 @@ class VideoDotsTest(unittest.TestCase):
             root = QgsProject.instance().layerTreeRoot()
             self.assertEqual([root.findLayer(layer.id()).isVisible() for layer in layers], [False, True, True])
         QgsProject.instance().removeMapLayers([layer.id() for layer in layers])
+
+    def test_legend_lists_each_level_once(self):
+        """With the dots, each level has three categories (direction 1, 2, both): the Layers panel lists it once"""
+        layer = cells_layer()
+        QgsProject.instance().addMapLayer(layer)
+        model = QgsLayerTreeModel(QgsProject.instance().layerTreeRoot())
+        node = model.rootGroup().findLayer(layer.id())
+        try:
+            labels = len(cfg.LOS_LABELS) + 1                                           # the levels, nobody
+            for dots in (cfg.k_ped, None, cfg.k_ped):                                  # dots on, off, on again
+                ql.style_los_or_empty(layer, 'qdf_video_level("cell")', cfg.FRUIN_LOS, 'ppl/sqm', dots)
+                self.assertEqual(len(model.layerLegendNodes(node)), labels)
+        finally:
+            QgsProject.instance().removeMapLayer(layer.id())
 
     def test_category_of_a_cell(self):
         VIDEO_FRAME['values'] = np.array([2.0, np.nan, 5.0])

@@ -547,14 +547,13 @@ def style_los_or_empty(layer, expression, los_steps, unit, dots=None):
     raw.setWidth(EMPTY_LINE_WIDTH)
     raw.setColor(QColor(EMPTY_LINE_COLOR))
     categories.append(QgsRendererCategory('', raw, tr('Nobody')))           # all the other values (NULL)
-    shown = len(categories)
-    layer.setRenderer(QgsCategorizedSymbolRenderer(expression, categories + more))
     node = QgsProject.instance().layerTreeRoot().findLayer(layer.id())      # the legend lists one entry per level
-    if node is not None:
+    if node is not None:                    # (set before the renderer, which rebuilds the legend: set after, it is not seen)
         if more:
-            QgsMapLayerLegendUtils.setLegendNodeOrder(node, list(range(shown)))
+            QgsMapLayerLegendUtils.setLegendNodeOrder(node, list(range(len(categories))))
         else:
             node.removeCustomProperty('legend/node-order')
+    layer.setRenderer(QgsCategorizedSymbolRenderer(expression, categories + more))
     layer.triggerRepaint()
 
 

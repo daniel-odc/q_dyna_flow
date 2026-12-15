@@ -101,7 +101,9 @@ class UserGuideTest(unittest.TestCase):
         with mock.patch.object(help_dialog, 'language', return_value='fr'):
             self.assertEqual(help_dialog.user_guide_path().name, 'user_guide_fr.md')
             self.assertEqual(help_dialog.user_guide_url(), 'https://qdynaflow.doc.opendc.app/user_guide_fr.html')
-        with mock.patch.object(help_dialog, 'language', return_value='pt'):     # (no guide in Portuguese yet)
+        with mock.patch.object(help_dialog, 'language', return_value='pt'):
+            self.assertEqual(help_dialog.user_guide_path().name, 'user_guide_pt.md')
+        with mock.patch.object(help_dialog, 'language', return_value='de'):     # (no guide in German)
             self.assertEqual(help_dialog.user_guide_path().name, 'user_guide.md')
             self.assertEqual(help_dialog.user_guide_url(), 'https://qdynaflow.doc.opendc.app/user_guide.html')
         self.assertTrue(help_dialog.user_guide_path().is_file())

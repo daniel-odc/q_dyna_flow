@@ -4,6 +4,7 @@ One section per working day, the latest first.
 
 ## 15/12/2026
 
+- Video layer (Results tab, *Animated*): with the dots ticked, the legend of the Layers panel listed every level of service three times (one category per state of the flows: direction 1, 2, both). The legend order is now set before the renderer (`qgis_layers.style_los_or_empty`), so the panel lists A to Q once, then *Nobody*; test `test_legend_lists_each_level_once`. The user guide test now expects the Portuguese guide.
 - Help pages (? buttons) in Spanish, Italian and Brazilian Portuguese: the 14 pages of `docs/help/` translated (`<topic>_es.md`, `_it.md`, `_pt.md`), with the names of the interface in each language; `help_dialog.help_text` picks them by the plugin language.
 - User guide in Spanish (`docs/user_guide_es.md`), Italian (`user_guide_it.md`) and Brazilian Portuguese (`user_guide_pt.md`), with the screenshots of each language and a CRS footnote linking a Wikipedia page in that language. Every guide links the other four; the home page lists them; the side menu of the site gives its title and home link in the language of the page.
 - Stop and go tab: the cycle units (*minutes*, *seconds*) are translated (they were passed to `tr()` as variables, so never extracted: now `QT_TR_NOOP`), in the unit list, the cycles table, the duration label and the time axis of the phasing. The labels and the column headers of the cycles are capitalized (*Unit*, *Name*, *Start time*, *Duration (unit)*, *End time*), as everywhere else; translations updated in the four languages, screenshots regenerated.
