@@ -359,7 +359,7 @@ Onglet **Animé** :
   temps.
   * Le bouton engrenage règle la vitesse de la vidéo, l'heure de départ de l'horloge affichée sur la carte et les
     **points** optionnels qui se déplacent le long des liens (rapides en circulation libre, presque immobiles dans un
-    bouchon).
+    bouchon ; cochés pour un nouveau scénario).
   * Les liens fermés par le stop and go portent un panneau stop.
 * **Séries temporelles** : la densité, la file d'attente, la population, le débit et la vitesse des cellules
   sélectionnées sur la carte, au fil du temps.

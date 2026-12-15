@@ -50,7 +50,7 @@ couple OD **remplacent** les chemins de l'algorithme pour ce couple.
 - Quand aucun itinéraire n'existe avec les points intermédiaires d'un chemin (ou qu'un id OD n'est pas un nœud OD), un
   cadre d'avertissement nomme le chemin.
 - Quand les points intermédiaires font repasser un chemin par un tronçon (un demi-tour : la simulation n'autorise pas
-  qu'un chemin passe deux fois par le même tronçon), un cadre d'avertissement nomme le chemin, et une boîte de message
+  qu'un chemin passe deux fois par le même tronçon), un cadre d'avertissement nomme le chemin et le ou les tronçons par leur fid, et une boîte de message
   apparaît quand un point intermédiaire choisi sur la carte en est la cause.
 
 L'onglet Calcul, *Paramètres statiques*, a une case **Utiliser les itinéraires forcés** quand il y a des chemins forcés :

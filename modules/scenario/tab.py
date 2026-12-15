@@ -46,8 +46,9 @@ class TabScenario(TabBase):
         # # UI widgets: types, network and OD-node layer choices of the "New scenario" frame (hidden until opened)
         self.type_buttons = {}
         self.group_types = QButtonGroup(self)
-        for scenario_type in cfg.SCENARIO_TYPES:
+        for scenario_type in cfg.SCENARIO_TYPES:          # (a type not offered: shown only to copy such a scenario)
             self.type_buttons[scenario_type] = QRadioButton(TYPE_LABELS[scenario_type])
+            self.type_buttons[scenario_type].setVisible(scenario_type in cfg.UI_SCENARIO_TYPES)
             self.group_types.addButton(self.type_buttons[scenario_type])
             self.layoutTypes.addWidget(self.type_buttons[scenario_type])
         self.layoutTypes.addStretch()
@@ -145,6 +146,8 @@ class TabScenario(TabBase):
         source = self._source
         if source is not None:
             self.type_buttons[source.type].setChecked(True)
+        for scenario_type, button in self.type_buttons.items():
+            button.setVisible(scenario_type in cfg.UI_SCENARIO_TYPES or (source is not None and source.type == scenario_type))
         uiu.set_enabled(self.type_buttons.values(), source is None,
                         tr('A copy has the type of the scenario it is copied from.'))
         for choice, key in ((self.network, cfg.k_network), (self.od_nodes, cfg.k_od_nodes)):

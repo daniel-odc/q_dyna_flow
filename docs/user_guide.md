@@ -340,7 +340,7 @@ pairs with previous / next. The map moves only if the routes are not all in view
 
 * **Video**: the density of every cell along the simulation, with play, previous / next and a time slider.
   * The gear button sets the video speed, the start time of the clock shown on the map, and the optional **dots**
-    moving along the links (fast in free flow, almost still in a jam).
+    moving along the links (fast in free flow, almost still in a jam; ticked for a new scenario).
   * Closed stop and go links show a stop sign.
 * **Time series**: the density, queue, population, flow rate and speed of the cells selected on the map, over time.
 

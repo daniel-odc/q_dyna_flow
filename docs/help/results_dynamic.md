@@ -31,7 +31,7 @@ shown at its right).
   (HH:MM:SS) at the top right of the map. The button becomes **Stop**, which stops the video where it is; the video
   restarts from the beginning if it had reached the end.
 - **Previous** / **next**: the density at the previous / next time step. **Restart**: the first time step.
-- **Dots** (a box of the video settings, saved in the scenario, off by default): dots move along the links, beside the density colours, to the right of
+- **Dots** (a box of the video settings, saved in the scenario, ticked for a new scenario): dots move along the links, beside the density colours, to the right of
   the direction of the flow (a second line on the other side where people also go the other way, pedestrians). The
   dots go fast where the flow is free (level of service A) and almost stop in a jam (F, Q). They are schematic: not the
   people or the vehicles, and their speed is on the screen (the same at any scale), not in metres per second. Dots and

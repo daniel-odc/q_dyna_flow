@@ -96,7 +96,8 @@ class NetworkTest(unittest.TestCase):
         faulty = layer.drop(columns='width').assign(id=[1, 1, 3], type=2, fr_1w=[60.0, -1.0, None])
         faulty.loc[1, 'geometry'] = shapely.MultiLineString([[(1, 0), (2, 0)], [(3, 0), (5, 0)]])
         issues = checks.check_input_network(faulty, cfg.k_ped, 'EPSG:27700')
-        self.assertEqual([level for level, _ in issues], ['error'] * 3 + ['warning'] * 2 + ['error'])
+        self.assertEqual([level for level, _ in issues], ['error'] * 3 + ['warning'] + ['error'])
+        self.assertFalse([text for _, text in issues if 'share their id' in text])     # sections named by fid only
         self.assertIn('fr_1w: 2 sections without a positive value (fid: 1, 2)', issues[2][1])        # rows: no fid column
         faulty.insert(0, cfg.f_fid, [10, 11, 12])                                                    # the fid is shown
         self.assertIn('(fid: 11, 12)', checks.check_input_network(faulty, cfg.k_ped, 'EPSG:27700')[2][1])
@@ -971,6 +972,21 @@ class ProjectTest(unittest.TestCase):
             project.save()
             self.assertEqual(Project.load(folder).client, 'client')
             self.assertNotIn('type', json.loads(path.read_text(encoding='utf-8')))
+
+    def test_new_scenario_shows_dots(self):
+        """A new scenario has the dots of the video ticked; a saved scenario keeps its value (saved before: no dots)"""
+        self.assertTrue(Scenario('a').settings.video_dots)
+        self.assertFalse(cfg.Settings.for_type(cfg.k_ped).video_dots)          # (read from a file without the key)
+        self.assertEqual(cfg.UI_SCENARIO_TYPES, (cfg.k_ped, cfg.k_cars))       # abstracts: engine only
+
+    def test_section_errors_name_the_fid(self):
+        layer = gpd.GeoDataFrame({'fid': [7, 8], 'id': [1, 2], 'type': [1, 1.5], 'width': 1.0, 'max_density': 4.0,
+                                  'fr_1w': 60.0, 'speed': 1.0},
+                                 geometry=[LineString([(0, 0), (1, 0)]), LineString([(1, 0), (2, 0)])], crs=2154)
+        with self.assertRaisesRegex(InputDataError, r'\(fid 8\)'):
+            Network.from_layer(layer, od_nodes([(0, 0)]))
+        with self.assertRaisesRegex(InputDataError, r'\(fid 7\)'):
+            Network.from_layer(layer.assign(type=1, speed=[0.0, 1.0]), od_nodes([(0, 0)]))
 
     def test_scenario_type(self):
         self.assertEqual(Scenario('a').type, cfg.SCENARIO_TYPES[0])

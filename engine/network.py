@@ -154,15 +154,15 @@ class Network:
         s[numeric] = s[numeric].apply(pd.to_numeric, errors='coerce')
         wrong = s[cfg.f_type].isna() | (s[cfg.f_type] < 0) | (s[cfg.f_type] % 1 != 0)
         if wrong.any():                         # a missing type is not a connector
-            raise InputDataError(tr('{field} must be an integer, {connector} or more, on every section (section '
+            raise InputDataError(tr('{field} must be an integer, {connector} or more, on every section (fid '
                                     '{section}).').format(field=fields[cfg.f_type], connector=cfg.CONNECTOR_TYPE,
-                                                          section=s[cfg.f_id][wrong].iloc[0]))
+                                                          section=s[cfg.f_fid][wrong].iloc[0]))
         s[numeric] = s[numeric].fillna(0.0)
         s[cfg.f_type] = s[cfg.f_type].astype(int)
         for column in (c for c in required if c != cfg.f_type):
             if (s[column] <= 0).any():
-                raise InputDataError(tr('{field} must be positive on every section (section {section}).').format(
-                    field=fields[column], section=s[cfg.f_id][s[column] <= 0].iloc[0]))
+                raise InputDataError(tr('{field} must be positive on every section (fid {section}).').format(
+                    field=fields[column], section=s[cfg.f_fid][s[column] <= 0].iloc[0]))
         s = units.sections_to_internal(s, section_type, vehicle_length)
         s.loc[s[cfg.f_fr_2w] <= 0, cfg.f_fr_2w] = s[cfg.f_fr_1w]
         s[cfg.f_length] = np.hypot(s.geometry.length, s[cfg.f_z_end] - s[cfg.f_z_start])

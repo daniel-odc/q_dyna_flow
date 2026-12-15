@@ -43,7 +43,7 @@ of the algorithm for this pair.
   for this pair (in the proportions of their own shares). Otherwise the demand of the pair is not all assigned.
 - When no route exists with the via points of a path (or an OD id is not an OD node), a warning box names the path.
 - When the via points make a path **go back through a section** (a U-turn: the simulation does not allow a path to go
-  through the same section twice), a warning box names the path, and a message box appears when a via point picked on
+  through the same section twice), a warning box names the path and the section(s) by their fid, and a message box appears when a via point picked on
   the map causes it.
 
 The Run tab, *Static parameters*, has a tick box **Use forced routes** when there are forced paths: ticked (the default), the

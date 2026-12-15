@@ -74,7 +74,8 @@ class Scenario:
             raise InputDataError(tr('Unknown scenario type "{type}" (types: {types}).').format(
                 type=self.type, types=', '.join(cfg.SCENARIO_TYPES)))
         if self.settings is None:
-            self.settings = cfg.Settings.for_type(self.type, auto_simulation_time=True, auto_time_step=True)
+            self.settings = cfg.Settings.for_type(self.type, auto_simulation_time=True, auto_time_step=True,
+                                                  video_dots=True)       # (a new scenario: dots in the video)
         if self.link_defaults is None:
             self.link_defaults = link_types.default_values(self.type)
         if self.demand is None:

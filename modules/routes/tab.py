@@ -341,10 +341,11 @@ class TabRoutes(TabBase):
             elif Routes.repeated_sections(route[1]):
                 self._box(self._uturn_text(index + 1, route))
 
-    @staticmethod
-    def _uturn_text(index, route):
-        sections = Routes.repeated_sections(route[1])
-        return tr('Path {index}: with its via points it goes back through section(s) {sections} (a U-turn): the '
+    def _uturn_text(self, index, route):
+        sections = Routes.repeated_sections(route[1])           # (rows of the network: shown by their fid)
+        if self._network is not None and cfg.f_fid in self._network.sections.columns:
+            sections = [int(f) for f in self._network.sections[cfg.f_fid].to_numpy()[sections]]
+        return tr('Path {index}: with its via points it goes back through section(s) {sections} (fid) (a U-turn): the '
                   'simulation does not allow it, move or delete a via point.').format(
             index=index, sections=', '.join(map(str, sections[:5])) + (' ...' if len(sections) > 5 else ''))
 

@@ -23,7 +23,7 @@ Column names are the `f_*` variables of `engine/config.py`; input field names ar
 
 ## Scenario types and units
 
-The type of a scenario (`pedestrians`, `cars`; `abstracts` as pedestrians for now) sets the fields read from
+The type of a scenario (`pedestrians`, `cars`; `abstracts` as pedestrians for now, engine only: the plugin offers `cfg.UI_SCENARIO_TYPES`) sets the fields read from
 the network layer (`config.SECTION_FIELDS`, `REQUIRED_FIELDS`) and their units (`config.UNITS`). Only
 `engine/units.py` depends on the type:
 

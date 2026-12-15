@@ -49,7 +49,6 @@ def check_input_network(layer, scenario_type, crs='', fields=None):
     section_type, fields = units.base_type(scenario_type), fields or {}
     column = {field: find_column(layer.columns, fields.get(field) or field)
               for field in cfg.SECTION_FIELDS[section_type]}
-    ids = layer[column[cfg.f_id]] if column[cfg.f_id] else pd.Series(range(len(layer)), index=layer.index)
     fids = layer[cfg.f_fid] if cfg.f_fid in layer.columns else pd.Series(range(len(layer)), index=layer.index)   # shown
     issues = []
 
@@ -93,11 +92,6 @@ def check_input_network(layer, scenario_type, crs='', fields=None):
                                     'by the simulation, as if they were not in the network (fid: {ids}). Empty the field '
                                     'to use them.').format(count=int(ignored.sum()), field=column[cfg.f_status],
                                                               ids=_ids(fids[ignored]))))
-    if column[cfg.f_id]:
-        twice = ids.notna() & ids.duplicated(keep=False)
-        if twice.any():
-            issues.append((WARNING, tr('{count} sections share their id with another one (fid: {ids}).').format(
-                count=int(twice.sum()), ids=_ids(fids[twice]))))
     types = pd.to_numeric(layer[column[cfg.f_type]], errors='coerce') if column[cfg.f_type] else None
     if types is not None and not (types == cfg.CONNECTOR_TYPE).any():
         issues.append((WARNING, tr('No connector section (type {type}): the OD nodes are not connected.').format(

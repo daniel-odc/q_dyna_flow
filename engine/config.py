@@ -19,6 +19,7 @@ k_veh_length = 'vehicle_length'
 
 # # Projects and scenarios -----------------------------------------------------------------------
 SCENARIO_TYPES = (k_ped, k_cars, k_abstract)  # defines the standard flow rates, curves...
+UI_SCENARIO_TYPES = (k_ped, k_cars)  # types offered by the interface for a new scenario (abstracts: engine only)
 INVALID_NAME_CHARACTERS = '<>:"/\\|?*'
 # #     official projected CRS by country (ISO code of the regional settings), default CRS of new projects
 OFFICIAL_CRS = {'AT': 'EPSG:31287', 'BE': 'EPSG:31370', 'CH': 'EPSG:2056', 'DE': 'EPSG:25832', 'DK': 'EPSG:25832',

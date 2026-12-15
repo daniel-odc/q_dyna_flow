@@ -32,7 +32,7 @@ choisir un (son heure s'affiche à sa droite).
   engrenage à droite), et le temps de simulation (HH:MM:SS) en haut à droite de la carte. Le bouton devient
   **Arrêt**, qui arrête la vidéo là où elle est ; la vidéo repart du début si elle était arrivée à la fin. Sur un
   gros modèle, la lecture attend que la carte soit dessinée avant le pas suivant.
-- **Points** (une case des paramètres de la vidéo, enregistrée dans le scénario, désactivée par défaut) : des points se déplacent le long des liens, à côté des
+- **Points** (une case des paramètres de la vidéo, enregistrée dans le scénario, cochée pour un nouveau scénario) : des points se déplacent le long des liens, à côté des
   couleurs de densité, à droite du sens du flux (une seconde ligne de l'autre côté là où des piétons vont aussi dans
   l'autre sens). Les points vont vite là où le flux est libre (niveau de service A) et s'arrêtent presque dans un
   embouteillage (F, Q). Ils sont schématiques : ce ne sont pas les personnes ou les véhicules, et leur vitesse est à
