@@ -5,7 +5,7 @@
 
 # Introduction
 
-`QDynaFlow` est un outil de simulation statique et dynamique des **flux de piétons et de voitures**.
+`QDynaFlow` est un outil de simulation statique et dynamique de **flux de piétons et de voitures**.
 
 C'est une alternative libre et open source aux logiciels commerciaux tels que
 [PTV Visum](https://www.ptvgroup.com/en/products/ptv-visum), [Aimsun](https://www.aimsun.com/),
