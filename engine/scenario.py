@@ -170,7 +170,7 @@ class Scenario:
                     content = json.dumps(data, sort_keys=True).encode('utf-8')
                 except ValueError:
                     pass
-            files[name] = hashlib.sha1(content).hexdigest()
+            files[name] = hashlib.sha1(content, usedforsecurity=False).hexdigest()   # change detection only
         layers = []
         if self.has_sources:
             for path, time, size in self._sources_stamp()[0]:

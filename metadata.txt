@@ -4,7 +4,7 @@
 name=QDynaFlow
 qgisMinimumVersion=3.34
 description=Static and dynamic assignment of pedestrian and car flows on a network (crowd movements, evacuations)
-version=1.0
+version=1.0.1
 author=OpenDC
 email=info@open-dc.com
 
@@ -18,7 +18,8 @@ tracker=https://github.com/daniel-odc/q_dyna_flow/issues
 repository=https://github.com/daniel-odc/q_dyna_flow
 homepage=https://qdynaflow.doc.opendc.app/
 
-changelog=1.0 - First public version: static and dynamic assignment of pedestrian and car flows, routes, stop and go, animated results, interface in five languages.
+changelog=1.0.1 - Hashes used to detect changed input files marked as not used for security (QGIS repository security scan).
+    1.0 - First public version: static and dynamic assignment of pedestrian and car flows, routes, stop and go, animated results, interface in five languages.
 
 tags=pedestrian, crowd, evacuation, traffic, assignment, dynamic, simulation, transport, mobility, network, OD matrix
 

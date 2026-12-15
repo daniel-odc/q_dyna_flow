@@ -204,7 +204,7 @@ def content_hash(folder):
 
 
 def _content_hash(folder):
-    digest = hashlib.sha1()
+    digest = hashlib.sha1(usedforsecurity=False)     # change detection only
     for stem, column in TABLES.items():
         paths = _existing(folder, stem)
         if not paths:
