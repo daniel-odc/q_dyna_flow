@@ -1,6 +1,7 @@
 # QDynaFlow user guide
 
-*[Version française](user_guide_fr.md)*
+*[Français](user_guide_fr.md) · [Español](user_guide_es.md) · [Italiano](user_guide_it.md) ·
+[Português (Brasil)](user_guide_pt.md)*
 
 # Introduction
 
@@ -523,7 +524,8 @@ give their number.
 *Settings > Plugin settings...* applies to all projects:
 
 * **Mode**: *Same as QGIS*, *Light* or *Dark* colours of the plugin window;
-* **Language**: *Same as QGIS*, *English* or *Français*, applied when the plugin restarts;
+* **Language**: *Same as QGIS*, *English*, *Français*, *Español*, *Italiano* or *Português (Brasil)*, applied when the
+  plugin restarts;
 * **Layers group**: the group of the layers panel where the plugin loads its layers (`QDynaFlow` by default).
 
 They are saved in the QGIS profile folder, so they are kept when the plugin is updated.

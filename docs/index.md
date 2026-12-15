@@ -10,6 +10,9 @@ QGIS plugin for the static and dynamic simulation of **pedestrian and car flows*
 
 * [User guide](user_guide.md) (English)
 * [Guide d'utilisation](user_guide_fr.md) (français)
+* [Guía del usuario](user_guide_es.md) (español)
+* [Guida utente](user_guide_it.md) (italiano)
+* [Guia do usuário](user_guide_pt.md) (português do Brasil)
 
 Reference (English only):
 

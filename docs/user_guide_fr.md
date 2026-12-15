@@ -1,6 +1,7 @@
 # Guide d'utilisation de QDynaFlow
 
-*[English version](user_guide.md)*
+*[English](user_guide.md) · [Español](user_guide_es.md) · [Italiano](user_guide_it.md) ·
+[Português (Brasil)](user_guide_pt.md)*
 
 # Introduction
 
@@ -550,7 +551,8 @@ les résultats en donnent le nombre.
 *Paramètres > Paramètres de l'extension...* s'applique à tous les projets :
 
 * **Mode** : *Comme QGIS*, *Clair* ou *Sombre*, les couleurs de la fenêtre de l'extension
-* **Langue** : *Comme QGIS*, *English* ou *Français*, appliquée au prochain démarrage de l'extension
+* **Langue** : *Comme QGIS*, *English*, *Français*, *Español*, *Italiano* ou *Português (Brasil)*, appliquée au
+  prochain démarrage de l'extension
 * **Groupe de couches** : le groupe du panneau des couches où l'extension charge ses couches (`QDynaFlow` par défaut).
 
 Ils sont enregistrés dans le dossier du profil QGIS : ils sont conservés lors des mises à jour de l'extension.

@@ -21,7 +21,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-LANGUAGES = ('fr',)
+LANGUAGES = ('fr', 'pt', 'es', 'it')     # pt: Brazilian Portuguese (QGIS locale pt_BR, first two letters)
 CONTEXT = 'QDynaFlow'       # translation.CONTEXT (not imported: needs QGIS)
 I18N_DIR = Path(__file__).resolve().parent
 PLUGIN_DIR = I18N_DIR.parent

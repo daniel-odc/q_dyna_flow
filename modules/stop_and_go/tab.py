@@ -25,11 +25,12 @@ from . import sections_layer
 from ...help_dialog import HelpDialog
 from ...tab_base import TabBase
 from ...translation import tr
+from ...engine.translation import QT_TR_NOOP
 from ... import qgis_layers as ql
 from ... import ui_utils as uiu
 from ... import ui_config as uicfg
 
-UNIT_NAMES = {'min': 'minutes', 's': 'seconds'}             # shown translated
+UNIT_NAMES = {'min': QT_TR_NOOP('minutes'), 's': QT_TR_NOOP('seconds')}     # shown translated (tr)
 
 
 class TabStopAndGo(TabBase):
@@ -59,8 +60,8 @@ class TabStopAndGo(TabBase):
         self.timeEnd.setFixedWidth(self.timeEnd.fontMetrics().horizontalAdvance(tr('until the end')) + 30)
         self.tableCycles.setColumnCount(5)
         self.tableCycles.setContextMenuPolicy(Qt.CustomContextMenu)               # right-click: remove the cycle
-        self.tableCycles.setHorizontalHeaderLabels([tr('name'), tr('unit'), tr('start time'), tr('duration'),
-                                                    tr('end time')])
+        self.tableCycles.setHorizontalHeaderLabels([tr('Name'), tr('Unit'), tr('Start time'), tr('Duration'),
+                                                    tr('End time')])
         self._filling = False
         self.tableCycles.verticalHeader().setVisible(False)
         self.phasing = PhasingWidget()
@@ -169,7 +170,7 @@ class TabStopAndGo(TabBase):
         return self.comboUnit.currentData() or 'min'
 
     def _unit_changed(self, *_):
-        self.labelDuration.setText(tr('duration ({unit}):').format(unit=tr(UNIT_NAMES[self._unit()])))
+        self.labelDuration.setText(tr('Duration ({unit}):').format(unit=tr(UNIT_NAMES[self._unit()])))
 
     @staticmethod
     def _seconds(time):

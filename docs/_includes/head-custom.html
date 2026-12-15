@@ -29,7 +29,10 @@
     var body = document.querySelector('.markdown-body');
     var headings = body ? body.querySelectorAll('h1[id], h2[id]') : [];
     if (headings.length < 4) return;
-    var french = /_fr\.html$/.test(location.pathname);
+    var lang = (location.pathname.match(/_(fr|es|it|pt)\.html$/) || [])[1];
+    var labels = {fr: ['Sommaire', 'Page d\'accueil'], es: ['Contenido', 'P\u00e1gina de inicio'],
+                  it: ['Indice', 'Pagina iniziale'], pt: ['Sum\u00e1rio', 'P\u00e1gina inicial']}[lang]
+                 || ['Contents', 'Home page'];              // (menu title, link home)
     var wide = window.matchMedia('(min-width: 1200px)');
     var nav = document.createElement('nav');
     nav.id = 'qdf-toc';
@@ -38,9 +41,9 @@
       var text = h.textContent.trim().replace(/[<>&]/g, function (c) { return {'<': '&lt;', '>': '&gt;', '&': '&amp;'}[c]; });
       return '<li class="qdf-' + h.tagName.toLowerCase() + '"><a href="#' + h.id + '">' + text + '</a></li>';
     }).join('');
-    var back = '<div class="qdf-back"><a href="{{ "/" | relative_url }}">&larr; ' + (french ? "Page d'accueil" : 'Home page')
+    var back = '<div class="qdf-back"><a href="{{ "/" | relative_url }}">&larr; ' + labels[1]
                + '</a></div>';                                // (link to the home page, below the sections)
-    nav.innerHTML = home + '<details' + (wide.matches ? ' open' : '') + '><summary>' + (french ? 'Sommaire' : 'Contents')
+    nav.innerHTML = home + '<details' + (wide.matches ? ' open' : '') + '><summary>' + labels[0]
                     + '</summary><ul>' + items + '</ul>' + back + '</details>';
     var title = body.querySelector('h1:not([id])');           // (the site title of the theme, above the page)
     body.insertBefore(nav, title ? title.nextSibling : body.firstChild);

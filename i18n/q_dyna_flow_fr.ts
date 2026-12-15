@@ -224,7 +224,7 @@
         <translation>Id</translation>
     </message>
     <message>
-        <location filename="../engine/config.py" line="103"/>
+        <location filename="../modules/stop_and_go/tab.py" line="63"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
@@ -389,27 +389,27 @@
         <translation>Paramètres non enregistrés dans {path} : {error}</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="128"/>
+        <location filename="../plugin_settings.py" line="132"/>
         <source>Same as QGIS</source>
         <translation>Comme QGIS</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="126"/>
+        <location filename="../plugin_settings.py" line="130"/>
         <source>Light</source>
         <translation>Clair</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="126"/>
+        <location filename="../plugin_settings.py" line="130"/>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="134"/>
+        <location filename="../plugin_settings.py" line="138"/>
         <source>Saved in:</source>
         <translation>Enregistrés dans :</translation>
     </message>
     <message>
-        <location filename="../plugin_settings.py" line="146"/>
+        <location filename="../plugin_settings.py" line="150"/>
         <source>The language will change at the next start of the plugin (Plugin Reloader or QGIS restart).</source>
         <translation>La langue changera au prochain démarrage de l'extension (Plugin Reloader ou redémarrage de QGIS).</translation>
     </message>
@@ -1131,7 +1131,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>La sélection est sur une autre couche ({layer}) : sélectionner des liens du réseau du scénario ({network}).</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="113"/>
+        <location filename="../modules/stop_and_go/tab.py" line="114"/>
         <source>No link selected in the network of the scenario ({network}).</source>
         <translation>Aucun lien sélectionné dans le réseau du scénario ({network}).</translation>
     </message>
@@ -2811,87 +2811,57 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Retirer du cycle</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="254"/>
+        <location filename="../modules/stop_and_go/tab.py" line="255"/>
         <source>until the end</source>
         <translation>jusqu'à la fin</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="62"/>
-        <source>name</source>
-        <translation>nom</translation>
-    </message>
-    <message>
-        <location filename="../modules/stop_and_go/tab.py" line="62"/>
-        <source>unit</source>
-        <translation>unité</translation>
-    </message>
-    <message>
-        <location filename="../modules/stop_and_go/tab.py" line="62"/>
-        <source>start time</source>
-        <translation>heure de début</translation>
-    </message>
-    <message>
-        <location filename="../modules/stop_and_go/tab.py" line="62"/>
-        <source>duration</source>
-        <translation>durée</translation>
-    </message>
-    <message>
-        <location filename="../modules/stop_and_go/tab.py" line="62"/>
-        <source>end time</source>
-        <translation>heure de fin</translation>
-    </message>
-    <message>
-        <location filename="../modules/stop_and_go/tab.py" line="104"/>
+        <location filename="../modules/stop_and_go/tab.py" line="105"/>
         <source>Type a stop and go id.</source>
         <translation>Saisissez un identifiant stop and go.</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="108"/>
+        <location filename="../modules/stop_and_go/tab.py" line="109"/>
         <source>Load the network of the scenario (Network tab: &quot;Zoom to current network&quot;) and select links on the map.</source>
         <translation>Chargez le réseau du scénario (onglet Réseau : « Zoom sur le réseau courant ») et sélectionnez des liens sur la carte.</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="117"/>
+        <location filename="../modules/stop_and_go/tab.py" line="118"/>
         <source>Writing the stop and go id...</source>
         <translation>Écriture de l'identifiant stop and go...</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="125"/>
+        <location filename="../modules/stop_and_go/tab.py" line="126"/>
         <source>Stop and go id &quot;{id}&quot; set on {count} links.</source>
         <translation>Identifiant stop and go « {id} » affecté à {count} liens.</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="172"/>
-        <source>duration ({unit}):</source>
-        <translation>durée ({unit}) :</translation>
-    </message>
-    <message>
-        <location filename="../modules/stop_and_go/tab.py" line="191"/>
+        <location filename="../modules/stop_and_go/tab.py" line="192"/>
         <source>Remove the cycle &quot;{name}&quot; and its phasing?</source>
         <translation>Supprimer le cycle « {name} » et son phasage ?</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="287"/>
+        <location filename="../modules/stop_and_go/tab.py" line="288"/>
         <source>The stop and go id &quot;{id}&quot; is already in the cycle &quot;{cycle}&quot;.</source>
         <translation>L'identifiant stop and go « {id} » est déjà dans le cycle « {cycle} ».</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="351"/>
+        <location filename="../modules/stop_and_go/tab.py" line="352"/>
         <source>⚠ The scenario also has {count} stop and go rule(s) by section name (older versions): they are still applied.</source>
         <translation>⚠ Le scénario a aussi {count} règle(s) stop and go par nom de section (anciennes versions) : elles sont toujours appliquées.</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="355"/>
+        <location filename="../modules/stop_and_go/tab.py" line="356"/>
         <source>Remove the stop and go rules by section name of the scenario?</source>
         <translation>Supprimer les règles stop and go par nom de section du scénario ?</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="363"/>
+        <location filename="../modules/stop_and_go/tab.py" line="364"/>
         <source>Define a cycle first.</source>
         <translation>Définissez d'abord un cycle.</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="363"/>
+        <location filename="../modules/stop_and_go/tab.py" line="364"/>
         <source>No stop and go id in the network: set it on selected links (top of the tab).</source>
         <translation>Aucun identifiant stop and go dans le réseau : affectez-le aux liens sélectionnés (haut de l'onglet).</translation>
     </message>
@@ -2911,17 +2881,17 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Aucun lien du réseau n'a l'identifiant stop and go « {id} ».</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="239"/>
+        <location filename="../modules/stop_and_go/tab.py" line="240"/>
         <source>&quot;{text}&quot; is not a valid value.</source>
         <translation>« {text} » n'est pas une valeur valide.</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="160"/>
+        <location filename="../modules/stop_and_go/tab.py" line="161"/>
         <source>No stop and go id in the network yet: set it on selected links first.</source>
         <translation>Aucun identifiant stop and go dans le réseau : affectez-le d'abord aux liens sélectionnés.</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab.py" line="202"/>
+        <location filename="../modules/stop_and_go/tab.py" line="203"/>
         <source>Remove cycle</source>
         <translation>Supprimer le cycle</translation>
     </message>
@@ -3439,6 +3409,41 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../modules/routes/tab.py" line="348"/>
         <source>Path {index}: with its via points it goes back through section(s) {sections} (fid) (a U-turn): the simulation does not allow it, move or delete a via point.</source>
         <translation>Chemin {index} : avec ses points intermédiaires il repasse par le ou les tronçons {sections} (fid) (un demi-tour) : la simulation ne l'autorise pas, déplacer ou supprimer un point intermédiaire.</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab.py" line="33"/>
+        <source>minutes</source>
+        <translation>minutes</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab.py" line="33"/>
+        <source>seconds</source>
+        <translation>secondes</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab.py" line="63"/>
+        <source>Unit</source>
+        <translation>Unité</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab.py" line="63"/>
+        <source>Start time</source>
+        <translation>Heure de début</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab.py" line="63"/>
+        <source>Duration</source>
+        <translation>Durée</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab.py" line="63"/>
+        <source>End time</source>
+        <translation>Heure de fin</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab.py" line="173"/>
+        <source>Duration ({unit}):</source>
+        <translation>Durée ({unit}) :</translation>
     </message>
 </context>
 <context>
@@ -4973,21 +4978,6 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Cycles</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="134"/>
-        <source>name:</source>
-        <translation>nom :</translation>
-    </message>
-    <message>
-        <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="124"/>
-        <source>unit:</source>
-        <translation>unité :</translation>
-    </message>
-    <message>
-        <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="148"/>
-        <source>start time:</source>
-        <translation>heure de début :</translation>
-    </message>
-    <message>
         <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="195"/>
         <source>HH:mm:ss</source>
         <translation type="unfinished">HH:mm:ss</translation>
@@ -5001,11 +4991,6 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="181"/>
         <source>Duration of the cycle, in its unit: it repeats until its end time</source>
         <translation>Durée du cycle, dans son unité : il se répète jusqu'à son heure de fin</translation>
-    </message>
-    <message>
-        <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="188"/>
-        <source>end time:</source>
-        <translation>heure de fin :</translation>
     </message>
     <message>
         <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="198"/>
@@ -5043,11 +5028,6 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>Ajouter les liens au cycle</translation>
     </message>
     <message>
-        <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="165"/>
-        <source>duration (seconds):</source>
-        <translation>durée (secondes) :</translation>
-    </message>
-    <message>
         <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="239"/>
         <source>The cycles of the scenario (double-click a cell to edit it)</source>
         <translation>Les cycles du scénario (double-clic sur une cellule pour la modifier)</translation>
@@ -5071,6 +5051,31 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="333"/>
         <source>Green: the links are open (go); red: closed. Move the rectangle in the middle of a row, or drag its edges, to set when it starts and stops. Right-click a row to switch between stop / go / stop and go / stop / go.</source>
         <translation>Vert : les liens sont ouverts (passage) ; rouge : fermés. Déplacez le rectangle au milieu d'une ligne, ou tirez ses bords, pour définir quand il commence et finit. Clic droit sur une ligne pour basculer entre arrêt / passage / arrêt et passage / arrêt / passage.</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="124"/>
+        <source>Unit:</source>
+        <translation>Unité :</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="134"/>
+        <source>Name:</source>
+        <translation>Nom :</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="148"/>
+        <source>Start time:</source>
+        <translation>Heure de début :</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="165"/>
+        <source>Duration (seconds):</source>
+        <translation>Durée (secondes) :</translation>
+    </message>
+    <message>
+        <location filename="../modules/stop_and_go/tab_stop_and_go.ui" line="188"/>
+        <source>End time:</source>
+        <translation>Heure de fin :</translation>
     </message>
 </context>
 <context>

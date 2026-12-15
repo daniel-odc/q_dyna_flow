@@ -156,8 +156,13 @@ To change a translation, or translate new texts:
 3. run `i18n\update_translations.bat` to compile the `.qm`, then reload the plugin with QGIS in that
    language.
 
-To add a language, add its code (`de`, `es`...) to `LANGUAGES` in `i18n/update_translations.py` and run the
+To add a language, add its code (`de`, `nl`...) to `LANGUAGES` in `i18n/update_translations.py` and run the
 batch file: it creates `q_dyna_flow_<language>.ts` with every text to translate.
+
+Languages: `fr` (French), `pt` (Brazilian Portuguese), `es` (Spanish), `it` (Italian). The code is the first two
+letters of the QGIS locale (`pt_BR` gives `pt`); its name in *Plugin settings > Language* is the native name of the
+language (`QLocale`), or `LANGUAGE_NAMES` in `plugin_settings.py` (`pt`: *Português (Brasil)*). The help pages and the
+user guide fall back to English when they have no `_<language>` version.
 
 ## Screenshots
 

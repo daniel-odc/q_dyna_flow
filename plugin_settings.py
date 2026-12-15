@@ -102,10 +102,14 @@ def stylesheet():
 
 
 # # Language --------------------------------------------------------------------------------------
+LANGUAGE_NAMES = {'pt': 'Português (Brasil)'}       # (pt: the Brazilian translation)
+
+
 def languages():
     """{code: name in the language}: English and the languages with a translation (.qm)"""
     codes = sorted({p.stem.rpartition('_')[2] for p in I18N_DIR.glob('q_dyna_flow_*.qm')} - {'en'})
-    return {'en': 'English', **{code: QLocale(code).nativeLanguageName().capitalize() for code in codes}}
+    return {'en': 'English', **{code: LANGUAGE_NAMES.get(code) or QLocale(code).nativeLanguageName().capitalize()
+                                for code in codes}}
 
 
 # # Dialog ----------------------------------------------------------------------------------------

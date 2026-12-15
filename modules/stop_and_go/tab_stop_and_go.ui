@@ -121,7 +121,7 @@
         <item>
          <widget class="QLabel" name="labelUnit">
           <property name="text">
-           <string>unit:</string>
+           <string>Unit:</string>
           </property>
          </widget>
         </item>
@@ -131,7 +131,7 @@
         <item>
          <widget class="QLabel" name="labelName">
           <property name="text">
-           <string>name:</string>
+           <string>Name:</string>
           </property>
          </widget>
         </item>
@@ -145,7 +145,7 @@
         <item>
          <widget class="QLabel" name="labelStart">
           <property name="text">
-           <string>start time:</string>
+           <string>Start time:</string>
           </property>
          </widget>
         </item>
@@ -162,7 +162,7 @@
         <item>
          <widget class="QLabel" name="labelDuration">
           <property name="text">
-           <string>duration (seconds):</string>
+           <string>Duration (seconds):</string>
           </property>
          </widget>
         </item>
@@ -185,7 +185,7 @@
         <item>
          <widget class="QLabel" name="labelEnd">
           <property name="text">
-           <string>end time:</string>
+           <string>End time:</string>
           </property>
          </widget>
         </item>
