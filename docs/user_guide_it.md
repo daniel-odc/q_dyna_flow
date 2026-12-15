@@ -173,14 +173,34 @@ uno spazio o un punto.
 La rete è fatta di **archi** (linee):
 
 * i **connettori** (tipo 0) collegano i nodi OD alla rete: ogni arco che tocca un nodo OD deve essere un connettore;
-* gli altri tipi sono piano, rampa, scale, scala mobile e ascensore per i pedoni, e strada locale, strada urbana,
-  strada principale e autostrada per le auto. Si gestiscono in *Impostazioni > Impostazioni della rete...*.
+* gli altri tipi sono
+    * **piano**, **rampa**, **scale**, **scala mobile** e **ascensore** per i *pedoni*, e
+    * **strada locale**, **strada urbana**, **strada principale** e **autostrada** per le *auto*.
+
+Si gestiscono in
+
+> *Impostazioni > Impostazioni della rete...*.
 
 I campi standard sono:
 
-* per tutti gli scenari: `id`, `name`, `status`, `type`, `speed`, `pop_init`, `z_start` e `z_end`;
-* per i pedoni: `width`, `max_density`, `fr_1w`, `fr_2w`, `area` e `one_way`;
-* per le auto: `nb_lanes` e `throughput`.
+| Campo         | Tipo    | Tipo di scenario | Descrizione                                                                                                     | Obbligatorio |
+|---------------|---------|------------------|-----------------------------------------------------------------------------------------------------------------|--------------|
+| `type`        | `int`   | tutti            | Codice del tipo di arco: `0` connettore, `1` piano, `2` rampa, `3` scale, `4` scala mobile, `5` ascensore (auto: `1` strada locale, `2` strada urbana, `3` strada principale, `4` autostrada) | sì           |
+| `speed`       | `float` | tutti            | Velocità libera: `m/s` per i pedoni, `km/h` per le auto                                                         | sì           |
+| `width`       | `float` | pedoni           | Larghezza dell'arco, in `m`                                                                                     | sì           |
+| `max_density` | `float` | pedoni           | Densità massima, in `pers./m²`: quando è raggiunta, nessuno può entrare nell'arco e la coda risale sugli archi precedenti | sì           |
+| `fr_1w`       | `int`   | pedoni           | Flusso massimo quando tutti camminano nello stesso senso, in `pers./m/min`                                       | sì           |
+| `fr_2w`       | `int`   | pedoni           | Flusso massimo quando si cammina nei due sensi, in `pers./m/min` (predefinito: `fr_1w`)                          | no           |
+| `nb_lanes`    | `int`   | auto             | Numero di corsie                                                                                                | sì           |
+| `throughput`  | `int`   | auto             | Capacità massima, in `veic./h/corsia`                                                                            | sì           |
+| `id`          | `int`   | tutti            | Identificativo libero. I messaggi identificano gli archi con il loro `fid`, che QGIS assegna e mantiene unico   | no           |
+| `name`        | `str`   | tutti            | Nome dell'arco                                                                                                  | no           |
+| `status`      | `str`   | tutti            | Vuoto: l'arco è disponibile. Qualsiasi valore: l'arco è ignorato e nessun percorso può usarlo                   | no           |
+| `pop_init`    | `int`   | tutti            | Persone (veicoli) sull'arco all'inizio della simulazione                                                        | no           |
+| `z_start`     | `float` | tutti            | Quota dell'inizio dell'arco, in `m` (con `z_end`, serve per la lunghezza dell'arco)                             | no           |
+| `z_end`       | `float` | tutti            | Quota della fine dell'arco, in `m`                                                                              | no           |
+| `area`        | `float` | pedoni           | Superficie dell'arco, in `m²` (predefinita: larghezza x lunghezza)                                              | no           |
+| `one_way`     | `str`   | pedoni           | Qualsiasi valore: l'arco si percorre solo nel suo senso di digitalizzazione. Vuoto: nei due sensi               | no           |
 
 In tutti i messaggi, gli archi sono identificati dal loro `fid` (in QGIS: *Seleziona per espressione* `$id`).
 

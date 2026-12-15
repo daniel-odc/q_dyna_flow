@@ -172,14 +172,34 @@ espacio o punto.
 La red está formada por **enlaces** (líneas):
 
 * los **conectores** (tipo 0) unen los nodos OD a la red: todo enlace que toca un nodo OD debe ser un conector;
-* los demás tipos son terreno llano, rampa, escaleras, escalera mecánica y ascensor para los peatones, y vía local, vía
-  urbana, vía principal y autopista para los coches. Se gestionan en *Configuración > Configuración de la red...*.
+* los demás tipos son
+    * **terreno llano**, **rampa**, **escaleras**, **escalera mecánica** y **ascensor** para los *peatones*, y
+    * **vía local**, **vía urbana**, **vía principal** y **autopista** para los *coches*.
+
+Se gestionan en
+
+> *Configuración > Configuración de la red...*.
 
 Los campos estándar son:
 
-* para todos los escenarios: `id`, `name`, `status`, `type`, `speed`, `pop_init`, `z_start` y `z_end`;
-* para los peatones: `width`, `max_density`, `fr_1w`, `fr_2w`, `area` y `one_way`;
-* para los coches: `nb_lanes` y `throughput`.
+| Campo         | Tipo    | Tipo de escenario | Descripción                                                                                                    | Obligatorio |
+|---------------|---------|-------------------|----------------------------------------------------------------------------------------------------------------|-------------|
+| `type`        | `int`   | todos             | Código del tipo de enlace: `0` conector, `1` terreno llano, `2` rampa, `3` escaleras, `4` escalera mecánica, `5` ascensor (coches: `1` vía local, `2` vía urbana, `3` vía principal, `4` autopista) | sí          |
+| `speed`       | `float` | todos             | Velocidad libre: `m/s` para los peatones, `km/h` para los coches                                               | sí          |
+| `width`       | `float` | peatones          | Anchura del enlace, en `m`                                                                                     | sí          |
+| `max_density` | `float` | peatones          | Densidad máxima, en `pers./m²`: cuando se alcanza, nadie puede entrar en el enlace y la cola se extiende hacia los enlaces anteriores | sí          |
+| `fr_1w`       | `int`   | peatones          | Caudal máximo cuando todos caminan en el mismo sentido, en `pers./m/min`                                        | sí          |
+| `fr_2w`       | `int`   | peatones          | Caudal máximo cuando se camina en ambos sentidos, en `pers./m/min` (por defecto: `fr_1w`)                       | no          |
+| `nb_lanes`    | `int`   | coches            | Número de carriles                                                                                             | sí          |
+| `throughput`  | `int`   | coches            | Capacidad máxima, en `veh./h/carril`                                                                            | sí          |
+| `id`          | `int`   | todos             | Identificador libre. Los mensajes identifican los enlaces por su `fid`, que QGIS asigna y mantiene único        | no          |
+| `name`        | `str`   | todos             | Nombre del enlace                                                                                              | no          |
+| `status`      | `str`   | todos             | Vacío: el enlace está disponible. Cualquier valor: el enlace se ignora y ninguna ruta puede usarlo             | no          |
+| `pop_init`    | `int`   | todos             | Personas (vehículos) en el enlace al inicio de la simulación                                                   | no          |
+| `z_start`     | `float` | todos             | Altitud del inicio del enlace, en `m` (con `z_end`, sirve para la longitud del enlace)                         | no          |
+| `z_end`       | `float` | todos             | Altitud del final del enlace, en `m`                                                                           | no          |
+| `area`        | `float` | peatones          | Superficie del enlace, en `m²` (por defecto: anchura x longitud)                                               | no          |
+| `one_way`     | `str`   | peatones          | Cualquier valor: el enlace solo se recorre en su sentido de digitalización. Vacío: en ambos sentidos           | no          |
 
 En todos los mensajes, los enlaces se identifican por su `fid` (en QGIS: *Seleccionar por expresión* `$id`).
 

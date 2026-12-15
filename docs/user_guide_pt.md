@@ -170,14 +170,34 @@ ponto.
 A rede é formada por **links** (linhas):
 
 * os **conectores** (tipo 0) ligam os nós OD à rede: todo link que toca um nó OD deve ser um conector;
-* os outros tipos são terreno plano, rampa, escada, escada rolante e elevador para os pedestres, e via local, via
-  urbana, via principal e rodovia para os carros. Eles são gerenciados em *Configurações > Configurações da rede...*.
+* os outros tipos são
+    * **terreno plano**, **rampa**, **escada**, **escada rolante** e **elevador** para os *pedestres*, e
+    * **via local**, **via urbana**, **via principal** e **rodovia** para os *carros*.
+
+Eles são gerenciados em
+
+> *Configurações > Configurações da rede...*.
 
 Os campos padrão são:
 
-* para todos os cenários: `id`, `name`, `status`, `type`, `speed`, `pop_init`, `z_start` e `z_end`;
-* para os pedestres: `width`, `max_density`, `fr_1w`, `fr_2w`, `area` e `one_way`;
-* para os carros: `nb_lanes` e `throughput`.
+| Campo         | Tipo    | Tipo de cenário | Descrição                                                                                                        | Obrigatório |
+|---------------|---------|-----------------|------------------------------------------------------------------------------------------------------------------|-------------|
+| `type`        | `int`   | todos           | Código do tipo de link: `0` conector, `1` terreno plano, `2` rampa, `3` escada, `4` escada rolante, `5` elevador (carros: `1` via local, `2` via urbana, `3` via principal, `4` rodovia) | sim         |
+| `speed`       | `float` | todos           | Velocidade livre: `m/s` para os pedestres, `km/h` para os carros                                                 | sim         |
+| `width`       | `float` | pedestres       | Largura do link, em `m`                                                                                          | sim         |
+| `max_density` | `float` | pedestres       | Densidade máxima, em `pess./m²`: quando é atingida, ninguém consegue entrar no link e a fila se estende para os links anteriores | sim         |
+| `fr_1w`       | `int`   | pedestres       | Vazão máxima quando todos andam no mesmo sentido, em `pess./m/min`                                                 | sim         |
+| `fr_2w`       | `int`   | pedestres       | Vazão máxima quando se anda nos dois sentidos, em `pess./m/min` (padrão: `fr_1w`)                                  | não         |
+| `nb_lanes`    | `int`   | carros          | Número de faixas                                                                                                 | sim         |
+| `throughput`  | `int`   | carros          | Capacidade máxima, em `veíc./h/faixa`                                                                             | sim         |
+| `id`          | `int`   | todos           | Identificador livre. As mensagens identificam os links pelo seu `fid`, que o QGIS atribui e mantém único         | não         |
+| `name`        | `str`   | todos           | Nome do link                                                                                                     | não         |
+| `status`      | `str`   | todos           | Vazio: o link está disponível. Qualquer valor: o link é ignorado e nenhuma rota pode usá-lo                      | não         |
+| `pop_init`    | `int`   | todos           | Pessoas (veículos) no link no início da simulação                                                                | não         |
+| `z_start`     | `float` | todos           | Altitude do início do link, em `m` (com `z_end`, serve para o comprimento do link)                               | não         |
+| `z_end`       | `float` | todos           | Altitude do fim do link, em `m`                                                                                  | não         |
+| `area`        | `float` | pedestres       | Área do link, em `m²` (padrão: largura x comprimento)                                                            | não         |
+| `one_way`     | `str`   | pedestres       | Qualquer valor: o link só pode ser percorrido no seu sentido de digitalização. Vazio: nos dois sentidos          | não         |
 
 Em todas as mensagens, os links são identificados pelo seu `fid` (no QGIS: *Selecionar por expressão* `$id`).
 

@@ -132,12 +132,12 @@ panel. They keep their own style if they have one, else they get the plugin styl
 
 Each scenario has a **type**, chosen at creation and read only afterwards:
 
-| | Pedestrians | Cars |
-|---|---|---|
-| Links | two way (or one way) | one way: draw both directions |
-| Capacity | width (m), max density (ppl/m²), flow rates one way and two way (ppl/m/min) | number of lanes, throughput (veh/h/lane) |
-| Free speed | m/s | km/h |
-| Densities in results | ppl/m² | veh/km/lane |
+|                      | Pedestrians                                                                 | Cars                                     |
+|----------------------|-----------------------------------------------------------------------------|------------------------------------------|
+| Links                | two way (or one way)                                                        | one way: draw both directions            |
+| Capacity             | width (m), max density (ppl/m²), flow rates one way and two way (ppl/m/min) | number of lanes, throughput (veh/h/lane) |
+| Free speed           | m/s                                                                         | km/h                                     |
+| Densities in results | ppl/m²                                                                      | veh/km/lane                              |
 
 **New scenario** (*Add* or *Copy* in the list) asks for:
 
@@ -169,14 +169,34 @@ Scenario names are folder names: they cannot be `results`, contain `< > : " / \ 
 The network is made of **links** (lines):
 
 * the **connectors** (type 0) join the OD nodes to the network: every link touching an OD node must be a connector;
-* the other types are flat ground, ramp, stairs, escalator and lift for pedestrians, and local road, urban road, main
-  road and highway for cars. They are managed in *Settings > Network settings*.
+* the other types are
+    * **flat ground**, **ramp**, **stairs**, **escalator** and **lift** for *pedestrians*, and
+    * **local road**, **urban road**, **main road** and **highway** for *cars*.
+
+They are managed in
+
+> *Settings > Network settings*.
 
 The standard fields are:
 
-* for all scenarios: `id`, `name`, `status`, `type`, `speed`, `pop_init`, `z_start` and `z_end`;
-* for pedestrians: `width`, `max_density`, `fr_1w`, `fr_2w`, `area` and `one_way`;
-* for cars: `nb_lanes` and `throughput`.
+| Field         | Type    | Scenario type | Description                                                                                                        | Required |
+|---------------|---------|---------------|--------------------------------------------------------------------------------------------------------------------|----------|
+| `type`        | `int`   | all           | Link type code: `0` connector, `1` flat ground, `2` ramp, `3` stairs, `4` escalator, `5` lift (cars: `1` local road, `2` urban road, `3` main road, `4` highway) | yes      |
+| `speed`       | `float` | all           | Free speed: `m/s` for pedestrians, `km/h` for cars                                                                 | yes      |
+| `width`       | `float` | pedestrians   | Width of the link, in `m`                                                                                          | yes      |
+| `max_density` | `float` | pedestrians   | Maximum density, in `ppl/m²`: when it is reached, nobody can enter the link and the queue spreads back to the previous links | yes      |
+| `fr_1w`       | `int`   | pedestrians   | Maximum flow rate when everybody walks in the same direction, in `ppl/m/min`                                       | yes      |
+| `fr_2w`       | `int`   | pedestrians   | Maximum flow rate when people walk in both directions, in `ppl/m/min` (default: `fr_1w`)                           | no       |
+| `nb_lanes`    | `int`   | cars          | Number of lanes                                                                                                    | yes      |
+| `throughput`  | `int`   | cars          | Maximum throughput, in `veh/h/lane`                                                                                | yes      |
+| `id`          | `int`   | all           | Identifier of your choice. Messages identify links by their `fid`, which QGIS sets and keeps unique                | no       |
+| `name`        | `str`   | all           | Name of the link                                                                                                   | no       |
+| `status`      | `str`   | all           | Empty: the link is available. Any value: the link is ignored and no route can use it                               | no       |
+| `pop_init`    | `int`   | all           | People (vehicles) on the link at the start of the simulation                                                       | no       |
+| `z_start`     | `float` | all           | Altitude of the start of the link, in `m` (with `z_end`, used for the length of the link)                          | no       |
+| `z_end`       | `float` | all           | Altitude of the end of the link, in `m`                                                                            | no       |
+| `area`        | `float` | pedestrians   | Area of the link, in `m²` (default: width x length)                                                                | no       |
+| `one_way`     | `str`   | pedestrians   | Any value: the link can only be walked in its drawing direction. Empty: both directions                            | no       |
 
 In every message, links are identified by their `fid` (in QGIS: *Select by expression* `$id`).
 
@@ -190,9 +210,9 @@ The **Network** tab edits the network layer of the scenario; changes are saved i
 
 * **errors** (red): a required attribute is empty, or a link touching an OD node is not a connector;
 * **warnings** (orange):
-  * links split for no reason: a link should end only at a crossroad, at an OD node or where its attributes change;
-  * links whose flow rate the dynamic assignment cannot reach (see
-    [best modelling practices](#best-modelling-practices)).
+    * links split for no reason: a link should end only at a crossroad, at an OD node or where its attributes change;
+    * links whose flow rate the dynamic assignment cannot reach (see
+      [best modelling practices](#best-modelling-practices)).
 
 The *Links to check* view then shows the links with errors in red and those with warnings in orange.
 
@@ -275,9 +295,9 @@ The **Run** tab sets the parameters of the current scenario and runs it.
 **Static parameters**
 
 * **Route choice algorithm**:
-  * *Shortest path*, by travel time or by distance;
-  * *Multi-paths*: the demand split between several paths (see [Multi-path](#multi-path---static-behaviour));
-  * *Equilibrium*: not implemented yet.
+    * *Shortest path*, by travel time or by distance;
+    * *Multi-paths*: the demand split between several paths (see [Multi-path](#multi-path---static-behaviour));
+    * *Equilibrium*: not implemented yet.
 * **Save route file**: writes the routes for the Results tab. Above 10,000 routes the file has no geometry (much
   lighter) and the routes cannot be shown on the map.
 * **Use forced routes**: shown when forced routes exist (see [Routes selection](#routes-selection)).
@@ -286,14 +306,14 @@ The **Run** tab sets the parameters of the current scenario and runs it.
 
 * **Use Stop & Go**: shown when stop and go is defined (see [Stop and go management](#stop-and-go-management)).
 * The gear button opens the **advanced simulation settings**:
-  * **simulation time step** and **max simulation time**, automatic by default (see
-    [best modelling practices](#best-modelling-practices));
-  * the densities of the **levels of service** A to F;
-  * *Blocked after (steps)*: the simulation stops when nobody has moved for this many steps;
-  * *Speeds and flow rates depending on the density*: the
-    [flow / density curves](#flow-density-relationships---dynamic-behaviour);
-  * *Smooth the demand profiles* and *Profiles given as arrivals*;
-  * the *vehicle length* (cars).
+    * **simulation time step** and **max simulation time**, automatic by default (see
+      [best modelling practices](#best-modelling-practices));
+    * the densities of the **levels of service** A to F;
+    * *Blocked after (steps)*: the simulation stops when nobody has moved for this many steps;
+    * *Speeds and flow rates depending on the density*: the
+      [flow / density curves](#flow-density-relationships---dynamic-behaviour);
+    * *Smooth the demand profiles* and *Profiles given as arrivals*;
+    * the *vehicle length* (cars).
 
 **Running**
 
@@ -340,9 +360,9 @@ pairs with previous / next. The map moves only if the routes are not all in view
 **Animated** tab:
 
 * **Video**: the density of every cell along the simulation, with play, previous / next and a time slider.
-  * The gear button sets the video speed, the start time of the clock shown on the map, and the optional **dots**
-    moving along the links (fast in free flow, almost still in a jam; ticked for a new scenario).
-  * Closed stop and go links show a stop sign.
+    * The gear button sets the video speed, the start time of the clock shown on the map, and the optional **dots**
+      moving along the links (fast in free flow, almost still in a jam; ticked for a new scenario).
+    * Closed stop and go links show a stop sign.
 * **Time series**: the density, queue, population, flow rate and speed of the cells selected on the map, over time.
 
 ![Animated results](images/en/15_results_animated.png)
@@ -546,8 +566,8 @@ The parameters of the dynamic assignment are in the Run tab (gear button).
 *Settings > Network settings...* manages the **link types**, with a tab for cars and one for pedestrians.
 
 * **+** adds a type:
-  * *Raw new type*: the plugin defaults, with no effect of the density;
-  * *Copy from type*: the default values and curves of an existing type.
+    * *Raw new type*: the plugin defaults, with no effect of the density;
+    * *Copy from type*: the default values and curves of an existing type.
 * The *Default values* column sets the values given to new links of the type.
 * The last column deletes a type (not the connector).
 * *Apply* saves the types in the plugin settings (for new projects) and in the project, and updates its scenarios.
@@ -575,8 +595,8 @@ A scenario is converted the next time it is opened.
 ![Symbology settings](images/en/24_symbology_settings.png)
 
 [^crs]: **CRS** (Coordinate Reference System): the system that links the coordinates of a layer to positions on the
-    Earth. It combines a model of the Earth (the datum) and, for a projected CRS, a projection onto a plane (see
-    [Spatial reference system](https://en.wikipedia.org/wiki/Spatial_reference_system) on Wikipedia). QDynaFlow measures
-    the lengths of the links in the units of the project CRS, so choose a *projected* CRS in metres, such as the
-    official CRS of your country. For example, EPSG:2154 (RGF93 / Lambert-93) in France and EPSG:27700 (OSGB36 /
-    British National Grid) in the United Kingdom. Avoid geographic CRSs in degrees, such as EPSG:4326 (WGS 84).
+Earth. It combines a model of the Earth (the datum) and, for a projected CRS, a projection onto a plane (see
+[Spatial reference system](https://en.wikipedia.org/wiki/Spatial_reference_system) on Wikipedia). QDynaFlow measures
+the lengths of the links in the units of the project CRS, so choose a *projected* CRS in metres, such as the
+official CRS of your country. For example, EPSG:2154 (RGF93 / Lambert-93) in France and EPSG:27700 (OSGB36 /
+British National Grid) in the United Kingdom. Avoid geographic CRSs in degrees, such as EPSG:4326 (WGS 84).

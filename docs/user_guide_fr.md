@@ -175,14 +175,34 @@ Le réseau est fait de **liens** (lignes) :
 
 * les **connecteurs** (type 0) relient les nœuds OD au réseau : tout lien qui touche un nœud OD doit être un
   connecteur
-* les autres types sont sol plat, rampe, escalier, escalator et ascenseur pour les piétons, et route locale, route
-  urbaine, route principale et autoroute pour les voitures. Ils se gèrent dans *Paramètres > Paramètres du réseau*.
+* les autres types sont
+    * **plat**, **rampe**, **escalier**, **escalator** et **ascenseur** pour les *piétons*, et
+    * **route locale**, **route urbaine**, **route principale** et **autoroute** pour les *voitures*.
+
+Ils se gèrent dans
+
+> *Paramètres > Paramètres du réseau*.
 
 Les champs standards sont :
 
-* pour tous les scénarios : `id`, `name`, `status`, `type`, `speed`, `pop_init`, `z_start` et `z_end`
-* pour les piétons : `width`, `max_density`, `fr_1w`, `fr_2w`, `area` et `one_way`
-* pour les voitures : `nb_lanes` et `throughput`.
+| Champ         | Type    | Type de scénario | Description                                                                                                     | Obligatoire |
+|---------------|---------|------------------|-----------------------------------------------------------------------------------------------------------------|-------------|
+| `type`        | `int`   | tous             | Code du type de lien : `0` connecteur, `1` plat, `2` rampe, `3` escalier, `4` escalator, `5` ascenseur (voitures : `1` route locale, `2` route urbaine, `3` route principale, `4` autoroute) | oui         |
+| `speed`       | `float` | tous             | Vitesse libre : `m/s` pour les piétons, `km/h` pour les voitures                                                | oui         |
+| `width`       | `float` | piétons          | Largeur du lien, en `m`                                                                                         | oui         |
+| `max_density` | `float` | piétons          | Densité maximale, en `pers/m²` : quand elle est atteinte, plus personne n'entre sur le lien et la file d'attente remonte sur les liens précédents | oui         |
+| `fr_1w`       | `int`   | piétons          | Débit maximal quand tout le monde marche dans le même sens, en `pers/m/min`                                     | oui         |
+| `fr_2w`       | `int`   | piétons          | Débit maximal quand on marche dans les deux sens, en `pers/m/min` (par défaut : `fr_1w`)                        | non         |
+| `nb_lanes`    | `int`   | voitures         | Nombre de voies                                                                                                 | oui         |
+| `throughput`  | `int`   | voitures         | Débit maximal, en `véh/h/voie`                                                                                  | oui         |
+| `id`          | `int`   | tous             | Identifiant libre. Les messages désignent les liens par leur `fid`, que QGIS attribue et garde unique           | non         |
+| `name`        | `str`   | tous             | Nom du lien                                                                                                     | non         |
+| `status`      | `str`   | tous             | Vide : le lien est disponible. Toute valeur : le lien est ignoré et aucun itinéraire ne peut l'emprunter       | non         |
+| `pop_init`    | `int`   | tous             | Personnes (véhicules) sur le lien au début de la simulation                                                     | non         |
+| `z_start`     | `float` | tous             | Altitude du début du lien, en `m` (avec `z_end`, sert à la longueur du lien)                                    | non         |
+| `z_end`       | `float` | tous             | Altitude de la fin du lien, en `m`                                                                              | non         |
+| `area`        | `float` | piétons          | Surface du lien, en `m²` (par défaut : largeur x longueur)                                                      | non         |
+| `one_way`     | `str`   | piétons          | Toute valeur : le lien ne se parcourt que dans son sens de dessin. Vide : dans les deux sens                    | non         |
 
 Dans tous les messages, les liens sont désignés par leur `fid` (dans QGIS : *Sélectionner par expression* `$id`).
 
