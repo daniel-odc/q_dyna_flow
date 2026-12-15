@@ -193,6 +193,25 @@ QGIS and its GDAL environment (`bin\python-qgis-ltr.bat` of the QGIS installatio
 The interface has no automated tests: check it in QGIS (or headless with `QT_QPA_PLATFORM=offscreen`
 and a `QgsApplication`).
 
+## Publishing
+
+The plugin is published on the QGIS plugin repository (https://plugins.qgis.org), under the GNU GPL v2 or later
+(`LICENSE`).
+
+1. Update `version` and `changelog` in `metadata.txt`, commit.
+2. `python make_package.py` builds `dist/q_dyna_flow-<version>.zip` from the committed files (`--working-tree`: from
+   the files on disk, to try a version first). The zip holds a single `q_dyna_flow/` folder with what the plugin needs
+   to run: code, `.ui`, `.qm`, styles, templates, icons, `LICENSE` and `docs/help/` (the user guide is online). Tests,
+   notebooks, scripts, `.ts` files and the rest of `docs/` are left out. The script checks the metadata, the
+   licence, compiled files and the size.
+3. Upload the zip at https://plugins.qgis.org/plugins/add/ (OSGeo account), or as a new version on the plugin page.
+   The first version is reviewed by the QGIS team; `experimental=True` shows it only to the users who tick
+   *Show also experimental plugins*.
+
+`dependencies.py` checks, before anything is imported, that the libraries the engine needs are installed (the QGIS
+installers for Windows ship them, Linux and macOS may not): if one is missing, the plugin loads as a single button
+that names it and explains how to install it.
+
 ## Conventions
 
 * The engine never imports QGIS; plugin code (interface, layers, tasks) lives outside `engine/`.

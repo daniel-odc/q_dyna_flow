@@ -12,6 +12,7 @@
  ***************************************************************************/
 """
 import html
+import os
 import logging
 from pathlib import Path
 
@@ -100,14 +101,11 @@ class UiLogic:
         return self.project.scenarios.get(self.current_name) if self.project is not None else None
 
     def _startup_tests(self):
-        """
-        Test function to be ran straight after the dialog is open to avoid wasting time selecting files
-        :return:
-        """
-        folder = r'c:\Users\dmarin\Dropbox\Pro\OpenDC\99 Projects\0159-QDynaFlow\02 Work\99 Projects tests\centaure2'
-
-        # # Load project:
-        self.open_project(folder=folder)
+        """Debugging (ui_config.run_tests): opens, when the panel opens, the project of the folder given by the
+        QDYNAFLOW_STARTUP_PROJECT environment variable, to avoid choosing it each time"""
+        folder = os.environ.get('QDYNAFLOW_STARTUP_PROJECT')
+        if folder:
+            self.open_project(folder=folder)
 
 
     def build_ui(self):

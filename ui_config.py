@@ -17,6 +17,7 @@
 """
 
 # # Built-in/Generic Imports:
+import configparser
 import os
 from os.path import join
 
@@ -34,12 +35,16 @@ from .engine.translation import tr
 path_plugin = os.path.dirname(os.path.realpath(__file__))
 path_ui = join(path_plugin, 'ui')
 
-version = 0.1
+def _metadata_version():
+    """Version of the plugin, read from metadata.txt (the one the QGIS plugin repository shows)"""
+    parser = configparser.ConfigParser()
+    parser.read(join(path_plugin, 'metadata.txt'), encoding='utf-8')
+    return parser.get('general', 'version', fallback='')
+
+
+version = _metadata_version()
 # # To run tests at startup. For debugging only
 run_tests = False  #True #
-user = path_plugin.split('\\')[2]
-if user != 'dmarin':
-    run_tests = False
 
 author = "OpenDC"
 app_name = 'QDynaFlow'

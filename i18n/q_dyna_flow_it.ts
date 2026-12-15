@@ -3281,7 +3281,7 @@ Se si preme &quot;No&quot;, rinominare gli ID prima di proseguire.</translation>
         <translation>Nessuno</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="744"/>
+        <location filename="../qgis_layers.py" line="743"/>
         <source>No value</source>
         <translation>Nessun valore</translation>
     </message>
@@ -3444,6 +3444,24 @@ Se si preme &quot;No&quot;, rinominare gli ID prima di proseguire.</translation>
         <location filename="../modules/stop_and_go/tab.py" line="173"/>
         <source>Duration ({unit}):</source>
         <translation>Durata ({unit}):</translation>
+    </message>
+    <message>
+        <location filename="../dependencies.py" line="56"/>
+        <source>QDynaFlow needs Python libraries that are not installed in this QGIS: {names}.
+
+The QGIS installers for Windows include them. On Linux, install them with the packages of your distribution (for example python3-geopandas, python3-scipy). On macOS, or if no package exists, install them with pip in the Python of QGIS (Plugins &gt; Python Console: import subprocess, sys; subprocess.run([sys.executable, &quot;-m&quot;, &quot;pip&quot;, &quot;install&quot;, &quot;{names_pip}&quot;])).
+
+Then restart QGIS.</source>
+        <translation>QDynaFlow ha bisogno di librerie Python non installate in questo QGIS: {names}.
+
+Gli installer di QGIS per Windows le includono. Su Linux, installatele con i pacchetti della vostra distribuzione (per esempio python3-geopandas, python3-scipy). Su macOS, o se non esiste un pacchetto, installatele con pip nel Python di QGIS (Plugin &gt; Console Python: import subprocess, sys; subprocess.run([sys.executable, &quot;-m&quot;, &quot;pip&quot;, &quot;install&quot;, &quot;{names_pip}&quot;])).
+
+Poi riavviate QGIS.</translation>
+    </message>
+    <message>
+        <location filename="../dependencies.py" line="68"/>
+        <source>Missing Python libraries: {names}. Click the QDynaFlow button for help.</source>
+        <translation>Librerie Python mancanti: {names}. Premete il pulsante QDynaFlow per maggiori informazioni.</translation>
     </message>
 </context>
 <context>

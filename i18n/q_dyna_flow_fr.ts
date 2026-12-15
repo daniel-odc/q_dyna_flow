@@ -3191,7 +3191,7 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <translation>{count} liens sont coupés sans raison : ils se rejoignent en un sommet qui n'est pas un carrefour et leurs attributs ne changent pas, ils pourraient former un seul lien plus long (des liens plus courts donnent une plus grande erreur d'arrondi lors du découpage en cellules) (fid : {ids}).</translation>
     </message>
     <message>
-        <location filename="../qgis_layers.py" line="744"/>
+        <location filename="../qgis_layers.py" line="743"/>
         <source>No value</source>
         <translation>Sans valeur</translation>
     </message>
@@ -3444,6 +3444,24 @@ Si vous cliquez sur « Non », renommez les ID avant d'aller plus loin.</transla
         <location filename="../modules/stop_and_go/tab.py" line="173"/>
         <source>Duration ({unit}):</source>
         <translation>Durée ({unit}) :</translation>
+    </message>
+    <message>
+        <location filename="../dependencies.py" line="56"/>
+        <source>QDynaFlow needs Python libraries that are not installed in this QGIS: {names}.
+
+The QGIS installers for Windows include them. On Linux, install them with the packages of your distribution (for example python3-geopandas, python3-scipy). On macOS, or if no package exists, install them with pip in the Python of QGIS (Plugins &gt; Python Console: import subprocess, sys; subprocess.run([sys.executable, &quot;-m&quot;, &quot;pip&quot;, &quot;install&quot;, &quot;{names_pip}&quot;])).
+
+Then restart QGIS.</source>
+        <translation>QDynaFlow a besoin de bibliothèques Python qui ne sont pas installées dans ce QGIS : {names}.
+
+Les installateurs QGIS pour Windows les incluent. Sous Linux, installez-les avec les paquets de votre distribution (par exemple python3-geopandas, python3-scipy). Sous macOS, ou si aucun paquet n'existe, installez-les avec pip dans le Python de QGIS (Extensions &gt; Console Python : import subprocess, sys; subprocess.run([sys.executable, &quot;-m&quot;, &quot;pip&quot;, &quot;install&quot;, &quot;{names_pip}&quot;])).
+
+Redémarrez ensuite QGIS.</translation>
+    </message>
+    <message>
+        <location filename="../dependencies.py" line="68"/>
+        <source>Missing Python libraries: {names}. Click the QDynaFlow button for help.</source>
+        <translation>Bibliothèques Python manquantes : {names}. Cliquez sur le bouton QDynaFlow pour en savoir plus.</translation>
     </message>
 </context>
 <context>

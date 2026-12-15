@@ -147,5 +147,19 @@ class NetworkStyleTest(unittest.TestCase):
             self.assertEqual(bool(one_way.evaluate(context)), arrow, (type_, status, value))
             self.assertFalse(one_way.hasEvalError(), one_way.evalErrorString())
 
+class DependenciesTest(unittest.TestCase):
+    """The libraries the plugin needs, checked when QGIS loads it (dependencies.py)"""
+
+    def test_all_found_in_qgis_and_a_missing_one_reported(self):
+        from q_dyna_flow import dependencies
+        self.assertEqual(dependencies.missing(), [])
+        required = dependencies.REQUIRED
+        try:
+            dependencies.REQUIRED = required + ('no_such_library_xyz',)
+            self.assertEqual(dependencies.missing(), ['no_such_library_xyz'])
+        finally:
+            dependencies.REQUIRED = required
+
+
 if __name__ == '__main__':
     unittest.main()

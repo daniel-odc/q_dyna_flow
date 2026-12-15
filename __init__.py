@@ -30,7 +30,10 @@ def classFactory(iface):  # pylint: disable=invalid-name
     :param iface: A QGIS interface instance.
     :type iface: QgsInterface
     """
-    #
+    from . import dependencies
+    names = dependencies.missing()  # first: the engine (imported by translation) needs them
+    if names:
+        return dependencies.MissingDependencies(iface, names)
     from . import translation
     translation.install()           # before the UI modules: some of their texts are translated at import
     from .q_dyna_flow import QDynaFlow
