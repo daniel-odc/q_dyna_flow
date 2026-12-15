@@ -4,7 +4,7 @@ QGIS plugin for the static and dynamic simulation of **pedestrian and car flows*
 
 *Extension QGIS de simulation statique et dynamique des **flux de piétons et de voitures** sur un réseau SIG.*
 
-![The plugin window](images/en/02_scenario.png)
+![QDynaFlow icon](images/icon.png)
 
 ## Documentation
 
