@@ -319,7 +319,7 @@ class TabDemand(TabBase):
             ql.make_visible(layer)
             network = self._source(cfg.k_network)
             if network:
-                ql.make_visible(ql.load_layer(network, uicfg.styles['network']))
+                ql.make_visible(ql.load_layer(network, uicfg.network_style(self.scenario.type)))
         if not self.edit.start(layer, self._snap_layers()):
             uiu.show_warning(self, tr('{layer} cannot be edited.').format(layer=layer.name()))
             return False

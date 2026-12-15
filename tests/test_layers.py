@@ -107,5 +107,43 @@ class UserGuideTest(unittest.TestCase):
         self.assertTrue(help_dialog.user_guide_path().is_file())
 
 
+
+class NetworkStyleTest(unittest.TestCase):
+
+    def test_style_of_the_scenario_type(self):
+        from q_dyna_flow import ui_config as uicfg
+        self.assertTrue(uicfg.network_style('pedestrians').endswith('network_pedestrians.qml'))
+        self.assertTrue(uicfg.network_style('cars').endswith('network_cars.qml'))
+
+    def test_pedestrian_links_drawn_by_direction(self):
+        """Two-way links (default rule): a dot at each end; one-way links (one_way filled in): an arrow at the end"""
+        from qgis.core import QgsExpression, QgsExpressionContext, QgsExpressionContextUtils
+        from q_dyna_flow import ui_config as uicfg
+        layer = QgsVectorLayer('LineString?field=type:integer&field=status:string&field=one_way:string', 'links',
+                               'memory')
+        _, ok = layer.loadNamedStyle(uicfg.network_style('pedestrians'))
+        self.assertTrue(ok)
+        rules = {rule.label(): rule for rule in layer.renderer().rootRule().children()}
+        self.assertTrue(rules['Two way'].isElse())
+
+        def marker(rule):
+            line = [s for s in rule.symbol().symbolLayers() if s.layerType() == 'MarkerLine'][0]
+            return line.subSymbol().symbolLayer(0).shape(), int(line.placements())
+
+        from qgis.core import Qgis
+        both_ends = int(Qgis.MarkerLinePlacement.FirstVertex) | int(Qgis.MarkerLinePlacement.LastVertex)
+        self.assertEqual(marker(rules['Two way']), (Qgis.MarkerShape.Circle, both_ends))
+        self.assertEqual(marker(rules['One way'])[0], Qgis.MarkerShape.ArrowHeadFilled)
+        one_way = QgsExpression(rules['One way'].filterExpression())
+        context = QgsExpressionContext(QgsExpressionContextUtils.globalProjectLayerScopes(layer))
+        for type_, status, value, arrow in ((1, None, '1', True), (1, None, 'yes', True), (1, None, '', False),
+                                            (1, None, '  ', False), (1, None, None, False), (0, None, '1', False),
+                                            (1, 'closed', '1', False)):
+            feature = QgsFeature(layer.fields())
+            feature.setAttributes([type_, status, value])
+            context.setFeature(feature)
+            self.assertEqual(bool(one_way.evaluate(context)), arrow, (type_, status, value))
+            self.assertFalse(one_way.hasEvalError(), one_way.evalErrorString())
+
 if __name__ == '__main__':
     unittest.main()

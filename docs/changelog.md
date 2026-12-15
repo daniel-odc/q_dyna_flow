@@ -2,6 +2,10 @@
 
 One section per working day, the latest first.
 
+## 15/12/2026
+
+- Raw style of the pedestrian networks (`styles/network.qml`, renamed `styles/network_pedestrians.qml`; style key `network_pedestrians` in `ui_config.styles`): the default rule is split into *Two way* (the default: a dot at each end of the link) and *One way* (active, non-connector links with `one_way` not empty once trimmed, as the engine reads it: an arrow at the end), next to *Connectors*, *Ignored (status)* and *One way ignored (status)*; the cars keep `styles/network_cars.qml`. The style of the scenario type is given by `ui_config.network_style`, now also used by the Demand tab (*Add nodes* showed the network of a cars scenario with the pedestrian style). Tests in `tests/test_layers.py`.
+
 ## 14/12/2026
 
 - User guides: the CRS footnote defines the CRS (datum and projection), links to Wikipedia (English and French pages) and gives the official CRS of France (EPSG:2154) and the United Kingdom (EPSG:27700); French guide: list items no longer end with a semicolon.

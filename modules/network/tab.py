@@ -135,10 +135,8 @@ class TabNetwork(TabBase):
 
     @property
     def _network_style(self):
-        """Raw style of the network of the scenario: the direction of the links is a half arrow on the right-hand side
-        for cars (all the links are one way, a two-way road is two links), an arrow head for pedestrians"""
-        cars = units.base_type(self.scenario.type) == cfg.k_cars
-        return uicfg.styles['network_cars' if cars else 'network']
+        """Raw style of the network of the scenario (uicfg.network_style)"""
+        return uicfg.network_style(self.scenario.type)
 
     def load_layers(self):
         """Adds the network and OD-node layers of the scenario to the map (with their style); among the network and

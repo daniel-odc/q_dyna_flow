@@ -203,7 +203,11 @@ Le **contrôle** (bouton loupe) liste les problèmes de la couche enregistrée :
 La vue *Liens à vérifier* montre alors les liens avec erreurs en rouge et ceux avec avertissements en orange.
 
 **Afficher les attributs du réseau** représente le réseau selon un attribut (largeur, vitesse, type, débit...), avec
-des étiquettes en zoomant, ou dans son *Style brut* (une flèche au bout de chaque lien).
+des étiquettes en zoomant, ou dans son *Style brut* :
+
+* piétons : un point à chaque extrémité des liens à double sens, une flèche au bout des liens à sens unique
+  (`one_way` renseigné), les connecteurs en tirets gris
+* voitures : une demi-flèche sur le côté droit de chaque lien.
 
 ![Attributs du réseau sur la carte](images/fr/03_network_map.png)
 

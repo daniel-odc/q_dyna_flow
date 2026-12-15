@@ -28,7 +28,7 @@ except ImportError:
     print('could not import "qgis.PyQt.QtGui" from ui_config')
     pyqt_import = False
 
-from .engine import config as cfg
+from .engine import config as cfg, units
 from .engine.translation import tr
 
 path_plugin = os.path.dirname(os.path.realpath(__file__))
@@ -48,10 +48,16 @@ log_tag = 'QDynaFlow'     # tab of the QGIS log messages panel
 
 # # Default styles of the scenario layers (used when the layer has no .qml of its own) ----:
 dir_styles = join(path_plugin, 'styles')
-styles = {'network': join(dir_styles, 'network.qml'), 'network_cars': join(dir_styles, 'network_cars.qml'),
+styles = {'network_pedestrians': join(dir_styles, 'network_pedestrians.qml'), 'network_cars': join(dir_styles, 'network_cars.qml'),
           'manual_path': join(dir_styles, 'manual_path.qml'), 'manual_route': join(dir_styles, 'manual_route.qml'),
           'od_nodes': join(dir_styles, 'od_nodes.qml'), 'stop_and_go': join(dir_styles, 'stop_and_go.qml'),
           'static': join(dir_styles, 'static.qml'), 'static_per_direction': join(dir_styles, 'static_per_direction.qml')}
+
+
+def network_style(scenario_type):
+    """Raw style of the network of a scenario type: for cars a half arrow on the right-hand side of each link (all the
+    links are one way, a two-way road is two links), for pedestrians an arrow head on the one-way links only"""
+    return styles['network_cars' if units.base_type(scenario_type) == cfg.k_cars else 'network_pedestrians']
 # #     network attributes shown on the map (Network tab): symbology only, classes computed from the layer values
 attribute_styles = {field: join(dir_styles, f'network_{field}.qml')
                     for field in (cfg.f_type, cfg.f_speed, cfg.f_fr_1w, cfg.f_fr_2w, cfg.f_throughput, cfg.f_nb_lanes,

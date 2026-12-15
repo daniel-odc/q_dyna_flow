@@ -196,7 +196,11 @@ The **Network** tab edits the network layer of the scenario; changes are saved i
 The *Links to check* view then shows the links with errors in red and those with warnings in orange.
 
 **Show network attributes** styles the network by one attribute (width, speed, type, flow rate...), with labels when
-zoomed in, or in its *Raw style* (an arrow at the end of each link).
+zoomed in, or in its *Raw style*:
+
+* pedestrians: a dot at each end of the two-way links, an arrow at the end of the one-way links (`one_way` filled
+  in), connectors dashed in grey;
+* cars: a half arrow on the right-hand side of each link.
 
 ![Network attributes on the map](images/en/03_network_map.png)
 

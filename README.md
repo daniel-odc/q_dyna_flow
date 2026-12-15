@@ -1,8 +1,8 @@
 # QDynaFlow
 
 ## TO DO
-- change emails for info@open-dc.com
 - remove abstract scenario from UI
+- remove warnings `N sections share their id with another one (fid: ...` and check it is ok, always `fid` is used and never `id`
 - dots default in scenario creation
 - add spindialog while simulation is running
 - check bug on routes tab after shortest path without route on oto scenario
