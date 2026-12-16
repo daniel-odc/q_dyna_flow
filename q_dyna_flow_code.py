@@ -19,7 +19,7 @@ from pathlib import Path
 from qgis.core import Qgis, QgsApplication, QgsMessageLog
 from qgis.PyQt.QtCore import Qt, QUrl
 from qgis.PyQt.QtGui import QDesktopServices, QIcon, QPixmap
-from qgis.PyQt.QtWidgets import QAction, QMenuBar
+from qgis.PyQt.QtWidgets import QAction, QFrame, QMenuBar, QScrollArea
 
 from .engine import config as cfg, Project, QDynaFlowError, link_types, units
 from . import plugin_settings
@@ -150,6 +150,7 @@ class UiLogic:
         self.dlg.footerVersion.setText(uicfg.footer['version'])
         self.dlg.footerAuthor.setText(uicfg.footer['author'])
         self.dlg.footerDisclaimer.setText(uicfg.footer['disclaimer'])
+        self.dlg.footerDisclaimer.setWordWrap(True)             # (on one line it set the width of a narrow panel)
         self.dlg.footerIcon.setPixmap(uicfg.footer['icon'])
 
         # # Scenario list and tabs:
@@ -160,7 +161,13 @@ class UiLogic:
         self.dlg.splitterSide.splitterMoved.connect(self._scenarios_moved)
         for key, (tab_class, layout) in TABS.items():
             self.tabs[key] = tab_class(self)
-            getattr(self.dlg, layout).addWidget(self.tabs[key])
+            # # In a scroll area: a tab widget is at least as large as its largest tab (shown or not), which made the
+            # # panel, and the QGIS window with it, larger than a laptop screen; the tabs now scroll when too small
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)                     # the tab fills the area when there is room
+            scroll.setFrameShape(QFrame.NoFrame)
+            scroll.setWidget(self.tabs[key])
+            getattr(self.dlg, layout).addWidget(scroll)
         QgsApplication.messageLog().messageReceived.connect(self._log)
 
         self.refresh_ui()

@@ -5,6 +5,7 @@ One section per working day, the latest first.
 ## 16/12/2026
 
 - Version 1.0.2 (`metadata.txt`). Start-up check of the libraries (`dependencies.py`): a user of QGIS 3.44.9, installed over QGIS 3.40.5, got a Python error when QGIS loaded the plugin (`cannot import name '_promote' from 'scipy.spatial.transform._rotation'`: a compiled `_rotation` module of the old scipy was left next to the new `_rotation.py` and loaded first). The check only looked the libraries up; `dependencies.broken()` now also imports them (and `scipy.sparse.csgraph`, `scipy.spatial`, `scipy.interpolate`): if one fails, the plugin loads as the button of the missing libraries, which names the damaged ones, gives the errors and advises reinstalling QGIS in a new folder. Test `test_all_import_in_qgis_and_a_broken_one_reported`.
+- Plugin panel: opening it made the QGIS window larger than a laptop screen. A tab widget is at least as large as its largest tab, shown or not (Stop and go 963 x 786, Results 544 x 851 px), so the panel could not shrink below about 1320 x 1230 px. Each tab is now in a scroll area (`q_dyna_flow_code.UiLogic.build_ui`): it fills the panel as before when there is room and scrolls otherwise; minimum size of the panel about 460 x 380 px. The footer disclaimer wraps (on one line it set a minimum width of 733 px).
 
 ## 15/12/2026
 

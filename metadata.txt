@@ -18,7 +18,7 @@ tracker=https://github.com/daniel-odc/q_dyna_flow/issues
 repository=https://github.com/daniel-odc/q_dyna_flow
 homepage=https://qdynaflow.doc.opendc.app/
 
-changelog=1.0.2 - Python libraries installed but damaged (typically by a QGIS installed over an older one) are reported with advice at start-up, instead of a Python error.
+changelog=1.0.2 - Python libraries installed but damaged (typically by a QGIS installed over an older one) are reported with advice at start-up, instead of a Python error. The plugin panel no longer makes the QGIS window larger than the screen (the tabs scroll when the panel is small).
     1.0.1 -Hashes used to detect changed input files marked as not used for security (QGIS repository security scan).
     1.0 - First public version: static and dynamic assignment of pedestrian and car flows, routes, stop and go, animated results, interface in five languages.
 
