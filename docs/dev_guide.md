@@ -210,7 +210,9 @@ The plugin is published on the QGIS plugin repository (https://plugins.qgis.org)
 
 `dependencies.py` checks, before anything is imported, that the libraries the engine needs are installed (the QGIS
 installers for Windows ship them, Linux and macOS may not): if one is missing, the plugin loads as a single button
-that names it and explains how to install it.
+that names it and explains how to install it. It then imports the installed ones (and the scipy sub-modules the engine
+uses, `dependencies.IMPORTED`): if one fails, typically because QGIS was installed over an older version that left
+files of its libraries, the same button names it, gives the error and advises reinstalling QGIS in a new folder.
 
 ## Conventions
 

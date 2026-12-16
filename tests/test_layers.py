@@ -160,6 +160,22 @@ class DependenciesTest(unittest.TestCase):
         finally:
             dependencies.REQUIRED = required
 
+    def test_all_import_in_qgis_and_a_broken_one_reported(self):
+        """An installed library whose import fails (old files left by a QGIS installed over another one)"""
+        from q_dyna_flow import dependencies
+        self.assertEqual(dependencies.broken(), {})
+        imported = dependencies.IMPORTED
+        try:
+            dependencies.IMPORTED = dict(imported, numpy=('numpy.no_such_module_xyz',))
+            errors = dependencies.broken()
+            self.assertEqual(list(errors), ['numpy'])
+            self.assertIn('no_such_module_xyz', errors['numpy'])
+            message = dependencies.MissingDependencies(None, [], errors).message()
+            self.assertIn('numpy', message)
+            self.assertNotIn('not installed', message)
+        finally:
+            dependencies.IMPORTED = imported
+
 
 if __name__ == '__main__':
     unittest.main()

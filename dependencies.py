@@ -16,6 +16,7 @@ loads as a single toolbar button and menu entry that list them and say how to in
 a Python error. This module only imports the standard library and Qt / QGIS, and translates its texts itself (the
 plugin translation, translation.py, imports the engine, which needs these libraries).
 """
+import importlib
 import importlib.util
 from pathlib import Path
 
@@ -25,13 +26,29 @@ from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction, QMessageBox
 
 REQUIRED = ('numpy', 'pandas', 'scipy', 'shapely', 'geopandas', 'pyogrio', 'pyproj', 'matplotlib')
+# Modules imported to check that an installed library works: a QGIS installed over an older one can leave files of
+# the old version next to the new ones (seen with scipy.spatial on Windows), and the import then fails
+IMPORTED = {'scipy': ('scipy.sparse.csgraph', 'scipy.spatial', 'scipy.interpolate')}
 CONTEXT = 'QDynaFlow'       # translation.CONTEXT
 PLUGIN_DIR = Path(__file__).parent
 
 
 def missing():
-    """Required libraries that cannot be imported (looked up, not imported)"""
+    """Required libraries that are not installed (looked up, not imported)"""
     return [name for name in REQUIRED if importlib.util.find_spec(name) is None]
+
+
+def broken(names=REQUIRED):
+    """Installed libraries among names that fail to import, as {library: error message}"""
+    errors = {}
+    for name in names:
+        for module in (name,) + IMPORTED.get(name, ()):
+            try:
+                importlib.import_module(module)
+            except Exception as error:      # ImportError, but also DLL load or attribute errors of a broken install
+                errors[name] = '{}: {}'.format(type(error).__name__, error)
+                break
+    return errors
 
 
 def tr(text):
@@ -42,8 +59,9 @@ def tr(text):
 class MissingDependencies:
     """Stand-in for the plugin when libraries are missing: a toolbar button and a menu entry that explain it"""
 
-    def __init__(self, iface, names):
-        self.iface, self.names = iface, names
+    def __init__(self, iface, names, errors=None):
+        """names: libraries not installed; errors: {library: error message} of the installed ones that fail to import"""
+        self.iface, self.names, self.errors = iface, names, errors or {}
         self.action = self.translator = None
         path = PLUGIN_DIR / 'i18n' / f'q_dyna_flow_{QgsApplication.locale()[:2]}.qm'
         if path.is_file():
@@ -53,21 +71,38 @@ class MissingDependencies:
                 self.translator = translator
 
     def message(self):
-        return tr('QDynaFlow needs Python libraries that are not installed in this QGIS: {names}.\n\n'
-                  'The QGIS installers for Windows include them. On Linux, install them with the packages of your '
-                  'distribution (for example python3-geopandas, python3-scipy). On macOS, or if no package exists, '
-                  'install them with pip in the Python of QGIS (Plugins > Python Console: '
-                  'import subprocess, sys; subprocess.run([sys.executable, "-m", "pip", "install", "{names_pip}"])).'
-                  '\n\nThen restart QGIS.').format(names=', '.join(self.names), names_pip='", "'.join(self.names))
+        texts = []
+        if self.names:
+            texts.append(tr('QDynaFlow needs Python libraries that are not installed in this QGIS: {names}.\n\n'
+                            'The QGIS installers for Windows include them. On Linux, install them with the packages '
+                            'of your distribution (for example python3-geopandas, python3-scipy). On macOS, or if no '
+                            'package exists, install them with pip in the Python of QGIS (Plugins > Python Console: '
+                            'import subprocess, sys; subprocess.run([sys.executable, "-m", "pip", "install", '
+                            '"{names_pip}"])).\n\nThen restart QGIS.').format(
+                names=', '.join(self.names), names_pip='", "'.join(self.names)))
+        if self.errors:
+            texts.append(tr('These Python libraries are installed in this QGIS but fail to load, so their installation '
+                            'is damaged: {names}.\n\nThis happens when a new QGIS version is installed over an older '
+                            'one without uninstalling it first, leaving files of the old libraries. Uninstall QGIS, '
+                            'delete what is left of its folder, then install QGIS again in a new folder.\n\n'
+                            'Errors:\n{errors}').format(
+                names=', '.join(self.errors),
+                errors='\n'.join('{}: {}'.format(name, error) for name, error in self.errors.items())))
+        return '\n\n'.join(texts)
 
     def initGui(self):
         self.action = QAction(QIcon(str(PLUGIN_DIR / 'icon.png')), 'QDynaFlow', self.iface.mainWindow())
         self.action.triggered.connect(self.show)
         self.iface.addToolBarIcon(self.action)
         self.iface.addPluginToMenu('&QDynaFlow', self.action)
-        self.iface.messageBar().pushMessage(
-            'QDynaFlow', tr('Missing Python libraries: {names}. Click the QDynaFlow button for help.').format(
-                names=', '.join(self.names)), Qgis.Warning, 15)
+        if self.names:
+            self.iface.messageBar().pushMessage(
+                'QDynaFlow', tr('Missing Python libraries: {names}. Click the QDynaFlow button for help.').format(
+                    names=', '.join(self.names)), Qgis.Warning, 15)
+        if self.errors:
+            self.iface.messageBar().pushMessage(
+                'QDynaFlow', tr('Damaged Python libraries: {names}. Click the QDynaFlow button for help.').format(
+                    names=', '.join(self.errors)), Qgis.Warning, 15)
 
     def show(self):
         QMessageBox.warning(self.iface.mainWindow(), 'QDynaFlow', self.message())

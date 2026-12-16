@@ -32,8 +32,9 @@ def classFactory(iface):  # pylint: disable=invalid-name
     """
     from . import dependencies
     names = dependencies.missing()  # first: the engine (imported by translation) needs them
-    if names:
-        return dependencies.MissingDependencies(iface, names)
+    errors = dependencies.broken([name for name in dependencies.REQUIRED if name not in names])
+    if names or errors:
+        return dependencies.MissingDependencies(iface, names, errors)
     from . import translation
     translation.install()           # before the UI modules: some of their texts are translated at import
     from .q_dyna_flow import QDynaFlow

@@ -219,7 +219,7 @@
         <translation>Numero di corsie</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="158"/>
+        <location filename="../ui_config.py" line="163"/>
         <source>Max density</source>
         <translation>Densità max</translation>
     </message>
@@ -914,7 +914,7 @@
         <translation>Nessuna guida trovata per &quot;{topic}&quot; (docs/help/{topic}.md).</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="131"/>
+        <location filename="../q_dyna_flow_code.py" line="129"/>
         <source>Help</source>
         <translation>Guida</translation>
     </message>
@@ -994,7 +994,7 @@
         <translation>{path} non letto: {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="57"/>
+        <location filename="../q_dyna_flow_code.py" line="58"/>
         <source>Static behaviour</source>
         <translation>Comportamento statico</translation>
     </message>
@@ -1034,7 +1034,7 @@
         <translation>densità \ tipo</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="58"/>
+        <location filename="../q_dyna_flow_code.py" line="59"/>
         <source>Dynamic behaviour</source>
         <translation>Comportamento dinamico</translation>
     </message>
@@ -2039,12 +2039,12 @@
         <translation>Statica per senso</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="59"/>
+        <location filename="../q_dyna_flow_code.py" line="60"/>
         <source>Routes</source>
         <translation>Percorsi</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="162"/>
+        <location filename="../ui_config.py" line="167"/>
         <source>Max queue</source>
         <translation>Coda max</translation>
     </message>
@@ -2059,12 +2059,12 @@
         <translation>Capacità max</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="161"/>
+        <location filename="../ui_config.py" line="166"/>
         <source>Max flow rate</source>
         <translation>Flusso max</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="173"/>
+        <location filename="../ui_config.py" line="178"/>
         <source>Clearance time</source>
         <translation>Tempo di sgombero</translation>
     </message>
@@ -2881,7 +2881,7 @@ Se si preme &quot;No&quot;, rinominare gli ID prima di proseguire.</translation>
         <translation>fino alla fine</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="60"/>
+        <location filename="../q_dyna_flow_code.py" line="61"/>
         <source>Stop and go</source>
         <translation>Stop and go</translation>
     </message>
@@ -3136,17 +3136,17 @@ Se si preme &quot;No&quot;, rinominare gli ID prima di proseguire.</translation>
         <translation>&amp;QDynaFlow</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="117"/>
+        <location filename="../q_dyna_flow_code.py" line="115"/>
         <source>Project</source>
         <translation>Progetto</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="117"/>
+        <location filename="../q_dyna_flow_code.py" line="115"/>
         <source>New project...</source>
         <translation>Nuovo progetto...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="118"/>
+        <location filename="../q_dyna_flow_code.py" line="116"/>
         <source>Open project...</source>
         <translation>Apri progetto...</translation>
     </message>
@@ -3156,112 +3156,112 @@ Se si preme &quot;No&quot;, rinominare gli ID prima di proseguire.</translation>
         <translation>Chiudi</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="139"/>
+        <location filename="../q_dyna_flow_code.py" line="137"/>
         <source>View</source>
         <translation>Visualizza</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="121"/>
+        <location filename="../q_dyna_flow_code.py" line="119"/>
         <source>Settings</source>
         <translation>Impostazioni</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="121"/>
+        <location filename="../q_dyna_flow_code.py" line="119"/>
         <source>Plugin settings...</source>
         <translation>Impostazioni del plugin...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="123"/>
+        <location filename="../q_dyna_flow_code.py" line="121"/>
         <source>Simulation settings...</source>
         <translation>Impostazioni della simulazione...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="125"/>
+        <location filename="../q_dyna_flow_code.py" line="123"/>
         <source>Network settings...</source>
         <translation>Impostazioni della rete...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="126"/>
+        <location filename="../q_dyna_flow_code.py" line="124"/>
         <source>Matrix settings...</source>
         <translation>Impostazioni delle matrici...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="128"/>
+        <location filename="../q_dyna_flow_code.py" line="126"/>
         <source>Symbology settings...</source>
         <translation>Impostazioni della simbologia...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="141"/>
+        <location filename="../q_dyna_flow_code.py" line="139"/>
         <source>Advanced modules</source>
         <translation>Moduli avanzati</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="131"/>
+        <location filename="../q_dyna_flow_code.py" line="129"/>
         <source>User guide</source>
         <translation>Guida utente</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="140"/>
+        <location filename="../q_dyna_flow_code.py" line="138"/>
         <source>Scenario list</source>
         <translation>Elenco degli scenari</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="209"/>
+        <location filename="../q_dyna_flow_code.py" line="207"/>
         <source>Loading the project...</source>
         <translation>Caricamento del progetto...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="213"/>
+        <location filename="../q_dyna_flow_code.py" line="211"/>
         <source>Project not loaded: {error}</source>
         <translation>Progetto non caricato: {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="216"/>
+        <location filename="../q_dyna_flow_code.py" line="214"/>
         <source>Project {folder}: {count} scenario(s)</source>
         <translation>Progetto {folder}: {count} scenario/i</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="233"/>
+        <location filename="../q_dyna_flow_code.py" line="231"/>
         <source>This folder already holds a project: replace its project file?</source>
         <translation>Questa cartella contiene già un progetto: sostituire il suo file di progetto?</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="236"/>
+        <location filename="../q_dyna_flow_code.py" line="234"/>
         <source>Creating the project...</source>
         <translation>Creazione del progetto...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="240"/>
+        <location filename="../q_dyna_flow_code.py" line="238"/>
         <source>Folder of the project</source>
         <translation>Cartella del progetto</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="254"/>
+        <location filename="../q_dyna_flow_code.py" line="252"/>
         <source>Project not saved: {error}</source>
         <translation>Progetto non salvato: {error}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="268"/>
+        <location filename="../q_dyna_flow_code.py" line="266"/>
         <source>Renaming the scenario...</source>
         <translation>Ridenominazione dello scenario...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="277"/>
+        <location filename="../q_dyna_flow_code.py" line="275"/>
         <source>Loading the scenario...</source>
         <translation>Caricamento dello scenario...</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="293"/>
+        <location filename="../q_dyna_flow_code.py" line="291"/>
         <source>No project: create or open one.</source>
         <translation>Nessun progetto: crearne o aprirne uno.</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="308"/>
+        <location filename="../q_dyna_flow_code.py" line="306"/>
         <source>Scenario type: {type}</source>
         <translation>Tipo di scenario: {type}</translation>
     </message>
     <message>
-        <location filename="../q_dyna_flow_code.py" line="353"/>
+        <location filename="../q_dyna_flow_code.py" line="351"/>
         <source>Select a scenario first.</source>
         <translation>Selezionare prima uno scenario.</translation>
     </message>
@@ -3316,92 +3316,92 @@ Se si preme &quot;No&quot;, rinominare gli ID prima di proseguire.</translation>
         <translation>Nessuno scenario selezionato: crearne o selezionarne uno nell'elenco.</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="117"/>
+        <location filename="../ui_config.py" line="122"/>
         <source>Version {version}</source>
         <translation>Versione {version}</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="118"/>
+        <location filename="../ui_config.py" line="123"/>
         <source>&lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;All&lt;/a&gt; icons by &lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Icons8&lt;/a&gt;</source>
         <translation>&lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Tutte&lt;/a&gt; le icone di &lt;a target=&quot;_blank&quot; href=&quot;https://icons8.com&quot;&gt;Icons8&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="119"/>
+        <location filename="../ui_config.py" line="124"/>
         <source>Author: &lt;a target=&quot;_blank&quot; href=&quot;https://www.open-dc.com&quot;&gt; OpenDC &lt;/a&gt;(info@open-dc.com)</source>
         <translation>Autore: &lt;a target=&quot;_blank&quot; href=&quot;https://www.open-dc.com&quot;&gt; OpenDC &lt;/a&gt;(info@open-dc.com)</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="125"/>
+        <location filename="../ui_config.py" line="130"/>
         <source>CSV files (*.csv)</source>
         <translation>File CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="126"/>
+        <location filename="../ui_config.py" line="131"/>
         <source>GIS layers (*.gpkg *.shp *.dbf *.geojson *.json *.parquet *.fgb *.gml *.kml *.sqlite);;All files (*)</source>
         <translation>Layer GIS (*.gpkg *.shp *.dbf *.geojson *.json *.parquet *.fgb *.gml *.kml *.sqlite);;Tutti i file (*)</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="159"/>
+        <location filename="../ui_config.py" line="164"/>
         <source>Density at peak time</source>
         <translation>Densità all'ora di punta</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="160"/>
+        <location filename="../ui_config.py" line="165"/>
         <source>Max population</source>
         <translation>Popolazione max</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="167"/>
+        <location filename="../ui_config.py" line="172"/>
         <source>Paths</source>
         <translation>Percorsi</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="168"/>
+        <location filename="../ui_config.py" line="173"/>
         <source>People assigned</source>
         <translation>Persone assegnate</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="169"/>
+        <location filename="../ui_config.py" line="174"/>
         <source>OD pairs without route</source>
         <translation>Coppie OD senza percorso</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="170"/>
+        <location filename="../ui_config.py" line="175"/>
         <source>OD pairs with the same origin and destination</source>
         <translation>Coppie OD con la stessa origine e destinazione</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="171"/>
+        <location filename="../ui_config.py" line="176"/>
         <source>People not assigned</source>
         <translation>Persone non assegnate</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="172"/>
+        <location filename="../ui_config.py" line="177"/>
         <source>Max static assignment on a section (ppl)</source>
         <translation>Assegnazione statica max su una tratta (pers.)</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="174"/>
+        <location filename="../ui_config.py" line="179"/>
         <source>Opposite flows blocked</source>
         <translation>Flussi opposti bloccati</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="175"/>
+        <location filename="../ui_config.py" line="180"/>
         <source>Peak time</source>
         <translation>Ora di punta</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="176"/>
+        <location filename="../ui_config.py" line="181"/>
         <source>People in the network at peak time</source>
         <translation>Persone nella rete all'ora di punta</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="177"/>
+        <location filename="../ui_config.py" line="182"/>
         <source>Max people queuing</source>
         <translation>Max persone in coda</translation>
     </message>
     <message>
-        <location filename="../ui_config.py" line="178"/>
+        <location filename="../ui_config.py" line="183"/>
         <source>Time with queues</source>
         <translation>Tempo con code</translation>
     </message>
@@ -3446,7 +3446,7 @@ Se si preme &quot;No&quot;, rinominare gli ID prima di proseguire.</translation>
         <translation>Durata ({unit}):</translation>
     </message>
     <message>
-        <location filename="../dependencies.py" line="56"/>
+        <location filename="../dependencies.py" line="76"/>
         <source>QDynaFlow needs Python libraries that are not installed in this QGIS: {names}.
 
 The QGIS installers for Windows include them. On Linux, install them with the packages of your distribution (for example python3-geopandas, python3-scipy). On macOS, or if no package exists, install them with pip in the Python of QGIS (Plugins &gt; Python Console: import subprocess, sys; subprocess.run([sys.executable, &quot;-m&quot;, &quot;pip&quot;, &quot;install&quot;, &quot;{names_pip}&quot;])).
@@ -3459,9 +3459,29 @@ Gli installer di QGIS per Windows le includono. Su Linux, installatele con i pac
 Poi riavviate QGIS.</translation>
     </message>
     <message>
-        <location filename="../dependencies.py" line="68"/>
+        <location filename="../dependencies.py" line="99"/>
         <source>Missing Python libraries: {names}. Click the QDynaFlow button for help.</source>
         <translation>Librerie Python mancanti: {names}. Premete il pulsante QDynaFlow per maggiori informazioni.</translation>
+    </message>
+    <message>
+        <location filename="../dependencies.py" line="84"/>
+        <source>These Python libraries are installed in this QGIS but fail to load, so their installation is damaged: {names}.
+
+This happens when a new QGIS version is installed over an older one without uninstalling it first, leaving files of the old libraries. Uninstall QGIS, delete what is left of its folder, then install QGIS again in a new folder.
+
+Errors:
+{errors}</source>
+        <translation>Queste librerie Python sono installate in questo QGIS ma non si riesce a caricarle, quindi la loro installazione è danneggiata: {names}.
+
+Succede quando una nuova versione di QGIS viene installata sopra una precedente senza prima disinstallarla, lasciando file delle vecchie librerie. Disinstallate QGIS, eliminate ciò che resta della sua cartella, poi reinstallate QGIS in una nuova cartella.
+
+Errori:
+{errors}</translation>
+    </message>
+    <message>
+        <location filename="../dependencies.py" line="103"/>
+        <source>Damaged Python libraries: {names}. Click the QDynaFlow button for help.</source>
+        <translation>Librerie Python danneggiate: {names}. Premete il pulsante QDynaFlow per maggiori informazioni.</translation>
     </message>
 </context>
 <context>
